@@ -833,3 +833,11 @@ researcher (docs/design/modifier-ranges.md, landed with this). Claude Opus 5.5.
 - (Same day) The seeded-fight parity hashes re-recorded: the new modifiers change what seeded bots' gear rolls
   (checked: with the new pools taken out, every hash matched). The shop test's armour lists now name MAX STAMINA
   and EVASION. I pushed 88af6a64 before reading the suite's two failures; this fixes them. Claude Opus 5.5.
+
+## 2026-11-28: the pack's icons smooth and high-res (Kyle: "not high res", "not clean and smooth")
+
+The 24 by 24 pixel icons (a builder, sonnet) gave way to smooth vector icons (the same builder's second pass,
+client/iconvec*.ts): drawn on a 64 box at 128 px, gradients lit from the upper left, a dark outline, a lit rim and
+a glint; tiers in their colours and metalwork, seeded variety, named uniques as their base shape in their own
+colours with a gold star. The pack only: the world stays pixel art. cells.css draws them smoothed. Checked on a
+phone; full suite green. Claude Opus 5.5.
