@@ -186,6 +186,7 @@ import { openCrossroads } from './ripeui';
 import { BIG_AREA, loading } from './loadpage';
 import { openWhisper } from './wanterrandui';
 import { woodTargets } from '../sim/woodmarks';
+import { iconSheet } from './iconsheet';
 
 // The UI's frames and icons, drawn once before anything shows.
 paintFrames();
@@ -940,6 +941,7 @@ w.__views = views;
 w.__chat = chat.hooks();
 w.__works = WORK_ORDER;
 w.__music = music;
+w.__iconSheet = iconSheet;
 // The floor's stains and the rats at them (scripts: rats on the blood).
 w.__fx = fx;
 w.__rats = rats;
