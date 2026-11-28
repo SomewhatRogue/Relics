@@ -137,7 +137,7 @@ export class PackView {
     const row = (inner: string, buttons = '', note = '') => inner + under(buttons, note);
     if (s === 'bag' && h.bag[i]) {
       const it = h.bag[i], hungry = it.quality === 'hungry';
-      return sideBySide(h, it, false, under((fits(h, it.kit) ? btn(PACKW.wear, GEAR.equip, i, 'go') : '') + (!town && !hungry ? btn(COPY.drop, GEAR.drop, i, 'ghost') : ''), hungry ? PACKW.hungry : town ? PACKW.inTown : ''));
+      return sideBySide(h, it, false, under((fits(h, it.kit) ? btn(PACKW.wear, GEAR.equip, i, 'go') : '') + (!town && !hungry ? btn(COPY.drop, GEAR.drop, i, 'ghost') : ''), hungry ? PACKW.hungry : ''));
     }
     if (s === 'hand') {
       const held = h.arms[h.weapon];

@@ -477,7 +477,7 @@ function lungeOnto(h: Hero, enemies: Enemy[], reach: number): void {
 /** A dodge is ready: the kit has one, it's off its cooldown, and there's breath for it. */
 export function canRoll(h: Hero, now: number): boolean {
   const w = WEAPONS[h.weapon];
-  return !!dodgeOf(w) && now - h.lastRollAt >= w.dodge.cooldown * (1 - statsOf(h).dodge) && h.stamina >= 1 && !h.winded;
+  return !!dodgeOf(w) && now - h.lastRollAt >= w.dodge.cooldown && h.stamina >= 1 && !h.winded;
 }
 
 /** Which way a dodge goes: along the stick, else where you face; a backstep always away from where you face. */

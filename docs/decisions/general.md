@@ -753,3 +753,13 @@ Next: the Riteborn-style card, then the look on the hero. Claude Opus 5.5.
 - Seen on the phone: the doll, the card and the boots and gloves read well; the head pieces only recolour inside
   each class's own head outline, so over a wizard's hat or a ranger's hood they show faintly. Drawn headgear (its
   own pixels over the head) is the next step. Claude Opus 5.5.
+
+## 2026-11-28: the card, plainer (Kyle)
+
+- Gone: "Modifiers only. Your body piece sets your weight." (confusing, and it says nothing the card doesn't),
+  and the pack's "In town: sell it to Tobin... or store it in the vault".
+- A modifier the wearer can't use: "class specific perk: ROGUE, RANGER, MAGE" (the classes it's for), not "no use
+  to you".
+- DODGE RECHARGE is now DODGE COST, "dodging costs less stamina": a dodge's wait was 1 to 1.4 s and stamina was the
+  real limit, so the old modifier barely did anything. It now lowers the dodge's stamina cost (gear.ts dodgeCost);
+  the wait is the weapon's own. The card's DODGE EVERY row is DODGE COST, in stamina. Claude Opus 5.5.

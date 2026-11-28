@@ -3,9 +3,10 @@
  * and what it would change against what you wear now, in the numbers the room uses. Green better, red
  * worse. Used by the loot card, chests and the pack.
  */
+import { CLASS_NAME } from '../shared/classes';
 import { PACKW } from './storewords';
 import { isWornSlot, wornList, type Worn as WornSet } from '../shared/worn';
-import { CLASS_DODGES, CLASS_GUARD, guardOf, HUNGRY, type HungryId, LASTS, POTIONS, type PotionId, MODS, MOD_TEXT, PLUS, TIERS, TRAITS, WEAPONS, CHARGE, GUARD, RARE, SPELL, costText, gearStats, ilvlOf, itemName, levelOf, plusOf, temperOf, modFits, slotOf, traitText, type HeroClass, type Item, type Mod, type MageKit, type WeaponId } from '../shared/tuning';
+import { CLASS_DODGES, CLASS_GUARD, DODGE, guardOf, HUNGRY, type HungryId, LASTS, POTIONS, type PotionId, MODS, MOD_TEXT, PLUS, TIERS, TRAITS, WEAPONS, CHARGE, GUARD, RARE, SPELL, costText, gearStats, ilvlOf, itemName, levelOf, plusOf, temperOf, modFits, slotOf, traitText, type HeroClass, type Item, type Mod, type ModId, type MageKit, type WeaponId } from '../shared/tuning';
 import { gradeOf } from '../shared/edges';
 import { EDGEW } from './edgewords';
 import { CARDW } from './shopwords';
@@ -46,7 +47,7 @@ export const armorHow = (a: keyof typeof ARMOR_HOW, cls?: HeroClass): string => 
 export const shown = (r: Row, w: WeaponId) => {
   const k = WEAPONS[w], cls = k.cls, guard = guardOf(k);
   return !(r.label === 'STRIPED THROUGH BLOCK' && guard !== 'full') &&
-    !(r.label === 'DODGE EVERY' && !CLASS_DODGES[cls]) && !(r.label === 'HEALING GIVEN' && cls !== 'HEALER') &&
+    !(r.label === 'DODGE COST' && !CLASS_DODGES[cls]) && !(r.label === 'HEALING GIVEN' && cls !== 'HEALER') &&
     !(r.label === 'LAST BLOW' && k.combo.length < 2) && !(r.label === 'SWING ARC' && !k.combo.some((s) => !s.thrust && !s.shot && s.arc >= 100)) &&
     !(r.label === 'BACKSTAB' && !k.backstab) && !((r.label === 'SPELL POWER' || r.label === 'SPELL COST') && cls !== 'MAGE');
 };
@@ -71,7 +72,7 @@ export function sheet(w: Worn): Row[] {
     { label: 'HEALTH', v: bigNum(w.baseHp + g.health), unit: '' },
     { label: 'DAMAGE TAKEN', v: g.taken, unit: '%', low: true },
     { label: 'WALK', v: k.speed * g.speed, unit: '%' },
-    { label: 'DODGE EVERY', v: k.dodge.cooldown * (1 - g.dodge), unit: 's', low: true },
+    { label: 'DODGE COST', v: k.dodge.stamina * DODGE.cost * g.dodgeCost, unit: '', low: true },
     { label: `${barWord(k.cls)} RECOVERY`, v: 1 + g.breath, unit: '%' },
     { label: 'SKILL RECHARGE', v: 1 - g.focus, unit: '%', low: true },
     { label: 'HEALING GIVEN', v: 1 + g.mending, unit: '%' },
@@ -122,12 +123,12 @@ export const modValue = (m: Mod, grow = 1) => {
 };
 
 /** The card: tier, name, how armor wears, what's on it. How a weapon fights is in the gear's WEAPONS panel. `brief` is kept for callers.
- *  A modifier the wearer can't use shows dim, "no use to you" (shared/mods.ts); a touched or turning piece's COST is in red. */
+ *  A modifier the wearer can't use shows dim, naming the classes it is for (shared/mods.ts); a touched or turning piece's COST is in red. */
 export function card(it: Item, h?: Hero, brief = false, vs = ''): string {
   const t = TIERS[it.quality], s = slotOf(it), cls = h ? WEAPONS[h.weapon].cls : it.kit ? WEAPONS[it.kit].cls : undefined;
   // A weapon's TAP / HOLD / PERFECT rows live in the gear's WEAPONS panel now (weaponsabout.ts; Kyle, 2026-11-05: "too cluttered").
   // Legs: modifiers only; the BODY sets the weight (docs/design/gear-levels.md section 4).
-  const how = s === 'armor' ? armorHow(it.armor ?? 'light', cls) : s === 'legs' || s === 'head' || s === 'hands' || s === 'feet' ? `<div class="kitrows armor"><div><b>${PACKW[s]}</b><span>${CARDW.legs}</span></div></div>` : '';
+  const how = s === 'armor' ? armorHow(it.armor ?? 'light', cls) : '';
   // A weapon's own range, at the top: its first hit with its plus and level in (as gear.ts lifts it), before the hero's modifiers.
   const own = s === 'weapon' && it.kit ? (() => {
     const il = it.ilvl !== undefined ? fitLevel(it.ilvl) - 1 : 0, [lo, hi] = rangeOf(WEAPONS[it.kit].combo[0].dmg * (1 + levelOf(it) * PLUS.damage + il * ILVL.base.damage), it.kit);
@@ -138,9 +139,11 @@ export function card(it: Item, h?: Hero, brief = false, vs = ''): string {
   // "NAME +10%: what it does" and "NAME: what it does" (Kyle's example, before parry went: "STAMINA ON PARRY: parry refills stamina").
   // Each modifier as the piece gives it now, its pluses (and any temper) counted in: what the room uses.
   const grow = 1 + levelOf(it) * PLUS.mods;
+  // A modifier for other classes: which (Kyle, 2026-11-28: "class specific perk: {class name}").
+  const perkOf = (id: ModId) => (Object.keys(CLASS_NAME) as HeroClass[]).filter((c) => modFits(id, c)).map((c) => CLASS_NAME[c]).join(', ');
   const mods = (it.mods ?? []).map((m) => {
     const use = !cls || !(m.id in MODS) || modFits(m.id, cls, kit);
-    return `<div class="tr mod${use ? '' : ' nouse'}"><b>${barWords(MODS[m.id]?.name ?? m.id, cls)} ${modValue(m, grow)}${MOD_TEXT[m.id] ? ':' : ''}</b> ${barWords(MOD_TEXT[m.id] ?? '', cls)}${use ? '' : ` <i>${CARDW.noUse}</i>`}</div>`;
+    return `<div class="tr mod${use ? '' : ' nouse'}"><b>${barWords(MODS[m.id]?.name ?? m.id, cls)} ${modValue(m, grow)}${MOD_TEXT[m.id] ? ':' : ''}</b> ${barWords(MOD_TEXT[m.id] ?? '', cls)}${use ? '' : ` <i>${CARDW.noUse(perkOf(m.id))}</i>`}</div>`;
   });
   const traits = it.traits.map((k) => `<div class="tr"><b>${barWords(TRAITS[k].name, cls)}:</b> ${traitText(k, cls)}</div>`);
   if (it.edge && it.edge.jobs > 0) traits.push(`<div class="tr"><b>${EDGEW.card(it.edge.el, it.edge.jobs, gradeOf(it))}</b></div>`);

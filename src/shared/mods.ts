@@ -15,7 +15,7 @@
  * - PARRY is gone (Kyle, 2026-11-05: no parry anywhere); old pieces with it: shared/oldparry.ts.
  * - Rolled for a class (your drops, your class's vendor), nothing that class can't use. Rolled for nobody
  *   (the pawn's stall), armor keeps its weight's whole list; on the card a modifier the wearer can't use
- *   shows dim, "no use to you", and changes nothing.
+ *   shows dim with the classes it's for, and changes nothing.
  */
 import type { Rng } from './rng.js';
 import type { Tier } from './loot.js';
@@ -49,7 +49,7 @@ export const MODS: Record<ModId, { name: string; unit: '%' | 's' | ''; per: numb
   tough: { name: 'TOUGHNESS', unit: '%', per: 1 },
   breath: { name: 'STAMINA RECOVERY', unit: '%', per: 0.5 },
   foot: { name: 'SPEED', unit: '%', per: 1 },
-  dodge: { name: 'DODGE RECHARGE', unit: '%', per: 0.6 },
+  dodge: { name: 'DODGE COST', unit: '%', per: 0.6 },
   focus: { name: 'SKILL RECHARGE', unit: '%', per: 0.8 },
 };
 /**
@@ -62,7 +62,7 @@ export const MOD_TEXT: Record<ModId, string> = {
   backstab: 'more damage from behind', crit: 'more hits crit, for 50% more damage',
   guard: 'blocked hits hurt less, cost less stamina', mending: 'bigger heals', spell: 'spells hit harder',
   thrift: 'spells cost less magic', health: 'a bigger health bar', tough: 'less damage taken',
-  breath: 'stamina comes back faster', foot: 'move faster', dodge: 'your dodge comes back sooner',
+  breath: 'stamina comes back faster', foot: 'move faster', dodge: 'dodging costs less stamina',
   focus: 'your skill and relic come back sooner',
 };
 /** Most a full set can stack, so gear never breaks the fight. */

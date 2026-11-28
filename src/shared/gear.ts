@@ -183,5 +183,5 @@ export function gearStats(weapon: Item | undefined, armor: Item | null | undefin
   }
   const a = ARMOR[armor?.armor ?? 'light'];
   const pace = wearer && ARMOR_BORN.includes(wearer) ? 1 : a.speed;
-  return { ...s, speed: pace * (1 + s.foot), taken: a.taken * (1 - s.tough) * taken, dodgeDist: a.dodge, dodgeCost: a.cost, steady: a.steady };
+  return { ...s, speed: pace * (1 + s.foot), taken: a.taken * (1 - s.tough) * taken, dodgeDist: a.dodge, dodgeCost: a.cost * (1 - s.dodge), steady: a.steady };
 }

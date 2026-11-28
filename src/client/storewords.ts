@@ -13,7 +13,6 @@ export const PACKW = {
   hideHead: (name: string) => `HIDE ${name}`,
   hint: 'Tap a piece to compare it with what you wear.',
   hover: 'Point at a piece to compare it with what you wear. Click to choose it.',
-  inTown: 'In town: sell it to Tobin (Market Row) or store it in the vault (Counting House).',
   hungry: "Hungry gear can't be dropped or sold. Give it up at the church, or leave it in the vault.",
   skillLine: 'Your class skill. Change it at your trainer.',
   fullJob: 'Pack full. Drop something to make room.',

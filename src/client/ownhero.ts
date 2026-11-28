@@ -260,7 +260,7 @@ export class OwnHero {
     const w = WEAPONS[h.weapon], s = this.srv!;
     if (now - this.rollQ >= INPUT_BUFFER || !dodgeOf(w) || s.winded) return;
     const breath = (s.stamina as number) - this.acts.filter((o) => o.kind === 'roll' && !o.confirmed && !o.dead).reduce((n, o) => n + o.cost, 0);
-    if (breath < 1 || now - this.lastRoll < w.dodge.cooldown * (1 - statsOf(h).dodge)) return;
+    if (breath < 1 || now - this.lastRoll < w.dodge.cooldown) return;
     if (cur?.kind === 'roll') return;
     if (cur) {
       const sw = currentSwing(h);
