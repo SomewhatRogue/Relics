@@ -3,6 +3,7 @@
  * sockets or screens. Solo, it runs in this browser; online, it runs in the party leader's browser
  * (the Come Bye host model) and friends send it Intents.
  */
+import { useStunners } from './stuns';
 import { armoured } from './ironhide';
 import { PLATE_WEAR } from '../shared/plate';
 import { stepStreaks } from './streak';
@@ -370,6 +371,7 @@ export class ArenaRoom {
     // What each hero does is counted on this room's board while it steps (sim/score.ts), on a job only.
     useBoard(this.board);
     useLate(this.late);
+    useStunners(this.heroes);
     useBook(this.bosses);
     try {
       this.stepOnce();
@@ -462,6 +464,7 @@ export class ArenaRoom {
     // Blows on friends with lag whose time has come, judged by what their screen showed (sim/lagcomp.ts).
     this.late = stepLate(this.late, this.heroes, this.allEnemies, this.intents, this.time, this.events);
     useLate(this.late);
+    useStunners(this.heroes);
     // A party: bleeding, picking each other up, going out.
     stepParty(this.heroes, TICK, this.events, this.roam);
     // A Cleric raising a friend who is out (sim/raise.ts).

@@ -1,7 +1,9 @@
 // One ceiling for everything, a floor on a full charge, EARLY RECOVERY (docs/design/modifier-ranges.md, 2026-11-28).
 import { describe, expect, it } from 'vitest';
 import { ArenaRoom } from '../src/sim/room';
-import { statsOf } from '../src/sim/gearstats';
+import { staminaMax, statsOf } from '../src/sim/gearstats';
+import { releaseWindow } from '../src/sim/knacks';
+import { stun, useStunners } from '../src/sim/stuns';
 import { chargeFull } from '../src/sim/hero';
 import { CHARGE, WEAPONS } from '../src/shared/tuning';
 import { gearStats } from '../src/shared/gear';
@@ -46,5 +48,16 @@ describe('the ceiling', () => {
     rested.rings = [ring([{ id: 'rest', v: 0.4 }])];
     for (let i = 0; i < 15; i++) room.step();
     expect(rested.stamina).toBeGreaterThan(plain.stamina);
+  });
+  it('MAX STAMINA, PERFECT WINDOW and STUN LENGTH do what they say', () => {
+    const plain = hero('longbow', []), geared = hero('longbow', [ring([{ id: 'endure', v: 20 }, { id: 'hold', v: 0.05 }, { id: 'stagger', v: 0.3 }])]);
+    expect(staminaMax(geared) - staminaMax(plain)).toBe(20);
+    expect(releaseWindow(geared) - releaseWindow(plain)).toBeCloseTo(0.05);
+    const room = new ArenaRoom(3, { scrappers: true });
+    const e = room.enemies[0];
+    useStunners([geared]);
+    stun(e, geared.id, room.time, 1);
+    expect(e.actDur).toBeCloseTo(1.3);
+    useStunners([]);
   });
 });

@@ -4,6 +4,7 @@
  * a shield in front, because it holds blows from every side. A blow it holds for a friend draws its own
  * gold line (fxladder.ts `coverfor`). Drawing only, on the glow layer, in both views.
  */
+import { staminaMax } from '../sim/gearstats';
 import { HERO, WEAPONS } from '../shared/tuning';
 import type { Hero } from '../sim/types';
 import type { Ctx } from './draw';
@@ -14,7 +15,7 @@ const RX = 18, RY = 21, LIFT = 15, DOTS = 72, GOLD = '#ffe9a8';
 /** Round the Cleric, (x, y) their feet on screen: the ward while they hold their guard. */
 export function drawHolyGuard(c: Ctx, h: Hero, x: number, y: number): void {
   if (!h.blocking || h.act === 'down' || WEAPONS[h.weapon]?.cls !== 'HEALER') return;
-  const g = c.glow, k = Math.max(0.2, Math.min(1, h.stamina / HERO.stamina)), cy = y - LIFT, turn = c.now * 0.4;
+  const g = c.glow, k = Math.max(0.2, Math.min(1, h.stamina / staminaMax(h))), cy = y - LIFT, turn = c.now * 0.4;
   for (let i = 0; i < DOTS; i++) {
     // Every other dot goes as it drains, so the light thins evenly.
     if (i % 2 && k < 0.5) continue;

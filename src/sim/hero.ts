@@ -8,7 +8,7 @@ import { DODGE, CLASS_DODGES, DECOY, AUGMENTS, CHARGE, GRAB, HORN, CLASS_KITS, C
 import { slide } from './bodies';
 import { BAG } from '../shared/bags';
 import { applyGear, turnBelt } from './pack';
-import { knack, statsOf } from './gearstats';
+import { knack, statsOf, staminaMax } from './gearstats';
 import { travel } from '../shared/sweep';
 import { guardUp, walkSpeed } from './walkspeed';
 import { decoyTime, dodgeBreath, dodgeReach, dodgeWait, releaseWindow } from './knacks';
@@ -235,7 +235,7 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
   if (h.act !== 'roll' && h.act !== 'down' && h.act !== 'zip' && h.act !== 'bash' && slide(h, HERO.radius, dt)) ev.push({ k: 'wallhit', x: h.x, y: h.y });
 
   if (h.act === 'down') {
-    if (h.actT >= h.actDur) Object.assign(h, { act: 'idle', hp: h.maxHp, stamina: HERO.stamina, actT: 0 });
+    if (h.actT >= h.actDur) Object.assign(h, { act: 'idle', hp: h.maxHp, stamina: staminaMax(h), actT: 0 });
     return;
   }
   if (h.act === 'hurt' || h.act === 'stun') {

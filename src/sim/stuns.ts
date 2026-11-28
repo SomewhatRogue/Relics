@@ -10,7 +10,12 @@
 import { STUN_CAP } from '../shared/tuning';
 import { addPoise } from './poise';
 import { resists, stunFor, unheld } from './bosshold';
-import type { Enemy, FightEvent } from './types';
+import { statsOf } from './gearstats';
+import type { Enemy, FightEvent, Hero } from './types';
+
+/** The room's heroes while it steps (room.ts), so a stun knows whose STUN LENGTH it carries (mods.ts `stagger`). */
+let stunners: Hero[] = [];
+export const useStunners = (hs: Hero[]) => void (stunners = hs);
 
 /** Can `by` take this goblin's turn now? If so it's marked as theirs; if not it shrugs it off (and says so,
  *  now and then). An empty `by` always can, and marks nothing. */
@@ -37,6 +42,9 @@ export function stun(e: Enemy, by: string | undefined, now: number, time: number
   // A boss or BIG ONE: the stun, then none from anyone for a while (sim/bosshold.ts), and a hold shrugged off
   // doesn't spend the hero's turn. A forced one (a fight's own knockdown) isn't held back.
   if (!sure && !mayStun(e, by, now, ev)) return false;
+  // STUN LENGTH from the hero's gear: a stun or a stagger held longer (never a pin, which holds till it's let go).
+  const h = by && act !== 'pinned' ? stunners.find((x) => x.id === by) : undefined;
+  if (h) time *= 1 + statsOf(h).stagger;
   if (!sure && resists(e)) time = stunFor(e, now, time);
   Object.assign(e, { attack: null, act, actT: 0, actDur: time });
   if (still) e.kvx = e.kvy = 0;

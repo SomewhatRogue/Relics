@@ -809,3 +809,13 @@ researcher (docs/design/modifier-ranges.md, landed with this). Claude Opus 5.5.
 6. EARLY RECOVERY (`rest`, names from the lore keeper; never "wind" on screen): stamina, magic or faith starts
    coming back sooner, up to 40% sooner. Rolls on light and medium legs, light hoods, pendants; never beside
    SPEED. Gear words RESTED / OF THE BELLOWS. ENDURANCE (max stamina) and the rest of section 3 wait. Claude Opus 5.5.
+
+## 2026-11-28: three more modifiers (modifier-ranges.md section 3; names from the lore keeper)
+
+- MAX STAMINA (`endure`, +40 at most; "a bigger stamina bar", MAX MAGIC and MAX FAITH for those two): sim/gearstats
+  staminaMax everywhere the bar fills to full; the HUD bar and pips show a share of it. Medium and heavy bodies,
+  pendants (kept off legs: it isn't staying-up, and legs are measured by it, threat.ts LEGS_THREAT).
+- PERFECT WINDOW (`hold`, +0.1 s at most): sim/knacks.ts releaseWindow. Held kits' weapons and light gloves.
+- STUN LENGTH (`stagger`, +40% at most): sim/stuns.ts stun() lengthens a stun or stagger the hero deals (never a
+  pin); the room hands it its heroes each step (useStunners). Sword, spear, mace, flail and the breakers.
+- Gear words: HARDY / OF THE YOKE, STEADY / OF THE PLUMB LINE, JARRING / OF THE MALLET. Claude Opus 5.5.

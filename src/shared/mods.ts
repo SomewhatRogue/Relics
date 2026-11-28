@@ -22,7 +22,7 @@ import type { Tier } from './loot.js';
 import { CLASS_DODGES, CLASS_KITS, WEAPONS, guardOf, type HeroClass, type WeaponId } from './weapons.js';
 
 export type ModId = 'damage' | 'quick' | 'reach' | 'draw' | 'guard' | 'knock' | 'health' | 'tough' | 'breath' | 'foot' | 'dodge' | 'focus' | 'mending'
-  | 'arc' | 'crit' | 'backstab' | 'finisher' | 'spell' | 'thrift' | 'rest';
+  | 'arc' | 'crit' | 'backstab' | 'finisher' | 'spell' | 'thrift' | 'rest' | 'endure' | 'hold' | 'stagger';
 export interface Mod { id: ModId; v: number }
 export type Slot = 'weapon' | 'armor' | 'legs' | 'ring' | WornSlot;
 /** The pieces worn besides the hand, body, legs and rings (docs/design/paper-doll.md): kept in a hero's `worn`. */
@@ -53,6 +53,10 @@ export const MODS: Record<ModId, { name: string; unit: '%' | 's' | ''; per: numb
   focus: { name: 'SKILL RECHARGE', unit: '%', per: 0.8 },
   // The wait before stamina (MAGIC, FAITH) starts coming back, shorter (2026-11-28, modifier-ranges.md).
   rest: { name: 'EARLY RECOVERY', unit: '%', per: 0.5 },
+  // A bigger bar, a wider PERFECT, longer stuns dealt (2026-11-28, modifier-ranges.md section 3).
+  endure: { name: 'MAX STAMINA', unit: '', per: 0.8 },
+  hold: { name: 'PERFECT WINDOW', unit: 's', per: 3 },
+  stagger: { name: 'STUN LENGTH', unit: '%', per: 0.6 },
 };
 /**
  * What each modifier does, after its name and value on the card: one short line saying when it helps
@@ -67,13 +71,14 @@ export const MOD_TEXT: Record<ModId, string> = {
   breath: 'stamina comes back faster', foot: 'move faster', dodge: 'dodging costs less stamina',
   focus: 'your skill and relic come back sooner',
   rest: 'stamina starts coming back sooner',
+  endure: 'a bigger stamina bar', hold: 'a longer window for a PERFECT', stagger: 'your stuns and staggers last longer',
 };
 /** Most a full set can stack, so gear never breaks the fight. */
 // (2026-11-28, docs/design/modifier-ranges.md: REACH, SWEEP, FINISHER, BACKSTAB lower; KNOCKBACK, HEALING and HEALTH
 // capped at last. sim/gearstats.ts CEILING then holds the timing and stamina ones with drills and knacks counted.)
 export const CAPS: Partial<Record<ModId, number>> = {
   damage: 0.5, quick: 0.3, tough: 0.3, draw: 0.5, guard: 0.6, foot: 0.25, dodge: 0.4, focus: 0.4, breath: 0.6, reach: 0.3,
-  arc: 0.4, crit: 0.3, backstab: 0.6, finisher: 0.5, spell: 0.5, thrift: 0.4, knock: 0.6, mending: 0.8, health: 150, rest: 0.4,
+  arc: 0.4, crit: 0.3, backstab: 0.6, finisher: 0.5, spell: 0.5, thrift: 0.4, knock: 0.6, mending: 0.8, health: 150, rest: 0.4, endure: 40, hold: 0.1, stagger: 0.4,
 };
 
 /**
@@ -98,7 +103,9 @@ export const HELD_KITS: WeaponId[] = ['longbow', 'shortbow', 'crossbow', 'greats
  */
 export function weaponMods(kit: WeaponId): ModId[] {
   const k = WEAPONS[kit], cls = k.cls, g = guardOf(k), out: ModId[] = ['quick', 'reach'];
-  if (HELD_KITS.includes(kit)) out.push('draw');
+  if (HELD_KITS.includes(kit)) out.push('draw', 'hold');
+  // Kits that knock goblins off their feet: their stuns can last longer.
+  if (k.breaker || kit === 'mace' || kit === 'flail' || kit === 'sword' || kit === 'spear') out.push('stagger');
   if (cls !== 'RANGER' && k.combo.some((s) => !s.thrust && !s.shot && s.arc >= 100)) out.push('arc');
   if (k.combo.length >= 2) out.push('finisher');
   if (cls === 'WARRIOR' || cls === 'HEALER' || k.breaker || kit === 'crossbow') out.push('knock');
@@ -110,8 +117,8 @@ export function weaponMods(kit: WeaponId): ModId[] {
   return out;
 }
 export const ARMOR_MODS: Record<ArmorKind, ModId[]> = {
-  heavy: ['guard', 'tough', 'health'],
-  medium: ['health', 'tough', 'breath', 'foot'],
+  heavy: ['guard', 'tough', 'health', 'endure'],
+  medium: ['health', 'tough', 'breath', 'foot', 'endure'],
   light: ['dodge', 'breath', 'foot', 'crit'],
 };
 /**
@@ -126,9 +133,9 @@ export const LEGS_MODS: Record<ArmorKind, ModId[]> = {
 /** The head (a hooded cloak, a coif, a helm), hands, feet and the amulet (docs/design/paper-doll.md). */
 export const HEAD_MODS: Record<ArmorKind, ModId[]> = { light: ['dodge', 'breath', 'focus', 'health', 'rest'], medium: ['health', 'tough', 'mending', 'focus'], heavy: ['health', 'tough', 'guard'] };
 // (No CRIT on the hands or neck, no DAMAGE on mail mittens: too small there to ever be felt, modifier-ranges.md.)
-export const HANDS_MODS: Record<ArmorKind, ModId[]> = { light: ['quick', 'draw', 'backstab'], medium: ['knock', 'guard', 'tough'], heavy: ['damage', 'guard', 'knock', 'tough'] };
+export const HANDS_MODS: Record<ArmorKind, ModId[]> = { light: ['quick', 'draw', 'backstab', 'hold'], medium: ['knock', 'guard', 'tough'], heavy: ['damage', 'guard', 'knock', 'tough'] };
 export const FEET_MODS: Record<ArmorKind, ModId[]> = { light: ['foot', 'dodge', 'breath'], medium: ['foot', 'breath', 'health'], heavy: ['tough', 'health', 'breath'] };
-export const NECK_MODS: ModId[] = ['spell', 'thrift', 'mending', 'focus', 'health', 'rest'];
+export const NECK_MODS: ModId[] = ['spell', 'thrift', 'mending', 'focus', 'health', 'rest', 'endure'];
 /** Rings: anyone's, then (rolled for a class) the class's own. */
 export const RING_MODS: ModId[] = ['damage', 'health', 'breath', 'focus', 'crit', 'foot'];
 const RING_OWN: ModId[] = ['guard', 'dodge', 'mending', 'spell', 'thrift'];
@@ -145,6 +152,7 @@ export function modFits(id: ModId, cls: HeroClass, kit?: WeaponId): boolean {
   if (id === 'mending') return cls === 'HEALER';
   if (id === 'spell' || id === 'thrift') return cls === 'MAGE';
   if (id === 'backstab') return !!k.backstab;
+  if (id === 'hold') return HELD_KITS.includes(kit);
   // A Mage's pace is held at +10% from everything (MAGE_PACE): SPEED past it would do nothing.
   if (id === 'foot') return cls !== 'MAGE';
   return true;

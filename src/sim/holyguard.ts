@@ -5,6 +5,7 @@
  * as a block does. Standing in your own coals while you hold it gives breath back. With SHARED WARD it
  * covers the nearest friend as well and drains breath while it does (sim/ladderhealer.ts).
  */
+import { staminaMax } from './gearstats';
 import { HERO, HOLY_GUARD, WEAPONS } from '../shared/tuning';
 import { ALLY_WARD } from '../shared/ladder';
 import { wardedFriend } from './ladderhealer';
@@ -25,6 +26,6 @@ export function stepHolyGuard(heroes: Hero[], coals: Coal[], now: number, dt: nu
     const f = wardedFriend(h, heroes);
     h.wardFor = f?.id;
     if (f) (h.stamina -= ALLY_WARD.drain * dt), (h.staminaAt = now);
-    if (coals.some((c) => c.owner === h.id && Math.hypot(c.x - h.x, c.y - h.y) <= HOLY_GUARD.coalReach)) h.stamina = Math.min(HERO.stamina, h.stamina + HOLY_GUARD.coals * dt);
+    if (coals.some((c) => c.owner === h.id && Math.hypot(c.x - h.x, c.y - h.y) <= HOLY_GUARD.coalReach)) h.stamina = Math.min(staminaMax(h), h.stamina + HOLY_GUARD.coals * dt);
   }
 }

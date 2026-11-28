@@ -6,6 +6,7 @@
  * bright with magic high, its light thinning out (not emptying round like a meter) as it drains. A hit
  * that takes magic cracks it with a white flash; one that runs it out breaks it into shards. Drawing only.
  */
+import { staminaMax } from '../sim/gearstats';
 import { HERO, MANA_SHIELD, WEAPONS } from '../shared/tuning';
 import { castElement } from '../sim/channel';
 import type { Hero } from '../sim/types';
@@ -13,7 +14,7 @@ import { line, type Ctx } from './draw';
 import { EL_COL } from './palette';
 
 /** How much shield there is, 0 to 1 (magic over the bar). */
-const shareOf = (h: Hero) => Math.max(0, Math.min(1, h.stamina / HERO.stamina));
+const shareOf = (h: Hero) => Math.max(0, Math.min(1, h.stamina / staminaMax(h)));
 /** A steady scatter in [0, 1) for dot `i`: which dots go dark first as the ward thins. */
 const hash = (i: number) => ((Math.sin(i * 127.1 + 11.7) * 43758.5453) % 1 + 1) % 1;
 

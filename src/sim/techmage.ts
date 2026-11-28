@@ -4,6 +4,7 @@
  * bonus on wet goblins is bigger. SPELLTHIEF: a hold let go on the flash gives some magic back. Who set
  * an element off is the goblin's `lastBy` (every blow and shot sets it before its element lands).
  */
+import { staminaMax } from './gearstats';
 import { BURN, HERO, ICICLES, WEAPONS } from '../shared/tuning';
 import { ATTUNED, PRIMED, SPELLTHIEF, knowsTech } from '../shared/techniques';
 import type { World } from './elements';
@@ -56,6 +57,6 @@ export function spellthief(h: Hero, cost: number, ev: FightEvent[]): void {
   if (!h.perfect || !knowsTech(h, 'spellthief') || !WEAPONS[h.weapon]?.heavy.spell) return;
   const n = Math.round(cost * SPELLTHIEF.back);
   if (n <= 0) return;
-  h.stamina = Math.min(HERO.stamina, h.stamina + n);
+  h.stamina = Math.min(staminaMax(h), h.stamina + n);
   ev.push({ k: 'spellthief', x: h.x, y: h.y, n });
 }

@@ -6,6 +6,7 @@
  * last-second blink) gives magic back (Kyle, 2026-11-05: parry is gone). All of it lives on the hero (`stamina`, `wardAt`, `wardBrokeAt`), so a guest's screen
  * draws the ward the leader's room decided (client/blademark.ts).
  */
+import { staminaMax } from './gearstats';
 import { HERO, MANA_SHIELD as M, WEAPONS } from '../shared/tuning';
 import type { FightEvent, Hero } from './types';
 
@@ -40,7 +41,7 @@ export function manaShield(h: Hero, n: number, now: number, ev: FightEvent[]): n
 export function slipRefills(h: Hero, now: number, ev: FightEvent[]): void {
   if (!WEAPONS[h.weapon]?.spellblade || h.slipFillAt === now) return;
   h.slipFillAt = now;
-  const n = Math.round(Math.max(0, Math.min(M.slip, HERO.stamina - h.stamina)));
+  const n = Math.round(Math.max(0, Math.min(M.slip, staminaMax(h) - h.stamina)));
   h.stamina += n;
   ev.push({ k: 'manaup', x: h.x, y: h.y, n });
 }

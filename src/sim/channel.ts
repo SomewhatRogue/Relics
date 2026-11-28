@@ -4,7 +4,7 @@
  * (`augments.channel`, as saves have always had it), so a guest's screen has it too.
  */
 import { CHANNEL, HERO, INPUT_BUFFER, STREAM, TAPS, WEAPONS, type Element, type MageKit, type Swing } from '../shared/tuning';
-import { knack } from './gearstats';
+import { knack, staminaMax } from './gearstats';
 import { primedMore } from './techmage';
 import type { FightEvent, Hero, Intent } from './types';
 
@@ -26,7 +26,7 @@ export function turnElement(h: Hero, ev: FightEvent[], now?: number): void {
   h.primed = true;
   // TWICE PRIMED: more than one spell; CLEAR HEAD: a little breath back.
   h.primeLeft = 1 + knack(h, 'twice');
-  h.stamina = Math.min(HERO.stamina, h.stamina + knack(h, 'clear'));
+  h.stamina = Math.min(staminaMax(h), h.stamina + knack(h, 'clear'));
   if (now !== undefined) h.relicReady.channel = now + CHANNEL.cooldown;
   ev.push({ k: 'channeled', x: h.x, y: h.y, el: next });
 }

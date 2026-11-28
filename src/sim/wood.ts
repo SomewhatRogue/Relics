@@ -4,6 +4,7 @@
  * pick you up when you fall, run the cutscene at the hut, then the Stoker, the relic and the road.
  * Plain data, stepped after the room each frame by whoever runs the room.
  */
+import { staminaMax } from './gearstats';
 import { attackCovers } from './combat';
 import { AREAS, FEEDING, GATES, GOBLIN_DEAD, LINES, STOKER, STOKER_CALLS, areaAt, lessonsFor, type Lesson, type Teach } from '../shared/wood';
 import { dodgeName, type HeroClass } from '../shared/weapons';
@@ -222,7 +223,7 @@ export function stepWood(w: WoodState, room: ArenaRoom, ev: FightEvent[], dt: nu
   if (!w.entered && areaAt(h.x, h.y) === lesson.area && (w.stage > 0 || walked)) {
     Object.assign(w, { entered: true, count: 0, drilled: 0, praised: 0, moreSaid: false });
     // Each lesson starts you at full health and breath (a first run: WOOD_EASE.heal).
-    if (WOOD_EASE.heal) Object.assign(h, { hp: h.maxHp, stamina: HERO.stamina, winded: false });
+    if (WOOD_EASE.heal) Object.assign(h, { hp: h.maxHp, stamina: staminaMax(h), winded: false });
     if (w.stage === 4) {
       w.cut = 0;
       say(w, room, 'HEW', LINES.hut, 2);

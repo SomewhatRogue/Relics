@@ -12,6 +12,7 @@
  *
  * Kept on the run and the heroes (plain data), so a handed-on job carries it.
  */
+import { staminaMax } from './gearstats';
 import { HERO, INSTANCE, PARTY } from '../shared/tuning';
 import { isDead } from './damage';
 import { players } from './party';
@@ -29,7 +30,7 @@ export function gateSpot(room: ArenaRoom, i: number, n: number, run?: Run): { x:
 /** Up at the gate: whole, rested, a moment nothing hurts. */
 export function upAtGate(room: ArenaRoom, h: Hero, at: { x: number; y: number }, ev: FightEvent[]): void {
   Object.assign(h, {
-    ...at, z: 0, act: 'idle', actT: 0, actDur: 0, hp: h.maxHp, stamina: HERO.stamina, kvx: 0, kvy: 0,
+    ...at, z: 0, act: 'idle', actT: 0, actDur: 0, hp: h.maxHp, stamina: staminaMax(h), kvx: 0, kvy: 0,
     bleeding: false, out: false, selfUp: false, pickT: 0, raiser: undefined, safeT: INSTANCE.safe,
   });
   room.prev.set('h:' + h.id, [h.x, h.y]);

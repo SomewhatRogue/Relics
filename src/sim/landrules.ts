@@ -12,6 +12,7 @@
  * - Safe ground: no goblin enters a ring (stopped at its edge); one pressing at a hero inside gives up after LAND.giveUp and
  *   goes home (sim/homing.ts). Shots already in the air are left alone.
  */
+import { staminaMax } from './gearstats';
 import { INSTANCE, HERO, LAND, PARTY } from '../shared/tuning';
 import { isDead } from './damage';
 import { players } from './party';
@@ -31,7 +32,7 @@ export const spent = (ps: Hero[]) => ps.length > 0 && ps.every((h) => h.act === 
 
 /** The one get-up of a trip: after the lone hero's wait, at a friend's lift's health. */
 function selfRevive(h: Hero, ev: FightEvent[]): void {
-  Object.assign(h, { act: 'idle', actT: 0, actDur: 0, hp: Math.round(h.maxHp * PARTY.upHp), stamina: HERO.stamina, bleeding: false, pickT: 0, raiser: undefined, selfUp: true });
+  Object.assign(h, { act: 'idle', actT: 0, actDur: 0, hp: Math.round(h.maxHp * PARTY.upHp), stamina: staminaMax(h), bleeding: false, pickT: 0, raiser: undefined, selfUp: true });
   ev.push({ k: 'gotup', x: h.x, y: h.y, id: h.id });
 }
 

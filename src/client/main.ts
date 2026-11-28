@@ -1,4 +1,5 @@
 /** Relic: Wickhold, the Training Yard and runs. The rooms run here in the browser (solo is a party of one). */
+import { staminaMax } from '../sim/gearstats';
 import { matsText } from './matwords';
 import { headName } from '../shared/titles';
 import { aimOnGround } from '../shared/heights';
@@ -447,7 +448,8 @@ function hud(now: number): void {
   // (Raised this job: the bar's far end is cut off, darkened, and the health fills what's left: unitframe.ts.)
   setStyle(one('.hp i'), 'width', (100 * me.hp * (1 - (me.hpCut ?? 0))) / me.maxHp + '%');
   toggle(one('.hp'), 'poisoned', !!me.poison);
-  setStyle(one('.st i'), 'width', me.stamina + '%');
+  // (As a share of the bar: MAX STAMINA makes it hold more.)
+  setStyle(one('.st i'), 'width', (100 * me.stamina) / staminaMax(me) + '%');
   // A Mage's bar is MAGIC: the word on its tooltip and a soft violet (shared/barword.ts).
   const bw = barWord(WEAPONS[me.weapon].cls);
   if (one('.st').title !== bw) (one('.st').title = bw), one('.st').classList.toggle('magic', bw === 'MAGIC'), one('.st').classList.toggle('faith', bw === 'FAITH');

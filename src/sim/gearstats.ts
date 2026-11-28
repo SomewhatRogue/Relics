@@ -1,6 +1,6 @@
 /** What a hero's worn gear adds up to (shared/gear.ts), read wherever the fight uses a number. */
 import { streakBonus } from '../shared/streak';
-import { MAGE_PACE, WEAPONS, cutMax, drilled, gearStats, perkFx, type Fx, type GearStats } from '../shared/tuning';
+import { HERO, MAGE_PACE, WEAPONS, cutMax, drilled, gearStats, perkFx, type Fx, type GearStats } from '../shared/tuning';
 import type { Hero } from './types';
 import { markSum } from '../shared/deepmarks';
 import { withBites } from './bites';
@@ -72,3 +72,6 @@ function withMarks(s: GearStats & { crit: number }, marks: string[] | undefined)
 
 /** A hero's knacks, for those that aren't gear numbers (shared/perks.ts names where each is read). */
 export const knack = (h: Hero, k: keyof Fx) => statsOf(h).fx[k] ?? 0;
+
+/** The most stamina (MAGIC, FAITH) a hero holds: the hero's own and MAX STAMINA from gear (mods.ts `endure`). */
+export const staminaMax = (h: Hero) => HERO.stamina + statsOf(h).endure;

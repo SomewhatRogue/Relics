@@ -6,7 +6,7 @@ import { wetMult } from './techmage';
 import { litMult } from './charge';
 import { CENSER, BLESSING, DODGE, WARD, FLINCH, POISE, HORN, OVERKILL, TRAIT, GUARD, HERO, HITSTOP, HURT_STAGGER, STAGGER, VARIANTS, WEAPONS, type Swing, CLASS_DODGES, CRIT, STEALTH, weakOn, SPLAT, BANNER, STORM } from '../shared/tuning';
 import { shove } from './bodies';
-import { knack, statsOf } from './gearstats';
+import { knack, statsOf, staminaMax } from './gearstats';
 import { counterWindow, guardArc, rearCos, slipWindow } from './knacks';
 import { sharpBlow, vanished } from './rogue';
 import { HUNGRY_FX, wears } from './hungry';
@@ -99,7 +99,7 @@ export function hitEnemy(h: Hero, s: Swing, e: Enemy, now: number, ev: FightEven
   const weak = weakOn(e), soaked = storm && wet(e) ? wetMult(h, STORM.wet) : 1;
   sayWeak(e, weak, now, ev, 'physical');
   // STAMINA ON COUNTER: a counter's first hit fills your stamina. (The spear's shaft halves a blow up close.)
-  if (h.counter && has(h, 'bulwark') && h.hitIds.filter((id) => id > 0).length === 1) h.stamina = Math.max(h.stamina, HERO.stamina);
+  if (h.counter && has(h, 'bulwark') && h.hitIds.filter((id) => id > 0).length === 1) h.stamina = Math.max(h.stamina, staminaMax(h));
   const mult = weak * soaked * (h.counter ? counter : heldFast ? held : 1) * shaftMult(h, s, e) * rearMult * blessed * tempo * (crit ? CRIT : 1) * rollDmg(h) * (ambush ? STEALTH.ambush * (1 + knack(h, 'ambush')) : 1) * sharp * (door ? 0 : 1) * brandyDmg(h, now) * litMult(h) * (h.snagged ? CENSER.snag : 1) * ((e.routUntil ?? -9) > now ? BANNER.rout.hurt : 1);
   // Plates (sim/ironhide.ts): a charged blow or a perfect lands and strips them; else a fifth gets through. A crit goes
   // straight past, and a storm blade strikes through as lightning does (Kyle, 2026-11-24).

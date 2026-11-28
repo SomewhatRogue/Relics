@@ -10,6 +10,7 @@
  * Warrior's always shows GRAB (dimmed till there's something to take hold of). (The Warrior's roar, TAUNT,
  * sat in the dodge's place till it became TAUNT GUARD, held on the block: 2026-11-06.)
  */
+import { staminaMax } from '../sim/gearstats';
 import { canTalk } from '../sim/minis';
 import { MINI_WORDS } from '../shared/miniwords';
 import { resting } from '../sim/brake';
@@ -128,7 +129,7 @@ export class Cluster {
     const flick = me.winded && room.time - me.staminaAt < HERO.windedDelay ? Math.floor(now * 11) % 2 === 0 : false;
     // A Cleric's are FAITH, gold, round the shield of light (shared/cleric.ts FAITH).
     const cleric = kit.cls === 'HEALER';
-    const pips = { lit: flick ? 0 : Math.ceil(st / 10), of: 10, col: me.winded ? '#d84a3a' : mage ? (st < 25 ? '#8f86a8' : '#cdbdf0') : cleric ? (st < 25 ? '#a89060' : '#ffd27a') : st < 25 ? '#a8a090' : '#ddd5c4' };
+    const pips = { lit: flick ? 0 : Math.ceil((st / staminaMax(me)) * 10), of: 10, col: me.winded ? '#d84a3a' : mage ? (st < 25 ? '#8f86a8' : '#cdbdf0') : cleric ? (st < 25 ? '#a89060' : '#ffd27a') : st < 25 ? '#a8a090' : '#ddd5c4' };
     b.attack.show({ shape: 'round', size: 42, grade: 'iron', icon: atk, iconScale: carrying ? 1 : 2, ...(mage || cleric ? {} : { pips }) }, '', '', carrying ? 'Slam' : 'Attack');
     b.block.show(guard === 'none' ? null : { shape: 'shield', size: 30, grade: 'iron', icon: icon('block'), ...(cleric ? { pips } : {}) }, '', '', 'Block');
     const dn = dodgeName(kit.cls, kit), dodges = !!dodgeOf(kit);
