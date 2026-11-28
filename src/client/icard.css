@@ -23,3 +23,5 @@ body .vsworn { margin-top: 8px; }
 body .vsworn summary { cursor: pointer; font: 400 11px/1.6 var(--i-label); letter-spacing: 0.03em; color: var(--i-brass); }
 body .vsworn[open] summary { margin-bottom: 4px; }
 body .vsworn > :not(summary) { opacity: 0.85; }
+/* Whose perk a dim modifier is, on its own line under it. */
+body :is(#pack, *) .icard .tr.mod.nouse i { display: block; font-size: 0.85em; color: var(--i-quiet); }
