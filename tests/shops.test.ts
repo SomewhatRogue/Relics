@@ -181,8 +181,8 @@ describe('light against heavy', () => {
     console.log('armor worth by tier (points):\n' + rows.join('\n'));
     expect(frame('heavy')).toBeGreaterThan(frame('light'));
     // Spent differently: heavy on BLOCK, TOUGHNESS and HEALTH; light on DODGE, STAMINA, SPEED and CRIT.
-    expect(ARMOR_MODS.heavy).toEqual(['guard', 'tough', 'health']);
-    expect(ARMOR_MODS.light).toEqual(['dodge', 'breath', 'foot', 'crit']);
+    expect(ARMOR_MODS.heavy).toEqual(['guard', 'tough', 'health', 'endure']);
+    expect(ARMOR_MODS.light).toEqual(['dodge', 'breath', 'foot', 'crit', 'evade']);
   });
 });
 

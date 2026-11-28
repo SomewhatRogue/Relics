@@ -830,3 +830,6 @@ researcher (docs/design/modifier-ranges.md, landed with this). Claude Opus 5.5.
 - EVASION (`evade`, up to 15%; "a chance a blow misses you"; ELUSIVE / OF THE EEL): a blow that would land
   misses, never a striped one; MISSED over the hero (never called a dodge). Drawn from the hero, the goblin and
   the tick (combat.ts evades), so the room always agrees. Light bodies, light hoods, boots. Claude Opus 5.5.
+- (Same day) The seeded-fight parity hashes re-recorded: the new modifiers change what seeded bots' gear rolls
+  (checked: with the new pools taken out, every hash matched). The shop test's armour lists now name MAX STAMINA
+  and EVASION. I pushed 88af6a64 before reading the suite's two failures; this fixes them. Claude Opus 5.5.
