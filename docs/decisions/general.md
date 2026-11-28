@@ -763,3 +763,13 @@ Next: the Riteborn-style card, then the look on the hero. Claude Opus 5.5.
 - DODGE RECHARGE is now DODGE COST, "dodging costs less stamina": a dodge's wait was 1 to 1.4 s and stamina was the
   real limit, so the old modifier barely did anything. It now lowers the dodge's stamina cost (gear.ts dodgeCost);
   the wait is the weapon's own. The card's DODGE EVERY row is DODGE COST, in stamina. Claude Opus 5.5.
+
+## 2026-11-28: gear names, rarity on the square
+
+- Kyle loved Riteborn's item names. Gear from FORGED up is named from its modifiers (shared/itemnames.ts; words
+  from the lore keeper): FORGED "STOUT HELM", PRE-WAR "HELM OF THE ANVIL", the two best "STOUT GAUNTLETS OF THE
+  ROAD"; an element takes the first word's place. Plain and fine keep plain names; hungry and uniques their own.
+  Words never claim power, and stay off lamp, ward, luck, spare, wind, bell, shard, crown.
+- The pack's squares: forged and up get corner brackets in the tier's colour, pre-war and up a glow behind the
+  picture that grows with the tier, hungry's breathing (cells.css, the q-<tier> class).
+- The icon redraw at 24 by 24 is with a builder (sonnet): its own files, landing after. Claude Opus 5.5.

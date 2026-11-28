@@ -69,3 +69,18 @@ body .pair .side + .side { padding: 2px 0 2px 10px; border: 0; border-left: 1px 
   font: 400 10px/1 var(--i-label); color: var(--i-text); background: #07080ae6; text-shadow: none; }
 #panel .cells .tile > em .cn::before { width: 0.75em; height: 0.75em; }
 #panel .cells .tile:has(> em) img { margin-bottom: 10px; }
+
+/* Rarity on the square itself (Kyle, 2026-11-28, after Riteborn): forged and up get corner brackets in the tier's
+   colour, pre-war and up a glow behind the piece that grows with the tier, hungry's breathing. */
+body :is(#pack, #panel) div.tile:is(.q-forged, .q-tolmouth, .q-touched, .q-turning, .q-hungry, .q-unique)::before {
+  content: ""; position: absolute; inset: 2px; pointer-events: none;
+  background: linear-gradient(var(--t), var(--t)) top left / 7px 2px, linear-gradient(var(--t), var(--t)) top left / 2px 7px,
+    linear-gradient(var(--t), var(--t)) top right / 7px 2px, linear-gradient(var(--t), var(--t)) top right / 2px 7px,
+    linear-gradient(var(--t), var(--t)) bottom left / 7px 2px, linear-gradient(var(--t), var(--t)) bottom left / 2px 7px,
+    linear-gradient(var(--t), var(--t)) bottom right / 7px 2px, linear-gradient(var(--t), var(--t)) bottom right / 2px 7px;
+  background-repeat: no-repeat; filter: brightness(1.35); }
+body :is(#pack, #panel) div.tile:is(.q-tolmouth, .q-unique) img { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--t) 70%, transparent)); }
+body :is(#pack, #panel) div.tile:is(.q-touched, .q-turning) img { filter: drop-shadow(0 0 3px var(--t)); }
+body :is(#pack, #panel) div.tile.q-hungry img { animation: q-breathe 2.4s ease-in-out infinite; }
+@keyframes q-breathe { 0%, 100% { filter: drop-shadow(0 0 1px var(--t)); } 50% { filter: drop-shadow(0 0 4px var(--t)); } }
+@media (prefers-reduced-motion: reduce) { body :is(#pack, #panel) div.tile.q-hungry img { animation: none; filter: drop-shadow(0 0 3px var(--t)); } }

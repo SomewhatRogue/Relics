@@ -3,6 +3,7 @@
  * execute something well (a counter after a block, a dodge through a blow, a perfect release, a backstab, a throw
  * into a wall, a fully charged hit). No stat sheets: at most two traits, one weapon per kit.
  */
+import { gearName } from './itemnames.js';
 import { CLASS_DODGES, CLASS_GUARD, WEAPONS, type HeroClass, type WeaponId } from './weapons.js';
 import { barWords } from './barword.js';
 import { elementTraitOf } from './edges.js';
@@ -101,7 +102,7 @@ export function itemName(i: Item): string {
   if (i.unique && UNIQUE_NAMES[i.unique]) return UNIQUE_NAMES[i.unique];
   const w = i.armor ?? 'light';
   const base = i.slot === 'armor' ? ARMOR_NAME[w] : i.slot === 'legs' ? LEGS_NAME[w] : i.slot === 'ring' ? 'RING' : i.slot === 'head' ? HEAD_NAME[w] : i.slot === 'hands' ? HANDS_NAME[w] : i.slot === 'feet' ? FEET_NAME[w] : i.slot === 'neck' ? 'PENDANT' : WEAPONS[i.kit ?? 'sword'].name;
-  return (el ? TRAITS[el].name + ' ' : '') + base + (i.level ? ' +' + i.level : '');
+  return gearName(i.quality, i.mods, base, el ? TRAITS[el].name : undefined) + (i.level ? ' +' + i.level : '');
 }
 
 /** Drop chances by who died. */
