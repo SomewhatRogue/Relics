@@ -172,7 +172,8 @@ export function gearStats(weapon: Item | undefined, armor: Item | null | undefin
   }
   for (const [k, cap] of Object.entries(CAPS)) s[k as ModId] = Math.min(cap!, s[k as ModId]);
   s.damage += lift.damage;
-  s.tough += lift.tough;
+  // (Toughness with the armour's own lifts counted: at most 0.4, modifier-ranges.md.)
+  s.tough = Math.min(0.4, s.tough + lift.tough);
   s.health += lift.health;
   // What touched and turning gear costs: taken off after the caps, so a cap never hides it.
   for (const c of costs) {

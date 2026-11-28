@@ -11,6 +11,9 @@ import type { Item } from '../shared/tuning';
 import { WORN_SLOTS } from '../shared/worn';
 
 type Stats = GearStats & { crit: number; fx: Fx };
+/** The most each can reach with everything counted; walking at most 35% over the kit's pace. */
+const CEILING = { quick: 0.3, draw: 0.5, crit: 0.4, breath: 0.8, focus: 0.5, knock: 0.6, mending: 0.8, reach: 0.3 } as const;
+const CEILING_PACE = 1.35;
 const cache = new WeakMap<Hero, { key: unknown[]; s: Stats }>();
 /** The hero's gear stats; recomputed only when what they wear changes. */
 /** Gear and drills together: power, health, speed and wind from the trainer on top of what's worn. */
@@ -28,6 +31,10 @@ export function statsOf(h: Hero): Stats {
   // The streak's steps on top (shared/streak.ts): for as long as it lasts.
   const sb = streakBonus(h.streakStep ?? 0);
   Object.assign(s, { damage: s.damage + sb.damage, speed: s.speed * (1 + sb.speed), breath: s.breath + sb.breath, crit: s.crit + sb.crit });
+  // One ceiling for everything together, drills, knacks and the streak counted (docs/design/modifier-ranges.md):
+  // no swing past what a goblin can answer, no endless dodging, no walking away from every fight.
+  for (const [k, top] of Object.entries(CEILING) as [keyof typeof CEILING, number][]) s[k] = Math.min(top, s[k]);
+  s.speed = Math.min(s.speed, CEILING_PACE);
   // A Mage never more than MAGE_PACE.most faster, from everything together.
   if (WEAPONS[h.weapon]?.cls === 'MAGE') s.speed = Math.min(s.speed, 1 + MAGE_PACE.most);
   // Hungry pieces' bites last, so they take their share of all of it (sim/bites.ts).

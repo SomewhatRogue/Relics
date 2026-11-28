@@ -18,6 +18,7 @@ const WORDS: Record<ModId, [string, string]> = {
   tough: ['STOUT', 'THE ANVIL'], breath: ['TIRELESS', 'THE PLOUGH'], foot: ['SWIFT', 'THE ROAD'], dodge: ['NIMBLE', 'THE HARE'],
   focus: ['KEEN', 'THE VIGIL'], mending: ['MENDING', 'THE HEARTH'], arc: ['SWEEPING', 'THE SCYTHE'], crit: ['CRUEL', 'THE OPEN VEIN'],
   backstab: ['SLY', 'THE CUTPURSE'], finisher: ['FINAL', 'THE LAST WORD'], spell: ['FIERCE', 'THE CHALK'], thrift: ['THRIFTY', 'THE CANDLE END'],
+  rest: ['RESTED', 'THE BELLOWS'],
 };
 
 /** The piece's name: its base (HELM, LONGBOW), the element's word if any, dressed by its tier and modifiers. */

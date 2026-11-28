@@ -792,3 +792,20 @@ My DODGE COST change this morning stopped QUICK JUMP and QUICK BLINK from shorte
 gear's dodge number). Now sim/knacks.ts dodgeWait: the kit's wait less the knack's share, in the room and the
 client's own guess. The knack probe in tests/knackfx.test.ts reads the wait itself. Found by the modifier-ranges
 researcher (docs/design/modifier-ranges.md, landed with this). Claude Opus 5.5.
+
+## 2026-11-28: modifiers that matter, and one ceiling (docs/design/modifier-ranges.md, Kyle: "get started")
+
+1. One ceiling with drills, knacks and the streak counted (sim/gearstats.ts CEILING): QUICKNESS 0.3, CHARGE SPEED
+   0.5, CRIT 0.4, STAMINA RECOVERY 0.8, SKILL RECHARGE 0.5, KNOCKBACK 0.6, HEALING 0.8, REACH 0.3; walking at most
+   35% over the kit's pace. Gear caps (mods.ts CAPS): REACH 0.3, SWEEP 0.4, FINISHER 0.5, BACKSTAB 0.6, and at last
+   KNOCKBACK 0.6, HEALING 0.8, HEALTH +150; TOUGHNESS 0.4 with the armour's lifts counted.
+2. Re-priced so a roll is felt: QUICKNESS per 0.65 (a FORGED weapon 12%, not 8%), CRIT 1.2, CHEAPER SPELLS 0.8,
+   HEALING 0.6. New rolls only; worn pieces keep their numbers.
+3. QUICK JUMP and QUICK BLINK: fixed earlier today (sim/knacks.ts dodgeWait).
+4. A full charge never under 0.38 s from gear and knacks (CHARGE.floor), so a stacked wand can't perfect every
+   hold; a kit already quicker keeps its own. The rapier and mace now roll CHARGE SPEED (HELD_KITS).
+5. Trimmed: no SPEED for a Mage (held at +10% anyway), no CRIT on hands or neck, no DAMAGE or QUICKNESS on mail
+   mittens. BLOCK's line is now "blocking costs less stamina" (a block never cost health).
+6. EARLY RECOVERY (`rest`, names from the lore keeper; never "wind" on screen): stamina, magic or faith starts
+   coming back sooner, up to 40% sooner. Rolls on light and medium legs, light hoods, pendants; never beside
+   SPEED. Gear words RESTED / OF THE BELLOWS. ENDURANCE (max stamina) and the rest of section 3 wait. Claude Opus 5.5.

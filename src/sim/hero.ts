@@ -150,7 +150,10 @@ export function tiredBy(w: Weapon, past: number): number {
   if (!t || past <= t.after) return 1;
   return Math.max(t.least, 1 - ((1 - t.least) * (past - t.after)) / t.over);
 }
-export const chargeFull = (w: Weapon, h?: Hero) => (w.draw ?? CHARGE.full) * (h ? 1 - statsOf(h).draw : 1);
+export const chargeFull = (w: Weapon, h?: Hero) => {
+  const base = w.draw ?? CHARGE.full;
+  return h ? Math.max(Math.min(base, CHARGE.floor), base * (1 - statsOf(h).draw)) : base;
+};
 
 export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt: number, ev: FightEvent[], acts: HeroActs): void {
   gear(h, inp, ev, acts);
@@ -223,7 +226,8 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
   // shield is up or a smite is being called.
   const cleric = WEAPONS[h.weapon]?.cls === 'HEALER', keeping = cleric && (guardUp(h, inp) || h.act === 'charge');
   const wait = h.winded ? Math.max(HERO.windedDelay * (1 - knack(h, 'winded')), cleric ? FAITH.delay : 0) : mage ? HERO.magicDelay : cleric ? FAITH.delay : HERO.regenDelay;
-  if (!keeping && now - h.staminaAt > wait) h.stamina = Math.min(most, h.stamina + (mage ? HERO.magicRegen : cleric ? FAITH.regen : HERO.staminaRegen) * (1 + statsOf(h).breath) * needlesBreath(h, enemies) * dt);
+  // EARLY RECOVERY shortens the wait (shared/mods.ts `rest`).
+  if (!keeping && now - h.staminaAt > wait * (1 - statsOf(h).rest)) h.stamina = Math.min(most, h.stamina + (mage ? HERO.magicRegen : cleric ? FAITH.regen : HERO.staminaRegen) * (1 + statsOf(h).breath) * needlesBreath(h, enemies) * dt);
   if (h.winded && h.stamina >= most) (h.winded = false), ev.push({ k: 'breath', x: h.x, y: h.y });
   h.actT += dt;
   h.moving = false;

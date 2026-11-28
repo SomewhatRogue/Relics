@@ -92,7 +92,9 @@ import { PLANKER, SWINGLE, FORKER } from './meaty.js';
 import { KEGMAN, POUNCER, GORGER } from './meaty2.js';
 
 /** Holding attack past `start` begins charging; the heavy is strongest at `full`. */
-export const CHARGE = { start: 0.18, full: 0.9 };
+/** `floor`: gear and knacks never bring a full charge under this (start plus 0.2 s), so a hold can't always land on
+ *  its perfect (docs/design/modifier-ranges.md). A kit already quicker keeps its own. */
+export const CHARGE = { start: 0.18, full: 0.9, floor: 0.38 };
 /** A queued press is kept this long. */
 export const INPUT_BUFFER = 0.25;
 

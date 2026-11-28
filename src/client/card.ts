@@ -68,7 +68,7 @@ export function sheet(w: Worn): Row[] {
     dmgRow('HIT', first.dmg * (1 + g.damage) * (1 + (k.cls === 'MAGE' && first.shot ? g.spell : 0)), w.weapon),
     dmgRow('FULL CHARGE', k.heavy.dmgFull * (1 + g.damage), w.weapon),
     { label: 'SWING', v: (first.windup + first.active + first.recover * 1) * q, unit: 's', low: true },
-    { label: 'TO FULL CHARGE', v: (k.draw ?? CHARGE.full) * (1 - g.draw), unit: 's', low: true },
+    { label: 'TO FULL CHARGE', v: Math.max(Math.min(k.draw ?? CHARGE.full, CHARGE.floor), (k.draw ?? CHARGE.full) * (1 - g.draw)), unit: 's', low: true },
     { label: 'REACH', v: k.heavy.range * (1 + g.reach), unit: '' },
     // A red blow blocked takes no health; a striped one blocked, the class's share (GUARD.striped).
     { label: 'STRIPED THROUGH BLOCK', v: GUARD.striped.through[k.cls] ?? 1, unit: '%', low: true },

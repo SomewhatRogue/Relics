@@ -22,7 +22,7 @@ import type { Tier } from './loot.js';
 import { CLASS_DODGES, CLASS_KITS, WEAPONS, guardOf, type HeroClass, type WeaponId } from './weapons.js';
 
 export type ModId = 'damage' | 'quick' | 'reach' | 'draw' | 'guard' | 'knock' | 'health' | 'tough' | 'breath' | 'foot' | 'dodge' | 'focus' | 'mending'
-  | 'arc' | 'crit' | 'backstab' | 'finisher' | 'spell' | 'thrift';
+  | 'arc' | 'crit' | 'backstab' | 'finisher' | 'spell' | 'thrift' | 'rest';
 export interface Mod { id: ModId; v: number }
 export type Slot = 'weapon' | 'armor' | 'legs' | 'ring' | WornSlot;
 /** The pieces worn besides the hand, body, legs and rings (docs/design/paper-doll.md): kept in a hero's `worn`. */
@@ -33,24 +33,26 @@ export type ArmorKind = 'light' | 'medium' | 'heavy';
 /** Each modifier: its name, its unit (1% / 0.01 s / 1 health), and `per`, the points one unit is worth. */
 export const MODS: Record<ModId, { name: string; unit: '%' | 's' | ''; per: number }> = {
   damage: { name: 'DAMAGE', unit: '%', per: 1.2 },
-  quick: { name: 'QUICKNESS', unit: '%', per: 1 },
+  quick: { name: 'QUICKNESS', unit: '%', per: 0.65 },
   reach: { name: 'REACH', unit: '%', per: 0.8 },
   arc: { name: 'SWEEP', unit: '%', per: 0.6 },
   draw: { name: 'CHARGE SPEED', unit: '%', per: 0.67 },
   finisher: { name: 'FINISHER', unit: '%', per: 0.5 },
   knock: { name: 'KNOCKBACK', unit: '%', per: 0.4 },
   backstab: { name: 'BACKSTAB', unit: '%', per: 0.4 },
-  crit: { name: 'CRIT CHANCE', unit: '%', per: 1.5 },
+  crit: { name: 'CRIT CHANCE', unit: '%', per: 1.2 },
   guard: { name: 'BLOCK', unit: '%', per: 0.67 },
-  mending: { name: 'HEALING', unit: '%', per: 0.8 },
+  mending: { name: 'HEALING', unit: '%', per: 0.6 },
   spell: { name: 'SPELL POWER', unit: '%', per: 0.8 },
-  thrift: { name: 'CHEAPER SPELLS', unit: '%', per: 1 },
+  thrift: { name: 'CHEAPER SPELLS', unit: '%', per: 0.8 },
   health: { name: 'HEALTH', unit: '', per: 0.6 },
   tough: { name: 'TOUGHNESS', unit: '%', per: 1 },
   breath: { name: 'STAMINA RECOVERY', unit: '%', per: 0.5 },
   foot: { name: 'SPEED', unit: '%', per: 1 },
   dodge: { name: 'DODGE COST', unit: '%', per: 0.6 },
   focus: { name: 'SKILL RECHARGE', unit: '%', per: 0.8 },
+  // The wait before stamina (MAGIC, FAITH) starts coming back, shorter (2026-11-28, modifier-ranges.md).
+  rest: { name: 'EARLY RECOVERY', unit: '%', per: 0.5 },
 };
 /**
  * What each modifier does, after its name and value on the card: one short line saying when it helps
@@ -60,15 +62,18 @@ export const MOD_TEXT: Record<ModId, string> = {
   damage: 'more damage from hits, shots and spells', quick: 'faster swings and casts', reach: 'swings and shots reach further', arc: 'wider swings',
   draw: 'held attacks and bow draws charge faster', finisher: 'the last blow of a combo hits harder', knock: 'knocks foes back further',
   backstab: 'more damage from behind', crit: 'more hits crit, for 50% more damage',
-  guard: 'blocked hits hurt less, cost less stamina', mending: 'bigger heals', spell: 'spells hit harder',
+  guard: 'blocking costs less stamina', mending: 'bigger heals', spell: 'spells hit harder',
   thrift: 'spells cost less magic', health: 'a bigger health bar', tough: 'less damage taken',
   breath: 'stamina comes back faster', foot: 'move faster', dodge: 'dodging costs less stamina',
   focus: 'your skill and relic come back sooner',
+  rest: 'stamina starts coming back sooner',
 };
 /** Most a full set can stack, so gear never breaks the fight. */
+// (2026-11-28, docs/design/modifier-ranges.md: REACH, SWEEP, FINISHER, BACKSTAB lower; KNOCKBACK, HEALING and HEALTH
+// capped at last. sim/gearstats.ts CEILING then holds the timing and stamina ones with drills and knacks counted.)
 export const CAPS: Partial<Record<ModId, number>> = {
-  damage: 0.5, quick: 0.3, tough: 0.3, draw: 0.5, guard: 0.6, foot: 0.25, dodge: 0.4, focus: 0.4, breath: 0.6, reach: 0.4,
-  arc: 0.5, crit: 0.3, backstab: 1, finisher: 0.8, spell: 0.5, thrift: 0.4,
+  damage: 0.5, quick: 0.3, tough: 0.3, draw: 0.5, guard: 0.6, foot: 0.25, dodge: 0.4, focus: 0.4, breath: 0.6, reach: 0.3,
+  arc: 0.4, crit: 0.3, backstab: 0.6, finisher: 0.5, spell: 0.5, thrift: 0.4, knock: 0.6, mending: 0.8, health: 150, rest: 0.4,
 };
 
 /**
@@ -85,7 +90,7 @@ export const MOD_COUNT: Record<Tier, number> = { plain: 0, fine: 1, forged: 2, t
  * Kits whose held attack is their job (Kyle, 2026-11-14: "enhancements make sense"): the bows' draws, the
  * greatsword's overhead, the staff's spell. Only these roll CHARGE SPEED; elsewhere QUICKNESS does the work.
  */
-export const HELD_KITS: WeaponId[] = ['longbow', 'shortbow', 'crossbow', 'greatsword', 'staff'];
+export const HELD_KITS: WeaponId[] = ['longbow', 'shortbow', 'crossbow', 'greatsword', 'staff', 'rapier', 'mace'];
 
 /**
  * What a weapon's own job is: the modifiers that make this kit better at it. A bow's job is the shot, so
@@ -114,15 +119,16 @@ export const ARMOR_MODS: Record<ArmorKind, ModId[]> = {
  * or a hand's. The weight picks the list and the name; the BODY still sets how you move and take.
  */
 export const LEGS_MODS: Record<ArmorKind, ModId[]> = {
-  light: ['dodge', 'breath', 'foot'],
-  medium: ['health', 'breath', 'foot'],
+  light: ['dodge', 'breath', 'foot', 'rest'],
+  medium: ['health', 'breath', 'foot', 'rest'],
   heavy: ['tough', 'health', 'breath'],
 };
 /** The head (a hooded cloak, a coif, a helm), hands, feet and the amulet (docs/design/paper-doll.md). */
-export const HEAD_MODS: Record<ArmorKind, ModId[]> = { light: ['dodge', 'breath', 'focus', 'health'], medium: ['health', 'tough', 'mending', 'focus'], heavy: ['health', 'tough', 'guard'] };
-export const HANDS_MODS: Record<ArmorKind, ModId[]> = { light: ['quick', 'crit', 'draw', 'backstab'], medium: ['damage', 'quick', 'crit', 'knock'], heavy: ['damage', 'guard', 'knock', 'tough'] };
+export const HEAD_MODS: Record<ArmorKind, ModId[]> = { light: ['dodge', 'breath', 'focus', 'health', 'rest'], medium: ['health', 'tough', 'mending', 'focus'], heavy: ['health', 'tough', 'guard'] };
+// (No CRIT on the hands or neck, no DAMAGE on mail mittens: too small there to ever be felt, modifier-ranges.md.)
+export const HANDS_MODS: Record<ArmorKind, ModId[]> = { light: ['quick', 'draw', 'backstab'], medium: ['knock', 'guard', 'tough'], heavy: ['damage', 'guard', 'knock', 'tough'] };
 export const FEET_MODS: Record<ArmorKind, ModId[]> = { light: ['foot', 'dodge', 'breath'], medium: ['foot', 'breath', 'health'], heavy: ['tough', 'health', 'breath'] };
-export const NECK_MODS: ModId[] = ['spell', 'thrift', 'mending', 'crit', 'focus', 'health'];
+export const NECK_MODS: ModId[] = ['spell', 'thrift', 'mending', 'focus', 'health', 'rest'];
 /** Rings: anyone's, then (rolled for a class) the class's own. */
 export const RING_MODS: ModId[] = ['damage', 'health', 'breath', 'focus', 'crit', 'foot'];
 const RING_OWN: ModId[] = ['guard', 'dodge', 'mending', 'spell', 'thrift'];
@@ -139,6 +145,8 @@ export function modFits(id: ModId, cls: HeroClass, kit?: WeaponId): boolean {
   if (id === 'mending') return cls === 'HEALER';
   if (id === 'spell' || id === 'thrift') return cls === 'MAGE';
   if (id === 'backstab') return !!k.backstab;
+  // A Mage's pace is held at +10% from everything (MAGE_PACE): SPEED past it would do nothing.
+  if (id === 'foot') return cls !== 'MAGE';
   return true;
 }
 /** The list a piece rolls from: its kit's, its weight's or a ring's, trimmed to `cls` when rolled for one. */
@@ -163,7 +171,7 @@ export const band = (rng: Rng, lean = 0) => 0.8 + 0.4 * (lean + (1 - lean) * rng
 /** `n` different modifiers from `pool`, sharing `total` points (fewer if the pool is short; the points still all go). */
 /** Never on one piece with SPEED (Kyle, 2026-11-16: things that help magic or skills come back are never also
  *  on something that makes you faster): the recharges, the spells' power and cost, stamina (a Mage's magic). */
-export const NOT_WITH_SPEED: ModId[] = ['focus', 'breath', 'spell', 'thrift'];
+export const NOT_WITH_SPEED: ModId[] = ['focus', 'breath', 'spell', 'thrift', 'rest'];
 
 export function rollMods(rng: Rng, pool: ModId[], n: number, total: number, lean = 0): Mod[] {
   let left = [...pool];

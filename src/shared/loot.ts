@@ -69,7 +69,7 @@ export interface Item {
   edge?: import('./edges.js').Edge;
   /** Modifiers on base stats (gear.ts). */
   mods?: { id: 'damage' | 'quick' | 'reach' | 'draw' | 'guard' | 'knock' | 'health' | 'tough' | 'breath' | 'foot' | 'dodge' | 'focus' | 'mending'
-    | 'arc' | 'crit' | 'backstab' | 'finisher' | 'spell' | 'thrift'; v: number }[];
+    | 'arc' | 'crit' | 'backstab' | 'finisher' | 'spell' | 'thrift' | 'rest'; v: number }[];
   /** What a touched or turning piece costs you (costs.ts), as hungry gear has its own. */
   cost?: { id: 'taken' | 'winded' | 'slow' | 'frail' | 'dull'; v: number };
   /** Where it dropped (itemlevel.ts), 1 to 20: its modifiers are saved grown to it. None on pieces from before levels. */
