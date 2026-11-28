@@ -22,7 +22,7 @@ export const players = (heroes: Hero[]) => heroes.filter((h) => h.id !== 'squire
 /** Whether the piece suits this hero's class. */
 export function fits(h: Hero, i: Item): boolean {
   const cls = WEAPONS[h.weapon].cls;
-  if (i.slot === 'ring') return true;
+  if (i.slot === 'ring' || i.slot === 'neck') return true;
   if (i.slot === 'weapon') return !!i.kit && CLASS_KITS[cls].includes(i.kit);
   return !!i.armor && CLASS_ARMOR[cls] === i.armor;
 }

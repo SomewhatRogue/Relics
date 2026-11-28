@@ -8,6 +8,7 @@ import type { Hero } from '../sim/types';
 import { itemCol } from './uniquelook';
 import { card, fmt, sheet, shown, wearing, worn, type Row } from './card';
 import { itemIcon } from './itemicons';
+import { isWornSlot } from '../shared/worn';
 import './cells.css';
 
 const esc = (s: string) => s.replace(/"/g, '&quot;');
@@ -37,6 +38,7 @@ export function wornFor(h: Hero, it: Item): Item | null {
   if (s === 'weapon') return h.arms[h.weapon] ?? null;
   if (s === 'armor') return h.armor;
   if (s === 'legs') return h.legs ?? null;
+  if (isWornSlot(s)) return h.worn?.[s] ?? null;
   return h.rings.length >= 2 ? h.rings[0] : null;
 }
 

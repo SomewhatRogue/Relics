@@ -56,8 +56,8 @@ export const traitText = (t: TraitId, cls?: HeroClass) => barWords(t === 'reaper
 export type Tier = 'plain' | 'fine' | 'forged' | 'tolmouth' | 'touched' | 'turning' | 'hungry';
 export type Quality = Tier;
 export interface Item {
-  /** Weapon (the default, for old saves), armor (the BODY), legs or ring. */
-  slot?: 'weapon' | 'armor' | 'legs' | 'ring';
+  /** Weapon (the default, for old saves), armor (the BODY), legs, ring, or a worn piece: head, hands, feet, neck. */
+  slot?: 'weapon' | 'armor' | 'legs' | 'ring' | 'head' | 'hands' | 'feet' | 'neck';
   /** A weapon's type. */
   kit?: WeaponId;
   /** Armor's weight (a legs piece's too: it picks its modifiers and name, never the wearer's weight). */
@@ -90,12 +90,17 @@ export interface Item {
 const ARMOR_NAME = { light: 'LEATHERS', medium: 'MAIL SHIRT', heavy: 'PLATE' };
 /** Legs by weight (docs/design/gear-levels.md section 4). */
 export const LEGS_NAME = { light: 'LEATHER TROUSERS', medium: 'MAIL SKIRT', heavy: 'GREAVES' };
+/** The worn pieces by weight (docs/design/paper-doll.md): a hood's a cloak's top. */
+export const HEAD_NAME = { light: 'HOODED CLOAK', medium: 'MAIL COIF', heavy: 'HELM' };
+export const HANDS_NAME = { light: 'GLOVES', medium: 'MAIL MITTS', heavy: 'GAUNTLETS' };
+export const FEET_NAME = { light: 'BOOTS', medium: 'SHOD BOOTS', heavy: 'SABATONS' };
 /** "STORMFORGED SPEAR +2": an element if it has one, the base, its level. */
 export function itemName(i: Item): string {
   const el = elementTraitOf(i);
   if (i.hungry) return HUNGRY[i.hungry as HungryId].name;
   if (i.unique && UNIQUE_NAMES[i.unique]) return UNIQUE_NAMES[i.unique];
-  const base = i.slot === 'armor' ? ARMOR_NAME[i.armor ?? 'light'] : i.slot === 'legs' ? LEGS_NAME[i.armor ?? 'light'] : i.slot === 'ring' ? 'RING' : WEAPONS[i.kit ?? 'sword'].name;
+  const w = i.armor ?? 'light';
+  const base = i.slot === 'armor' ? ARMOR_NAME[w] : i.slot === 'legs' ? LEGS_NAME[w] : i.slot === 'ring' ? 'RING' : i.slot === 'head' ? HEAD_NAME[w] : i.slot === 'hands' ? HANDS_NAME[w] : i.slot === 'feet' ? FEET_NAME[w] : i.slot === 'neck' ? 'AMULET' : WEAPONS[i.kit ?? 'sword'].name;
   return (el ? TRAITS[el].name + ' ' : '') + base + (i.level ? ' +' + i.level : '');
 }
 
@@ -108,4 +113,5 @@ export const DROPS = { scrapper: 0.02, butcher: 0.15, forged: { scrapper: 0.2, b
  * browser, so nobody fights over it). One piece always, a chance of a second, a better one for
  * worse places and deep jobs. Most gear comes from here; goblins on the way rarely drop any.
  */
-export const TREASURE = { second: 0.35, slots: [['weapon', 0.55], ['armor', 0.16], ['legs', 0.13], ['ring', 0.16]] as const };
+// (The worn four since 2026-11-28, docs/design/paper-doll.md; weapons still most often.)
+export const TREASURE = { second: 0.35, slots: [['weapon', 0.45], ['armor', 0.12], ['legs', 0.09], ['ring', 0.1], ['head', 0.08], ['hands', 0.06], ['feet', 0.06], ['neck', 0.04]] as const };

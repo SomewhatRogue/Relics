@@ -2,6 +2,7 @@
 import { WEAPONS, slotOf } from '../shared/tuning';
 import { GEAR, full } from '../sim/pack';
 import type { Hero } from '../sim/types';
+import { WORN_SLOTS, isWornSlot } from '../shared/worn';
 
 /** A weapon of this hero's class (or not a weapon at all). */
 export const fits = (h: Hero, kit?: string) => !kit || WEAPONS[kit as keyof typeof WEAPONS].cls === WEAPONS[h.weapon].cls;
@@ -15,6 +16,7 @@ export function moveOf(h: Hero, src: string, dst: string, town = false): [number
     const slot = slotOf(it);
     if (d === 'hand' && slot === 'weapon' && fits(h, it.kit)) return [GEAR.equip, i];
     if ((d === 'armor' && slot === 'armor') || (d === 'legs' && slot === 'legs') || (d === 'ring' && slot === 'ring')) return [GEAR.equip, i];
+    if (isWornSlot(slot) && d === slot) return [GEAR.equip, i];
     if (d === 'drop' && !town && it.quality !== 'hungry') return [GEAR.drop, i];
     return null;
   }
@@ -22,6 +24,7 @@ export function moveOf(h: Hero, src: string, dst: string, town = false): [number
     if (s === 'hand' && h.arms[h.weapon]) return [GEAR.equip, -1];
     if (s === 'armor' && h.armor) return [GEAR.unarm, 0];
     if (s === 'legs' && h.legs) return [GEAR.unlegs, 0];
+    if (isWornSlot(s) && h.worn?.[s]) return [GEAR.unwear, WORN_SLOTS.indexOf(s)];
     if (s === 'ring' && h.rings[i] && h.rings[i].hungry !== 'wedding') return [GEAR.off, i];
   }
   if (s === 'belt' && d === 'belt' && i > 0) return [GEAR.front, i];

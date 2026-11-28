@@ -8,7 +8,7 @@ import { targets } from '../src/sim/targets';
 
 describe("a gate's guards", () => {
   it('each one still standing has a mark; none once they are all dead', () => {
-    const run = newRun(landJob('lowfurrow', 1)), room = runRoom(run, 1);
+    const run = newRun(landJob('lowfurrow', 1)), room = runRoom(run);
     room.join('me');
     const s = stretchOf(run, room.map)!, left = keepers(s, room);
     expect(left.length).toBeGreaterThan(0);

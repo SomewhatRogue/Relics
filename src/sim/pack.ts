@@ -12,13 +12,14 @@ import { CLASS_KITS, RELICS, WEAPONS, abilitiesOf, itemName, slotOf, type Item }
 import { refreshHealth } from './gearstats';
 import { BAG } from '../shared/bags';
 import { blocksVowed } from '../shared/vowed';
+import { WORN_SLOTS, isWornSlot, type WornSlot } from '../shared/worn';
 import type { FightEvent, Hero, Intent } from './types';
 
 /** What a new pack holds (it's bought bigger in town: shared/bags.ts). */
 export const PACK = BAG.start;
 /** No room left in this hero's pack. */
 export const full = (h: Hero) => h.bag.length >= (h.bagSize || BAG.start);
-export const GEAR = { equip: 1, drop: 2, carry: 3, front: 4, pour: 5, off: 6, unarm: 7, unlegs: 8, buy: 9, refill: 10, travel: 11, coal: 12 } as const;
+export const GEAR = { equip: 1, drop: 2, carry: 3, front: 4, pour: 5, off: 6, unarm: 7, unlegs: 8, buy: 9, refill: 10, travel: 11, coal: 12, unwear: 13 } as const;
 
 /** Put on armor or legs (the old goes in the pack) or a ring (a third pushes out the older). */
 function wear(h: Hero, i: number, it: Item, ev: FightEvent[]): void {
@@ -29,6 +30,11 @@ function wear(h: Hero, i: number, it: Item, ev: FightEvent[]): void {
   } else if (slotOf(it) === 'legs') {
     if (h.legs) h.bag.push(h.legs);
     h.legs = it;
+  } else if (isWornSlot(slotOf(it))) {
+    // The head, hands, feet or neck (shared/worn.ts): the old one into the pack.
+    const s = slotOf(it) as WornSlot, w = (h.worn ??= {});
+    if (w[s]) h.bag.push(w[s]!);
+    w[s] = it;
   } else {
     // A third ring pushes out the older, never Someone's Wedding Ring (only the church takes that off).
     if (h.rings.length >= 2) {
@@ -100,6 +106,13 @@ export function applyGear(h: Hero, op: number, arg: number, ev: FightEvent[], sh
     if (!h.legs || full(h)) return;
     h.bag.push(h.legs);
     h.legs = null;
+    refreshHealth(h);
+  } else if (op === GEAR.unwear) {
+    // The head, hands, feet or neck off (`arg` its place in WORN_SLOTS), into the pack (if there's room).
+    const s = WORN_SLOTS[arg], it = s && h.worn?.[s];
+    if (!it || full(h)) return;
+    h.bag.push(it);
+    delete h.worn![s];
     refreshHealth(h);
   } else if (op === GEAR.drop) {
     // Hungry gear can't be dropped: only given up at the church.

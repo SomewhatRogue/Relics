@@ -11,7 +11,7 @@ import type { Rng } from './rng.js';
 import { traitsFor, type Item, type Tier } from './loot.js';
 import { CLASS_KITS, type HeroClass, type WeaponId } from './weapons.js';
 import { CAPS, MODS, MOD_COUNT, PER_MOD, modFits, modPool, modValue, rollMods, type ArmorKind, type ModId, type Slot } from './mods.js';
-import { ARMOR, budget } from './budget.js';
+import { ARMOR, SHARE, budget } from './budget.js';
 import { ILVL, fitLevel } from './itemlevel.js';
 import { rollCost } from './costs.js';
 import { PLUS, plusCost, plusOf } from './forgeplus.js';
@@ -75,14 +75,15 @@ export function reroll(rng: Rng, i: Item, k: number, cls: HeroClass): Item {
 export function rollGear(rng: Rng, cls: HeroClass | null, tier: Tier, slot: Slot = 'weapon', kit?: WeaponId, armor?: ArmorKind, lean = 0): Item {
   const t = tier === 'hungry' ? 'turning' : tier, n = MOD_COUNT[t], out: Item = { slot, quality: t, traits: [], mods: [], level: 0, ilvl: 1 };
   if (slot === 'weapon') out.kit = kit ?? rng.pick(CLASS_KITS[cls ?? 'WARRIOR']);
-  if (slot === 'armor' || slot === 'legs') out.armor = armor ?? rng.pick(['light', 'medium', 'heavy'] as ArmorKind[]);
+  if (slot === 'armor' || slot === 'legs' || slot === 'head' || slot === 'hands' || slot === 'feet') out.armor = armor ?? rng.pick(['light', 'medium', 'heavy'] as ArmorKind[]);
   const pool = modPool(slot, slot === 'weapon' ? null : cls, out.kit, out.armor);
   // A weapon's modifiers each take a tier's share; armor and rings spread the whole budget (light's lift too).
   out.mods = slot === 'weapon' ? rollMods(rng, pool, n, PER_MOD[t] * n, lean) : rollMods(rng, pool, n, budget(t, slot, out.armor), lean);
   if (slot === 'weapon' && (t === 'tolmouth' || t === 'touched' || t === 'turning')) out.traits.push(rng.pick(traitsFor(out.kit!)));
   const cost = rollCost(rng, t);
-  // Legs carry half a chest piece's points, so half its cost.
-  if (cost) out.cost = slot === 'legs' ? { id: cost.id, v: cost.id === 'frail' ? Math.max(1, Math.round(cost.v / 2)) : Math.round(cost.v * 500) / 1000 } : cost;
+  // Legs and the worn pieces carry a share of a chest piece's points, so that share of its cost.
+  const k = slot === 'weapon' || slot === 'armor' || slot === 'ring' ? 1 : SHARE[slot] ?? 1;
+  if (cost) out.cost = k < 1 ? { id: cost.id, v: cost.id === 'frail' ? Math.max(1, Math.round(cost.v * k)) : Math.round(cost.v * k * 1000) / 1000 } : cost;
   return out;
 }
 
@@ -150,12 +151,13 @@ export type GearStats = Record<ModId, number> & { speed: number; taken: number; 
  */
 export const ARMOR_BORN: HeroClass[] = ['WARRIOR', 'HEALER'];
 
-export function gearStats(weapon: Item | undefined, armor: Item | null | undefined, rings: Item[] = [], legs: Item | null = null, wearer?: HeroClass): GearStats {
+/** `worn`: the head, hands, feet and neck pieces (docs/design/paper-doll.md), modifiers and costs only. */
+export function gearStats(weapon: Item | undefined, armor: Item | null | undefined, rings: Item[] = [], legs: Item | null = null, wearer?: HeroClass, worn: Item[] = []): GearStats {
   const s = Object.fromEntries((Object.keys(MODS) as ModId[]).map((k) => [k, 0])) as Record<ModId, number>;
   let taken = 1;
   const costs: Item['cost'][] = [], lift = { damage: 0, tough: 0, health: 0 };
   // Legs: their modifiers (grown by their plus) and costs only; the BODY sets the weight.
-  for (const it of [weapon, armor, legs, ...rings]) {
+  for (const it of [weapon, armor, legs, ...rings, ...worn]) {
     if (!it) continue;
     const lv = levelOf(it), grow = 1 + lv * PLUS.mods;
     for (const m of it.mods ?? []) if (m.id in s) s[m.id] += m.v * grow;

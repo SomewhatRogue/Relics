@@ -8,6 +8,7 @@
  *   Want growing faster for it. It keeps its old name and remembers it was vowed (`once`).
  * Pure: the profile changes here; saving and the hero's kit are the caller's (client/game.ts `crossroads`).
  */
+import { swapWorn, wornList, type Worn } from './worn.js';
 import type { Item } from './loot.js';
 import type { Rng } from './rng.js';
 import type { HeroClass } from './weapons.js';
@@ -26,11 +27,11 @@ export type FallenItem = Item & { once?: VowedId };
 export const onceOf = (it: Item | null | undefined) => (it as FallenItem | null | undefined)?.once;
 
 /** What a hero carries, as the profile keeps it. */
-interface Kit { cls: HeroClass; level: number; weapon: string; arms: Partial<Record<string, Item>>; armor: Item | null; legs?: Item | null; rings: Item[]; bag: Item[]; penance?: number }
+interface Kit { cls: HeroClass; level: number; weapon: string; arms: Partial<Record<string, Item>>; armor: Item | null; legs?: Item | null; worn?: Worn; rings: Item[]; bag: Item[]; penance?: number }
 
 /** The first ripe piece the hero carries, worn or in the pack, or none. */
 export function firstRipe(p: Kit): Item | undefined {
-  return [p.arms[p.weapon], p.armor, p.legs, ...p.rings, ...p.bag].find((it): it is Item => ripe(it));
+  return [p.arms[p.weapon], p.armor, p.legs, ...wornList(p.worn), ...p.rings, ...p.bag].find((it): it is Item => ripe(it));
 }
 
 /** Put `next` where `was` is, wherever that is. */
@@ -38,6 +39,7 @@ function swap(p: Kit, was: Item, next: Item | null): void {
   for (const k of Object.keys(p.arms)) if (p.arms[k] === was) next ? (p.arms[k] = next) : delete p.arms[k];
   if (p.armor === was) p.armor = next;
   if (p.legs === was) p.legs = next;
+  swapWorn(p.worn, was, next);
   p.rings = p.rings.flatMap((r) => (r === was ? (next ? [next] : []) : [r]));
   p.bag = p.bag.flatMap((r) => (r === was ? (next ? [next] : []) : [r]));
 }

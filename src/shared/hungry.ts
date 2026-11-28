@@ -9,6 +9,7 @@ import { MOD_COUNT, budget, modPool, rollGear, rollMods } from './gear.js';
 import type { Item } from './loot.js';
 import type { HeroClass, WeaponId } from './weapons.js';
 import { coins } from './coins.js';
+import type { Slot } from './mods.js';
 
 export type HungryId = 'cleaver' | 'pike' | 'spendthrift' | 'needles' | 'jealous' | 'keeping' | 'apron' | 'ransom' | 'wedding' | 'tooth';
 interface Hungry { name: string; slot: 'weapon' | 'armor' | 'ring'; kit?: WeaponId; armor?: 'light' | 'medium' | 'heavy'; cls?: HeroClass; from?: string; gift: string; cost: string; want: number }
@@ -40,6 +41,6 @@ export function rollHungry(rng: Rng, cls: HeroClass, from?: string): Item {
 }
 
 /** Any tier: hungry pieces from rollHungry, the rest from rollGear. */
-export function rollAny(rng: Rng, cls: HeroClass, tier: Item['quality'], slot: 'weapon' | 'armor' | 'legs' | 'ring' = 'weapon', kit?: WeaponId, from?: string): Item {
+export function rollAny(rng: Rng, cls: HeroClass, tier: Item['quality'], slot: Slot = 'weapon', kit?: WeaponId, from?: string): Item {
   return tier === 'hungry' ? rollHungry(rng, cls, from) : rollGear(rng, cls, tier, slot, kit);
 }

@@ -24,7 +24,10 @@ import { CLASS_DODGES, CLASS_KITS, WEAPONS, guardOf, type HeroClass, type Weapon
 export type ModId = 'damage' | 'quick' | 'reach' | 'draw' | 'guard' | 'knock' | 'health' | 'tough' | 'breath' | 'foot' | 'dodge' | 'focus' | 'mending'
   | 'arc' | 'crit' | 'backstab' | 'finisher' | 'spell' | 'thrift';
 export interface Mod { id: ModId; v: number }
-export type Slot = 'weapon' | 'armor' | 'legs' | 'ring';
+export type Slot = 'weapon' | 'armor' | 'legs' | 'ring' | WornSlot;
+/** The pieces worn besides the hand, body, legs and rings (docs/design/paper-doll.md): kept in a hero's `worn`. */
+export type WornSlot = 'head' | 'hands' | 'feet' | 'neck';
+export const WORN_SLOTS: WornSlot[] = ['head', 'hands', 'feet', 'neck'];
 export type ArmorKind = 'light' | 'medium' | 'heavy';
 
 /** Each modifier: its name, its unit (1% / 0.01 s / 1 health), and `per`, the points one unit is worth. */
@@ -115,6 +118,11 @@ export const LEGS_MODS: Record<ArmorKind, ModId[]> = {
   medium: ['health', 'breath', 'foot'],
   heavy: ['tough', 'health', 'breath'],
 };
+/** The head (a hooded cloak, a coif, a helm), hands, feet and the amulet (docs/design/paper-doll.md). */
+export const HEAD_MODS: Record<ArmorKind, ModId[]> = { light: ['dodge', 'breath', 'focus', 'health'], medium: ['health', 'tough', 'mending', 'focus'], heavy: ['health', 'tough', 'guard'] };
+export const HANDS_MODS: Record<ArmorKind, ModId[]> = { light: ['quick', 'crit', 'draw', 'backstab'], medium: ['damage', 'quick', 'crit', 'knock'], heavy: ['damage', 'guard', 'knock', 'tough'] };
+export const FEET_MODS: Record<ArmorKind, ModId[]> = { light: ['foot', 'dodge', 'breath'], medium: ['foot', 'breath', 'health'], heavy: ['tough', 'health', 'breath'] };
+export const NECK_MODS: ModId[] = ['spell', 'thrift', 'mending', 'crit', 'focus', 'health'];
 /** Rings: anyone's, then (rolled for a class) the class's own. */
 export const RING_MODS: ModId[] = ['damage', 'health', 'breath', 'focus', 'crit', 'foot'];
 const RING_OWN: ModId[] = ['guard', 'dodge', 'mending', 'spell', 'thrift'];
@@ -136,7 +144,8 @@ export function modFits(id: ModId, cls: HeroClass, kit?: WeaponId): boolean {
 /** The list a piece rolls from: its kit's, its weight's or a ring's, trimmed to `cls` when rolled for one. */
 export function modPool(slot: Slot, cls: HeroClass | null, kit?: WeaponId, armor?: ArmorKind): ModId[] {
   if (slot === 'weapon') return weaponMods(kit!);
-  const base = slot === 'armor' ? ARMOR_MODS[armor ?? 'light'] : slot === 'legs' ? LEGS_MODS[armor ?? 'light'] : [...RING_MODS, ...(cls ? RING_OWN : [])];
+  const w = armor ?? 'light';
+  const base = slot === 'armor' ? ARMOR_MODS[w] : slot === 'legs' ? LEGS_MODS[w] : slot === 'head' ? HEAD_MODS[w] : slot === 'hands' ? HANDS_MODS[w] : slot === 'feet' ? FEET_MODS[w] : slot === 'neck' ? NECK_MODS : [...RING_MODS, ...(cls ? RING_OWN : [])];
   return cls ? base.filter((id) => modFits(id, cls)) : base;
 }
 

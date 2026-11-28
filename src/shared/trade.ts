@@ -56,9 +56,10 @@ export function cleanItem(raw: unknown): Item | null {
   const i = raw as Item;
   if (!i || typeof i !== 'object' || JSON.stringify(i).length > 1500) return null;
   const slot = i.slot ?? 'weapon';
-  if (slot !== 'weapon' && slot !== 'armor' && slot !== 'legs' && slot !== 'ring') return null;
+  const weighted = slot === 'armor' || slot === 'legs' || slot === 'head' || slot === 'hands' || slot === 'feet';
+  if (slot !== 'weapon' && slot !== 'ring' && slot !== 'neck' && !weighted) return null;
   if (slot === 'weapon' && !(typeof i.kit === 'string' && i.kit in WEAPONS)) return null;
-  if ((slot === 'armor' || slot === 'legs') && i.armor !== 'light' && i.armor !== 'medium' && i.armor !== 'heavy') return null;
+  if (weighted && i.armor !== 'light' && i.armor !== 'medium' && i.armor !== 'heavy') return null;
   if (!TIERS.has(i.quality) || i.hungry !== undefined || i.bound !== undefined || typeof i.ledger !== 'string' || !LEDGER_ID.test(i.ledger)) return null;
   if (!Array.isArray(i.traits) || i.traits.length > 6 || !i.traits.every((t) => typeof t === 'string' && t in TRAITS)) return null;
   const mods = i.mods ?? [];
@@ -71,7 +72,7 @@ export function cleanItem(raw: unknown): Item | null {
   if (i.cost !== undefined && !(i.cost && typeof i.cost.id === 'string' && /^[a-z]{1,10}$/.test(i.cost.id) && fin(i.cost.v, 0, 100))) return null;
   const out: Item = { slot, quality: i.quality, traits: [...i.traits] as TraitId[], mods: mods.map((m) => ({ id: m.id, v: m.v })), ledger: i.ledger };
   if (slot === 'weapon') out.kit = i.kit;
-  if (slot === 'armor' || slot === 'legs') out.armor = i.armor;
+  if (weighted) out.armor = i.armor;
   for (const k of ['level', 'ilvl', 'temper', 'unique', 'cost'] as const) if (i[k] !== undefined) (out as unknown as Record<string, unknown>)[k] = i[k];
   return out;
 }

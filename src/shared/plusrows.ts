@@ -9,13 +9,14 @@ import { MODS, gearStats, levelOf, slotOf, type ModId } from './gear.js';
 import { WEAPONS } from './weapons.js';
 import { PLUS, plusOf, PLUS_CAP } from './forgeplus.js';
 import type { Item } from './loot.js';
+import type { Slot } from './mods.js';
 
 export interface PlusRow { id: string; label: string; v: number; unit: '' | 's' | '%'; low?: boolean }
 
 /** The piece at plus `lv` (its temper kept; gear.ts temperOf reads it up to the new plus). */
 export const atPlus = (it: Item, lv: number): Item => ({ ...it, level: Math.max(0, Math.min(PLUS_CAP, lv)) });
 
-const MAIN: Record<'weapon' | 'armor' | 'legs' | 'ring', ModId | ''> = { weapon: 'damage', armor: 'tough', legs: '', ring: 'health' };
+const MAIN: Record<Slot, ModId | ''> = { weapon: 'damage', armor: 'tough', legs: '', ring: 'health', head: '', hands: '', feet: '', neck: '' };
 
 /** The rows, at the piece's own plus or at `lv`. */
 export function plusRows(it: Item, lv = plusOf(it)): PlusRow[] {

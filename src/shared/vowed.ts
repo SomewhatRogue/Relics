@@ -8,6 +8,7 @@
 import type { Rng } from './rng.js';
 import { budget, modPool, rollMods } from './gear.js';
 import type { Item } from './loot.js';
+import type { Slot } from './mods.js';
 import type { HeroClass, WeaponId } from './weapons.js';
 import { wearsHungry, wornPieces } from './corrupt.js';
 import { shown } from './shown.js';
@@ -42,12 +43,12 @@ export const vowedOf = (it: Item | null | undefined): VowedId | undefined => {
 export const isVowed = (it: Item | null | undefined) => !!vowedOf(it);
 
 /** Which of the nine can go in `slot` for this class: its own weapon; either body or ring. */
-export const vowedFor = (cls: HeroClass, slot: 'weapon' | 'armor' | 'legs' | 'ring') =>
+export const vowedFor = (cls: HeroClass, slot: Slot) =>
   VOWED_ORDER.filter((id) => VOWED[id].slot === slot && (!VOWED[id].cls || VOWED[id].cls === cls));
 
-/** A vowed piece for this class and slot (legs: none yet), at PRE-WAR's strength. A body piece follows `weight`
+/** A vowed piece for this class and slot (legs and the worn four: none yet), at PRE-WAR's strength. A body piece follows `weight`
  *  if one fits (the given piece's), else the class's own leaning: heavy for a Warrior, light for the rest. */
-export function rollVowed(rng: Rng, cls: HeroClass, slot: 'weapon' | 'armor' | 'legs' | 'ring', weight?: 'light' | 'medium' | 'heavy'): VowedItem | null {
+export function rollVowed(rng: Rng, cls: HeroClass, slot: Slot, weight?: 'light' | 'medium' | 'heavy'): VowedItem | null {
   const fits = vowedFor(cls, slot);
   if (!fits.length) return null;
   const want = weight === 'heavy' || (weight !== 'light' && cls === 'WARRIOR') ? 'heavy' : 'light';

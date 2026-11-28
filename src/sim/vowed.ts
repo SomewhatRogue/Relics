@@ -11,6 +11,7 @@
  *   its cost, heals on yourself at half, is in `heals` (sim/hungry.ts). THE CART-HAND'S COAT raises twice as fast (sim/party.ts).
  * Both rings' relic gifts are asked of the Relics chat (its relic charges and uses).
  */
+import { wornList } from '../shared/worn';
 import type { GearStats } from '../shared/tuning';
 import { VOWED_FX, dimmed, vowedOf, type VowedId } from '../shared/vowed';
 import type { FightEvent, Hero } from './types';
@@ -18,7 +19,7 @@ import { mend } from './holy';
 import { healMult } from './lantern';
 import { breathCap } from './brandy';
 
-const wornBy = (h: Hero) => [h.arms?.[h.weapon], h.armor, h.legs, ...(h.rings ?? [])];
+const wornBy = (h: Hero) => [h.arms?.[h.weapon], h.armor, h.legs, ...(h.rings ?? []), ...wornList(h.worn)];
 /** Wearing vowed piece `id`, and not dim. */
 export const vowedOn = (h: Hero | undefined, id: VowedId) => !!h && !dimmed(h) && wornBy(h).some((it) => vowedOf(it) === id);
 

@@ -3,6 +3,7 @@
  * own class (for life), level, gold and kit; the world (the town, the chapter, the council) is shared
  * by all of them. (The shared world moves to the server, api/world.ts, when the group plays online.)
  */
+import { mapWorn } from '../shared/worn';
 import { fitEdges } from '../shared/edges';
 import { fitBounties } from '../shared/bounties';
 import { fitMats } from '../shared/materials';
@@ -191,9 +192,10 @@ export function wipe(): void {
 }
 
 /** Every piece a hero has (in hand, worn, packed, in the vault, at Tobin's) at +5 at most. */
-export function fitAllPlus(p: Pick<Profile, 'arms' | 'armor' | 'rings' | 'bag' | 'stash' | 'buyback'>): void {
+export function fitAllPlus(p: Pick<Profile, 'arms' | 'armor' | 'worn' | 'rings' | 'bag' | 'stash' | 'buyback'>): void {
   p.arms = Object.fromEntries(Object.entries(p.arms ?? {}).map(([k, it]) => [k, it && fitPlus(it)]));
   if (p.armor) p.armor = fitPlus(p.armor);
+  mapWorn(p.worn, fitPlus);
   p.rings = (p.rings ?? []).map(fitPlus);
   p.bag = (p.bag ?? []).map(fitPlus);
   if (p.stash) p.stash = p.stash.map(fitPlus);

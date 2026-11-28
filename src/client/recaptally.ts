@@ -4,6 +4,7 @@
  * from the run (the leader's, for a friend following) and from what this hero carries now against
  * what they carried when the job began, so each player's recap is their own.
  */
+import { wornList } from '../shared/worn';
 import { itemName, type Item } from '../shared/tuning';
 import { relicName } from '../shared/relicitems';
 import { RELICW } from './relicwords';
@@ -41,7 +42,7 @@ export interface PartyLine { id: string; me: boolean; name: string; cls?: HeroCl
 /** What a hero has on them at the start of a job, to tell what they picked up by its end. */
 export interface Kit { items: string[]; relics: string[] }
 
-const owned = (p: Profile): Item[] => [...p.bag, ...Object.values(p.arms), ...(p.armor ? [p.armor] : []), ...(p.legs ? [p.legs] : []), ...p.rings].filter(Boolean) as Item[];
+const owned = (p: Profile): Item[] => [...p.bag, ...Object.values(p.arms), ...(p.armor ? [p.armor] : []), ...(p.legs ? [p.legs] : []), ...wornList(p.worn), ...p.rings].filter(Boolean) as Item[];
 
 export const kitOf = (p: Profile): Kit => ({ items: owned(p).map((i) => JSON.stringify(i)), relics: p.relics.map((r) => r.id) });
 

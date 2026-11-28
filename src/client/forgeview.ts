@@ -4,6 +4,7 @@
  * screen's pattern, upgradeview.ts and upgrades.css), the changed ones lit, and the price. The numbers come
  * from shared/plusrows.ts, worked out by gearStats, so they are what the room fights with. HTML only.
  */
+import { isWornSlot } from '../shared/worn';
 import { matsText } from './matwords';
 import { PLUS, PLUS_CAP, plusCost, plusOf, slotOf, type HeroClass, type Item } from '../shared/tuning';
 import { plusRows, plusStep, type PlusRow } from '../shared/plusrows';
@@ -33,7 +34,7 @@ export function plusFmt(r: PlusRow): string {
 export function plusLine(it: Item): string {
   const lv = plusOf(it), s = slotOf(it), pct = (x: number) => Math.round(lv * x * 100);
   // Legs have no main number: a plus only grows their modifiers.
-  if (s === 'legs') return FORGE.legs(pct(PLUS.mods));
+  if (s === 'legs' || isWornSlot(s)) return FORGE.legs(pct(PLUS.mods));
   const main = s === 'weapon' ? FORGE.damage(pct(PLUS.damage)) : s === 'armor' ? FORGE.tough(pct(PLUS.tough)) : FORGE.health(shown(lv * PLUS.health));
   const others = (it.mods ?? []).some((m) => m.id !== (s === 'weapon' ? 'damage' : s === 'armor' ? 'tough' : 'health'));
   return FORGE.adds(main, others ? pct(PLUS.mods) : 0);

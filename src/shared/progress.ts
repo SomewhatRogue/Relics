@@ -4,6 +4,8 @@
  */
 import type { Drills } from './drills.js';
 import type { Item } from './loot.js';
+import type { Slot } from './mods.js';
+import type { Worn } from './worn.js';
 import type { Pawn } from './bags.js';
 import type { PotionId } from './potions.js';
 import { CLASS_ARMOR } from './gear.js';
@@ -123,10 +125,12 @@ export interface Profile {
   armor: Item | null;
   /** Worn on the legs (docs/design/gear-levels.md section 4): modifiers only. None in saves from before legs. */
   legs?: Item | null;
+  /** The head, hands, feet and neck (docs/design/paper-doll.md): modifiers only. None in older saves. */
+  worn?: Worn;
   rings: Item[];
   /** Uniques this hero has worn, and a kept look per slot (shared/keptlook.ts): drawing only. */
   looks?: string[];
-  keep?: Partial<Record<'weapon' | 'armor' | 'legs' | 'ring', string>>;
+  keep?: Partial<Record<Slot, string>>;
   /** Relics owned, each with its charge (shared/relicitems.ts), and the id of the one carried ('' none). */
   relics: RelicItem[];
   relic: string;

@@ -1,7 +1,7 @@
 /**
- * The pack (I, Tab, or PACK): your hero with what's on each part of them (HAND, BODY, two RINGs, the
- * RELIC carried, and the BELT), and beside it the pack, a
- * square a piece. Tap a piece (or point at it, with a mouse) for its card next to what you wear in that
+ * The pack (I, Tab, or PACK): your hero as a paper doll with what's on each part of them (docs/design/paper-doll.md:
+ * HEAD over them and the NECK beside it, HAND and BODY each side, HANDS and two RINGs at the waist, LEGS and FEET
+ * below, the BELT under all), and beside it the pack, a square a piece. Tap a piece (or point at it, with a mouse) for its card next to what you wear in that
  * slot now, every number with the change. Drag a piece onto its slot to wear it, or into the pack to
  * take it off. The world keeps going while it's open and your hero stands still; every change goes to
  * the room as an intent (sim/pack.ts).
@@ -25,6 +25,7 @@ import { relicCard } from './reliccard';
 import { carriedRelic, relicRow } from './relicshelf';
 import { RELICW } from './relicwords';
 import { wantBar } from './wantbar';
+import { WORN_SLOTS, isWornSlot } from '../shared/worn';
 
 /** The pack says how to compare once, the first time, then never again (Kyle, 2026-11-13: declutter). */
 const HINT_KEY = 'relic.packHint';
@@ -122,6 +123,7 @@ export class PackView {
       slot('s-body', cell(h.armor, h.armor ? 'armor' : null, { dst: 'armor', sel, title: PACKW.body, ghost: ghostIcon('light') })) +
       // LEGS, in the square the skill had (docs/design/gear-levels.md section 4; the Gear chat).
       slot('s-legs', cell(h.legs ?? null, h.legs ? 'legs' : null, { dst: 'legs', sel, title: PACKW.legs, ghost: ghostIcon('legs-light') })) +
+      WORN_SLOTS.map((w) => slot('s-' + w, cell(h.worn?.[w] ?? null, h.worn?.[w] ? w : null, { dst: w, sel, title: PACKW[w], ghost: ghostIcon(w === 'neck' ? 'neck' : `${w}-light`) }))).join('') +
       [0, 1].map((k) => slot('s-ring' + k, cell(h.rings[k] ?? null, h.rings[k] ? 'ring:' + k : null, { dst: 'ring', sel, title: PACKW.ring, ghost: ghostIcon('ring') }))).join('') +
       `<div class="fig"><img src="${look}" alt=""></div>` +
       `<div class="slot s-belt" title="${PACKW.belt}"><div class="beltrow">${belt}</div></div></div>`;
@@ -142,6 +144,7 @@ export class PackView {
     }
     if (s === 'armor' && h.armor) return row(sideBySide(h, h.armor, true), btn(COPY.takeOff, GEAR.unarm, 0, 'ghost'));
     if (s === 'legs' && h.legs) return row(sideBySide(h, h.legs, true), btn(COPY.takeOff, GEAR.unlegs, 0, 'ghost'));
+    if (isWornSlot(s) && h.worn?.[s]) return row(sideBySide(h, h.worn[s]!, true), btn(COPY.takeOff, GEAR.unwear, WORN_SLOTS.indexOf(s), 'ghost'));
     if (s === 'ring' && h.rings[i]) return row(sideBySide(h, h.rings[i], true), h.rings[i].hungry === 'wedding' ? '' : btn(COPY.takeOff, GEAR.off, i, 'ghost'));
     if (s === 'relic' && h.relics[1]) {
       const it = carriedRelic(h);
@@ -162,7 +165,7 @@ export class PackView {
     const h: Hero = { ...hero, found: hero.found ?? [], bag: hero.bag ?? [], belt: hero.belt ?? [], rings: hero.rings ?? [], arms: hero.arms ?? {}, augments: hero.augments ?? {} };
     this.h = h;
     if (!this.open || this.el.querySelector('.dragging')) return;
-    const town = this.town(), fresh = this.tree.fresh?.() ?? [], gear = JSON.stringify([h.weapon, h.arms[h.weapon], h.bag, h.bagSize, h.relics, h.relicItem, h.found, h.augments, h.belt, h.armor, h.rings, town, fresh]);
+    const town = this.town(), fresh = this.tree.fresh?.() ?? [], gear = JSON.stringify([h.weapon, h.arms[h.weapon], h.bag, h.bagSize, h.relics, h.relicItem, h.found, h.augments, h.belt, h.armor, h.legs, h.worn, h.rings, town, fresh]);
     const keys = [gear + this.sel + this.tree.picks(), gear + this.sel + this.hover, JSON.stringify([h.glow, h.weapon, h.armor, h.rings, h.arms[h.weapon], h.wantSeen ? h.want : -1, satchel])];
     const [head, top, detail, foot] = this.parts;
     if (keys[0] !== this.keys[0]) {

@@ -3,6 +3,8 @@
  * and what it would change against what you wear now, in the numbers the room uses. Green better, red
  * worse. Used by the loot card, chests and the pack.
  */
+import { PACKW } from './storewords';
+import { isWornSlot, wornList, type Worn as WornSet } from '../shared/worn';
 import { CLASS_DODGES, CLASS_GUARD, guardOf, HUNGRY, type HungryId, LASTS, POTIONS, type PotionId, MODS, MOD_TEXT, PLUS, TIERS, TRAITS, WEAPONS, CHARGE, GUARD, RARE, SPELL, costText, gearStats, ilvlOf, itemName, levelOf, plusOf, temperOf, modFits, slotOf, traitText, type HeroClass, type Item, type Mod, type MageKit, type WeaponId } from '../shared/tuning';
 import { gradeOf } from '../shared/edges';
 import { EDGEW } from './edgewords';
@@ -51,11 +53,11 @@ export const shown = (r: Row, w: WeaponId) => {
 export interface Row { label: string; v: number; unit: '' | 's' | '%'; low?: boolean; /** A damage row's range (v is its middle). */ range?: [number, number] }
 /** A damage row: the number (the middle) and its range for the weapon, the hero's modifiers already in. */
 const dmgRow = (label: string, v: number, kit: WeaponId): Row => ({ label, v: bigNum(v), unit: '', range: rangeOf(v, kit).map(bigNum) as [number, number] });
-interface Worn { weapon: WeaponId; item?: Item; armor: Item | null; legs?: Item | null; rings: Item[]; baseHp: number }
+interface Worn { weapon: WeaponId; item?: Item; armor: Item | null; legs?: Item | null; worn?: WornSet; rings: Item[]; baseHp: number }
 
 /** The numbers that matter, for what's worn. */
 export function sheet(w: Worn): Row[] {
-  const g = gearStats(w.item, w.armor, w.rings, w.legs ?? null, WEAPONS[w.weapon]?.cls), k = WEAPONS[w.weapon], first = k.combo[0], last = k.combo[k.combo.length - 1], q = 1 - g.quick;
+  const g = gearStats(w.item, w.armor, w.rings, w.legs ?? null, WEAPONS[w.weapon]?.cls, wornList(w.worn)), k = WEAPONS[w.weapon], first = k.combo[0], last = k.combo[k.combo.length - 1], q = 1 - g.quick;
   return [
     // A Mage's tap spark is a spell, so SPELL POWER counts in it (sim/hero.ts currentSwing).
     dmgRow('HIT', first.dmg * (1 + g.damage) * (1 + (k.cls === 'MAGE' && first.shot ? g.spell : 0)), w.weapon),
@@ -83,7 +85,7 @@ export function sheet(w: Worn): Row[] {
 }
 
 export const fmt = (r: Row, v = r.v) => (r.range ? `${r.range[0]} TO ${r.range[1]}` : r.unit === 's' ? v.toFixed(2) + ' s' : r.unit === '%' ? Math.round(v * 100) + '%' : String(Math.round(v * 10) / 10));
-export const worn = (h: Hero): Worn => ({ weapon: h.weapon, item: h.arms[h.weapon], armor: h.armor, legs: h.legs ?? null, rings: h.rings, baseHp: h.baseHp });
+export const worn = (h: Hero): Worn => ({ weapon: h.weapon, item: h.arms[h.weapon], armor: h.armor, legs: h.legs ?? null, worn: h.worn, rings: h.rings, baseHp: h.baseHp });
 
 /** What you'd wear with `it` on instead (a third ring pushes out the older). */
 export function wearing(h: Hero, it: Item): Worn {
@@ -91,6 +93,7 @@ export function wearing(h: Hero, it: Item): Worn {
   if (s === 'weapon') return { ...w, weapon: it.kit!, item: it };
   if (s === 'armor') return { ...w, armor: it };
   if (s === 'legs') return { ...w, legs: it };
+  if (isWornSlot(s)) return { ...w, worn: { ...w.worn, [s]: it } };
   return { ...w, rings: [...(h.rings.length >= 2 ? h.rings.slice(1) : h.rings), it] };
 }
 
@@ -119,7 +122,7 @@ export function card(it: Item, h?: Hero, brief = false): string {
   const t = TIERS[it.quality], s = slotOf(it), cls = h ? WEAPONS[h.weapon].cls : it.kit ? WEAPONS[it.kit].cls : undefined;
   // A weapon's TAP / HOLD / PERFECT rows live in the gear's WEAPONS panel now (weaponsabout.ts; Kyle, 2026-11-05: "too cluttered").
   // Legs: modifiers only; the BODY sets the weight (docs/design/gear-levels.md section 4).
-  const how = s === 'armor' ? armorHow(it.armor ?? 'light', cls) : s === 'legs' ? `<div class="kitrows armor"><div><b>LEGS</b><span>${CARDW.legs}</span></div></div>` : '';
+  const how = s === 'armor' ? armorHow(it.armor ?? 'light', cls) : s === 'legs' || s === 'head' || s === 'hands' || s === 'feet' ? `<div class="kitrows armor"><div><b>${PACKW[s]}</b><span>${CARDW.legs}</span></div></div>` : '';
   // A weapon's own range, at the top: its first hit with its plus and level in (as gear.ts lifts it), before the hero's modifiers.
   const own = s === 'weapon' && it.kit ? (() => {
     const il = it.ilvl !== undefined ? fitLevel(it.ilvl) - 1 : 0, [lo, hi] = rangeOf(WEAPONS[it.kit].combo[0].dmg * (1 + levelOf(it) * PLUS.damage + il * ILVL.base.damage), it.kit);

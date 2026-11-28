@@ -10,6 +10,7 @@
  *
  * The fight reads it in sim/bites.ts and sim/hungry.ts. Pure: a profile or a hero, whichever has the kit.
  */
+import { wornList, type Worn as WornSet } from './worn.js';
 import type { Item } from './loot.js';
 
 export interface Band { from: number; gift: number; seen: number; othersHeal: number }
@@ -30,8 +31,8 @@ export const bandOf = (want: number | undefined): Band => {
 export const CORRUPT_AT = 30;
 
 /** What's worn, from a profile or a hero. */
-interface Worn { weapon: string; arms?: Partial<Record<string, Item>>; armor?: Item | null; legs?: Item | null; rings?: Item[]; want?: number }
-export const wornPieces = (k: Worn): Item[] => [k.arms?.[k.weapon], k.armor, k.legs, ...(k.rings ?? [])].filter((x): x is Item => !!x);
+interface Worn { weapon: string; arms?: Partial<Record<string, Item>>; armor?: Item | null; legs?: Item | null; rings?: Item[]; worn?: WornSet; want?: number }
+export const wornPieces = (k: Worn): Item[] => [k.arms?.[k.weapon], k.armor, k.legs, ...(k.rings ?? []), ...wornList(k.worn)].filter((x): x is Item => !!x);
 /** Wearing any hungry piece. */
 export const wearsHungry = (k: Worn) => wornPieces(k).some((it) => it.quality === 'hungry');
 /** Corrupt: wearing hungry gear, or the Want at `CORRUPT_AT` or above (section 1). */

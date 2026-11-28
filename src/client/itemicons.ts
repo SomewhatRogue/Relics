@@ -10,6 +10,7 @@ import { lookKey, weaponLookOf } from '../shared/gearlook';
 import { elCol, tintPixel } from './weaponlook';
 import { NAMED_ICON } from './namedart';
 import { NAMED_ARMOUR_ART } from './namedarmourart';
+import { WORN_ICONS } from './wornicons';
 
 const S = 12;
 const M = '#c4cad4', MD = '#6a7280', W = '#8a5a30', WD = '#5a3a1e', G = '#d9b13a', C = '#9a6a3a';
@@ -50,6 +51,7 @@ const ICONS: Record<string, Paint> = {
   'legs-heavy': (px, line) => trousers(px, line, '#c8ccd8', '#7a8090'),
   ring: (px, line) => { line(4, 3, 7, 3, G), line(4, 10, 7, 10, G), line(2, 5, 2, 8, G), line(9, 5, 9, 8, G); px(3, 4, G), px(8, 4, G), px(3, 9, G), px(8, 9, G); px(5, 1, '#e07a6a'), px(6, 1, '#e07a6a'), px(5, 2, '#ff9a8a'), px(6, 2, '#c84a3a'); },
   relic: (px, line) => { for (let y = 1; y < 11; y++) { const h = Math.min(y, 11 - y) >> 1; line(6 - h, y, 6 + h, y, y < 6 ? '#ffd27a' : '#d9a13a'); } px(6, 3, '#fff6e0'); },
+  ...WORN_ICONS,
   skill: (px, line) => { line(6, 0, 6, 11, '#9fd0ff'); line(1, 6, 11, 6, '#9fd0ff'); line(3, 3, 9, 9, '#5a8ac8'); line(9, 3, 3, 9, '#5a8ac8'); px(6, 6, '#fff'); },
 };
 function trousers(px: (x: number, y: number, c: string) => void, line: (a: number, b: number, c: number, d: number, col: string) => void, a: string, b: string): void {
@@ -92,7 +94,7 @@ export function draw(key: string, paint: Paint): string {
 
 /** The picture for a piece of gear: a weapon in its tier's stuff (weaponlook.ts), its element a spark at the tip. */
 export function itemIcon(it: Item): string {
-  const s = slotOf(it), key = s === 'weapon' ? it.kit ?? 'sword' : s === 'armor' ? it.armor ?? 'light' : s === 'legs' ? 'legs-' + (it.armor ?? 'light') : 'ring';
+  const s = slotOf(it), key = s === 'weapon' ? it.kit ?? 'sword' : s === 'armor' ? it.armor ?? 'light' : s === 'legs' ? 'legs-' + (it.armor ?? 'light') : s === 'neck' ? 'neck' : s === 'ring' ? 'ring' : s + '-' + (it.armor ?? 'light');
   const el = elementTraitOf(it), look = s === 'weapon' ? weaponLookOf(it) : null, tint = look && tintPixel(look);
   // A named body piece in its own cloth or metal, with its marks (namedarmourart.ts).
   const na = s === 'armor' && (it.unique || it.hungry) ? NAMED_ARMOUR_ART[(it.unique ?? it.hungry)!] : undefined;
@@ -110,7 +112,7 @@ export function itemIcon(it: Item): string {
 }
 export const relicIcon = () => draw('relic', ICONS.relic);
 /** What an empty slot shows, faint, in place of its name: a tunic for the body, a ring, a relic. */
-export const ghostIcon = (key: 'light' | 'legs-light' | 'ring' | 'relic') => draw(key, ICONS[key]);
+export const ghostIcon = (key: 'light' | 'legs-light' | 'ring' | 'relic' | 'head-light' | 'hands-light' | 'feet-light' | 'neck') => draw(key, ICONS[key]);
 export const skillIcon = () => draw('skill', ICONS.skill);
 export function potionIcon(id: PotionId): string {
   const col = POTIONS[id]?.col ?? '#c84a3a';

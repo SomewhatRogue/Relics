@@ -4,6 +4,7 @@
  * further off (`seenBy`, sim/enemies.ts), coin eaten (`goldKeep`, sim/pickups.ts). And the Want's bands
  * (shared/corrupt.ts): hungry pieces give more the higher it is, goblins see you sooner, others' heals do less.
  */
+import { wornList } from '../shared/worn';
 import type { GearStats } from '../shared/tuning';
 import { biteOn } from '../shared/hunger';
 import { CORRUPT, bandOf, isCorrupt } from '../shared/corrupt';
@@ -12,7 +13,7 @@ import { VOWED_FX } from '../shared/vowed';
 import { vowedOn } from './vowed';
 import type { Hero } from './types';
 
-const wornBy = (h: Hero) => [h.arms?.[h.weapon], h.armor, h.legs, ...(h.rings ?? [])];
+const wornBy = (h: Hero) => [h.arms?.[h.weapon], h.armor, h.legs, ...(h.rings ?? []), ...wornList(h.worn)];
 const clsOf = (h: Hero) => WEAPONS[h.weapon]?.cls;
 
 /** The stat bites, on top of everything else the hero's stats add up to. */

@@ -4,6 +4,7 @@
  * to go in; taking a job starts a run (room after room until the job is done or you're driven back);
  * the results come home to the hero and the shared world, and the town changes with them.
  */
+import { swapWorn, wornList, type Worn } from '../shared/worn';
 import { shownTitle } from '../shared/titles';
 import { deepSkillFor, learnDeepSkill, reachFloor } from '../shared/deepskill';
 import { gateOf, isOpen, questCount, questJob, type QuestDef, type QuestFacts } from '../shared/heroquests';
@@ -422,6 +423,7 @@ export class Game {
     h.drills = p.drills;
     h.armor = p.armor;
     h.legs = p.legs ?? null;
+    h.worn = { ...(p.worn ?? {}) };
     h.rings = [...p.rings];
     h.keep = p.keep; // (Looks kept per slot: drawing only, shared/gearlook.ts.)
     h.baseHp = HERO.hp + (perkFx(p.perks).health ?? 0);
@@ -1395,7 +1397,7 @@ export class Game {
     const hungry = this.hungryWorn();
     p.want += hungry.reduce((s, it) => s + (HUNGRY[it.hungry as HungryId]?.want ?? FALL.want), 0) + (hungry.length ? run.kills * WANT.perKill : 0);
     // TOUCHED and TURNING gear grows it a little too, for every job it's worn on (shared/costs.ts).
-    p.want += [p.arms[p.weapon], p.armor, p.legs, ...p.rings].reduce((s, it) => s + (it ? TIER_WANT[it.quality] ?? 0 : 0), 0);
+    p.want += [p.arms[p.weapon], p.armor, p.legs, ...wornList(p.worn), ...p.rings].reduce((s, it) => s + (it ? TIER_WANT[it.quality] ?? 0 : 0), 0);
     // Each hungry piece worn gets hungrier by the job's size (shared/hunger.ts, jobunits.ts).
     feedKit(p, jobUnits(run.job, won ? 'won' : how));
     // The first hungry piece home: the church's and the Keeping Room's quests (shared/wanterrands.ts).
@@ -1650,16 +1652,17 @@ export class Game {
   /** Every piece this hero owns, worn or packed, for the forge. */
   gearList(): Item[] {
     const p = this.profile, held = p.arms[p.weapon];
-    return [...(held ? [held] : []), ...(p.armor ? [p.armor] : []), ...(p.legs ? [p.legs] : []), ...p.rings, ...p.bag];
+    return [...(held ? [held] : []), ...(p.armor ? [p.armor] : []), ...(p.legs ? [p.legs] : []), ...wornList(p.worn), ...p.rings, ...p.bag];
   }
 
   /** Swap one piece for its changed copy, wherever it is (profile and hero alike). */
   private replace(old: Item, next: Item): void {
     const p = this.profile, h = this.hero, swap = (xs: Item[]) => xs.map((x) => (x === old ? next : x));
-    for (const o of [p, h] as { arms: Partial<Record<WeaponId, Item>>; armor: Item | null; legs?: Item | null; rings: Item[]; bag: Item[] }[]) {
+    for (const o of [p, h] as { arms: Partial<Record<WeaponId, Item>>; armor: Item | null; legs?: Item | null; worn?: Worn; rings: Item[]; bag: Item[] }[]) {
       for (const k of Object.keys(o.arms) as WeaponId[]) if (o.arms[k] === old) o.arms[k] = next;
       if (o.armor === old) o.armor = next;
       if (o.legs === old) o.legs = next;
+      swapWorn(o.worn, old, next);
       o.rings = swap(o.rings);
       o.bag = swap(o.bag);
     }

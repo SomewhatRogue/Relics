@@ -33,11 +33,13 @@ export const lift = (kind: ArmorKind) => Math.max(0, frame('heavy') - frame(kind
 
 /** A legs piece's share of what a tier gives (docs/design/gear-levels.md section 4: about half a chest piece's). */
 export const LEGS_SHARE = 0.5;
+/** Each smaller piece's share of a body's points (docs/design/paper-doll.md): no one outweighs the body. */
+export const SHARE: Partial<Record<Slot, number>> = { legs: LEGS_SHARE, head: 0.5, hands: 0.4, feet: 0.4, neck: 0.6 };
 
 /** The points a tier spends on a piece's modifiers (armor gets its weight's lift from Fine up; legs half, no lift). */
 export function budget(tier: Tier, slot: Slot, armor?: ArmorKind): number {
   const n = MOD_COUNT[tier];
-  return n ? n * PER_MOD[tier] * (slot === 'legs' ? LEGS_SHARE : 1) + (slot === 'armor' ? lift(armor ?? 'light') : 0) : 0;
+  return n ? n * PER_MOD[tier] * (SHARE[slot] ?? 1) + (slot === 'armor' ? lift(armor ?? 'light') : 0) : 0;
 }
 
 /** What a piece adds up to: its modifiers, its frame if it's armor, less its cost. */
@@ -51,7 +53,7 @@ export function itemPoints(it: Item): number {
  * weight's lift as it was. A Forged weapon with an element has one modifier fewer (`n`).
  */
 export function budgetAt(tier: Tier, slot: Slot, armor: ArmorKind | undefined, lv: number, n = MOD_COUNT[tier]): number {
-  return n * PER_MOD[tier] * (slot === 'legs' ? LEGS_SHARE : 1) * growAt(lv) + (n && slot === 'armor' ? lift(armor ?? 'light') : 0);
+  return n * PER_MOD[tier] * (SHARE[slot] ?? 1) * growAt(lv) + (n && slot === 'armor' ? lift(armor ?? 'light') : 0);
 }
 const modsPts = (it: Item) => (it.mods ?? []).reduce((s, m) => s + modPoints(m), 0);
 const want = (it: Item, lv: number) => {

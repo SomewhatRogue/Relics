@@ -1,5 +1,6 @@
 /** The fight's state. Plain data: the same shape is drawn locally and (later) sent to friends. */
 import type { RelicItem } from '../shared/relicitems';
+import type { Worn } from '../shared/worn';
 import type { Augment, Item, PotionId, Tier, PropKind, Quality, RelicId, TraitId, WeaponId, Hurt, HeroClass } from '../shared/tuning';
 
 /** What a player's device sends: held state plus press counters, so a quick tap is never lost. */
@@ -216,6 +217,8 @@ export interface Hero extends Body {
   armor: Item | null;
   /** Worn on the legs (modifiers only; the BODY sets the weight). */
   legs?: Item | null;
+  /** The head, hands, feet and neck (shared/worn.ts). */
+  worn?: Worn;
   rings: Item[];
   /** Health before gear. */
   baseHp: number;

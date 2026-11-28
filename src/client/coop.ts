@@ -81,7 +81,7 @@ const lean = (r: Run | null): Run | null => (r?.board ? { ...r, board: undefined
 /** The wire format to send a friend in: the highest both pages speak (wire2.ts). */
 const wire = (f: Friend) => Math.min(WIRE, f.v ?? 1);
 /** A hero's fields that are their kit (client/keepkit.ts). */
-const KIT = ['weapon', 'arms', 'bag', 'armor', 'legs', 'rings', 'belt', 'glow', 'relics', 'augments', 'found', 'relicItem'];
+const KIT = ['weapon', 'arms', 'bag', 'armor', 'legs', 'worn', 'rings', 'belt', 'glow', 'relics', 'augments', 'found', 'relicItem'];
 /** A friend in the leader's room. */
 export interface Friend {
   name: string; profile: Profile | null; intent: Intent; heard: number; fresh: boolean; gone: boolean;

@@ -6,6 +6,7 @@
  * there. The count stays in the piece, worn or not, so taking it off never resets it. The fight reads the bites
  * in sim/bites.ts; the card's words are client/bitewords.ts.
  */
+import { mapWorn, type Worn } from './worn.js';
 import type { Item } from './loot.js';
 import { Rng } from './rng.js';
 import { CLASS_DODGES, type HeroClass } from './weapons.js';
@@ -87,13 +88,14 @@ export function fed<T extends Item>(it: T, units: number, cls?: HeroClass): T {
 }
 
 /** What a hero wears, as the profile keeps it. */
-interface Kit<K extends string> { cls?: HeroClass; weapon: K; arms: Partial<Record<K, Item>>; armor: Item | null; legs?: Item | null; rings: Item[] }
-/** A job finished: every hungry piece worn (the weapon in hand, the body, legs, rings) counts the job's units. */
+interface Kit<K extends string> { cls?: HeroClass; weapon: K; arms: Partial<Record<K, Item>>; armor: Item | null; legs?: Item | null; rings: Item[]; worn?: Worn }
+/** A job finished: every hungry piece worn (the weapon in hand, the body, legs, rings, the worn four) counts the job's units. */
 export function feedKit<K extends string>(p: Kit<K>, units: number): void {
   if (!(units > 0)) return;
   const held = p.arms[p.weapon], c = p.cls;
   if (held) p.arms[p.weapon] = fed(held, units, c);
   if (p.armor) p.armor = fed(p.armor, units, c);
   if (p.legs) p.legs = fed(p.legs, units, c);
+  mapWorn(p.worn, (it) => fed(it, units, c));
   p.rings = p.rings.map((r) => fed(r, units, c));
 }

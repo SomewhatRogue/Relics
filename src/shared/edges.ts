@@ -6,6 +6,7 @@
  * The fight reads it as the old trait it stands for (sim/traits.ts `traitsOf`): fire burns, frost chills, storm
  * shocks on charged hits and full draws.
  */
+import { mapWorn, type Worn } from './worn.js';
 import { ELEMENT_TRAITS, type TraitId } from './loot.js';
 import type { MatId, Mats } from './materials.js';
 import { hasMats, spendMats } from './materials.js';
@@ -123,11 +124,12 @@ export function fitItemEdge<T extends { traits?: TraitId[]; edge?: Edge; hungry?
 }
 
 /** Every piece a hero has, and the free elements they have used: once more on every load, so it is safe to repeat. */
-export function fitEdges(p: { arms?: Record<string, any>; armor?: any; legs?: any; rings?: any[]; bag?: any[]; stash?: any[]; buyback?: { item: any }[]; edgeFree?: EdgeEl[] }): void {
+export function fitEdges(p: { arms?: Record<string, any>; armor?: any; legs?: any; worn?: Worn; rings?: any[]; bag?: any[]; stash?: any[]; buyback?: { item: any }[]; edgeFree?: EdgeEl[] }): void {
   const f = (x: any) => (x ? fitItemEdge(x) : x);
   if (p.arms) p.arms = Object.fromEntries(Object.entries(p.arms).map(([k, it]) => [k, f(it)]));
   if (p.armor) p.armor = f(p.armor);
   if (p.legs) p.legs = f(p.legs);
+  mapWorn(p.worn, f);
   if (p.rings) p.rings = p.rings.map(f);
   if (p.bag) p.bag = p.bag.map(f);
   if (p.stash) p.stash = p.stash.map(f);

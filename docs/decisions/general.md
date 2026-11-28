@@ -723,3 +723,18 @@ opens it and the way north across the gap walks. So the friend's gate was most l
 guards somewhere unseen (or on a party member standing elsewhere). Now every goblin a stretch's gate waits on carries
 a gold mark (sim/targets.ts `keep`; client/questmarks.ts), and the edge point leads to it when it's off screen.
 tests/keepmarks.test.ts. Claude Opus 5.5.
+
+## 2026-11-28: the paper doll, slice 1 (rules, the doll's squares, their pictures)
+
+Kyle, with Riteborn's pack: more pieces, worn where they go, and seen on you. Plan in docs/design/paper-doll.md.
+- Four new slots, kept on a hero and a profile as `worn` (shared/worn.ts): HEAD (HOODED CLOAK, MAIL COIF, HELM),
+  HANDS (GLOVES, MAIL MITTS, GAUNTLETS), FEET (BOOTS, SHOD BOOTS, SABATONS), NECK (AMULET). Their own pools
+  (mods.ts), a share of a body's points (budget.ts SHARE: head .5, hands and feet .4, neck .6) and the cost by
+  that share. Only the BODY sets the weight. Treasure now weapon .45, armor .12, legs .09, ring .10, head .08,
+  hands .06, feet .06, neck .04.
+- Worn, taken off (GEAR.unwear 13), counted in gearStats and the fight's cache, fed by hunger, grown by vows,
+  kept in the save and sent to friends (coop KIT), traded (cleanItem), tidied on load.
+- The pack's doll: head over the hero with the neck beside it, hand and body each side, hands and rings at the
+  waist, legs and feet below. Pictures for all ten in client/wornicons.ts.
+- Edits in Gear's and UI's files, small and logged here (the board row lists them).
+Next: the Riteborn-style card, then the look on the hero. Claude Opus 5.5.
