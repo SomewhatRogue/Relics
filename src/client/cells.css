@@ -10,7 +10,7 @@ body #pack .tile, #panel .tile { position: relative; aspect-ratio: 1; display: f
 body #pack div.tile:not(.empty):not(.drop):not(.rtile), #panel div.tile:not(.empty) {
   background: radial-gradient(circle, color-mix(in srgb, var(--t) 30%, #1b1d22), color-mix(in srgb, var(--t) 10%, var(--i-well)) 75%);
   box-shadow: 0 0 0 2px var(--i-outline), inset 0 0 0 2px var(--t), inset 0 0 0 3px #07080a99; }
-body #pack .tile img, #panel .tile img, .tile.ghost img { width: 72%; image-rendering: pixelated; pointer-events: none; }
+body #pack .tile img, #panel .tile img, .tile.ghost img { width: 72%; image-rendering: auto; pointer-events: none; }
 body #pack .tile b, #panel .tile b { position: absolute; top: 3px; right: 4px; font: 400 10px/1 var(--i-label); color: var(--i-text); text-shadow: 1px 1px 0 var(--i-outline); }
 body #pack .tile em, #panel .tile em { position: absolute; top: 3px; left: 4px; font: 400 10px/1 var(--i-label); font-style: normal; color: var(--i-leaf); text-shadow: 1px 1px 0 var(--i-outline); }
 body #pack .tile i, #panel .tile i { position: absolute; bottom: 3px; left: 0; right: 0; text-align: center; font: 400 9px/1 var(--i-label); font-style: normal; color: var(--i-cool); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 1px 1px 0 var(--i-outline); }

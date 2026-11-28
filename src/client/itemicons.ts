@@ -1,49 +1,66 @@
 /**
- * Small pixel pictures for the pack's cells: what kind of thing a piece is at a glance, drawn in code on a 24 by 24
- * grid (Kyle, 2026-11-28; the tile way, iconkit.ts) and kept as images, outlined dark so steel reads as steel. A weapon
- * is in its tier's stuff (weaponlook.ts); body, legs, head, hands and feet carry the tier in their metalwork and a small
- * variety from their modifiers (icons24armour.ts, icons24worn.ts). Named pieces keep their 12 pixel art, doubled.
+ * The pack's pictures for each cell: what kind of thing a piece is at a glance, drawn smooth and sharp in code
+ * (Kyle, 2026-11-28: the 24 pixel icons were "not high res, not clean and smooth"; iconvec.ts) and kept as images. A
+ * weapon is in its tier's stuff (weaponlook.ts), an element lights its tip; body, legs, head, hands and feet carry the
+ * tier in their metalwork and a small variety from their modifiers (iconvecpal.ts). A named piece is its base kit's
+ * icon in the named art's main colour, with a small gold mark. The world stays pixel art; only the pack is vector.
  */
-import { elementTraitOf } from '../shared/edges';
-import { POTIONS, slotOf, type Item, type PotionId } from '../shared/tuning';
+import { slotOf, POTIONS, type Item, type PotionId } from '../shared/tuning';
 import { lookKey, weaponLookOf } from '../shared/gearlook';
-import { elCol, tintPixel } from './weaponlook';
 import { NAMED_ICON } from './namedart';
 import { NAMED_ARMOUR_ART } from './namedarmourart';
-import { drawIcon, lookOf, seedOf, type Paint24, type Px } from './iconkit';
-import { WEAPONS_A } from './icons24weapons';
-import { WEAPONS_B } from './icons24weapons2';
-import { ARMOUR_ART } from './icons24armour';
-import { WORN_ART } from './icons24worn';
-import { SMALL_ART, flask } from './icons24small';
-import { named12, namedBody } from './icons24named';
+import { tintOf } from './weaponlook';
+import { mix, render, type Ctx } from './iconvec';
+import { armourPal, seedOf, weaponPal, type APal } from './iconvecpal';
+import { BODY, LEGS } from './iconvecarmour';
+import { HEAD, HANDS, FEET } from './iconvecworn';
+import { neck, ring, relic, skill, flask } from './iconvecsmall';
+import { WEAPON_ART } from './iconvecweapons2';
 
-const ART: Record<string, Paint24> = { ...WEAPONS_A, ...WEAPONS_B, ...ARMOUR_ART, ...WORN_ART, ...SMALL_ART };
-const PLAIN = lookOf('plain');
-const STEEL_FACE = '#c4cad4';
+export { draw, type Paint } from './relicpx';
 
-/** The 12 grid painter type the relic pictures (relicicons.ts) still use. */
-export type Paint = (px: (x: number, y: number, c: string) => void, line: (a: number, b: number, c: number, d: number, col: string) => void) => void;
-/** Paint on a 12 by 12 grid (doubled onto the 24 one) with a dark outline ring (the relic kinds, relicicons.ts). */
-export const draw = (key: string, paint: Paint): string => drawIcon('12/' + key, (g) => paint(g.px, g.line), PLAIN, 2);
+type Art = (c: Ctx, a: APal) => void;
+const PLAIN = armourPal('plain');
+const WORN: Record<string, Record<string, Art>> = { legs: LEGS, head: HEAD, hands: HANDS, feet: FEET };
+
+/** The drawing for an armour or jewellery key: 'light' (a body), 'legs-heavy', 'head-medium', 'neck', 'ring'. */
+function artOf(key: string): Art {
+  if (key === 'neck') return neck;
+  if (key === 'ring') return ring;
+  const m = /^(legs|head|hands|feet)-(\w+)$/.exec(key), table = m ? WORN[m[1]] : BODY, w = m ? m[2] : key;
+  return table[w] ?? table.light;
+}
+
+const mainColour = new Map<string, string | undefined>();
+/** A named weapon's own main colour: the commonest colour in its old pixel art that is not plain weapon stuff. */
+function mainOf(named: string): string | undefined {
+  if (mainColour.has(named)) return mainColour.get(named);
+  const paint = (NAMED_ICON as Record<string, ((px: (x: number, y: number, c: string) => void, line: (a: number, b: number, c: number, d: number, col: string) => void) => void) | undefined>)[named];
+  const plain = tintOf({ tier: 'plain' }), count = new Map<string, number>(), note = (col: string, n = 1) => { const k = col.toLowerCase(); if (/^#[0-9a-f]{6}$/.test(k) && plain(k) === k && k !== '#14121a') count.set(k, (count.get(k) ?? 0) + n); };
+  paint?.((_x, _y, col) => note(col), (a, b, c, d, col) => note(col, Math.max(Math.abs(c - a), Math.abs(d - b), 1) + 1));
+  const lum = (h: string) => parseInt(h.slice(1, 3), 16) + parseInt(h.slice(3, 5), 16) + parseInt(h.slice(5, 7), 16);
+  const best = [...count.entries()].filter(([h]) => lum(h) > 150).sort((x, y) => y[1] - x[1])[0]?.[0];
+  mainColour.set(named, best);
+  return best;
+}
 
 /** The picture for a piece of gear: a weapon in its tier's stuff, its element a spark at the tip; armour by tier. */
 export function itemIcon(it: Item): string {
   const s = slotOf(it), key = s === 'weapon' ? it.kit ?? 'sword' : s === 'armor' ? it.armor ?? 'light' : s === 'legs' ? 'legs-' + (it.armor ?? 'light') : s === 'neck' ? 'neck' : s === 'ring' ? 'ring' : s + '-' + (it.armor ?? 'light');
-  const el = elementTraitOf(it), look = s === 'weapon' ? weaponLookOf(it) : null;
-  if (look) {
-    const tint = tintPixel(look), elc = !/bow/.test(key) && elCol(look), named = look.named ? NAMED_ICON[look.named] : undefined;
-    const wrap = (px: Px): Px => (x, y, c) => px(x, y, elc && c.toLowerCase() === STEEL_FACE ? elc : tint(c, x, y));
-    const art = named ? named12(named) : ART[key] ?? ART.sword, spark = el === 'ember' ? '#ff6a2a' : el === 'rime' ? '#9fe8ff' : '#e8e07a';
-    return drawIcon('w/' + key + (el ?? '') + '/' + lookKey(look), (g, o) => { art(g, o); if (el) { g.px(named ? 11 : 23, 0, spark); if (!named) g.px(22, 0, spark), g.px(23, 1, spark); } }, PLAIN, named ? 2 : 1, wrap);
+  if (s === 'weapon') {
+    const look = weaponLookOf(it), art = WEAPON_ART[key] ?? WEAPON_ART.sword, special = look.named ? mainOf(look.named) : undefined;
+    return render('w/' + key + '/' + lookKey(look), art.rot, (c) => art.draw(c, weaponPal(look, special)), !!look.named);
   }
   const named = s === 'armor' && (it.unique || it.hungry) ? NAMED_ARMOUR_ART[(it.unique ?? it.hungry)!] : undefined;
-  if (named) return drawIcon('armor/' + (it.unique ?? it.hungry), namedBody(named), PLAIN, 2);
+  if (named) {
+    const r = { d: named.dark, m: named.main, l: mix(named.main, '#ffffff', 0.45) }, a: APal = { ...armourPal(it.quality, 0), metal: r, leather: r, cloth: r };
+    return render('armor/' + (it.unique ?? it.hungry) + '/' + key, false, (c) => artOf(key)(c, a), true);
+  }
   const seed = seedOf(it);
-  return drawIcon(key + '/' + it.quality + '/' + seed, ART[key] ?? ART.light, lookOf(it.quality, seed));
+  return render(key + '/' + it.quality + '/' + seed, false, (c) => artOf(key)(c, armourPal(it.quality, seed)));
 }
-export const relicIcon = () => drawIcon('relic', ART.relic, PLAIN);
+export const relicIcon = () => render('relic', false, (c) => relic(c));
 /** What an empty slot shows, faint, in place of its name: a tunic for the body, a ring, a relic. */
-export const ghostIcon = (key: 'light' | 'legs-light' | 'ring' | 'relic' | 'head-light' | 'hands-light' | 'feet-light' | 'neck') => drawIcon('ghost/' + key, ART[key], PLAIN);
-export const skillIcon = () => drawIcon('skill', ART.skill, PLAIN);
-export const potionIcon = (id: PotionId): string => drawIcon('potion' + id, flask(POTIONS[id]?.col ?? '#c84a3a'), PLAIN);
+export const ghostIcon = (key: 'light' | 'legs-light' | 'ring' | 'relic' | 'head-light' | 'hands-light' | 'feet-light' | 'neck') => render('ghost/' + key, false, (c) => (key === 'relic' ? relic(c) : artOf(key)(c, PLAIN)));
+export const skillIcon = () => render('skill', false, (c) => skill(c));
+export const potionIcon = (id: PotionId): string => render('potion' + id, false, flask(POTIONS[id]?.col ?? '#c84a3a'));
