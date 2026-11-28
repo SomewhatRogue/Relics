@@ -424,6 +424,7 @@ export class Game {
     h.armor = p.armor;
     h.legs = p.legs ?? null;
     h.worn = { ...(p.worn ?? {}) };
+    h.bareHead = !!p.bareHead;
     h.rings = [...p.rings];
     h.keep = p.keep; // (Looks kept per slot: drawing only, shared/gearlook.ts.)
     h.baseHp = HERO.hp + (perkFx(p.perks).health ?? 0);

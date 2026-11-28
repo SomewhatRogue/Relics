@@ -19,7 +19,7 @@ import type { FightEvent, Hero, Intent } from './types';
 export const PACK = BAG.start;
 /** No room left in this hero's pack. */
 export const full = (h: Hero) => h.bag.length >= (h.bagSize || BAG.start);
-export const GEAR = { equip: 1, drop: 2, carry: 3, front: 4, pour: 5, off: 6, unarm: 7, unlegs: 8, buy: 9, refill: 10, travel: 11, coal: 12, unwear: 13 } as const;
+export const GEAR = { equip: 1, drop: 2, carry: 3, front: 4, pour: 5, off: 6, unarm: 7, unlegs: 8, buy: 9, refill: 10, travel: 11, coal: 12, unwear: 13, bare: 14 } as const;
 
 /** Put on armor or legs (the old goes in the pack) or a ring (a third pushes out the older). */
 function wear(h: Hero, i: number, it: Item, ev: FightEvent[]): void {
@@ -114,6 +114,9 @@ export function applyGear(h: Hero, op: number, arg: number, ev: FightEvent[], sh
     h.bag.push(it);
     delete h.worn![s];
     refreshHealth(h);
+  } else if (op === GEAR.bare) {
+    // The head piece shown or hidden (`arg` 1 hides it): the look only (client/wornlook.ts).
+    h.bareHead = arg === 1;
   } else if (op === GEAR.drop) {
     // Hungry gear can't be dropped: only given up at the church.
     if (h.bag[arg] && h.bag[arg].quality !== 'hungry') h.bag.splice(arg, 1);

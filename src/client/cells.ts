@@ -6,7 +6,7 @@
 import { CLASS_KITS, WEAPONS, itemName, slotOf, type Item } from '../shared/tuning';
 import type { Hero } from '../sim/types';
 import { itemCol } from './uniquelook';
-import { card, fmt, sheet, shown, wearing, worn, type Row } from './card';
+import { card, compare } from './card';
 import { itemIcon } from './itemicons';
 import { isWornSlot } from '../shared/worn';
 import './cells.css';
@@ -42,26 +42,15 @@ export function wornFor(h: Hero, it: Item): Item | null {
   return h.rings.length >= 2 ? h.rings[0] : null;
 }
 
-const delta = (r: Row, d: number) => (r.unit === 's' ? (d > 0 ? '+' : '') + d.toFixed(2) + ' s' : r.unit === '%' ? (d > 0 ? '+' : '') + Math.round(d * 100) + '%' : (d > 0 ? '+' : '') + Math.round(d * 10) / 10);
-
-/** Every number, now and with `it` on instead, and the change. */
-export function numbers(h: Hero, it: Item): string {
-  const a = sheet(worn(h)), b = sheet(wearing(h, it));
-  return '<div class="nums"><div class="nh"><span></span><i>NOW</i><i>WITH IT</i><i></i></div>' + a.map((r, i) => {
-    if (!shown(r, h.weapon)) return '';
-    const n = b[i], d = n.v - r.v, same = Math.abs(d) < 1e-3, good = r.low ? d < 0 : d > 0;
-    return `<div class="${same ? 'same' : good ? 'up' : 'down'}"><span>${r.label}</span><i>${fmt(r)}</i><b>${fmt(n)}</b><em>${same ? '' : delta(r, d)}</em></div>`;
-  }).join('') + '</div>';
-}
-
-/** Two cards side by side (what's worn there, and this), then the numbers. A piece for another class: just its card. */
+/** This piece's card with what wearing it changes inside it (Riteborn's way, Kyle 2026-11-28), and what's worn
+ *  there now a tap away under it. A piece for another class: just its card. */
 export function sideBySide(h: Hero, it: Item, wornNow = false, mid = ''): string {
   const fits = !it.kit || WEAPONS[it.kit].cls === WEAPONS[h.weapon].cls;
   if (!fits) return `<div class="pair one"><div class="side">${card(it, h)}</div></div><div class="cmp none">Not for your class.</div>` + mid;
   if (wornNow) return `<div class="pair one"><div class="side"><div class="was">WORN</div>${card(it, h)}</div></div>` + mid;
   const on = wornFor(h, it), plain = slotOf(it) === 'weapon' && !on ? `<b>${WEAPONS[h.weapon].name}</b><div class="tr">Plain. No modifiers.</div>` : '';
-  const left = on ? card(on, h) : plain || `<div class="tr">Nothing worn there.</div>`;
-  return `<div class="pair"><div class="side"><div class="was">WORN NOW</div>${left}</div><div class="side"><div class="was">THIS</div>${card(it, h)}</div></div>` + mid + numbers(h, it);
+  const was = on ? card(on, h) : plain || `<div class="tr">Nothing worn there.</div>`;
+  return `<div class="pair one"><div class="side">${card(it, h, false, compare(h, it))}<details class="vsworn"><summary>WORN NOW</summary>${was}</details></div></div>` + mid;
 }
 
 /** The plain kit a class starts with (in hand when nothing better is). */

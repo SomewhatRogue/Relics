@@ -1,6 +1,6 @@
 /**
  * The four pieces worn besides the hand, body, legs and rings (docs/design/paper-doll.md, Kyle 2026-11-28): the
- * head (a hooded cloak, a coif, a helm), the hands, the feet and an amulet at the neck. Modifiers and costs only;
+ * head (a hood, a coif, a helm), the hands, the feet and a pendant at the neck. Modifiers and costs only;
  * the BODY still sets the weight. Kept on a profile and a hero as `worn`, by slot; none in older saves.
  */
 import type { Item } from './loot.js';

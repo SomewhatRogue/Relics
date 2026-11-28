@@ -19,8 +19,8 @@ export interface WeaponLook { tier: Tier; el?: GearEl; named?: string }
 export interface ArmourLook { weight: 'light' | 'medium' | 'heavy'; tier: Tier; named?: string }
 /** A worn ring's look (slice 4): its tier, and its name if it's a named ring. */
 export interface RingLook { tier: Tier; named?: string }
-/** Weapon, body (`a`), legs (`l`) and ring (`r`). */
-export interface GearLook { w?: WeaponLook; a?: ArmourLook | null; l?: ArmourLook | null; r?: RingLook | null }
+/** Weapon, body (`a`), legs (`l`), ring (`r`), and the head, hands and feet (`h`, `g`, `f`: docs/design/paper-doll.md). */
+export interface GearLook { w?: WeaponLook; a?: ArmourLook | null; l?: ArmourLook | null; r?: RingLook | null; h?: ArmourLook | null; g?: ArmourLook | null; f?: ArmourLook | null }
 
 const EL: Partial<Record<TraitId, GearEl>> = { ember: 'fire', rime: 'frost', storm: 'storm' };
 
@@ -57,10 +57,16 @@ export function armourLookOf(it: Item | null | undefined): ArmourLook | null {
   const weight = it.armor === 'heavy' || it.armor === 'medium' ? it.armor : 'light';
   return { weight, tier: TIER_ORDER.includes(it.quality) ? it.quality : 'plain', ...(it.hungry || it.unique ? { named: it.hungry ?? it.unique } : {}) };
 }
-type Wearer = { gearLook?: GearLook; armor?: Item | null; legs?: Item | null; rings?: Item[]; keep?: Looks['keep'] };
+type Wearer = { gearLook?: GearLook; armor?: Item | null; legs?: Item | null; rings?: Item[]; worn?: Partial<Record<'head' | 'hands' | 'feet' | 'neck', Item>>; bareHead?: boolean; keep?: Looks['keep'] };
 /** What a hero wears on the body and the legs, as shown (a kept look over it), or what a friend's word said. */
 export const wornLook = (h: Wearer): ArmourLook | null => (h.gearLook && 'a' in h.gearLook ? h.gearLook.a ?? null : armourLookOf(shownItem(h.armor, h.keep, kitFor)));
 export const legsLook = (h: Wearer): ArmourLook | null => (h.gearLook && 'l' in h.gearLook ? h.gearLook.l ?? null : armourLookOf(shownItem(h.legs, h.keep, kitFor)));
+
+/** The head, hands and feet as shown (the paper doll, Kyle 2026-11-28: "changing armor, helmet etc changes your
+ *  look"), or a friend's word. The head shows only while the hero hasn't chosen to go bare-headed. */
+export const headLook = (h: Wearer): ArmourLook | null => (h.gearLook && 'h' in h.gearLook ? h.gearLook.h ?? null : h.bareHead ? null : armourLookOf(h.worn?.head));
+export const handsLook = (h: Wearer): ArmourLook | null => (h.gearLook && 'g' in h.gearLook ? h.gearLook.g ?? null : armourLookOf(h.worn?.hands));
+export const feetLook = (h: Wearer): ArmourLook | null => (h.gearLook && 'f' in h.gearLook ? h.gearLook.f ?? null : armourLookOf(h.worn?.feet));
 
 const WEIGHT_KEY = { light: 'l', medium: 'm', heavy: 'h' } as const;
 /** An armour look packed for the town's word ("0h", "3m:apron"); none is "". */

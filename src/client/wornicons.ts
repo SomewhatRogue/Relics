@@ -1,6 +1,6 @@
 /**
  * The pack's pictures for the worn four (docs/design/paper-doll.md): a hood, a mail coif, a helm; gloves, mail
- * mitts, gauntlets; boots, shod boots, sabatons; an amulet. On itemicons.ts's 12 by 12 grid, in their weight's
+ * mittens, gauntlets; boots, shod boots, sabatons; a pendant. On itemicons.ts's 12 by 12 grid, in their weight's
  * colours (leather browns, mail greys, plate steel), outlined there.
  */
 import type { Paint } from './itemicons';

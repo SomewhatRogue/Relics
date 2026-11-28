@@ -20,6 +20,7 @@ import { barWord, barWords } from '../shared/barword';
 import { shown as bigNum } from '../shared/shown';
 import { rangeOf } from '../shared/dmgrange';
 import { ILVL, fitLevel } from '../shared/itemlevel';
+import './icard.css';
 
 /** How a weapon fights, as three short labelled rows (TAP, HOLD, PERFECT, and ALSO where there's a
  *  bonus; kitlines.ts), then its GUARD and DODGE areas (guardarea.ts). */
@@ -97,14 +98,18 @@ export function wearing(h: Hero, it: Item): Worn {
   return { ...w, rings: [...(h.rings.length >= 2 ? h.rings.slice(1) : h.rings), it] };
 }
 
-/** The rows that change, old to new, green better, red worse. */
+/** A change in a row's own units: "+5", "-3%", "+0.05 s". */
+export const delta = (r: Row, d: number) => (r.unit === 's' ? (d > 0 ? '+' : '') + d.toFixed(2) + ' s' : r.unit === '%' ? (d > 0 ? '+' : '') + Math.round(d * 100) + '%' : (d > 0 ? '+' : '') + Math.round(d * 10) / 10);
+
+/** IF YOU WEAR THIS (Riteborn's way, Kyle 2026-11-28): only the numbers that change, a green up arrow where it's
+ *  better and a red down one where it's worse, the change and then what it would be. */
 export function compare(h: Hero, it: Item): string {
   const a = sheet(worn(h)), b = sheet(wearing(h, it));
   const rows = a.map((r, i) => ({ r, n: b[i] })).filter(({ r, n }) => shown(r, h.weapon) && Math.abs(n.v - r.v) > 1e-3);
-  if (!rows.length) return '<div class="cmp none">No change to what you wear now.</div>';
-  return '<div class="cmp">' + rows.map(({ r, n }) => {
-    const up = n.v > r.v, good = r.low ? !up : up;
-    return `<div><span>${r.label}</span><i>${fmt(r)}</i><b>${fmt(n)}</b><em class="${good ? 'up' : 'down'}">${good ? 'better' : 'worse'}</em></div>`;
+  if (!rows.length) return `<div class="cmp vs none"><b class="vh">${CARDW.vs}</b>${CARDW.noChange}</div>`;
+  return `<div class="cmp vs"><b class="vh">${CARDW.vs}</b>` + rows.map(({ r, n }) => {
+    const good = r.low ? n.v < r.v : n.v > r.v;
+    return `<div class="${good ? 'up' : 'down'}"><em>${good ? '&#9650;' : '&#9660;'}</em><span>${r.label}</span><b>${delta(r, n.v - r.v)}</b><i>${fmt(n)}</i></div>`;
   }).join('') + '</div>';
 }
 
@@ -118,7 +123,7 @@ export const modValue = (m: Mod, grow = 1) => {
 
 /** The card: tier, name, how armor wears, what's on it. How a weapon fights is in the gear's WEAPONS panel. `brief` is kept for callers.
  *  A modifier the wearer can't use shows dim, "no use to you" (shared/mods.ts); a touched or turning piece's COST is in red. */
-export function card(it: Item, h?: Hero, brief = false): string {
+export function card(it: Item, h?: Hero, brief = false, vs = ''): string {
   const t = TIERS[it.quality], s = slotOf(it), cls = h ? WEAPONS[h.weapon].cls : it.kit ? WEAPONS[it.kit].cls : undefined;
   // A weapon's TAP / HOLD / PERFECT rows live in the gear's WEAPONS panel now (weaponsabout.ts; Kyle, 2026-11-05: "too cluttered").
   // Legs: modifiers only; the BODY sets the weight (docs/design/gear-levels.md section 4).
@@ -135,7 +140,7 @@ export function card(it: Item, h?: Hero, brief = false): string {
   const grow = 1 + levelOf(it) * PLUS.mods;
   const mods = (it.mods ?? []).map((m) => {
     const use = !cls || !(m.id in MODS) || modFits(m.id, cls, kit);
-    return `<div class="tr${use ? '' : ' nouse'}"><b>${barWords(MODS[m.id]?.name ?? m.id, cls)} ${modValue(m, grow)}${MOD_TEXT[m.id] ? ':' : ''}</b> ${barWords(MOD_TEXT[m.id] ?? '', cls)}${use ? '' : ` <i>${CARDW.noUse}</i>`}</div>`;
+    return `<div class="tr mod${use ? '' : ' nouse'}"><b>${barWords(MODS[m.id]?.name ?? m.id, cls)} ${modValue(m, grow)}${MOD_TEXT[m.id] ? ':' : ''}</b> ${barWords(MOD_TEXT[m.id] ?? '', cls)}${use ? '' : ` <i>${CARDW.noUse}</i>`}</div>`;
   });
   const traits = it.traits.map((k) => `<div class="tr"><b>${barWords(TRAITS[k].name, cls)}:</b> ${traitText(k, cls)}</div>`);
   if (it.edge && it.edge.jobs > 0) traits.push(`<div class="tr"><b>${EDGEW.card(it.edge.el, it.edge.jobs, gradeOf(it))}</b></div>`);
@@ -149,13 +154,15 @@ export function card(it: Item, h?: Hero, brief = false): string {
   // Its item level beside the tier (shared/itemlevel.ts): where it dropped, read from its points if it's from before levels.
   // `LV 7 +2`: where it dropped, then Halvard's pluses on top (the name drops its own +2 here).
   const lvp = `LV ${ilvlOf(it)}${plusOf(it) ? ' +' + plusOf(it) : ''}`;
-  return `<div class="card-head" style="--t:${itemCol(it)}"><span class="chip${chip}">${isUnique(it) ? LOOTW.title : t.name}</span><span class="ilv">${lvp}</span><b>${itemName(it).replace(/ \+\d+$/, '')}</b></div>` +
-    (uniqueLine(it) ? `<div class="uline">${uniqueLine(it)}</div>` : '') +
-    // SOULBOUND: taken by another class (sim/loot.ts); it sells, it never trades.
-    (it.bound ? `<div class="tr"><b>SOULBOUND:</b> ${CARDW.bound}</div>` : '') +
-    own + (how ? `<div class="how">${how}</div>` : '') + [...plus, ...mods, ...traits].join('') +
-    (it.cost ? labelRows([[CARDW.cost, costText(it.cost, cls)]], 'hungry') : '') +
+  // Riteborn's card (Kyle, 2026-11-28): the name in its tier's colour, the kind under it, then dotted rules between
+  // what it is, what's on it, what wearing it changes, and its own line last.
+  const kind = s === 'weapon' ? WEAPONS[it.kit ?? 'sword'].name : PACKW[s === 'armor' ? 'body' : s];
+  const rule = '<hr class="dots">', base = (it.bound ? `<div class="tr"><b>SOULBOUND:</b> ${CARDW.bound}</div>` : '') + own + (how ? `<div class="how">${how}</div>` : '');
+  const on = [...plus, ...mods, ...traits].join('') + (it.cost ? labelRows([[CARDW.cost, costText(it.cost, cls)]], 'hungry') : '') +
     (it.hungry ? hungryRows(it.hungry as HungryId, cls) : '') + (mods.length + traits.length || it.hungry ? '' : `<div class="tr">Plain. No modifiers.</div>`);
+  return `<div class="icard" style="--t:${itemCol(it)}"><div class="card-head" style="--t:${itemCol(it)}"><b>${itemName(it).replace(/ \+\d+$/, '')}</b>` +
+    `<div class="kind"><span class="chip${chip}">${isUnique(it) ? LOOTW.title : t.name}</span><span class="kw">${kind}</span><span class="ilv">${lvp}</span></div></div>` +
+    rule + (base ? base + rule : '') + on + (vs ? rule + vs : '') + (uniqueLine(it) ? rule + `<div class="uline">${uniqueLine(it)}</div>` : '') + '</div>';
 }
 
 /** A potion: EFFECT, LASTS, and THROWN for a flask. */

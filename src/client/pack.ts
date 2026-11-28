@@ -26,6 +26,7 @@ import { carriedRelic, relicRow } from './relicshelf';
 import { RELICW } from './relicwords';
 import { wantBar } from './wantbar';
 import { WORN_SLOTS, isWornSlot } from '../shared/worn';
+import { HEAD_NAME } from '../shared/loot';
 
 /** The pack says how to compare once, the first time, then never again (Kyle, 2026-11-13: declutter). */
 const HINT_KEY = 'relic.packHint';
@@ -144,7 +145,11 @@ export class PackView {
     }
     if (s === 'armor' && h.armor) return row(sideBySide(h, h.armor, true), btn(COPY.takeOff, GEAR.unarm, 0, 'ghost'));
     if (s === 'legs' && h.legs) return row(sideBySide(h, h.legs, true), btn(COPY.takeOff, GEAR.unlegs, 0, 'ghost'));
-    if (isWornSlot(s) && h.worn?.[s]) return row(sideBySide(h, h.worn[s]!, true), btn(COPY.takeOff, GEAR.unwear, WORN_SLOTS.indexOf(s), 'ghost'));
+    if (isWornSlot(s) && h.worn?.[s]) {
+      // The head piece can be kept out of sight (Kyle: "show cloak or helm as the option").
+      const it = h.worn[s]!, nm = HEAD_NAME[it.armor ?? 'light'], look = s === 'head' ? btn(h.bareHead ? PACKW.showHead(nm) : PACKW.hideHead(nm), GEAR.bare, h.bareHead ? 0 : 1) : '';
+      return row(sideBySide(h, it, true), look + btn(COPY.takeOff, GEAR.unwear, WORN_SLOTS.indexOf(s), 'ghost'));
+    }
     if (s === 'ring' && h.rings[i]) return row(sideBySide(h, h.rings[i], true), h.rings[i].hungry === 'wedding' ? '' : btn(COPY.takeOff, GEAR.off, i, 'ghost'));
     if (s === 'relic' && h.relics[1]) {
       const it = carriedRelic(h);
@@ -165,7 +170,7 @@ export class PackView {
     const h: Hero = { ...hero, found: hero.found ?? [], bag: hero.bag ?? [], belt: hero.belt ?? [], rings: hero.rings ?? [], arms: hero.arms ?? {}, augments: hero.augments ?? {} };
     this.h = h;
     if (!this.open || this.el.querySelector('.dragging')) return;
-    const town = this.town(), fresh = this.tree.fresh?.() ?? [], gear = JSON.stringify([h.weapon, h.arms[h.weapon], h.bag, h.bagSize, h.relics, h.relicItem, h.found, h.augments, h.belt, h.armor, h.legs, h.worn, h.rings, town, fresh]);
+    const town = this.town(), fresh = this.tree.fresh?.() ?? [], gear = JSON.stringify([h.weapon, h.arms[h.weapon], h.bag, h.bagSize, h.relics, h.relicItem, h.found, h.augments, h.belt, h.armor, h.legs, h.worn, h.bareHead, h.rings, town, fresh]);
     const keys = [gear + this.sel + this.tree.picks(), gear + this.sel + this.hover, JSON.stringify([h.glow, h.weapon, h.armor, h.rings, h.arms[h.weapon], h.wantSeen ? h.want : -1, satchel])];
     const [head, top, detail, foot] = this.parts;
     if (keys[0] !== this.keys[0]) {

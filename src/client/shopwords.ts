@@ -50,6 +50,9 @@ export const CARDW = {
   /** After a modifier the wearer can't use (a BLOCK on a Mage's plate). */
   noUse: 'no use to you',
   cost: 'COST',
+  /** Over what wearing a piece changes (Riteborn's card, Kyle 2026-11-28). */
+  vs: 'IF YOU WEAR THIS INSTEAD',
+  noChange: 'No change to what you wear now.',
   /** A piece's plus on its card, before its pips (shared/forgeplus.ts). */
   plus: (lv: number) => `+${lv} OF 5`,
 };

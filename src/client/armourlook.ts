@@ -14,7 +14,8 @@
  * Drawing only.
  */
 import type { Hero } from '../sim/types';
-import { legsLook, packArmour, packRing, ringLook, wornLook, type ArmourLook, type RingLook } from '../shared/gearlook';
+import { feetLook, handsLook, headLook, legsLook, packArmour, packRing, ringLook, wornLook, type ArmourLook, type RingLook } from '../shared/gearlook';
+import { paintWorn, type WornLooks } from './wornlook';
 import { glinting, handOf, ringGlint, ringStuff } from './ringlook';
 import type { Ctx } from './draw';
 import { drawFigure } from './figure';
@@ -70,12 +71,14 @@ const hex = (s: string, out: Rgba, i: number) => { for (let k = 0; k < 3; k++) o
 
 /** The armour figure for a body, made once per body and look, then kept (null: nothing shows). */
 const made = new WeakMap<Jointed, Map<string, Jointed | null>>();
-export function armourOn(body: Jointed, a: ArmourLook | null, l: ArmourLook | null, ring: RingLook | null = null, glint = false): Jointed | null {
+const NONE: WornLooks = { h: null, g: null, f: null };
+export function armourOn(body: Jointed, a: ArmourLook | null, l: ArmourLook | null, ring: RingLook | null = null, glint = false, w: WornLooks = NONE): Jointed | null {
   let m = made.get(body);
   if (!m) made.set(body, (m = new Map()));
-  const key = packArmour(a) + '|' + packArmour(l) + '|' + packRing(ring) + (glint ? '*' : '');
+  const key = packArmour(a) + '|' + packArmour(l) + '|' + packRing(ring) + '|' + packArmour(w.h) + packArmour(w.g) + packArmour(w.f) + (glint ? '*' : '');
   if (m.has(key)) return m.get(key)!;
   const { w: W, h: H } = body.s, full = read(body.s.c, W, H), ta = a && tintPixel(tintLook(a)), tl = l && tintPixel(tintLook(l));
+  const tw = { h: w.h && tintPixel(tintLook(w.h)), g: w.g && tintPixel(tintLook(w.g)), f: w.f && tintPixel(tintLook(w.f)) };
   const inside = (X: number, Y: number) => X > 0 && Y > 0 && X < W - 1 && Y < H - 1 && [0, 4, -4, W * 4, -W * 4].every((d) => full[(Y * W + X) * 4 + d + 3] > 0);
   const all = new Uint8ClampedArray(W * H * 4), parts: Joint[] = [], glows: [number, number, string][] = [];
   // The ring's hand: the off arm's (facing you or away), else the near arm's (in profile, the far one's behind the body).
@@ -88,10 +91,13 @@ export function armourOn(body: Jointed, a: ArmourLook | null, l: ArmourLook | nu
       if (!own[i + 3] || !inside(X, Y) || pale(own, i)) continue;
       const r = Y - p.y0, rb = p.y1 - 1 - Y, t = tone(own, i), leg = p.kind === 'legL' || p.kind === 'legR';
       // A named body piece says its own colour first (namedarmour.ts), else its weight's look.
-      const own_ = !leg && a?.named ? NAMED_ARMOUR[a.named]?.({ kind: p.kind, r, rb, cx: (X - p.x0) / Math.max(1, p.x1 - p.x0 - 1), t, n: (X * 7 + Y * 13 + ((X * Y) % 5)) }) : undefined;
-      const col = own_ !== undefined ? own_ : paint(p.kind, a, l, r, rb, legRows, X, t);
+      const cx = (X - p.x0) / Math.max(1, p.x1 - p.x0 - 1);
+      const own_ = !leg && a?.named ? NAMED_ARMOUR[a.named]?.({ kind: p.kind, r, rb, cx, t, n: (X * 7 + Y * 13 + ((X * Y) % 5)) }) : undefined;
+      // The head, hands and feet first where they sit (wornlook.ts), then the body and legs pieces.
+      const wc = paintWorn(p.kind, w, r, rb, legRows, cx, X, t), body_ = wc ? null : own_ !== undefined ? own_ : paint(p.kind, a, l, r, rb, legRows, X, t);
+      const col = wc ?? body_;
       if (!col) continue;
-      const tint = leg ? tl : ta;
+      const tint = wc ? (p.kind === 'head' || (p.kind === 'torso' && r < 1) ? tw.h : leg ? tw.f : tw.g) : leg ? tl : ta;
       hex(tint ? tint(col, X, Y) : col, out, i);
       hex(tint ? tint(col, X, Y) : col, all, i);
       any = true;
@@ -123,9 +129,9 @@ const POSE = {} as BodyPose;
 const seed = (id: string) => [...id].reduce((s, ch) => s + ch.charCodeAt(0), 0);
 /** Draw what the hero wears over the body just drawn (after `layout` and `drawFigure` for that body). */
 export function drawArmour(c: Ctx, h: Hero, body: Jointed, x: number, y: number, p: BodyPose): void {
-  const a = wornLook(h), l = legsLook(h), ring = ringLook(h);
-  if (!a && !l && !ring) return;
-  const j = armourOn(body, a, l, ring, !!ring && glinting(c.now, seed(h.id)));
+  const a = wornLook(h), l = legsLook(h), ring = ringLook(h), w = { h: headLook(h), g: handsLook(h), f: feetLook(h) };
+  if (!a && !l && !ring && !w.h && !w.g && !w.f) return;
+  const j = armourOn(body, a, l, ring, !!ring && glinting(c.now, seed(h.id)), w);
   // (The body already left its afterimage; the armour takes the pose's flash with it.)
   if (j) drawFigure(c, j, x, y, Object.assign(POSE, p, { ghost: 0 }));
 }

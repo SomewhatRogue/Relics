@@ -217,8 +217,9 @@ export interface Hero extends Body {
   armor: Item | null;
   /** Worn on the legs (modifiers only; the BODY sets the weight). */
   legs?: Item | null;
-  /** The head, hands, feet and neck (shared/worn.ts). */
+  /** The head, hands, feet and neck (shared/worn.ts), and the head piece hidden from view (drawing only). */
   worn?: Worn;
+  bareHead?: boolean;
   rings: Item[];
   /** Health before gear. */
   baseHp: number;

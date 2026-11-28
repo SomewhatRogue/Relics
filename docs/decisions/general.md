@@ -738,3 +738,15 @@ Kyle, with Riteborn's pack: more pieces, worn where they go, and seen on you. Pl
   waist, legs and feet below. Pictures for all ten in client/wornicons.ts.
 - Edits in Gear's and UI's files, small and logged here (the board row lists them).
 Next: the Riteborn-style card, then the look on the hero. Claude Opus 5.5.
+
+## 2026-11-28: the paper doll, slices 2 and 3 (the card, the look)
+
+- Names from the lore keeper: HOOD (not HOODED CLOAK), MAIL MITTENS, PENDANT (not AMULET, an amulet is a charm);
+  the hands' square says GLOVES (HANDS beside HAND misreads); the card's header IF YOU WEAR THIS INSTEAD.
+- The card, Riteborn's way (client/card.ts, icard.css): the name big in its tier's colour, the tier and kind under
+  it, dotted rules, modifiers in blue, the numbers that change with green up and red down arrows, its own line last.
+  In the pack the compare sits inside the piece's card, what's worn there folded under WORN NOW (the old two
+  columns and the NOW / WITH IT table are gone). Shops, loot and chests share the new compare.
+- On the hero (client/wornlook.ts, through armourlook.ts so a tier tints them): hood, coif or helm; gloves,
+  mittens or gauntlets; boots, shod boots or sabatons. Both views; sent in town (gh, gg, gf). SHOW / HIDE on the
+  head piece's card (GEAR.bare 14, `bareHead`, kept in the save). Claude Opus 5.5.

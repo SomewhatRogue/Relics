@@ -20,12 +20,12 @@ beforeEach(() => store.clear());
 describe('the worn four', () => {
   it('roll with their names, weights, pools and a share of the points', () => {
     const rng = new Rng(9);
-    expect(itemName(rollGear(rng, 'ROGUE', 'fine', 'head', undefined, 'light'))).toContain('HOODED CLOAK');
+    expect(itemName(rollGear(rng, 'ROGUE', 'fine', 'head', undefined, 'light'))).toContain('HOOD');
     expect(itemName(rollGear(rng, 'WARRIOR', 'fine', 'head', undefined, 'heavy'))).toContain('HELM');
     expect(itemName(rollGear(rng, 'WARRIOR', 'fine', 'hands', undefined, 'heavy'))).toContain('GAUNTLETS');
     expect(itemName(rollGear(rng, 'RANGER', 'fine', 'feet', undefined, 'light'))).toContain('BOOTS');
     const neck = rollGear(rng, 'MAGE', 'forged', 'neck');
-    expect(itemName(neck)).toContain('AMULET');
+    expect(itemName(neck)).toContain('PENDANT');
     expect(neck.armor).toBeUndefined();
     for (const s of WORN_SLOTS) {
       const it = rollGear(rng, 'HEALER', 'forged', s);

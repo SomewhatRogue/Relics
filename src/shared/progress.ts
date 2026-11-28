@@ -127,6 +127,8 @@ export interface Profile {
   legs?: Item | null;
   /** The head, hands, feet and neck (docs/design/paper-doll.md): modifiers only. None in older saves. */
   worn?: Worn;
+  /** The head piece kept out of sight (SHOW / HIDE in the pack): drawing only. */
+  bareHead?: boolean;
   rings: Item[];
   /** Uniques this hero has worn, and a kept look per slot (shared/keptlook.ts): drawing only. */
   looks?: string[];

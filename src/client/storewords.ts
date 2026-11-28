@@ -5,9 +5,12 @@
  */
 import { coinsHtml } from '../shared/coins';
 export const PACKW = {
-  hand: 'HAND', body: 'BODY', legs: 'LEGS', head: 'HEAD', hands: 'HANDS', feet: 'FEET', neck: 'NECK', ring: 'RING', relic: 'RELIC', skill: 'SKILL', belt: 'BELT',
+  hand: 'HAND', body: 'BODY', legs: 'LEGS', head: 'HEAD', hands: 'GLOVES', feet: 'FEET', neck: 'NECK', ring: 'RING', relic: 'RELIC', skill: 'SKILL', belt: 'BELT',
   bag: 'PACK',
   wear: 'WEAR',
+  /** The head piece on show or out of sight (the paper doll): SHOW HELM, HIDE HOOD. */
+  showHead: (name: string) => `SHOW ${name}`,
+  hideHead: (name: string) => `HIDE ${name}`,
   hint: 'Tap a piece to compare it with what you wear.',
   hover: 'Point at a piece to compare it with what you wear. Click to choose it.',
   inTown: 'In town: sell it to Tobin (Market Row) or store it in the vault (Counting House).',

@@ -16,18 +16,18 @@ import { WORN_SLOTS, wornList } from '../shared/worn';
 /** The four by slot (a gap kept as undefined), so two kits compare piece for piece. */
 const wornSlots = (k: { worn?: Profile['worn'] }) => WORN_SLOTS.map((s) => k.worn?.[s]);
 
-type Kit = Pick<Profile, 'weapon' | 'arms' | 'bag' | 'armor' | 'legs' | 'worn' | 'rings' | 'belt' | 'glow' | 'relic' | 'relics'> & { channel: string };
+type Kit = Pick<Profile, 'weapon' | 'arms' | 'bag' | 'armor' | 'legs' | 'worn' | 'bareHead' | 'rings' | 'belt' | 'glow' | 'relic' | 'relics'> & { channel: string };
 
 const fromHero = (h: Hero, p: Profile): Kit => ({
-  weapon: h.weapon ?? p.weapon, arms: h.arms ?? p.arms, bag: h.bag ?? p.bag, armor: h.armor === undefined ? p.armor : h.armor, legs: h.legs === undefined ? p.legs ?? null : h.legs, worn: h.worn === undefined ? p.worn ?? {} : h.worn, rings: h.rings ?? p.rings,
+  weapon: h.weapon ?? p.weapon, arms: h.arms ?? p.arms, bag: h.bag ?? p.bag, armor: h.armor === undefined ? p.armor : h.armor, legs: h.legs === undefined ? p.legs ?? null : h.legs, worn: h.worn === undefined ? p.worn ?? {} : h.worn, bareHead: h.bareHead ?? p.bareHead ?? false, rings: h.rings ?? p.rings,
   belt: h.belt ?? p.belt, glow: h.glow ?? p.glow, relic: h.relics ? (h.relics[1] ? h.relicItem ?? '' : '') : p.relic, relics: h.found ?? p.relics, channel: h.augments?.channel ?? p.augments.channel ?? '',
 });
-const fromProfile = (p: Profile): Kit => ({ weapon: p.weapon, arms: p.arms, bag: p.bag, armor: p.armor, legs: p.legs ?? null, worn: p.worn ?? {}, rings: p.rings, belt: p.belt, glow: p.glow, relic: p.relic, relics: p.relics, channel: p.augments.channel ?? '' });
+const fromProfile = (p: Profile): Kit => ({ weapon: p.weapon, arms: p.arms, bag: p.bag, armor: p.armor, legs: p.legs ?? null, worn: p.worn ?? {}, bareHead: p.bareHead ?? false, rings: p.rings, belt: p.belt, glow: p.glow, relic: p.relic, relics: p.relics, channel: p.augments.channel ?? '' });
 
 /** A relic's charge is spent in the room: compared by id and charge, kept as copies. */
 const relicSig = (rs: Profile['relics']) => rs.map((r) => r.id + ':' + r.charge).join(',');
 const sameList = <T>(a: T[], b: T[]) => a.length === b.length && a.every((x, i) => x === b[i]);
-const same = (a: Kit, b: Kit) => a.weapon === b.weapon && a.glow === b.glow && a.relic === b.relic && a.channel === b.channel && a.armor === b.armor && a.legs === b.legs && sameList(wornSlots(a), wornSlots(b))
+const same = (a: Kit, b: Kit) => a.weapon === b.weapon && a.glow === b.glow && a.relic === b.relic && a.channel === b.channel && a.armor === b.armor && a.legs === b.legs && !!a.bareHead === !!b.bareHead && sameList(wornSlots(a), wornSlots(b))
   && relicSig(a.relics) === relicSig(b.relics) && sameList(a.bag, b.bag) && sameList(a.rings, b.rings) && sameList(a.belt, b.belt) && sameList(Object.entries(a.arms).flat(), Object.entries(b.arms).flat());
 
 /**
@@ -41,7 +41,7 @@ export function keepKit(p: Profile, h: Hero, copy: boolean): boolean {
   if (same(now, fromProfile(p))) return false;
   if (JSON.stringify(now) === JSON.stringify(fromProfile(p))) return false;
   const k = copy ? (JSON.parse(JSON.stringify(now)) as Kit) : now;
-  Object.assign(p, { weapon: k.weapon, arms: { ...k.arms }, bag: [...k.bag], armor: k.armor, legs: k.legs ?? null, worn: { ...k.worn }, rings: [...k.rings], belt: [...k.belt], glow: k.glow, relic: k.relic, relics: k.relics.map((r) => ({ ...r })) });
+  Object.assign(p, { weapon: k.weapon, arms: { ...k.arms }, bag: [...k.bag], armor: k.armor, legs: k.legs ?? null, worn: { ...k.worn }, bareHead: !!k.bareHead, rings: [...k.rings], belt: [...k.belt], glow: k.glow, relic: k.relic, relics: k.relics.map((r) => ({ ...r })) });
   p.augments.channel = k.channel as Profile['augments']['channel'];
   // Every unique worn is a look this hero can keep at Cole's (shared/keptlook.ts).
   noteLooks(p);
@@ -51,7 +51,7 @@ export function keepKit(p: Profile, h: Hero, copy: boolean): boolean {
 /** Dress a restored hero's kit from their profile (their health and the rest stay as the room had them). */
 export function dressKit(h: Hero, p: Profile): void {
   const k = JSON.parse(JSON.stringify(fromProfile(p))) as Kit;
-  Object.assign(h, { weapon: k.weapon, arms: k.arms, bag: k.bag, armor: k.armor, legs: k.legs ?? null, worn: k.worn ?? {}, rings: k.rings, belt: k.belt, glow: k.glow, found: k.relics, bagSize: bagSize(p) });
+  Object.assign(h, { weapon: k.weapon, arms: k.arms, bag: k.bag, armor: k.armor, legs: k.legs ?? null, worn: k.worn ?? {}, bareHead: !!k.bareHead, rings: k.rings, belt: k.belt, glow: k.glow, found: k.relics, bagSize: bagSize(p) });
   refreshHealth(h);
 }
 

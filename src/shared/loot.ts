@@ -90,9 +90,9 @@ export interface Item {
 const ARMOR_NAME = { light: 'LEATHERS', medium: 'MAIL SHIRT', heavy: 'PLATE' };
 /** Legs by weight (docs/design/gear-levels.md section 4). */
 export const LEGS_NAME = { light: 'LEATHER TROUSERS', medium: 'MAIL SKIRT', heavy: 'GREAVES' };
-/** The worn pieces by weight (docs/design/paper-doll.md): a hood's a cloak's top. */
-export const HEAD_NAME = { light: 'HOODED CLOAK', medium: 'MAIL COIF', heavy: 'HELM' };
-export const HANDS_NAME = { light: 'GLOVES', medium: 'MAIL MITTS', heavy: 'GAUNTLETS' };
+/** The worn pieces by weight (docs/design/paper-doll.md; names from the lore keeper): the hood drawn as a cloak's top. */
+export const HEAD_NAME = { light: 'HOOD', medium: 'MAIL COIF', heavy: 'HELM' };
+export const HANDS_NAME = { light: 'GLOVES', medium: 'MAIL MITTENS', heavy: 'GAUNTLETS' };
 export const FEET_NAME = { light: 'BOOTS', medium: 'SHOD BOOTS', heavy: 'SABATONS' };
 /** "STORMFORGED SPEAR +2": an element if it has one, the base, its level. */
 export function itemName(i: Item): string {
@@ -100,7 +100,7 @@ export function itemName(i: Item): string {
   if (i.hungry) return HUNGRY[i.hungry as HungryId].name;
   if (i.unique && UNIQUE_NAMES[i.unique]) return UNIQUE_NAMES[i.unique];
   const w = i.armor ?? 'light';
-  const base = i.slot === 'armor' ? ARMOR_NAME[w] : i.slot === 'legs' ? LEGS_NAME[w] : i.slot === 'ring' ? 'RING' : i.slot === 'head' ? HEAD_NAME[w] : i.slot === 'hands' ? HANDS_NAME[w] : i.slot === 'feet' ? FEET_NAME[w] : i.slot === 'neck' ? 'AMULET' : WEAPONS[i.kit ?? 'sword'].name;
+  const base = i.slot === 'armor' ? ARMOR_NAME[w] : i.slot === 'legs' ? LEGS_NAME[w] : i.slot === 'ring' ? 'RING' : i.slot === 'head' ? HEAD_NAME[w] : i.slot === 'hands' ? HANDS_NAME[w] : i.slot === 'feet' ? FEET_NAME[w] : i.slot === 'neck' ? 'PENDANT' : WEAPONS[i.kit ?? 'sword'].name;
   return (el ? TRAITS[el].name + ' ' : '') + base + (i.level ? ' +' + i.level : '');
 }
 

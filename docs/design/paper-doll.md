@@ -10,15 +10,15 @@ tier first. Written by Claude Opus 5.5 (General chat).
 
 | Slot | Light | Medium | Heavy | Leans to |
 | --- | --- | --- | --- | --- |
-| HEAD | HOODED CLOAK | MAIL COIF | HELM | health, toughness; a hood stamina and dodge |
+| HEAD | HOOD (drawn as a cloak's top) | MAIL COIF | HELM | health, toughness; a hood stamina and dodge |
 | BODY | LEATHERS | MAIL SHIRT | PLATE | as now |
-| HANDS | GLOVES | MAIL MITTS | GAUNTLETS | damage, quickness, crit, block |
+| HANDS | GLOVES | MAIL MITTENS | GAUNTLETS | damage, quickness, crit, block |
 | LEGS | as now | | | |
 | FEET | BOOTS | SHOD BOOTS | SABATONS | speed, dodge recharge, stamina |
-| NECK | AMULET (no weight) | | | spell power, healing, cheaper spells, crit, health |
+| NECK | PENDANT (no weight) | | | spell power, healing, cheaper spells, crit, health |
 | RINGS | two, as now | | | |
 
-Each is a share of a body piece's points (legs and head a half, hands and feet two fifths, the amulet three fifths), so
+Each is a share of a body piece's points (legs and head a half, hands and feet two fifths, the pendant three fifths), so
 a full kit is stronger but no one piece outweighs the body. Only the BODY sets the armour's weight (speed, dodge, how
 much a blow takes); the rest give their modifiers. Treasure rolls them too, weapons still most often.
 
@@ -44,7 +44,17 @@ Both views (drawn into the hero's art, so the 2.5D cards carry it).
 ## Slices
 
 1. Rules: the slots, their rolls, names and points, what they add (gearStats), wearing and taking off (sim/pack.ts),
-   saved with the hero. Tests.
-2. The pack's paper doll and the new card.
-3. The look on the hero (body, head, hands, legs, feet), the head option.
-4. Their pictures in the pack and on the floor.
+   saved with the hero. Tests. **In, 2026-11-28.**
+2. The pack's paper doll and the new card. **In, 2026-11-28:** the doll as above (BODY sits right of the hero, the
+   hero's picture is the middle); the card has the compare inside it, what's worn there now folded under WORN NOW.
+3. The look on the hero (body, head, hands, legs, feet), the head option. **In, 2026-11-28** (client/wornlook.ts:
+   hood, coif, helm; gloves, mittens, gauntlets; boots, shod boots, sabatons; SHOW / HIDE on the head's card).
+4. Their pictures in the pack (**in**, client/wornicons.ts) and on the floor (next).
+
+## Names (lore keeper, 2026-11-28)
+
+HOOD not HOODED CLOAK (a cloak reads as a body piece); MAIL MITTENS; PENDANT not AMULET (an amulet is a charm, and
+anything with power in Wickhold is a relic or the church's: a pendant carries modifiers only, and never touches the
+Want unless it's hungry). The hands' square says GLOVES (HANDS beside HAND misreads). The card's header: IF YOU WEAR
+THIS INSTEAD. Mail and plate for head, hands and feet are Halvard's remelted steel or pre-war, like the rest. For
+Kyle: a hero reaches Wickhold in Hew's boots (story bible), so a starting HEW'S BOOTS could come later.
