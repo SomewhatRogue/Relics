@@ -79,8 +79,25 @@ body :is(#pack, #panel) div.tile:is(.q-forged, .q-tolmouth, .q-touched, .q-turni
     linear-gradient(var(--t), var(--t)) bottom left / 7px 2px, linear-gradient(var(--t), var(--t)) bottom left / 2px 7px,
     linear-gradient(var(--t), var(--t)) bottom right / 7px 2px, linear-gradient(var(--t), var(--t)) bottom right / 2px 7px;
   background-repeat: no-repeat; filter: brightness(1.35); }
-body :is(#pack, #panel) div.tile:is(.q-tolmouth, .q-unique) img { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--t) 70%, transparent)); }
-body :is(#pack, #panel) div.tile:is(.q-touched, .q-turning) img { filter: drop-shadow(0 0 3px var(--t)); }
+/* The aura (Kyle, 2026-11-28: "some glow for the more interesting ones, to seem stronger"): pre-war and uniques a
+   steady halo behind the piece and a rim on it; the two best a halo that swells and a slow shimmer turning round
+   it; hungry a red throb. Behind the picture (z-index), never over its numbers. */
+body :is(#pack, #panel) div.tile:is(.q-tolmouth, .q-unique, .q-touched, .q-turning, .q-hungry)::after {
+  content: ""; position: absolute; inset: 10%; z-index: 0; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--t) 55%, transparent), transparent 70%); }
+body :is(#pack, #panel) div.tile:is(.q-tolmouth, .q-unique, .q-touched, .q-turning, .q-hungry) img { position: relative; z-index: 1; }
+body :is(#pack, #panel) div.tile:is(.q-tolmouth, .q-unique) img { filter: drop-shadow(0 0 2px var(--t)); }
+body :is(#pack, #panel) div.tile:is(.q-touched, .q-turning)::after {
+  inset: 0; background: radial-gradient(circle, color-mix(in srgb, var(--t) 60%, transparent) 10%, transparent 65%),
+    conic-gradient(from 0deg, transparent 0 20%, color-mix(in srgb, var(--t) 45%, transparent) 25%, transparent 32% 70%, color-mix(in srgb, var(--t) 45%, transparent) 75%, transparent 82%);
+  mask: radial-gradient(circle, #000 45%, transparent 72%); animation: q-turn 6s linear infinite, q-swell 2.6s ease-in-out infinite; }
+body :is(#pack, #panel) div.tile:is(.q-touched, .q-turning) img { filter: drop-shadow(0 0 3px var(--t)) drop-shadow(0 0 1px #fff8); }
+body :is(#pack, #panel) div.tile.q-hungry::after { animation: q-swell 1.8s ease-in-out infinite; }
 body :is(#pack, #panel) div.tile.q-hungry img { animation: q-breathe 2.4s ease-in-out infinite; }
 @keyframes q-breathe { 0%, 100% { filter: drop-shadow(0 0 1px var(--t)); } 50% { filter: drop-shadow(0 0 4px var(--t)); } }
-@media (prefers-reduced-motion: reduce) { body :is(#pack, #panel) div.tile.q-hungry img { animation: none; filter: drop-shadow(0 0 3px var(--t)); } }
+@keyframes q-turn { to { rotate: 360deg; } }
+@keyframes q-swell { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  body :is(#pack, #panel) div.tile::after { animation: none !important; }
+  body :is(#pack, #panel) div.tile.q-hungry img { animation: none; filter: drop-shadow(0 0 3px var(--t)); } }
+body :is(#pack, #panel) div.tile > :is(b, em, i) { z-index: 2; }

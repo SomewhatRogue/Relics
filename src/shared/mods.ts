@@ -22,7 +22,7 @@ import type { Tier } from './loot.js';
 import { CLASS_DODGES, CLASS_KITS, WEAPONS, guardOf, type HeroClass, type WeaponId } from './weapons.js';
 
 export type ModId = 'damage' | 'quick' | 'reach' | 'draw' | 'guard' | 'knock' | 'health' | 'tough' | 'breath' | 'foot' | 'dodge' | 'focus' | 'mending'
-  | 'arc' | 'crit' | 'backstab' | 'finisher' | 'spell' | 'thrift' | 'rest' | 'endure' | 'hold' | 'stagger';
+  | 'arc' | 'crit' | 'backstab' | 'finisher' | 'spell' | 'thrift' | 'rest' | 'endure' | 'hold' | 'stagger' | 'sight' | 'evade';
 export interface Mod { id: ModId; v: number }
 export type Slot = 'weapon' | 'armor' | 'legs' | 'ring' | WornSlot;
 /** The pieces worn besides the hand, body, legs and rings (docs/design/paper-doll.md): kept in a hero's `worn`. */
@@ -57,6 +57,10 @@ export const MODS: Record<ModId, { name: string; unit: '%' | 's' | ''; per: numb
   endure: { name: 'MAX STAMINA', unit: '', per: 0.8 },
   hold: { name: 'PERFECT WINDOW', unit: 's', per: 3 },
   stagger: { name: 'STUN LENGTH', unit: '%', per: 0.6 },
+  // Kyle, 2026-11-28: "giving light around you and/or a passive dodge percent chance". The pool of light round
+  // you, wider (drawing only); a chance a blow misses you (never a striped one).
+  sight: { name: 'SIGHT RADIUS', unit: '%', per: 0.4 },
+  evade: { name: 'EVASION', unit: '%', per: 1.6 },
 };
 /**
  * What each modifier does, after its name and value on the card: one short line saying when it helps
@@ -72,13 +76,14 @@ export const MOD_TEXT: Record<ModId, string> = {
   focus: 'your skill and relic come back sooner',
   rest: 'stamina starts coming back sooner',
   endure: 'a bigger stamina bar', hold: 'a longer window for a PERFECT', stagger: 'your stuns and staggers last longer',
+  sight: 'you see further in the dark', evade: 'a chance a blow misses you',
 };
 /** Most a full set can stack, so gear never breaks the fight. */
 // (2026-11-28, docs/design/modifier-ranges.md: REACH, SWEEP, FINISHER, BACKSTAB lower; KNOCKBACK, HEALING and HEALTH
 // capped at last. sim/gearstats.ts CEILING then holds the timing and stamina ones with drills and knacks counted.)
 export const CAPS: Partial<Record<ModId, number>> = {
   damage: 0.5, quick: 0.3, tough: 0.3, draw: 0.5, guard: 0.6, foot: 0.25, dodge: 0.4, focus: 0.4, breath: 0.6, reach: 0.3,
-  arc: 0.4, crit: 0.3, backstab: 0.6, finisher: 0.5, spell: 0.5, thrift: 0.4, knock: 0.6, mending: 0.8, health: 150, rest: 0.4, endure: 40, hold: 0.1, stagger: 0.4,
+  arc: 0.4, crit: 0.3, backstab: 0.6, finisher: 0.5, spell: 0.5, thrift: 0.4, knock: 0.6, mending: 0.8, health: 150, rest: 0.4, endure: 40, hold: 0.1, stagger: 0.4, sight: 0.6, evade: 0.15,
 };
 
 /**
@@ -119,7 +124,7 @@ export function weaponMods(kit: WeaponId): ModId[] {
 export const ARMOR_MODS: Record<ArmorKind, ModId[]> = {
   heavy: ['guard', 'tough', 'health', 'endure'],
   medium: ['health', 'tough', 'breath', 'foot', 'endure'],
-  light: ['dodge', 'breath', 'foot', 'crit'],
+  light: ['dodge', 'breath', 'foot', 'crit', 'evade'],
 };
 /**
  * Legs (docs/design/gear-levels.md section 4): modifiers only, movement and staying up, never a weapon's
@@ -131,11 +136,11 @@ export const LEGS_MODS: Record<ArmorKind, ModId[]> = {
   heavy: ['tough', 'health', 'breath'],
 };
 /** The head (a hooded cloak, a coif, a helm), hands, feet and the amulet (docs/design/paper-doll.md). */
-export const HEAD_MODS: Record<ArmorKind, ModId[]> = { light: ['dodge', 'breath', 'focus', 'health', 'rest'], medium: ['health', 'tough', 'mending', 'focus'], heavy: ['health', 'tough', 'guard'] };
+export const HEAD_MODS: Record<ArmorKind, ModId[]> = { light: ['dodge', 'breath', 'focus', 'health', 'rest', 'sight', 'evade'], medium: ['health', 'tough', 'mending', 'focus', 'sight'], heavy: ['health', 'tough', 'guard', 'sight'] };
 // (No CRIT on the hands or neck, no DAMAGE on mail mittens: too small there to ever be felt, modifier-ranges.md.)
 export const HANDS_MODS: Record<ArmorKind, ModId[]> = { light: ['quick', 'draw', 'backstab', 'hold'], medium: ['knock', 'guard', 'tough'], heavy: ['damage', 'guard', 'knock', 'tough'] };
-export const FEET_MODS: Record<ArmorKind, ModId[]> = { light: ['foot', 'dodge', 'breath'], medium: ['foot', 'breath', 'health'], heavy: ['tough', 'health', 'breath'] };
-export const NECK_MODS: ModId[] = ['spell', 'thrift', 'mending', 'focus', 'health', 'rest', 'endure'];
+export const FEET_MODS: Record<ArmorKind, ModId[]> = { light: ['foot', 'dodge', 'breath', 'evade'], medium: ['foot', 'breath', 'health'], heavy: ['tough', 'health', 'breath'] };
+export const NECK_MODS: ModId[] = ['spell', 'thrift', 'mending', 'focus', 'health', 'rest', 'endure', 'sight'];
 /** Rings: anyone's, then (rolled for a class) the class's own. */
 export const RING_MODS: ModId[] = ['damage', 'health', 'breath', 'focus', 'crit', 'foot'];
 const RING_OWN: ModId[] = ['guard', 'dodge', 'mending', 'spell', 'thrift'];

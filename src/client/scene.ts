@@ -20,7 +20,7 @@ import { rats } from './rats';
 import { drawRat } from './ratdraw';
 import { GRAB, GUARD, POTION, TIERS, WEAPONS } from '../shared/tuning';
 import { lightsHolder } from './heldkits';
-import { RANGER_LAMP, rangerSight } from './rangersight';
+import { lampReach, rangerSight } from './rangersight';
 import { liftedAmbient } from './darklift';
 import { tapEl, tapGlow } from './magetap';
 import type { ArenaRoom } from '../sim/room';
@@ -716,7 +716,7 @@ export class Scene {
       const [x, y] = lerp('h:' + h.id, h.x, h.y);
       // Underground (no moon), each hero carries a lantern.
       // (A Ranger's reaches further: rangersight.ts.)
-      const reach = WEAPONS[h.weapon]?.cls === 'RANGER' ? RANGER_LAMP : 1;
+      const reach = lampReach(h);
       if (!map.theme.day) lights.push({ x: x - cx, y: y - 10 - cy, r: (map.theme.moon ? 44 : 90) * reach, i: (map.theme.moon ? 0.35 : 0.7) * tk, c: [0.95, 0.8, 0.6] });
       // A bow drawn lights the way it's aimed (rangersight.ts).
       const sight = rangerSight(h, h.x, h.y);

@@ -334,6 +334,10 @@ export class Fx {
       case 'dodge':
         this.say(x, y - 24, 'DODGE', '#7fe0c8');
         break;
+      // EVASION: a blow that simply missed (never called a dodge).
+      case 'evade':
+        this.say(x, y - 24, 'MISSED', '#a8d8e8');
+        break;
       case 'slip':
         this.say(x, y - 38, 'LAST SECOND', '#ffd27a');
         this.shake = Math.max(this.shake, 2);

@@ -10,7 +10,7 @@ import { nestEmber } from '../nestfire';
 import { burningAt } from '../../shared/blaze';
 import { TIERS, WEAPONS } from '../../shared/tuning';
 import { lightsHolder } from '../heldkits';
-import { RANGER_LAMP, rangerSight } from '../rangersight';
+import { lampReach, rangerSight } from '../rangersight';
 import { tapEl, tapGlow } from '../magetap';
 import { EL_LIGHT, heldEl } from '../palette';
 import { torchIn } from '../daytime';
@@ -48,7 +48,7 @@ export function roomLights(room: ArenaRoom, fx: Fx, lerp: Lerp, out: L3[]): void
   for (const z of room.zones) if (!z.kind) add(z.x, 0.8, z.y, z.r * 1.5 + 0.5, 0.8 * Math.min(1, (z.until - room.time) / 1.2), [1, 0.85, 0.5]);
   for (const h of room.heroes) {
     const [x, y] = lerp('h:' + h.id, h.x, h.y), up = (h.z ?? 0) * 0.75;
-    const reach = WEAPONS[h.weapon]?.cls === 'RANGER' ? RANGER_LAMP : 1;
+    const reach = lampReach(h);
     if (!map.theme.day) add(x, 1.6 + up, y + 0.3, R((map.theme.moon ? 44 : 90) * reach), (map.theme.moon ? 0.35 : 0.7) * tk, [0.95, 0.8, 0.6]);
     // A bow drawn lights the way it's aimed (../rangersight.ts).
     const sight = rangerSight(h, x, y);

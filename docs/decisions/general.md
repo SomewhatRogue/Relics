@@ -819,3 +819,14 @@ researcher (docs/design/modifier-ranges.md, landed with this). Claude Opus 5.5.
 - STUN LENGTH (`stagger`, +40% at most): sim/stuns.ts stun() lengthens a stun or stagger the hero deals (never a
   pin); the room hands it its heroes each step (useStunners). Sword, spear, mace, flail and the breakers.
 - Gear words: HARDY / OF THE YOKE, STEADY / OF THE PLUMB LINE, JARRING / OF THE MALLET. Claude Opus 5.5.
+
+## 2026-11-28: an aura on the better pieces, SIGHT RADIUS and EVASION (Kyle)
+
+- The pack's squares (cells.css): pre-war and uniques a steady halo behind the piece and a rim on it; the two best
+  a halo that swells with a slow shimmer turning round it; hungry a red throb. Behind the picture, under the
+  numbers; still for reduced motion.
+- SIGHT RADIUS (`sight`, up to +60%; "you see further in the dark"; WATCHFUL / OF THE TORCH): the hero's own
+  lantern wider in both views (client/rangersight.ts lampReach). Drawing only. Every head, pendants.
+- EVASION (`evade`, up to 15%; "a chance a blow misses you"; ELUSIVE / OF THE EEL): a blow that would land
+  misses, never a striped one; MISSED over the hero (never called a dodge). Drawn from the hero, the goblin and
+  the tick (combat.ts evades), so the room always agrees. Light bodies, light hoods, boots. Claude Opus 5.5.

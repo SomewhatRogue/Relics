@@ -1013,7 +1013,7 @@ export type FightEvent =
   | { k: 'boardout'; x: number; y: number }
   /** `more`: another blow of a pack rush met by the same guard in the same instant (its words said once). */
   | { k: 'splash'; x: number; y: number; /** a pike takes it */ fish?: boolean; /** going under */ under?: boolean }
-  | { k: 'block' | 'guardbreak' | 'winded' | 'breath' | 'bash' | 'dodge' | 'slip' | 'out' | 'roll' | 'stunned' | 'wallhit' | 'charged' | 'heavy'; x: number; y: number; more?: boolean; striped?: boolean }
+  | { k: 'block' | 'guardbreak' | 'winded' | 'breath' | 'bash' | 'dodge' | 'slip' | 'out' | 'roll' | 'stunned' | 'wallhit' | 'charged' | 'heavy' | 'evade'; x: number; y: number; more?: boolean; striped?: boolean }
   | { k: 'windup' | 'impact'; x: number; y: number; kind: AttackKind; pot?: boolean; stone?: boolean }
   /** The prologue's cutscene: the ground shaking, the bite, a body landing, the Stoker's bellow. */
   | { k: 'rumble' | 'bite' | 'thud' | 'bellow' | 'fanfare'; x: number; y: number }

@@ -275,6 +275,9 @@ export function hitHero(e: Enemy, a: EnemyAttack, h: Hero, now: number, ev: Figh
   if (h.wardUntil > now && warded(e, a, h, now, ev)) return;
   // IRON STANCE's moment after a block: nothing lands (sim/taunt.ts).
   if (ironHeld(h, now) && !a.unblockable) return void ev.push({ k: 'block', x: h.x, y: h.y, more: true });
+  // EVASION from gear: now and then a blow simply misses (never a striped one). Drawn from the hero, the goblin and
+  // the tick, so the room (and a replay) always agree.
+  if (!a.unblockable && evades(h, e, now)) return void ev.push({ k: 'evade', x: h.x, y: h.y });
   const w = WEAPONS[h.weapon];
   // STAND FAST: a taunted goblin's blow is worth less (sim/taunt.ts).
   const soft = softer(e, now);
@@ -394,4 +397,14 @@ export function downIfDead(h: Hero, ev: FightEvent[]): void {
   }
   Object.assign(h, { hp: 0, act: 'down', actT: 0, actDur: HERO.respawn * (1 - knack(h, 'down')), kvx: 0, kvy: 0 });
   ev.push({ k: 'down', x: h.x, y: h.y, id: h.id });
+}
+
+/** Whether EVASION turns this blow aside: a fixed draw from who, whom and when (no Math.random), under the chance. */
+function evades(h: Hero, e: Enemy, now: number): boolean {
+  const p = statsOf(h).evade;
+  if (p <= 0) return false;
+  let x = (Math.round(now * 30) * 2654435761) ^ (e.id * 40503);
+  for (let i = 0; i < h.id.length; i++) x = Math.imul(x ^ h.id.charCodeAt(i), 16777619);
+  x ^= x >>> 15, x = Math.imul(x, 2246822507), x ^= x >>> 13;
+  return (x >>> 0) / 4294967296 < p;
 }

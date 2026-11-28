@@ -4,6 +4,7 @@
  * the draw fills, out toward the shot's reach, so the goblins out there show; and on a dark map a Ranger's
  * lantern reaches further than the others'. Lights in tiles; scene.ts and three/roomlights.ts draw them.
  */
+import { statsOf } from '../sim/gearstats';
 import { WEAPONS } from '../shared/tuning';
 import { chargeFull } from '../sim/hero';
 import type { Hero } from '../sim/types';
@@ -13,6 +14,9 @@ export interface SightLight { x: number; y: number; r: number; i: number; c: [nu
 /** How much further a Ranger's lantern reaches on a dark map (its radius times this). */
 export const RANGER_LAMP = 1.5;
 const PALE: [number, number, number] = [0.85, 0.9, 1];
+
+/** How far a hero's own lantern reaches (its radius times this): a Ranger's further, and SIGHT RADIUS from gear. */
+export const lampReach = (h: Hero) => (WEAPONS[h.weapon]?.cls === 'RANGER' ? RANGER_LAMP : 1) * (1 + statsOf(h).sight);
 
 /** The light out along a drawn Ranger's aim, or null: `x`, `y` where the hero's drawn (tiles). */
 export function rangerSight(h: Hero, x: number, y: number): SightLight | null {

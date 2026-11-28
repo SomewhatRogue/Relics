@@ -4,6 +4,8 @@ import { ArenaRoom } from '../src/sim/room';
 import { staminaMax, statsOf } from '../src/sim/gearstats';
 import { releaseWindow } from '../src/sim/knacks';
 import { stun, useStunners } from '../src/sim/stuns';
+import { hitHero } from '../src/sim/combat';
+import type { EnemyAttack, FightEvent } from '../src/sim/types';
 import { chargeFull } from '../src/sim/hero';
 import { CHARGE, WEAPONS } from '../src/shared/tuning';
 import { gearStats } from '../src/shared/gear';
@@ -59,5 +61,23 @@ describe('the ceiling', () => {
     stun(e, geared.id, room.time, 1);
     expect(e.actDur).toBeCloseTo(1.3);
     useStunners([]);
+  });
+  it('EVASION: about its chance of blows miss, never a striped one', () => {
+    const room = new ArenaRoom(3, { scrappers: true });
+    const e = room.enemies[0], h = room.join('me');
+    Object.assign(h, { weapon: 'daggers', safeT: 0, rings: [ring([{ id: 'evade', v: 0.15 }])], x: 5, y: 5 });
+    const blow = (striped: boolean) => ({ kind: 'stab', t: 1, windup: 1, active: 0.1, recover: 1, dmg: 1, knock: 0, unblockable: striped, dx: 0, dy: 1, ox: 5, oy: 4.2, range: 3, arc: 90, cx: 5, cy: 5 }) as EnemyAttack;
+    let missed = 0;
+    for (let i = 0; i < 600; i++) {
+      const ev: FightEvent[] = [];
+      Object.assign(h, { hp: 100, act: 'idle', actT: 0, x: 5, y: 5, kvx: 0, kvy: 0 });
+      hitHero(e, blow(false), h, 10 + i / 30, ev);
+      if (ev.some((x) => x.k === 'evade')) missed++;
+    }
+    expect(missed / 600).toBeGreaterThan(0.09);
+    expect(missed / 600).toBeLessThan(0.21);
+    const ev: FightEvent[] = [];
+    for (let i = 0; i < 200; i++) hitHero(e, blow(true), Object.assign(h, { hp: 100, act: 'idle' }), 50 + i / 30, ev);
+    expect(ev.some((x) => x.k === 'evade')).toBe(false);
   });
 });
