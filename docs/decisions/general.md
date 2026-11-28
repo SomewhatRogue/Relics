@@ -785,3 +785,10 @@ Next: the Riteborn-style card, then the look on the hero. Claude Opus 5.5.
   Warrior's plate no longer claims "12% slower" (it said so wrongly since the 27th).
 - A design pass on what modifiers are worth and their ranges is with a researcher (docs/design/modifier-ranges.md
   to come). Claude Opus 5.5.
+
+## 2026-11-28: QUICK JUMP and QUICK BLINK work again
+
+My DODGE COST change this morning stopped QUICK JUMP and QUICK BLINK from shortening the dodge's wait (they rode on
+gear's dodge number). Now sim/knacks.ts dodgeWait: the kit's wait less the knack's share, in the room and the
+client's own guess. The knack probe in tests/knackfx.test.ts reads the wait itself. Found by the modifier-ranges
+researcher (docs/design/modifier-ranges.md, landed with this). Claude Opus 5.5.

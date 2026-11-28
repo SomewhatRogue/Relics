@@ -11,7 +11,7 @@ import { applyGear, turnBelt } from './pack';
 import { knack, statsOf } from './gearstats';
 import { travel } from '../shared/sweep';
 import { guardUp, walkSpeed } from './walkspeed';
-import { decoyTime, dodgeBreath, dodgeReach, releaseWindow } from './knacks';
+import { decoyTime, dodgeBreath, dodgeReach, dodgeWait, releaseWindow } from './knacks';
 import { fedMult, jealousBlocks, jealousCooldown, needlesBreath, wears } from './hungry';
 import { hitEnemy } from './combat';
 import { flashBash, quake } from './warrior';
@@ -477,7 +477,7 @@ function lungeOnto(h: Hero, enemies: Enemy[], reach: number): void {
 /** A dodge is ready: the kit has one, it's off its cooldown, and there's breath for it. */
 export function canRoll(h: Hero, now: number): boolean {
   const w = WEAPONS[h.weapon];
-  return !!dodgeOf(w) && now - h.lastRollAt >= w.dodge.cooldown && h.stamina >= 1 && !h.winded;
+  return !!dodgeOf(w) && now - h.lastRollAt >= dodgeWait(h) && h.stamina >= 1 && !h.winded;
 }
 
 /** Which way a dodge goes: along the stick, else where you face; a backstep always away from where you face. */

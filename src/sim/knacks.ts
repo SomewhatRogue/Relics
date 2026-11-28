@@ -17,6 +17,8 @@ export const perfectMult = (h: Hero) => 1 + knack(h, 'perfect');
 
 /** How far the dodge goes (armor and knacks), and its breath as a share of the kit's. */
 export const dodgeReach = (h: Hero) => WEAPONS[h.weapon].dodge.distance * statsOf(h).dodgeDist * (1 + knack(h, 'leap'));
+/** The wait between dodges: the kit's, shortened by QUICK JUMP and QUICK BLINK (perks.ts fx.dodge). */
+export const dodgeWait = (h: Hero) => WEAPONS[h.weapon].dodge.cooldown * (1 - knack(h, 'dodge'));
 export const dodgeBreath = (h: Hero) => statsOf(h).dodgeCost * (1 - knack(h, 'light'));
 /** Out from under a blow this soon after the dodge started still counts as the last moment (the goblin reels). */
 export const slipWindow = (h: Hero) => WEAPONS[h.weapon].dodge.iTo + (h.lenience ?? 0) + knack(h, 'slip');

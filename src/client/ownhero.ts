@@ -28,7 +28,7 @@ import { jealousBlocks } from '../sim/hungry';
 import { knows } from '../sim/types';
 import { statsOf } from '../sim/gearstats';
 import { currentSwing, face, rollDir } from '../sim/hero';
-import { dodgeBreath, dodgeReach } from '../sim/knacks';
+import { dodgeBreath, dodgeReach, dodgeWait } from '../sim/knacks';
 import type { ArenaRoom } from '../sim/room';
 import type { FightEvent, Hero, Intent } from '../sim/types';
 import { actPace, guardUp } from '../sim/walkspeed';
@@ -260,7 +260,7 @@ export class OwnHero {
     const w = WEAPONS[h.weapon], s = this.srv!;
     if (now - this.rollQ >= INPUT_BUFFER || !dodgeOf(w) || s.winded) return;
     const breath = (s.stamina as number) - this.acts.filter((o) => o.kind === 'roll' && !o.confirmed && !o.dead).reduce((n, o) => n + o.cost, 0);
-    if (breath < 1 || now - this.lastRoll < w.dodge.cooldown) return;
+    if (breath < 1 || now - this.lastRoll < dodgeWait(h)) return;
     if (cur?.kind === 'roll') return;
     if (cur) {
       const sw = currentSwing(h);
