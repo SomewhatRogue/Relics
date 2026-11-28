@@ -7,8 +7,9 @@ body .icard .kind { display: flex; flex-wrap: wrap; align-items: baseline; gap: 
 body .icard .kind .kw { font: 400 11px/1.2 var(--i-label); letter-spacing: 0.03em; color: var(--t); opacity: 0.85; }
 body .icard .kind .ilv { margin-left: auto; font: 400 11px/1.2 var(--i-label); color: var(--i-quiet); }
 body .icard hr.dots { height: 0; margin: 7px 0; border: 0; border-top: 2px dotted #4a4e58; }
-body .icard .tr.mod b { color: #8cb8ff; }
-body .icard .tr.mod.nouse b { color: #6a7486; }
+/* (:is with an id: as strong as #pack's own .tr rules, wherever the card sits.) */
+body :is(#pack, *) .icard .tr.mod b { color: #8cb8ff; }
+body :is(#pack, *) .icard .tr.mod.nouse b { color: #6a7486; }
 body .icard .uline { margin: 0; padding: 0; background: none; box-shadow: none; font: italic 500 15px/1.35 var(--i-read); color: #b8a47c; }
 body .cmp.vs { gap: 3px; }
 body .cmp.vs .vh { display: block; margin-bottom: 2px; font: 400 11px/1.3 var(--i-label); letter-spacing: 0.03em; color: var(--i-brass); }

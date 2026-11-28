@@ -750,3 +750,6 @@ Next: the Riteborn-style card, then the look on the hero. Claude Opus 5.5.
 - On the hero (client/wornlook.ts, through armourlook.ts so a tier tints them): hood, coif or helm; gloves,
   mittens or gauntlets; boots, shod boots or sabatons. Both views; sent in town (gh, gg, gf). SHOW / HIDE on the
   head piece's card (GEAR.bare 14, `bareHead`, kept in the save). Claude Opus 5.5.
+- Seen on the phone: the doll, the card and the boots and gloves read well; the head pieces only recolour inside
+  each class's own head outline, so over a wizard's hat or a ranger's hood they show faintly. Drawn headgear (its
+  own pixels over the head) is the next step. Claude Opus 5.5.
