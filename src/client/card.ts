@@ -3,6 +3,9 @@
  * and what it would change against what you wear now, in the numbers the room uses. Green better, red
  * worse. Used by the loot card, chests and the pack.
  */
+import { burdenOf } from '../shared/burden';
+import { ARMOR } from '../shared/budget';
+import type { ArmorKind } from '../shared/mods';
 import { CLASS_NAME } from '../shared/classes';
 import { PACKW } from './storewords';
 import { isWornSlot, wornList, type Worn as WornSet } from '../shared/worn';
@@ -30,18 +33,18 @@ export const weaponHow = (w: WeaponId): string => labelRows(kitRows(w)) + areas(
  *  COST, EFFECT / LASTS, USE / CHARGE...): the one way the game shows what a thing does. */
 export const labelRows = (rows: [string, string][], cls = ''): string =>
   `<div class="kitrows${cls ? ' ' + cls : ''}">${rows.filter(([, v]) => v).map(([l, v]) => `<div><b>${l}</b><span>${v}</span></div>`).join('')}</div>`;
-/** How a weight of armor wears, a line for each thing it changes (Kyle: "put each thing on its own line"). */
-const ARMOR_HOW = {
-  light: ['Light', 'Full speed', 'Full dodge', 'Full damage taken'],
-  medium: ['Medium', '5% slower', '12% less damage taken'],
-  heavy: ['Heavy', '12% slower', 'Shorter dodge, costs more stamina', '25% less damage taken', "Small goblins can't stagger you"],
-};
-/** The same for a class with no dodge (a Warrior, a Healer): nothing about a dodge it hasn't got. */
-const ARMOR_FEET = { ...ARMOR_HOW, light: ['Light', 'Full speed', 'Full damage taken'], heavy: ['Heavy', '12% slower', '25% less damage taken', "Small goblins can't stagger you"] };
-/** How a weight of armor wears, for a class (one with no dodge hears nothing about one; a Mage's bar is magic): the weight, then a row each. */
-export const armorHow = (a: keyof typeof ARMOR_HOW, cls?: HeroClass): string => {
-  const [name, ...rows] = (cls && !CLASS_DODGES[cls] ? ARMOR_FEET : ARMOR_HOW)[a];
-  return `<div class="kitrows armor"><div><b>${name.toUpperCase()}</b><span>${rows.map((r) => barWords(r, cls)).join('<br>')}</span></div></div>`;
+/** How a weight of armor wears for a class, a line for each thing it changes (Kyle: "put each thing on its own
+ *  line"), from its burden (shared/burden.ts): a class with no dodge hears nothing about one; a Mage's bar is magic. */
+export const armorHow = (a: ArmorKind, cls?: HeroClass): string => {
+  const b = burdenOf(cls, a), arm = ARMOR[a], pct = (x: number) => Math.round(x * 100) + '%';
+  const rows = [
+    b.speed < 1 ? `${pct(1 - b.speed)} slower` : 'Full speed',
+    b.swing > 0 ? `${pct(b.swing)} slower attacks and casts` : '',
+    !cls || CLASS_DODGES[cls] ? (b.dodge < 1 ? (b.cost > 1 ? 'Shorter dodge, costs more stamina' : 'Shorter dodge') : 'Full dodge') : '',
+    arm.taken < 1 ? `${pct(1 - arm.taken)} less damage taken` : 'Full damage taken',
+    arm.steady ? "Small goblins can't stagger you" : '',
+  ].filter(Boolean);
+  return `<div class="kitrows armor"><div><b>${a.toUpperCase()}</b><span>${rows.map((r) => barWords(r, cls)).join('<br>')}</span></div></div>`;
 };
 /** Rows a kit has no use for: a block it can't hold, a dodge it hasn't got, heals it doesn't give. */
 export const shown = (r: Row, w: WeaponId) => {

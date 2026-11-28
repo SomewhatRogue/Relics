@@ -12,6 +12,7 @@ import { traitsFor, type Item, type Tier } from './loot.js';
 import { CLASS_KITS, type HeroClass, type WeaponId } from './weapons.js';
 import { CAPS, MODS, MOD_COUNT, PER_MOD, modFits, modPool, modValue, rollMods, type ArmorKind, type ModId, type Slot } from './mods.js';
 import { ARMOR, SHARE, budget } from './budget.js';
+import { burdenOf } from './burden.js';
 import { ILVL, fitLevel } from './itemlevel.js';
 import { rollCost } from './costs.js';
 import { PLUS, plusCost, plusOf } from './forgeplus.js';
@@ -181,7 +182,9 @@ export function gearStats(weapon: Item | undefined, armor: Item | null | undefin
     else if (c!.id === 'frail') s.health -= c!.v;
     else s.focus -= c!.v;
   }
-  const a = ARMOR[armor?.armor ?? 'light'];
-  const pace = wearer && ARMOR_BORN.includes(wearer) ? 1 : a.speed;
-  return { ...s, speed: pace * (1 + s.foot), taken: a.taken * (1 - s.tough) * taken, dodgeDist: a.dodge, dodgeCost: a.cost * (1 - s.dodge), steady: a.steady };
+  // The weight's burden on this class (burden.ts): walking, swings and casts, the dodge. After the caps.
+  const w = armor?.armor ?? 'light', a = ARMOR[w], b = burdenOf(wearer, w);
+  s.quick -= b.swing;
+  s.draw -= b.swing;
+  return { ...s, speed: b.speed * (1 + s.foot), taken: a.taken * (1 - s.tough) * taken, dodgeDist: b.dodge, dodgeCost: b.cost * (1 - s.dodge), steady: a.steady };
 }

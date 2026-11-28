@@ -773,3 +773,15 @@ Next: the Riteborn-style card, then the look on the hero. Claude Opus 5.5.
 - The pack's squares: forged and up get corner brackets in the tier's colour, pre-war and up a glow behind the
   picture that grows with the tier, hungry's breathing (cells.css, the q-<tier> class).
 - The icon redraw at 24 by 24 is with a builder (sonnet): its own files, landing after. Claude Opus 5.5.
+
+## 2026-11-28: armour burdens each class its own way (Kyle)
+
+- shared/burden.ts: Warrior and Cleric are never slowed by any weight. Rogue and Ranger as before (mail 5% slower,
+  plate 12% slower with a shorter, dearer dodge). The Mage: leathers free; mail 7% slower walking, 8% slower
+  attacks, casts and charging, a shorter dodge; plate 20% slower walking, 25% slower attacks, casts and charging,
+  a much shorter and dearer dodge. Kyle said "slightly by leather, not at all by light": the game's light IS
+  leathers, so the Mage's "slightly" went on mail.
+- Applied in gearStats after the caps (quick and draw lowered). The card's armour rows come from the table, so a
+  Warrior's plate no longer claims "12% slower" (it said so wrongly since the 27th).
+- A design pass on what modifiers are worth and their ranges is with a researcher (docs/design/modifier-ranges.md
+  to come). Claude Opus 5.5.
