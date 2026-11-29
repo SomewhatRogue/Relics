@@ -17,14 +17,16 @@ import type { FoeFig } from './goblins3d';
 import type { Enemy } from '../../sim/types';
 import { lump, slab, spike, tube } from './roundparts';
 
-const SKIN = M(0x56653a), SKIN_D = M(0x323c20), BONE = M(0x7a8458), RAG = M(0x3a2a1e), RAG_D = M(0x22180f), RUST = M(0x6a4028), FANG = M(0xd8d0b0);
+// (Greyer, Kyle 2026-11-29: "almost too green": a sick grey-olive, the green only a cast.)
+const SKIN = M(0x5c6048), SKIN_D = M(0x35392a), BONE = M(0x7e8068), RAG = M(0x3a2a1e), RAG_D = M(0x22180f), RUST = M(0x6a4028), FANG = M(0xd8d0b0);
+const JERKIN = M(0x4a3a2a), PATCH = M(0x5a4836), BELT = M(0x2a2018), FLAME = G(0xffa040), SOOT = M(0x1c1a1c);
 const VOID = G(0x050404), EYE = G(0xff3a20), HEX = G(0x9be040), WOOD = M(0x3e2a1a), IRON = M(0x4a4e58), HIDE = M(0x8a7a58), APRON = M(0x6e6452), BLOOD = M(0x5a1410);
 
 /**
  * The goblins route 1 draws (route1.ts route1Foe): every scrapper but the special armoured and meaty sorts and the
  * named, and the butcher. Each the same skeletal body with its own gear and size (as goblins3d.ts gives the box ones).
  */
-export const GOB_VARIANTS = new Set([undefined, 'lunger', 'looter', 'heavy', 'stoker', 'shield', 'hexer', 'drummer', 'thief']);
+export const GOB_VARIANTS = new Set([undefined, 'lunger', 'looter', 'heavy', 'stoker', 'shield', 'hexer', 'drummer', 'thief', 'banner', 'torch', 'netter', 'sapper', 'oiler']);
 
 export function makeGob(e: Enemy): FoeFig {
   const v = e.variant, butcher = e.kind === 'butcher', big = butcher || v === 'heavy' || v === 'stoker';
@@ -68,7 +70,8 @@ export function makeGob(e: Enemy): FoeFig {
   for (const s of [1, -1]) {
     // (Swept out and back, a little up: thin as blades, as the pixel goblin's.)
     // (Out to the sides and only a little back: swept back, this high camera turns them up into antennae.)
-    const ear = spike(head, 0.07, 0.5, SKIN, s * 0.38, 0.13, -0.03, 0, -s * 1.45, 4);
+    // (Shorter and set lower, Kyle 2026-11-29: "way too high": out from the sides of the skull, tips a little down.)
+    const ear = spike(head, 0.06, 0.32, SKIN, s * 0.3, 0.04, -0.04, 0, -s * 1.75, 4);
     ear.rotation.order = 'YXZ';
     ear.rotation.y = s * 0.15;
     // (Out on the face, in front of the skull, so the sockets and the glow read from the front.)
@@ -96,7 +99,23 @@ export function makeGob(e: Enemy): FoeFig {
   if (big && !butcher) for (const s of [1, -1]) lump(tor, [0.09, 0.06, 0.09], IRON, s * 0.14, 0.34, -0.02, 0, -s * 0.4, true);
   if (big && !butcher) tube(tor, 0.13, 0.1, 0.14, IRON, 0, 0.24, 0.01, 0.8);
   if (butcher) (slab(tor, [[-0.17, 0.12], [0.17, 0.12], [0.2, -0.32], [-0.2, -0.32]], 0.016, APRON, 0, 0.16, 0.19), lump(tor, [0.06, 0.07, 0.01], BLOOD, 0.06, 0.1, 0.205), lump(tor, [0.05, 0.06, 0.01], BLOOD, -0.08, -0.02, 0.205));
+  // The small ones' clothes, as the pixel goblin wears them (sprites.ts gobBody): a ragged leather jerkin with patches
+  // and a torn hem, a rope belt, a strap from shoulder to hip with a tooth tied on, rags wound round the shins.
+  // (The drummer goes bare to the waist behind his drum, so one sort still shows the ribs.)
+  if (!big && v !== 'drummer') {
+    tube(tor, 0.13, 0.1, 0.25, JERKIN, 0, 0.21, 0, 0.8);
+    for (const [x, y] of [[0.07, 0.26], [-0.06, 0.14]] as const) lump(tor, [0.035, 0.03, 0.01], PATCH, x, y, 0.105);
+    for (const [x, h] of [[-0.08, 0.1], [-0.025, 0.07], [0.03, 0.11], [0.085, 0.06]] as const) slab(tor, [[-0.03, 0], [0.03, 0], [0.01, -h], [-0.015, -h + 0.03]], 0.014, JERKIN, x, 0.1, 0.075);
+    tube(tor, 0.105, 0.105, 0.025, BELT, 0, 0.1, 0, 0.8);
+    slab(tor, [[-0.015, 0.02], [0.015, 0.02], [0.015, -0.3], [-0.015, -0.3]], 0.012, BELT, 0.02, 0.36, 0.11).rotation.z = 0.55;
+    spike(tor, 0.014, 0.05, FANG, -0.02, 0.2, 0.125, Math.PI, 0, 4);
+    for (const L of legs) tube(L, 0.03, 0.03, 0.06, RAG, 0, -0.24, 0.012, 1, -0.3);
+  }
   if (v === 'looter' || v === 'thief') lump(tor, [0.13, 0.13, 0.1], HIDE, 0, 0.2, -0.17);
+  if (v === 'thief' || v === 'netter') lump(head, [0.19, 0.12, 0.18], RAG, 0, 0.16, -0.03, 0, 0, true);
+  if (v === 'sapper') (lump(off, [0.06, 0.06, 0.06], SOOT, 0, -0.04, 0.04), tube(off, 0.006, 0.006, 0.06, HIDE, 0, 0.04, 0.04));
+  if (v === 'oiler') (tube(off, 0.06, 0.07, 0.1, RUST, 0, -0.06, 0.04), tube(off, 0.035, 0.035, 0.03, SOOT, 0, 0.0, 0.04));
+  if (v === 'netter') lump(off, [0.09, 0.07, 0.07], HIDE, 0, -0.05, 0.05);
   if (v === 'drummer') (tube(tor, 0.12, 0.12, 0.14, WOOD, 0, 0.08, 0.17, 1, Math.PI / 2), tube(tor, 0.125, 0.125, 0.01, HIDE, 0, 0.08, 0.245, 1, Math.PI / 2));
   if (v === 'hexer') slab(head, [[-0.12, 0.08], [0.12, 0.08], [0.1, -0.06], [0, -0.12], [-0.1, -0.06]], 0.02, FANG, 0, 0.1, 0.17);
   if (e.bow) lump(head, [0.18, 0.12, 0.17], RAG, 0, 0.17, -0.02, 0, 0, true);
@@ -107,6 +126,9 @@ export function makeGob(e: Enemy): FoeFig {
   else if (v === 'lunger') (tube(wpn, 0.016, 0.016, 1.3, WOOD, 0, 0.0, 0.2, 1, 1.2), spike(wpn, 0.035, 0.2, IRON, 0, -0.3, 0.8, Math.PI / 2 + 0.37, 0, 4));
   else if (v === 'hexer') (tube(wpn, 0.016, 0.02, 0.7, WOOD, 0, 0.1, 0), lump(wpn, [0.05, 0.05, 0.05], HEX, 0, 0.48, 0).castShadow = false, spike(wpn, 0.03, 0.1, FANG, 0, 0.4, 0, Math.PI, 0, 4));
   else if (v === 'drummer') (tube(wpn, 0.012, 0.012, 0.28, WOOD, 0, -0.1, 0.05), tube(off, 0.012, 0.012, 0.28, WOOD, 0, -0.1, 0.05));
+  else if (v === 'banner') (tube(wpn, 0.016, 0.016, 1.3, WOOD, 0, 0.35, 0), slab(wpn, [[0, 0], [0.34, -0.02], [0.3, -0.2], [0.34, -0.36], [0, -0.34]], 0.012, RAG, 0.02, 0.98, 0), lump(wpn, [0.05, 0.05, 0.02], BLOOD, 0.15, 0.82, 0.01));
+  else if (v === 'torch') (tube(wpn, 0.018, 0.022, 0.42, WOOD, 0, 0.12, 0), lump(wpn, [0.04, 0.05, 0.04], RAG_D, 0, 0.34, 0), (lump(wpn, [0.045, 0.08, 0.045], FLAME, 0, 0.41, 0).castShadow = false));
+  else if (v === 'sapper') (tube(wpn, 0.016, 0.016, 0.5, WOOD, 0, -0.18, 0), spike(wpn, 0.025, 0.16, IRON, 0.08, -0.42, 0, 0, -Math.PI / 2, 4), spike(wpn, 0.025, 0.12, IRON, -0.07, -0.42, 0, 0, Math.PI / 2, 4));
   else if (!e.bow) slab(wpn, [[-0.03, -0.04], [0.04, -0.04], [0.05, -0.16], [0.025, -0.2], [0.045, -0.3], [0, -0.46], [-0.025, -0.32], [-0.04, -0.18]], 0.02, RUST, 0, 0, 0);
   if (e.bow) {
     for (const s of [-1, 1]) tube(off, 0.014, 0.012, 0.32, WOOD, 0, s * 0.14, 0.08, 1, s * 0.45);

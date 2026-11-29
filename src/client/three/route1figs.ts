@@ -1,7 +1,7 @@
 /**
  * Route 1's jointed figures by kit (`?route1`): which model each kit wears and which moves pose it.
  * The knight (sword and shield), the Rogue (daggers, chain sickle), the Mage (wand, staff, spellblade) and the Cleric
- * (mace and censer, sword and censer, flail).
+ * (mace and censer, sword and censer, flail), the Ranger (short sword, and the longbow, shortbow or crossbow).
  */
 import type { Hero } from '../../sim/types';
 import { makeKnight, type KnightFig } from './knight3d';
@@ -12,6 +12,8 @@ import { makeMage } from './mage3d';
 import { poseMage } from './magepose3d';
 import { makeCleric } from './cleric3d';
 import { poseCleric } from './clericpose3d';
+import { makeRanger, type RangerFig } from './ranger3d';
+import { poseRanger } from './rangerpose3d';
 
 type Pose = (f: KnightFig, h: Hero, now: number, walked: number) => void;
 const BY_CLS: Record<string, { make: (weapon: string) => KnightFig; pose: Pose }> = {
@@ -19,6 +21,7 @@ const BY_CLS: Record<string, { make: (weapon: string) => KnightFig; pose: Pose }
   ROGUE: { make: makeRogue, pose: poseRogue },
   MAGE: { make: makeMage, pose: poseMage },
   HEALER: { make: makeCleric, pose: poseCleric },
+  RANGER: { make: makeRanger, pose: (f, h, now, walked) => poseRanger(f as RangerFig, h, now, walked) },
 };
 
 export const makeR1 = (weapon: string, cls: string) => BY_CLS[cls].make(weapon);

@@ -11,6 +11,10 @@
 import type { Hero } from '../../sim/types';
 import type { KnightFig } from './knight3d';
 import { P, poseRig, type MoveSet, type Pose } from './rigpose3d';
+import { reach } from './armik3d';
+import * as THREE from 'three';
+
+const GRIP = new THREE.Vector3();
 
 const STAND = { yaw: -0.15, lean: 0.04, crouch: 0.03, legF: 0.15, legB: -0.13, wide: 0.03, turn: 0.4 };
 const GAIT = { lean: 0.1, lift: 0.14 };
@@ -56,4 +60,10 @@ const BLADE: MoveSet = {
 
 export function poseMage(f: KnightFig, h: Hero, now: number, walked: number): void {
   poseRig(f, h, now, walked, h.weapon === 'staff' ? STAFF : h.weapon === 'spellblade' ? BLADE : WAND);
+  // The staff in both hands (as a quarterstaff is held: one hand low, the other up the shaft): the left hand on the
+  // shaft above the right fist, wherever the right arm takes it, in the guard, the sweep and the raised crystal.
+  if (h.weapon === 'staff') {
+    f.root.updateMatrixWorld(true);
+    reach(f.aL, f.foreL, f.held.localToWorld(GRIP.set(0, 0.3, 0)), 1);
+  }
 }

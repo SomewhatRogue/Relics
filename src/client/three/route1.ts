@@ -29,7 +29,7 @@ if (ROUTE1) {
 const KNIFE = new Set([undefined, 'lunger', 'looter']);
 /** The kits route 1 draws: the Warrior's sword and shield, the Rogue's daggers and chain sickle (`rapier`), the Mage's
  * three and the Cleric's three (route1figs.ts builds and poses each). */
-const KITS = new Set(['sword', 'daggers', 'rapier', 'wand', 'staff', 'spellblade', 'mace', 'censer', 'flail']);
+const KITS = new Set(['sword', 'daggers', 'rapier', 'wand', 'staff', 'spellblade', 'mace', 'censer', 'flail', 'longbow', 'shortbow', 'crossbow']);
 export const route1Hero = (h: Hero) => ROUTE1 && KITS.has(h.weapon) && h.act !== 'down' && h.act !== 'carry';
 /** Every scrapper route 1 has gear for (gob3d.ts GOB_VARIANTS), not the named, and the butcher. */
 export const route1Foe = (e: Enemy) => ROUTE1 && (e.kind === 'butcher' || (e.kind === 'scrapper' && GOB_VARIANTS.has(e.variant))) && !e.name && !e.boss && !e.corpse && !(e.act === 'dead' && (e.death !== '' || e.eaten || e.ashed));

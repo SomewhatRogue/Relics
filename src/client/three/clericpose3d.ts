@@ -82,7 +82,13 @@ export function poseCleric(f: KnightFig, h: Hero, now: number, walked: number): 
     // Held, whirled round over his head; in a sweep, flung straight out along the haft; else hanging.
     if (h.act === 'charge') (c.rotation.set(Math.PI / 2, now * 14, 0), (c.userData.a = undefined));
     else if (h.act === 'attack') (c.rotation.set(0, 0, 0), (c.userData.a = 0), (c.userData.v = 0), (c.userData.t = now));
-    else hang(c, armX, now);
+    // Standing, the ball kept moving in a slow circle (a flail is kept swinging, never let hang dead).
+    else if (h.act === 'idle' && !h.moving) {
+      hang(c, armX, now);
+      c.rotation.x += Math.sin(now * 3.4) * 0.45;
+      c.rotation.z = Math.cos(now * 3.4) * 0.45;
+      f.held.rotation.z += Math.sin(now * 3.4) * 0.08;
+    } else hang(c, armX, now);
     return;
   }
   const c = chains[0];

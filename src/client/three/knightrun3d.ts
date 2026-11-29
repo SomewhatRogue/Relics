@@ -52,7 +52,11 @@ export function runPose(guard: Pose, dist: number, speed: number, back: boolean,
     wide: arms.wide * 0.5 * (1 - k), turn: 0,
     crouch: g.drop + bob, lean: g.lean * k + 0.04, lunge: 0,
     hips: 0.16 * turn * k, yaw: guard.yaw * 0.5 - 0.12 * turn * k,
-    // The sword carried at the shoulder, bouncing a little; the shield arm swinging a little against the legs.
-    rx: arms.rx + 0.08 * Math.sin(4 * Math.PI * p) * k, lx: arms.lx + 0.28 * turn * k, lf: arms.lf - 0.15 * Math.max(0, turn) * k,
+    // The hips dip on the landing leg's side, the shoulders the other way (apply() tilts the chest against it).
+    roll: -0.08 * k * Math.cos(2 * Math.PI * (p - g.down / 4)),
+    // The sword carried at the shoulder, bouncing a little; the shield arm swinging a little against the legs. Each
+    // forearm trails its upper arm by a beat (shoulder, elbow, wrist: overlap), so the arms whip rather than swing stiff.
+    rx: arms.rx + 0.08 * Math.sin(4 * Math.PI * p) * k, rf: arms.rf - 0.12 * k * Math.max(0, Math.sin(4 * Math.PI * p - 1.1)),
+    lx: arms.lx + 0.28 * turn * k, lf: arms.lf - 0.15 * Math.max(0, turn) * k - 0.22 * k * Math.max(0, Math.sin(2 * Math.PI * p - 0.9)),
   };
 }

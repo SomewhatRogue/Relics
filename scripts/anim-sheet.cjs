@@ -40,6 +40,17 @@ for (const k of Object.keys(BLOWS)) {
     ['guard, held, let go', 1, 0, [{ t: 'guard', act: 'idle' }, { t: 'block', act: 'idle', blocking: true }, { t: 'held', act: 'charge', actT: 0.6 }, { t: 'held 2', act: 'charge', actT: 0.9 }, ...[hw * 0.5, hw + ha * 0.6, hw + ha + 0.05, hw + ha + 0.25].map((actT, i) => ({ t: `go ${i + 1}`, act: 'attack', heavy: true, actT }))]],
   ];
 }
+// The Ranger's kits: the short sword's two cuts, then the bow drawn and loosed (the crossbow aimed, loosed, wound).
+for (const k of ['longbow', 'shortbow', 'crossbow']) {
+  const shoot = (fx, fy) => [{ t: 'guard', act: 'idle', xbowEmpty: false }, ...[0.15, 0.5, 1.0, 1.8].map((actT, i) => ({ t: `draw ${i + 1}`, act: 'charge', actT, xbowEmpty: false })), ...[0.02, 0.06, 0.2].map((actT, i) => ({ t: `loose ${i + 1}`, act: 'attack', heavy: true, actT, xbowEmpty: false }))];
+  KITROWS[k] = () => [
+    ['run east', 1, 0, cycle(6, 2.1 * 1.35, 2.4)],
+    ['blade east', 1, 0, [...cut(0, 0.08, 0.1), ...cut(1, 0.08, 0.1)].map((f) => ({ ...f, xbowEmpty: false }))],
+    ['shoot east', 1, 0, shoot(1, 0)],
+    ['shoot south', 0, 1, shoot(0, 1)],
+    ...(k === 'crossbow' ? [['winding', 1, 0, [0, 1, 2, 3].map((i) => ({ t: `wind ${i + 1}`, act: 'idle', xbowEmpty: true, xbowWind: i / 4 }))]] : []),
+  ];
+}
 const ROWS = KITROWS[KIT] ? KITROWS[KIT]() : [
   ['run east', 1, 0, cycle(8, RUNC, 2.5)],
   ['run south', 0, 1, cycle(8, RUNC, 2.5)],

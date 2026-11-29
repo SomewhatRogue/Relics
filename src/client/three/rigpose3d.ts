@@ -24,8 +24,10 @@ export interface Pose {
   legF: number; legB: number; liftF: number; liftB: number;
   /** Stance width (each foot out from under its hip) and how far the rear foot turns out: a fighting stance's base. */
   wide: number; turn: number;
+  /** The hips dipping to one side (a run's landing leg), the shoulders tilting the other way. */
+  roll: number;
 }
-export const P = (o: Partial<Pose>): Pose => ({ rx: 0, ry: 0, rz: 0, rf: 0, hx: 0, hz: 0, lx: 0, ly: 0, lz: 0, lf: 0, ox: 0, yaw: 0, lean: 0, lunge: 0, crouch: 0, hips: 0, legF: 0, legB: 0, liftF: 0, liftB: 0, wide: 0, turn: 0, ...o });
+export const P = (o: Partial<Pose>): Pose => ({ rx: 0, ry: 0, rz: 0, rf: 0, hx: 0, hz: 0, lx: 0, ly: 0, lz: 0, lf: 0, ox: 0, yaw: 0, lean: 0, lunge: 0, crouch: 0, hips: 0, legF: 0, legB: 0, liftF: 0, liftB: 0, wide: 0, turn: 0, roll: 0, ...o });
 
 /** A blow: coil (anticipation) and strike (impact). `step`: the coil moves the feet too. `hand`: whose blade trails. */
 export interface Move { coil: Pose; strike: Pose; step?: boolean; hand?: 'R' | 'L'; width?: number; trail?: boolean }
@@ -72,11 +74,13 @@ function apply(f: KnightFig, p: Pose, base: THREE.Vector3, shield: boolean): voi
   // A shield kept upright, its face forward, whatever the arm does (its rim a little forward); a blade as the hand turns.
   f.off.rotation.set(shield ? -(p.lx + Math.min(0, p.lf)) - 0.12 : p.ox, 0, 0);
   f.body.rotation.y = p.yaw;
-  f.mid.rotation.x = p.lean;
+  f.mid.rotation.set(p.lean, 0, -p.roll * 0.5);
+  // The head kept upright and looking where he goes: against most of the body's twist, lean and tilt.
+  f.head.rotation.set(-p.lean * 0.5, -p.yaw * 0.5, p.roll * 0.5);
   f.mid.position.set(base.x, base.y - p.crouch, base.z + p.lunge);
   // The hips go where the middle goes but don't lean; they turn with the leading leg.
   f.pelvis.position.copy(f.mid.position);
-  f.pelvis.rotation.set(0, p.hips + p.yaw * 0.3, 0);
+  f.pelvis.rotation.set(0, p.hips + p.yaw * 0.3, p.roll);
   ik(f, 0, p.legF - p.lunge, HIP - p.crouch - p.liftF, 0.06 + p.wide);
   ik(f, 1, p.legB - p.lunge, HIP - p.crouch - p.liftB, -0.06 - p.wide);
   // The rear foot (whichever is behind; a passing step hands it over smoothly) turned out, its knee with it: the
@@ -85,6 +89,15 @@ function apply(f: KnightFig, p: Pose, base: THREE.Vector3, shield: boolean): voi
   f.legs[0].rotation.y = behind(p.legB - p.legF);
   f.legs[1].rotation.y = -behind(p.legF - p.legB);
   f.root.userData.last = p;
+}
+
+/** How fast a carried-over difference dies away (seconds to about a third). */
+const FADE = 0.09;
+/** `p` plus what was left over at the switch (`was` shown then, `to` the new pose then), `k` of it still remaining. */
+function carryOver(p: Pose, was: Pose, to: Pose, k: number): Pose {
+  const o = { ...p };
+  for (const key of Object.keys(p) as (keyof Pose)[]) o[key] = p[key] + ((was[key] ?? 0) - (to[key] ?? 0)) * k;
+  return o;
 }
 
 /** Thigh and shin, hip down to sole, and the hips' height off the ground at rest (the model's own units). */
@@ -163,25 +176,39 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
   // Facing in 8 directions, as a sprite sheet would.
   f.root.rotation.y = Math.round(f.root.rotation.y / EIGHTH) * EIGHTH;
   const scale = f.root.scale.x, base = f.mid.position.clone(), { v, back } = motion(f, h, now, walked, scale), u = f.root.userData, sh = !!set.shield;
+  const lastShown = u.last as Pose | undefined;
   follow(f);
+  // Inertialization (Bollo, Gears of War 4): when what he's doing changes (a run into a blow, a blow back to the guard,
+  // a stop), the difference from the pose last shown carries over and dies away, so nothing snaps; the new motion
+  // takes over at once underneath it.
+  const state = `${h.act}${h.moving ? 'm' : ''}${h.blocking ? 'b' : ''}${h.combo}${h.heavy}`;
+  const out = (p: Pose): void => {
+    if (u.state !== state) Object.assign(u, { state, off: lastShown ? lastShown : null, offP: p, offT: now });
+    const k = Math.exp(-(now - u.offT) / FADE);
+    apply(f, u.off && k > 0.01 ? carryOver(p, u.off, u.offP, k) : p, base, sh);
+  };
   if (h.act !== 'attack') u.atk = null;
   // Held, he can still walk (slowly, the kit's chargeSpeed): the held pose on top, the feet walking under it.
   if (h.act === 'charge') {
     const held = set.charge(h, now);
-    return apply(f, h.moving ? { ...runPose(held, walked / scale, v, back, {}, HELD_WALK), lean: held.lean + 0.04, yaw: held.yaw } : held, base, sh);
+    return out(h.moving ? { ...runPose(held, walked / scale, v, back, {}, HELD_WALK), lean: held.lean + 0.04, yaw: held.yaw } : held);
   }
   if (h.act === 'idle' || h.act === 'carry') {
     const g = h.blocking ? set.block : set.guard;
-    return apply(f, h.moving ? runPose(g, walked / scale, v, back, h.blocking ? {} : set.carry, set.gait) : g, base, sh);
+    return out(h.moving ? runPose(g, walked / scale, v, back, h.blocking ? {} : set.carry, set.gait) : g);
   }
   if (h.act !== 'attack') return;
   const s = currentSwing(h), T = step(h.actT), w = s.windup, a = s.active;
   // A new blow starts from wherever the last pose left him (so a combo walks him on, and nothing pops).
   const key = `${h.combo}${h.heavy}`;
-  if (!u.atk || u.atk.key !== key || h.actT < u.atk.t) u.atk = { key, from: (u.last as Pose) ?? set.guard };
+  if (!u.atk || u.atk.key !== key || h.actT < u.atk.t) u.atk = { key, from: lastShown ?? set.guard, v0: v };
   u.atk.t = h.actT;
   // (Moving through a blow, a Mage's cast on the move: the feet walk under it, short steps.)
-  const go = (p: Pose): Pose => {
+  // Out of a run, the run's momentum carried into the blow: leaning on, the lunge longer, fading as he recovers (the body's
+  // path stays smooth while the blade snaps: the Shadow Fight animators' rule).
+  const m = clamp(((u.atk.v0 ?? 0) - 1.2) / 1.2) * (1 - clamp((T - w - a) / Math.max(0.01, s.recover)));
+  const go = (p0: Pose): Pose => {
+    const p = m > 0 ? { ...p0, lean: p0.lean + 0.1 * m, lunge: p0.lunge + 0.16 * m } : p0;
     if (!h.moving) return p;
     const w = runPose(p, walked / scale, v, back, {}, HELD_WALK);
     return { ...p, legF: w.legF + p.lunge, legB: w.legB + p.lunge, liftF: w.liftF, liftB: w.liftB, wide: p.wide * 0.5, turn: 0 };
@@ -192,18 +219,18 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
   if (T < w) {
     // (Counted from the end of this step, so even a one-step wind-up, a dagger's, shows its coil.)
     const k = clamp((T + 1 / STEP) / Math.max(0.01, w)), over = mix(set.guard, coil, 1.18);
-    return apply(f, go(k < 0.4 ? stepTo(from, coil, easeOut(k / 0.4)) : mix(coil, over, (k - 0.4) / 0.6)), base, sh);
+    return out(go(k < 0.4 ? stepTo(from, coil, easeOut(k / 0.4)) : mix(coil, over, (k - 0.4) / 0.6)));
   }
   const width = mv.width ?? 0.4, trails = mv.trail !== false, hand = mv.hand ?? 'R';
   if (T < w + a) {
     const q = clamp((T - w + 1 / STEP) / Math.max(0.01, a));
     if (trails) trail(f, coil, mv.strike, q, base, width, sh, hand);
-    return apply(f, go(stepTo(coil, mv.strike, q)), base, sh);
+    return out(go(stepTo(coil, mv.strike, q)));
   }
   // The impact held (shaking while the room's hitstop holds the blow), the trail one step on; then back to guard.
   if (trails && T < w + a + 1 / STEP) trail(f, coil, mv.strike, 1, base, width, sh, hand);
   const r = easeOut((T - w - a - HOLD) / Math.max(0.01, s.recover - HOLD)), p = stepTo(mv.strike, set.guard, r);
   if (h.hitstop > 0) p.lunge += Math.sin(now * 90) * 0.025;
   if (T < w + a + HOLD) p.crouch += 0.03;
-  apply(f, go(p), base, sh);
+  out(go(p));
 }
