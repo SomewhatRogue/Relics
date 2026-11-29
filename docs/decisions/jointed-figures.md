@@ -1,0 +1,36 @@
+# Jointed figures (route 1): decisions
+
+The 2.5D view's figures as jointed low-poly bodies, drawn through a pixel material so they read as pixels. Signed
+Claude Opus 5.5.
+
+## 2026-11-29: on by default
+
+- **Kyle: "make this the new 2.5D option."** `ROUTE1` (`three/route1.ts`) is on unless `?route1=0`, which shows the
+  old figure cards. `?route1` with no value (or `VITE_ROUTE1=1`) adds the test aids: the error box, the fps counter
+  and the kit button. The flat view is untouched.
+- **Who is jointed:** all five classes in all fifteen kits (`route1figs.ts`), townsfolk, other players in town and on
+  a job, every goblin sort (scrappers, the meaty sorts, ironhide, named goblins, the butcher) and spiders. Still
+  cards: bosses, dummies, survivors and the hound (`hound*3dr1.ts` built, not yet wired).
+- **Faceted, not round** (Kyle: "too round" means bodies and heads): six-sided limbs, twenty-faced lumps, six by two
+  domes (`roundparts.ts`).
+- **How they move** (`rigpose3d.ts`, `knightrun3d.ts`): poses blend through inertia; legs reach the ground by IK; a
+  jog and a sprint built on running form (heel tuck, knee drive, landing under the hips, lean from the ankles); a
+  sprint is relative to the kit's own top pace, so slow kits stow too. Weapons are put away after a quarter second of
+  sprinting, with a draw and a put-away, and stay away till the next attack or block. The greatsword cuts in
+  longsword arcs from the Meyer square, kept slow. Goblins turn at a capped rate and step round instead of spinning;
+  the small ones run hunched, sometimes a hand down.
+
+## 2026-11-29: the fight changes, for everyone (Kyle: "Land them all")
+
+- **Sprint slide** (`sim/slide.ts`, `SLIDE` in tuning.ts): an attack out of a sprint slides further in, then pauses.
+- **Sword and shield:** holding the heavy holds the block (`holdGuard`); letting go thrusts the shield.
+- **Slower Cleric swords and a heavier sword:** the sword's combo is 0.18/0.16/0.28 wind-up at 14/14/24; the censer's
+  0.17/0.16/0.3; the greatsword's active windows longer (weapons.ts, kits.ts).
+- **The wand put away is quicker** (`stowHaste` 1.15 after `SLIDE.after` of sprinting, `sim/walkspeed.ts`).
+- **The goblin sprint stab** (`RUNSTAB`, threat.ts): a running goblin closing from 1.8 stabs.
+- **Small goblins flash** before they hit instead of showing a cone (`tell3d.ts`); big ones keep their floor
+  warnings, restyled, with a mark left where a blow landed (`teleg3d.ts`).
+- Tests changed to the new numbers, each with a note: `cleric.test.ts` (the freed survivor starts ahead of the
+  longer wind-up), `drills.test.ts` (a crit within its damage spread), `mow.test.ts` (behind is measured from where
+  the swing began), `potions.test.ts` (settle before the walk), `storm.test.ts` (0.85: the free walk gets the wand's
+  haste). The perfparity golden re-recorded for the changed rules (`RECORD_PARITY=1`).

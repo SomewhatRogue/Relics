@@ -1,5 +1,6 @@
 /** The trainer's drills: what they cost, how far a level goes, and what they do in a fight. */
 import { describe, expect, it } from 'vitest';
+import { rangeOf } from '../src/shared/dmgrange';
 import { DRILLS, drillCap, drillPrice, CRIT, HERO, WEAPONS } from '../src/shared/tuning';
 import { ArenaRoom } from '../src/sim/room';
 import { statsOf } from '../src/sim/gearstats';
@@ -36,7 +37,10 @@ describe('drills', () => {
     room.setIntent('me', { ...NO_INTENT, attackSeq: 1 });
     for (let i = 0; i < 20; i++) (room.step(), room.events.forEach((ev) => ev.k === 'hit' && ev.on === 'enemy' && seen.push(ev.n)));
     expect(seen.length).toBe(1);
-    expect([WEAPONS[h.weapon].combo[0].dmg, Math.round(WEAPONS[h.weapon].combo[0].dmg * CRIT)]).toContain(seen[0]);
+    // (Each blow also rolls its spread, shared/dmgrange.ts: a crit lands within the crit's range.)
+    const [lo, hi] = rangeOf(WEAPONS[h.weapon].combo[0].dmg * CRIT, h.weapon);
+    expect(seen[0]).toBeGreaterThanOrEqual(lo - 1);
+    expect(seen[0]).toBeLessThanOrEqual(hi + 1);
     expect(HERO.hp).toBeGreaterThan(0);
   });
 });

@@ -247,7 +247,8 @@ describe("the wand's storm stream", () => {
     };
     const storm = walked2('storm'), fire = walked2('fire'), frost = walked2('frost'), free = walked2('');
     expect(storm).toBeGreaterThanOrEqual(Math.max(fire, frost) - 0.01);
-    expect(storm / free).toBeGreaterThan(0.89);
+    // (0.85: the free walk puts the wand away and picks up its haste for its last steps, WEAPONS.wand.stowHaste.)
+    expect(storm / free).toBeGreaterThan(0.85);
     expect(walked('storm')).toBeLessThan(walked('fire'));
     // On by itself between taps: your own pace.
     const a = mageArena('wand', [[9, 3]], 'storm');

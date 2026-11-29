@@ -83,6 +83,9 @@ describe('the belt', () => {
     expect(h.stamina).toBeLessThanOrEqual(HERO.stamina * POTION.brandyBreath);
     const walk = (r: ArenaRoom, hero: typeof h) => {
       r.enemies = [];
+      // (Settle first: the blow's recovery would slow the first steps.)
+      r.setIntent('me', intent({ potionSeq: 1, attackSeq: 1 }));
+      run(r, 0.5);
       Object.assign(hero, { x: 6, y: 6 });
       const x = hero.x;
       r.setIntent('me', intent({ potionSeq: 1, attackSeq: 1, mx: 1 }));

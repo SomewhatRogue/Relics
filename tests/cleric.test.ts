@@ -48,7 +48,7 @@ describe('a Cleric never hurts a friend', () => {
     for (const [weapon, spared] of [['mace', true], ['censer', true], ['flail', true], ['sword', false]] as const) {
       const { room, pal, tap } = arena(weapon, [2]);
       Object.assign(pal, { x: 9, y: 7.9, hp: 100, maxHp: 100 });
-      const s = freeSurvivor(room.survivors, 9.4, 8.1, -5);
+      const s = freeSurvivor(room.survivors, 9.4, 7.7, -5); // (Ahead of the arc: the freed walk off while the sword winds up.)
       for (let i = 0; i < 3; i++) tap(0.5);
       expect(pal.hp === 100, weapon).toBe(spared);
       expect(s.hp === s.maxHp, weapon).toBe(spared);

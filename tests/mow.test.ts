@@ -19,7 +19,8 @@ describe('mowing', () => {
     expect(all.every((b) => b.soft && !b.ruined)).toBe(true);
     // Stand just south of one and swing north into it.
     const t = rye[Math.floor(rye.length / 2)], cx = t.x + t.w / 2;
-    Object.assign(h, { x: cx, y: t.y + t.h + 0.5, fx: 0, fy: -1, safeT: 99 });
+    const y0 = t.y + t.h + 0.5;
+    Object.assign(h, { x: cx, y: y0, fx: 0, fy: -1, safeT: 99 });
     const mows: unknown[] = [];
     for (let i = 0; i < 40; i++) {
       room.setIntent(h.id, { ...NO_INTENT, attack: i < 3, attackSeq: 1, ax: 0, ay: -1 });
@@ -31,7 +32,8 @@ describe('mowing', () => {
     expect(mows.length).toBe(cut.length);
     // Only what the swing reached: everything cut is within a few tiles, and nothing behind the hero is.
     for (const b of cut) expect(Math.hypot(b.x + b.w / 2 - cx, b.y + b.h / 2 - h.y)).toBeLessThan(4);
-    expect(cut.every((b) => b.y < h.y)).toBe(true);
+    // (Behind where the swing began: the blow's step can carry you past the clump you stood in.)
+    expect(cut.every((b) => b.y < y0)).toBe(true);
     expect(cut.length).toBeLessThan(30);
     expect(cut.some((b) => solid(b))).toBe(false);
   });
