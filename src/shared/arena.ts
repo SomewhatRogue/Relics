@@ -143,6 +143,8 @@ export interface Block {
   /** A felled tree's trunk (sim/felling.ts): the room time it lands (in the air till then), and the round that was the tree. */
   lands?: number;
   stump?: number;
+  /** A felled trunk that has landed: when it's gone (sim/felling.ts), leaving the way it crashed through open. */
+  gone?: number;
   pullT?: number;
   /**
    * Boards you stand on over water (the Staithe's jetty, a log laid across a gap): never collided with,

@@ -333,7 +333,9 @@ export const WOOD_EASE = { windup: 1.5, dmg: 0.7, stoker: 1.25, heal: true, mend
  * trunk's length (`long` and `grow` times its radius) and width; what it does to a goblin and to a hero under
  * it and how hard it throws them; the trunk's health as a wooden block.
  */
-export const FELL = { r: 0.72, fall: 0.65, long: 2.4, grow: 2.2, wide: 0.6, dmg: 40, hero: 22, knock: 5, hp: 90 };
+// `linger`: how long a landed trunk lies before it's gone; `crown`: how far round its crown's end it crashes into
+// what stands there (Kyle, 2026-11-28: a Warrior can "CRASH their way and cut a new path").
+export const FELL = { r: 0.72, fall: 0.65, long: 2.4, grow: 2.2, wide: 0.6, dmg: 40, hero: 22, knock: 5, hp: 90, linger: 0.9, crown: 1.1 };
 
 export const HEIGHT = { shot: 1.25, fallSpeed: 3, fallDmg: 12, fallStun: 0.8, climb: 0.4, reach: 1.5, edge: 2.5, least: 3 };
 

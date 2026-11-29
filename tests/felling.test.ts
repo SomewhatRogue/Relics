@@ -46,7 +46,7 @@ describe('felling a tree', () => {
       .toEqual([[true, false, false, false], [false, true, false, false], [false, false, true, false], [false, false, false, true]]);
   });
 
-  it('lands on everything under it, heroes too, then lies there as wood that stops you and burns', () => {
+  it('lands on everything under it, heroes too, then is gone, the way open (Kyle, 2026-11-28: crash a new path)', () => {
     const { room, h, i, secs } = setup(), m = room.map;
     const spawn = (x: number, y: number) => (room as unknown as { spawn(k: string, x: number, y: number): { hp: number; act: string } }).spawn('scrapper', x, y);
     const gob = spawn(30, 32.4), far = spawn(34, 32.4);
@@ -58,19 +58,19 @@ describe('felling a tree', () => {
     secs(FELL.fall - 0.15);
     expect([b.lands !== undefined, h.hp, gob.hp]).toEqual([true, 500, ghp]);
     secs(0.4);
-    expect([b.lands, b.soft, solid(b)]).toEqual([undefined, undefined, true]);
+    expect([b.lands, b.gone !== undefined]).toEqual([undefined, true]);
     expect(gob.hp).toBeLessThanOrEqual(Math.max(0, ghp - FELL.dmg));
     expect(far.hp).toBe(fhp);
     expect(h.hp).toBe(500 - FELL.hero);
-    // Cover now: a body cannot stand in it.
+    // Never in the way: a body walks through where it lies.
     useMap(m);
     const q = { x: b.x + b.w / 2, y: b.y + b.h / 2, z: 0 };
     collide(q, 0.3);
-    expect(Math.hypot(q.x - (b.x + b.w / 2), q.y - (b.y + b.h / 2))).toBeGreaterThan(0.2);
-    // And wood: it takes fire.
-    expect(wood(b)).toBe(true);
-    ignite(b, { now: room.time, ev: room.events, rng: { next: () => 0 } } as never);
-    expect((b.burning ?? -1) >= 0).toBe(true);
+    expect(Math.hypot(q.x - (b.x + b.w / 2), q.y - (b.y + b.h / 2))).toBeLessThan(0.05);
+    // A moment later it's gone, the stump left.
+    secs(FELL.linger + 0.1);
+    expect(room.map.blocks.includes(b)).toBe(false);
+    expect(room.map.rounds[i].kind).toBe('stump');
   });
 
   it('a Warrior`s charged heavy swing does it, a quick cut does not, and a Ranger`s never', () => {
@@ -83,8 +83,10 @@ describe('felling a tree', () => {
     heavy.secs(1.6, { ...NO_INTENT, attack: true, attackSeq: 1, ax: 0, ay: -1 });
     heavy.secs(1.5, { ...NO_INTENT, attackSeq: 1, ax: 0, ay: -1 });
     expect(heavy.room.map.rounds[heavy.i].kind).toBe('stump');
-    const trunk = heavy.room.map.blocks.find((b) => b.stump === heavy.i)!;
-    expect([trunk.kind, trunk.lands, trunk.y + trunk.h < 34.2]).toEqual(['log', undefined, true]);
+    // Landed, never in the way, and gone a moment later (FELL.linger): the way it went over is open.
+    expect(heavy.room.map.blocks.filter((b) => b.stump === heavy.i).every((b) => b.soft)).toBe(true);
+    heavy.secs(FELL.linger + 0.2, { ...NO_INTENT, attackSeq: 1, ax: 0, ay: -1 });
+    expect(heavy.room.map.blocks.some((b) => b.stump === heavy.i)).toBe(false);
 
     const bow = setup('longbow');
     bow.secs(1.6, { ...NO_INTENT, attack: true, attackSeq: 1, ax: 0, ay: -1 });

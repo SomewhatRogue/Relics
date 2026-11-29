@@ -855,3 +855,10 @@ phone; full suite green. Claude Opus 5.5.
   filling the button) since the icon change. btnart.ts now fits a big icon to the size the old 12 px one had,
   smoothed down. Shops, the roll card, the item pop-up and the weapons list shrink the icons smoothly
   (icard.css), not with pixel art's hard edges. Claude Opus 5.5.
+
+## 2026-11-28: a felled tree crashes through and is gone (Kyle: "a warrior can literally CRASH their way and cut a new path")
+
+sim/felling.ts: a felled trunk now hurts what's under it and within FELL.crown (1.1) of where its crown comes down,
+then lies a moment (FELL.linger, 0.9 s), never in the way, splinters (the collapse event, its sound) and is gone; the
+stump stays. It used to lie there for good as cover that burned (Kyle's 2026-11-19 call, now replaced). Fury bosses'
+felled trees go the same way. tests/felling.test.ts follows. Claude Opus 5.5.

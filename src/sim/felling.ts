@@ -5,8 +5,9 @@
  * A Warrior's or a Cleric's charged heavy swing that reaches a small or middling tree fells it. It goes over away
  * from the blow, along the nearer of the four ways (the world is square-on, and so is a trunk on the ground), and
  * lands `FELL.fall` seconds later. Where it will lie is shown for that time. When it lands it hurts and throws
- * everything under it, goblins and heroes alike, whoever felled it included. Then it lies there: a wooden block
- * like any other, cover that stops a shot and a body, that can be chopped up and that burns. Its stump stays.
+ * everything under it and round its crown's end, goblins and heroes alike, whoever felled it included. Then, a
+ * moment later (`FELL.linger`), it's gone, splintered, and the way it crashed through is open (Kyle, 2026-11-28: "a
+ * warrior can literally CRASH their way and cut a new path"; it used to lie there as cover). Its stump stays.
  *
  * What the room holds: the trunk is a `log` block from the blow on (`lands`: when it comes down; in the air till then,
  * nothing bumps into it), which is sent to friends as every block is; `stump` on it names the round that was the
@@ -68,23 +69,39 @@ export function fell(m: GameMap, i: number, dx: number, dy: number, now: number,
   return b;
 }
 
-const under = (b: Block, o: { x: number; y: number }, r: number) => inArea({ x: b.x - r, y: b.y - r, w: b.w + r * 2, h: b.h + r * 2 }, o.x, o.y);
+const inRect = (b: Block, o: { x: number; y: number }, r: number) => inArea({ x: b.x - r, y: b.y - r, w: b.w + r * 2, h: b.h + r * 2 }, o.x, o.y);
+/** The crown's end of a trunk: the end away from its stump. */
+function crownEnd(m: GameMap, b: Block): [number, number] {
+  const s = b.stump !== undefined ? m.rounds[b.stump] : undefined, along = b.w >= b.h, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  if (along) return [s && s.x > cx ? b.x : b.x + b.w, cy];
+  return [cx, s && s.y > cy ? b.y : b.y + b.h];
+}
+/** Under the trunk, or within `FELL.crown` of where its crown comes down. */
+const under = (m: GameMap, b: Block, o: { x: number; y: number }, r: number) => {
+  const [cx, cy] = crownEnd(m, b);
+  return inRect(b, o, r) || Math.hypot(o.x - cx, o.y - cy) <= FELL.crown + r;
+};
 
 /** Once a tick: a trunk whose time has come lands on whatever is under it, and lies there from then on. */
 export function stepFelling(m: GameMap, now: number, enemies: Enemy[], heroes: Hero[], ev: FightEvent[]): void {
+  // A landed trunk's moment is up: it splinters and is gone, the way open.
+  if (m.blocks.some((b) => b.gone !== undefined && now >= b.gone)) {
+    for (const b of m.blocks) if (b.gone !== undefined && now >= b.gone) ev.push({ k: 'collapse', x: b.x, y: b.y, w: b.w, h: b.h });
+    m.blocks = m.blocks.filter((b) => b.gone === undefined || now < b.gone);
+  }
   for (const b of m.blocks) {
     if (b.lands === undefined || now < b.lands) continue;
     const along = b.w >= b.h, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
     // Thrown out sideways from under it, whichever side they are nearer.
     const out = (o: { x: number; y: number }): [number, number] => (along ? [0, o.y >= cy ? 1 : -1] : [o.x >= cx ? 1 : -1, 0]);
     for (const e of enemies) {
-      if (isDead(e) || !under(b, e, e.radius)) continue;
+      if (isDead(e) || !under(m, b, e, e.radius)) continue;
       const [ox, oy] = out(e);
       damage(e, FELL.dmg, now, ev, { heavy: true, dx: ox, dy: oy, how: 'fall' });
     }
     for (const h of heroes) {
       // A roll gets out from under it, as from any blow.
-      if (h.act === 'down' || h.act === 'roll' || h.out || h.safeT || !under(b, h, 0.35)) continue;
+      if (h.act === 'down' || h.act === 'roll' || h.out || h.safeT || !under(m, b, h, 0.35)) continue;
       const [ox, oy] = out(h);
       h.hp -= FELL.hero;
       count(h.id, 'taken', FELL.hero);
@@ -92,7 +109,7 @@ export function stepFelling(m: GameMap, now: number, enemies: Enemy[], heroes: H
       (h.kvx += ox * FELL.knock), (h.kvy += oy * FELL.knock);
       downIfDead(h, ev);
     }
-    (b.lands = undefined), (b.soft = undefined);
+    (b.lands = undefined), (b.gone = now + FELL.linger);
     ev.push({ k: 'collapse', x: b.x, y: b.y, w: b.w, h: b.h });
   }
 }
