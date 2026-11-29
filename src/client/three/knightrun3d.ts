@@ -27,12 +27,19 @@ const RUN_FROM = 1.7;
 
 const smooth = (k: number) => k * k * (3 - 2 * k);
 
-/** One foot: forward of the hip (z) and off the ground (lift), `p` its own place in the cycle. */
+/**
+ * One foot: forward of the hip (z) and off the ground (lift), `p` its own place in the cycle. (Rebuilt 2026-11-29 on
+ * running biomechanics after Kyle's "goose stepping": the foot lands only a little ahead of the hips and pushes off well
+ * behind them; in the swing the heel comes up high behind and folds under (the knee bends up to about 125 degrees mid
+ * swing), the knee drives through, and only then does the shin unfold to land. A straight leg swung forward low is
+ * the goose step.)
+ */
 function foot(p: number, g: Gait): [number, number] {
-  const half = (g.down * g.cycle) / 2;
-  if (p < g.down) return [half - (p / g.down) * 2 * half, 0];
+  const span = g.down * g.cycle, front = span * 0.38, back = span - front;
+  if (p < g.down) return [front - (p / g.down) * span, 0];
   const s = (p - g.down) / (1 - g.down);
-  return [-half + smooth(s) * 2 * half, Math.sin(Math.PI * s) * g.lift];
+  // Lingers behind while the heel tucks up, then the knee drives it through and out to land.
+  return [-back + span * smooth(s) ** 1.5, Math.sin(Math.PI * s ** 0.65) * g.lift];
 }
 
 /**
@@ -43,8 +50,8 @@ function foot(p: number, g: Gait): [number, number] {
 export interface RunStyle { sprint: Partial<Pose>; pump: [number, number]; gait?: Partial<Gait> }
 
 /** A jog (half a push of the stick, a creep's pace) and a sprint (full pace and more), the gait blended between. */
-const JOG: Gait = { cycle: 1.75, down: 0.36, lift: 0.12, bob: 0.025, lean: 0.08, drop: 0.025 };
-const SPRINT: Gait = { cycle: 2.7, down: 0.24, lift: 0.24, bob: 0.035, lean: 0.24, drop: 0.045 };
+const JOG: Gait = { cycle: 1.8, down: 0.36, lift: 0.2, bob: 0.03, lean: 0.1, drop: 0.04 };
+const SPRINT: Gait = { cycle: 2.6, down: 0.27, lift: 0.34, bob: 0.045, lean: 0.2, drop: 0.055 };
 const JOG_V = 1.8, SPRINT_V = 3.4;
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 function blend<T extends object>(a: T, b: Partial<T>, k: number): T {
@@ -67,23 +74,26 @@ export function runPose(guard: Pose, dist: number, speed: number, back: boolean,
   // Lowest just after each landing (a quarter into a foot's time down), highest between steps.
   const bob = Math.cos(2 * Math.PI * 2 * (p - g.down / 4)) * g.bob;
   // The legs' swing: +1 with the left foot out in front, -1 with the right.
-  const swing = Math.cos(2 * Math.PI * p);
+  const swing = Math.cos(2 * Math.PI * p), late = Math.cos(2 * Math.PI * p - 0.5);
   const jog = { ...guard, ...carry }, arms: Pose = !running ? guard : style ? blend(jog, style.sprint, s) : jog;
-  // Each arm drives against its opposite leg (the right forward with the left foot), harder the faster; the elbow
-  // folds more as the arm comes forward and opens as it goes back, a beat behind (overlap).
-  const [pr, pl] = style?.pump ?? [0.08, 0.28], drive = k * (0.6 + 0.6 * s);
-  const lag = Math.cos(2 * Math.PI * p - 0.7);
+  // The arms pump from the shoulder against the opposite leg, the elbow held near a right angle: forward, the hand
+  // comes up toward the chin; back, it passes the hip and the elbow opens a little, a beat late (sprint coaching:
+  // "hip to lip"; Animation Mentor: the shoulder leads, the elbow and wrist follow).
+  const [pr, pl] = style?.pump ?? [0.08, 0.28], drive = k * (0.55 + 0.45 * s);
+  // The lean comes from the ankles, not a bend at the waist: the whole body tips ahead of the feet (the feet a little
+  // further behind the hips), the chest only a little more. Weight: the hips sink as each foot takes the load.
+  const ankle = g.lean * k;
   return {
     ...arms,
-    legF: zL, legB: zR, liftF: lL, liftB: lR,
+    legF: zL - ankle * 0.55, legB: zR - ankle * 0.55, liftF: lL, liftB: lR,
     // (Moving, the stance narrows to a walker's track and the feet point where he goes.)
     wide: arms.wide * 0.5 * (1 - k), turn: 0,
-    crouch: g.drop + bob, lean: g.lean * k + 0.04 + arms.lean * 0.3, lunge: 0,
-    // The hips turn with the leading leg, the shoulders against them, both more at a sprint.
-    hips: 0.16 * swing * k * (1 + 0.5 * s), yaw: guard.yaw * 0.5 * (1 - s) + (arms.yaw - guard.yaw) - 0.12 * swing * k * (1 + 0.5 * s),
+    crouch: g.drop + bob, lean: ankle + 0.03 + arms.lean * 0.3, lunge: 0,
+    // The hips turn a little with the leading leg; the shoulders stay nearly square (they counter, but barely).
+    hips: 0.12 * swing * k, yaw: guard.yaw * 0.5 * (1 - s) + (arms.yaw - guard.yaw) - 0.06 * swing * k,
     // The hips dip on the landing leg's side, the shoulders the other way (apply() tilts the chest against it).
-    roll: -0.08 * k * Math.cos(2 * Math.PI * (p - g.down / 4)),
-    rx: arms.rx - pr * drive * swing, rf: arms.rf - pr * drive * 0.5 * Math.max(0, lag),
-    lx: arms.lx + pl * drive * swing, lf: arms.lf - pl * drive * 0.6 * Math.max(0, -lag),
+    roll: -0.07 * k * Math.cos(2 * Math.PI * (p - g.down / 4)),
+    rx: arms.rx - pr * drive * swing, rf: arms.rf + 0.4 * pr * drive * Math.max(0, -late),
+    lx: arms.lx + pl * drive * swing, lf: arms.lf + 0.4 * pl * drive * Math.max(0, late),
   };
 }

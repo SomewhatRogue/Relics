@@ -24,10 +24,12 @@ const KNIGHT: MoveSet = {
   guard: GUARD,
   block: { ...GUARD, lx: -1.3, ly: -0.25, lf: -0.35, yaw: -0.35, crouch: 0.12, legF: 0.26, legB: -0.24 },
   // Running, the sword shouldered lower and the shield arm loose, so the arms can swing.
-  // Jogging, the sword sloped on the shoulder, the shield up in front; sprinting, the sword swept down and back
-  // trailing behind, the shield drawn in tight to the chest, the sword arm driving.
+  // Jogging, the sword sloped on the shoulder, the shield up in front; sprinting, the sword still sloped back in a
+  // bent arm that drives from the shoulder, the shield held in at the chest, pumping a little.
   carry: { rx: -0.55, rz: -0.3, rf: -1.7, hx: -1.15, lx: -0.65, ly: -0.2, lf: -0.85 },
-  sprint: { rx: 0.55, rz: -0.25, rf: -0.5, hx: 1.0, lx: -0.85, ly: -0.1, lz: 0.12, lf: -1.5 }, pump: [0.3, 0.12],
+  sprint: { rx: -0.3, rz: -0.2, rf: -1.6, hx: -1.0, lx: -0.6, ly: -0.15, lf: -1.3 }, pump: [0.22, 0.15],
+  // (A heavy man in plate: a shorter stride, the hips sinking hard on each landing.)
+  gait: { cycle: 2.4, lift: 0.28, bob: 0.055, drop: 0.07, lean: 0.17 },
   shield: true,
   cuts: [
     {

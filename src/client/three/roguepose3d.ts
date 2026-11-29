@@ -16,7 +16,7 @@ import { P, poseRig, type MoveSet, type Pose } from './rigpose3d';
 import { spinAngle } from '../sicklespin';
 
 const STANCE = { yaw: -0.4, lean: 0.16, crouch: 0.1, legF: 0.28, legB: -0.26, wide: 0.05, turn: 0.45 };
-const GAIT = { cycle: 2.6, down: 0.25, lift: 0.24, bob: 0.03, lean: 0.34, drop: 0.06 };
+const GAIT = { cycle: 2.7, down: 0.26, lift: 0.4, bob: 0.035, lean: 0.24, drop: 0.06 };
 
 /** Daggers: both forward low, the right point-forward, the left reverse grip along the forearm. */
 const DG = P({ ...STANCE, rx: -0.85, rz: -0.15, rf: -0.9, hx: 0.9, lx: -0.75, ly: -0.2, lf: -1.3, ox: 0.2 });
@@ -24,9 +24,10 @@ const THROW_HELD: Pose = { ...DG, rx: -2.5, rz: -0.3, rf: -1.4, hx: -0.4, lx: -1
 const DAGGERS: MoveSet = {
   guard: DG,
   block: { ...DG, rx: -1.3, rf: -1.6, lx: -1.3, lf: -1.6, crouch: 0.14, lean: 0.1 },
-  // Jogging, both blades low and a little back; sprinting, both arms swept straight back, blades trailing, bent low.
+  // Jogging, both blades low and a little back; sprinting, a sprinter's arms (elbows near square, hip to chin) with
+  // both blades turned back along the forearms.
   carry: { rx: 0.35, rz: -0.15, rf: -0.4, hx: 0.6, lx: 0.35, lz: 0.15, lf: -0.4, ox: 0 },
-  sprint: { rx: 1.05, rz: -0.25, rf: -0.15, hx: 0.3, lx: 1.05, lz: 0.25, lf: -0.15, ox: 0 }, pump: [0.1, 0.1],
+  sprint: { rx: -0.25, rz: -0.1, rf: -1.5, hx: 2.7, lx: -0.25, lz: 0.1, lf: -1.5, ox: 0 }, pump: [0.75, 0.75],
   gait: GAIT,
   cuts: [
     { coil: { ...DG, rx: -1.25, ry: -1.0, rf: -0.7, hx: 0.6, yaw: -0.6, lunge: -0.05 }, strike: { ...DG, rx: -1.35, ry: 0.75, rf: -0.2, hx: 0.9, yaw: 0.4, hips: 0.2, lunge: 0.16, crouch: 0.12, legB: 0.24, legF: 0.05 }, width: 0.7 },
@@ -47,9 +48,9 @@ const SK = P({ ...STANCE, rx: -0.65, rz: -0.2, rf: -0.6, hx: 0.3, lx: -0.85, ly:
 const SICKLE: MoveSet = {
   guard: SK,
   block: { ...SK, rx: -1.2, rf: -1.4, lx: -1.25, lf: -1.4, crouch: 0.14 },
-  // Jogging, the sickle low, the coil held at the chest; sprinting, the sickle trailing back, the chain hand pumping.
+  // Jogging, the sickle low, the coil held at the chest; sprinting, both arms pumping, the sickle turned back.
   carry: { rx: 0.3, rz: -0.15, rf: -0.4, hx: 0.3, lx: -0.5, lf: -1.4 },
-  sprint: { rx: 0.95, rz: -0.25, rf: -0.25, hx: 0.2, lx: -0.2, lf: -1.5 }, pump: [0.1, 0.55],
+  sprint: { rx: -0.25, rz: -0.1, rf: -1.5, hx: 2.6, lx: -0.25, lf: -1.5 }, pump: [0.7, 0.7],
   gait: GAIT,
   cuts: [
     { coil: { ...SK, rx: -1.35, ry: -1.25, rf: -0.6, hz: 0.6, yaw: -0.6, lunge: -0.05 }, strike: { ...SK, rx: -1.4, ry: 0.85, rf: -0.25, hz: 1.2, yaw: 0.5, hips: 0.2, lunge: 0.15, crouch: 0.12, legB: 0.22, legF: 0.06 }, width: 0.8 },

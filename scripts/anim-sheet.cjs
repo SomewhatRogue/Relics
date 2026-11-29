@@ -60,7 +60,7 @@ const ROWS = KITROWS[KIT] ? KITROWS[KIT]() : [
   ['bash, guard', 1, 0, [{ t: 'guard', act: 'idle' }, { t: 'block', act: 'idle', blocking: true }, { t: 'held', act: 'charge' }, ...[0.03, 0.1, 0.17, 0.26, 0.4].map((actT, i) => ({ t: `bash ${i + 1}`, act: 'attack', heavy: true, actT }))]],
 ];
 // Every kit's jog (a half push: about a creep's pace) and sprint (full pace), one cycle each (knightrun3d.ts JOG, SPRINT).
-ROWS.push(['jog east', 1, 0, cycle(6, 1.75 * 1.35, 1.9)], ['sprint east', 1, 0, cycle(6, 2.7 * 1.35, 3.6)]);
+ROWS.push(['jog west', -1, 0, cycle(6, 1.8 * 1.35, 1.9)], ['sprint west', -1, 0, cycle(6, 2.6 * 1.35, 3.6)]);
 const ONLY = process.env.ONLY;
 if (ONLY) ROWS.splice(0, ROWS.length, ...ROWS.filter((r) => r[0].includes(ONLY)));
 (async () => {
@@ -75,6 +75,7 @@ if (ONLY) ROWS.splice(0, ROWS.length, ...ROWS.filter((r) => r[0].includes(ONLY))
   await page.waitForTimeout(1200);
   await page.addStyleTag({ content: '#caption { display: none !important; }' });
   await page.evaluate((k) => (window.__kit = k), KIT);
+  await page.evaluate((c) => (window.__camlock = c), !!process.env.CAMLOCK);
   await page.evaluate(async (WOOD) => {
     const g = window.__game, wait = (ms) => new Promise((r) => setTimeout(r, ms));
     if (g.profile.errands) g.profile.errands.told = true;
@@ -90,6 +91,8 @@ if (ONLY) ROWS.splice(0, ROWS.length, ...ROWS.filter((r) => r[0].includes(ONLY))
       const fx = s.fx, fy = s.fy, d = s.d ?? 0;
       Object.assign(h, { act: 'idle', actT: 0, moving: false, blocking: false, heavy: false, combo: 0, ...s.hero, weapon: window.__kit || h.weapon, x: X + fx * d, y: Y + fy * d, fx, fy, hp: 9999, maxHp: 9999, hitstop: 0, z: 0 });
       globalThis.__animV = s.v ?? 0;
+      // (The camera held on him, so a long run stays in frame: CAMLOCK=1.)
+      if (window.__camlock) g.cutFocus = () => ({ x: h.x, y: h.y, snap: true });
     }, 8);
     if (window.__kit) h.weapon = window.__kit;
   }, WOOD);
