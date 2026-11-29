@@ -189,3 +189,12 @@ on one uniform. Opus 5.5.
   example mockups**; nothing more is built until then.
 - Nothing on main. The branch keeps the full-resolution layer and the rig in case a mockup wants either.
   `scripts/smooth-look.cjs` (on the branch) shoots today's look against a switch on the phone. Opus 5.5.
+
+## 2026-11-28: the Warrior drawn by code from the style prompt (a mock, not in the game)
+
+- Kyle: "Try building yourself with that prompt". `scripts/charstyle/knight.py` draws him as pixel art at true size
+  (80 by 100, about 96 tall): each part a polygon with a depth, shaded from its own shape (a dome from its edge plus a
+  left-lit, right-dark falloff across the piece) and banded to three or four tones, a near-black line round the figure
+  and between plates, then the hand-placed details (visor, gold rims, chevron, rivets, folds). The phone mock pastes it
+  at 2 screen pixels a figure pixel (today's world pixel is 5 on a 3x phone) beside today's Warrior:
+  docs/design/ref/charstyle/compare.png. Waiting on Kyle. Opus 5.5.
