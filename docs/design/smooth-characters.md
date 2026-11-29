@@ -1,0 +1,51 @@
+# Smooth characters: a pilot (the Warrior, the knife goblin, the brute)
+
+Kyle, 2026-11-28, after the pack's icons went smooth: "That looks so much nicer... can we do smooth high res in the
+game too?", then "I'd like to see the main warrior replaced with smooth high res. Also one of the goblins and a big
+goblin, let's start there." Written by Claude Opus 5.5 (General chat). A pilot behind a switch, judged on his phone
+and laptop against today's look before anything else changes.
+
+## What it is
+
+The Warrior, the knife goblin (scrapper) and the brute drawn as smooth, high-resolution art in the style of the
+pack's new icons (client/iconvec*.ts): clean dark outlines, gradient shading lit from the upper left, a bright rim
+on metal, warm leather, readable at phone size. Everything else (ground, buildings, props, other classes and foes)
+stays as it is. Behind `?smooth` in the address; without it nothing changes.
+
+## How (2.5D only)
+
+- **2.5D is the look; the flat view is the weak-phone fallback** (graphics-overhaul.md), so the pilot is 2.5D only.
+- **A puppet, not a sprite sheet.** The last try (generated frames, `?chars=sheet`, new-look-characters.md) read as
+  flat and was parked. This time each figure is a set of vector parts (head, torso, upper and lower arms, hands,
+  legs, feet, weapon, shield, cape) drawn by code, hung on joints and turned by the pose code the game already has
+  (the swing, lean, squash, stagger, hit flash, the eight facings: charframe.ts, heropose3d.ts, foepose3d.ts), so
+  every move, combo, block, roll and telegraph plays as it does now. Front, back and side drawn; the diagonals from
+  those.
+- **Drawn at 4x** into its own atlas cell and sampled smoothly (not nearest), on the same folded card at the feet
+  (figs3d.ts), lit by the same 3D lights (figmat.ts), with its glow layer for eyes and telegraphs.
+- **Gear shows properly.** The Warrior's body weight and tier, the HEAD (hood, coif, helm, with SHOW / HIDE), HANDS,
+  LEGS and FEET (docs/design/paper-doll.md) are parts of the puppet, not recolours, so a helm reads as a helm.
+- **Goblins** in sickly greens with glowing eyes, as the approved look says; the brute about half again as big, heavy
+  and slow-looking.
+
+## Judged by
+
+Kyle plays the training yard and a raid with `?smooth` and without, on the phone and the laptop. Watch for: does it
+read at phone size, does it sit right on the pixel world (or look pasted on), does the phone keep its frame rate
+with four players. If it wins: the other four classes, the rest of the goblins, then the world. If not, it stays
+parked behind its switch like the generated sheets.
+
+## Slices
+
+1. The Warrior's puppet: parts, the rig, idle and walk in four facings, the sword and shield; on its card behind
+   `?smooth`. Phone screenshot side by side with today's.
+2. The Warrior's fight: every pose the pose code gives (combo, heavy charge and release, block, roll, hit, down),
+   the gear parts.
+3. The knife goblin and the brute: their puppets, poses, telegraph poses, glowing eyes.
+4. Kyle's playtest, then the call.
+
+## Who
+
+A big new topic: its own chat, taking over the parked "New look: characters" row (board) and its files where it
+needs them (charframe.ts, chars3d.ts), with figs3d.ts and cards3d.ts as small hook edits. Builder agents per slice,
+sonnet, with the files named.
