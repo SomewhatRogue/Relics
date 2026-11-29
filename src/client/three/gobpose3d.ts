@@ -24,11 +24,43 @@ export function poseGob(f: FoeFig, e: Enemy, t: number, now: number, walked: num
   if (!poseFoe(f, e, t, now, walked)) return false;
   f.tor.rotation.x = HUNCH;
   f.head.rotation.x = 0;
+  const turning = turn(f, e, now);
   if (e.act === 'dead' || e.act === 'stunned' || e.act === 'pinned' || (e.air ?? 0) > 0 || Math.hypot(e.kvx, e.kvy) > 6) return true;
   if (e.moving && e.act === 'chase') run(f, e, t, walked);
+  else if (turning && e.act !== 'attack') shuffle(f);
   const a = e.attack;
   if (a && e.act === 'attack' && a.kind === 'slam') (a.spin ? spin : slam)(f, a.t, a.windup, a.active, a.recover, now);
   return true;
+}
+
+/**
+ * Turning to follow you (Kyle, 2026-11-29: "they spin in place instead of pivoting and stepping around"): the body
+ * turns toward where the goblin faces at a goblin's pace (a big one slower), not at once; turning on the spot, its
+ * feet step it round (shuffle). A wind-up's facing is locked by the room, so a blow still lands where its warning was.
+ * True while it's still turning.
+ */
+function turn(f: FoeFig, e: Enemy, now: number): boolean {
+  const u = f.root.userData as { yaw?: number; yt?: number; turned?: number };
+  const want = Math.atan2(e.fx, e.fy), dt = u.yt === undefined ? 0 : Math.min(0.1, now - u.yt);
+  u.yt = now;
+  if (u.yaw === undefined || e.act === 'attack' && (e.attack?.t ?? 1) > 0.05) return void (u.yaw = want), false;
+  let d = want - u.yaw;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  const rate = (f.big ? 4 : 9) * dt, step = Math.max(-rate, Math.min(rate, d));
+  u.yaw += step;
+  u.turned = (u.turned ?? 0) + Math.abs(step);
+  f.root.rotation.y = u.yaw;
+  return Math.abs(d) > 0.08;
+}
+
+/** Stepping round on the spot while it turns: the feet lifting in turn, the hips bobbing. */
+function shuffle(f: FoeFig): void {
+  const k = ((f.root.userData as { turned?: number }).turned ?? 0) * 3.2, s = Math.sin(k);
+  f.legs[0].rotation.x = 0.4 * s;
+  f.legs[1].rotation.x = -0.4 * s;
+  f.legs[0].rotation.z = 0.1 * Math.max(0, s);
+  f.legs[1].rotation.z = -0.1 * Math.max(0, -s);
+  f.mid.position.y += 0.03 * Math.abs(Math.cos(k));
 }
 
 function run(f: FoeFig, e: Enemy, t: number, walked: number): void {

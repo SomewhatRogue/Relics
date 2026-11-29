@@ -19,13 +19,17 @@ function grip(p: THREE.Object3D, len = 0.12): void {
   lump(p, [0.03, 0.025, 0.03], WRAP, 0, len - 0.01, 0);
 }
 
-/** The knife: a long jagged rust blade, a dark spine, a pale bitten edge, a crossbar of bent iron. */
+/**
+ * The knife (Kyle, 2026-11-29: "too big; small and cruel looking"): a short hooked blade, a skinner's or a gutting
+ * knife, curved back to a wicked point, the spine sawn into teeth, a thin pale edge, a bent iron nub for a guard.
+ */
 export function knife(p: THREE.Object3D): void {
-  grip(p);
-  tube(p, 0.016, 0.016, 0.14, IRON, 0, -0.035, 0, 1, 0, Math.PI / 2);
-  slab(p, [[-0.04, -0.05], [0.045, -0.05], [0.06, -0.2], [0.035, -0.25], [0.055, -0.38], [0, -0.6], [-0.03, -0.42], [-0.05, -0.24]], 0.022, RUST, 0, 0, 0);
-  slab(p, [[0.035, -0.06], [0.05, -0.06], [0.065, -0.2], [0.042, -0.25], [0.062, -0.38], [0.012, -0.56]], 0.026, EDGE, 0, 0, 0);
-  slab(p, [[-0.045, -0.06], [-0.028, -0.06], [-0.035, -0.4], [-0.05, -0.24]], 0.026, RUST_D, 0, 0, 0);
+  grip(p, 0.1);
+  lump(p, [0.03, 0.014, 0.022], IRON, 0, -0.03, 0);
+  slab(p, [[-0.022, -0.04], [0.026, -0.04], [0.036, -0.13], [0.03, -0.22], [0.008, -0.3], [-0.03, -0.34], [-0.012, -0.27], [-0.008, -0.18], [-0.022, -0.1]], 0.016, RUST, 0, 0, 0);
+  slab(p, [[0.02, -0.05], [0.03, -0.05], [0.04, -0.13], [0.034, -0.22], [0.012, -0.3], [-0.03, -0.34], [0.002, -0.29], [0.02, -0.21], [0.026, -0.13]], 0.02, EDGE, 0, 0, 0);
+  // The spine sawn into teeth.
+  for (let i = 0; i < 4; i++) spike(p, 0.009, 0.03, RUST_D, -0.026, -0.08 - i * 0.04, 0, 0, Math.PI / 2 + 0.3, 3);
 }
 
 /** The butcher's cleaver: a broad slab of a blade with a hole through it, a bone handle, its edge bitten and bloody. */
