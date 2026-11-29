@@ -1,0 +1,97 @@
+/**
+ * Route 1's goblins posed (on top of foepose3d.ts, which still does the dead, the stunned, the thrown and the flash).
+ *  - The small ones run hunched and quick, head thrust up, the knife held low and back; and every so often (a stretch
+ *    of a few strides, a different stretch for each goblin, and always in a chase sprint's burst) they drop lower and
+ *    scramble with the free hand clawing at the ground (Kyle, 2026-11-29: "2 foot and sometimes 1 hand hunch run").
+ *  - The big ones lumber: a longer, heavier stride, the weapon swinging.
+ *  - The spin (a heavy's or the butcher's whirl): wound back first, then arms flung out wide, the weapon at full
+ *    stretch, leaning into the turn, the feet stepping round under it.
+ *  - The slam: up on the toes, leaning back with the weapon raised in both hands over the head; brought down with the
+ *    whole body into a deep squat, the weapon in the ground; held there a beat, then hauled up.
+ * The feet are driven by distance walked, so they keep to the ground.
+ */
+import type { Enemy } from '../../sim/types';
+import type { FoeFig } from './goblins3d';
+import { poseFoe } from './foepose3d';
+import { sprinting } from '../../sim/chase';
+
+const clamp = (k: number) => Math.min(1, Math.max(0, k));
+const ease = (k: number) => 1 - (1 - clamp(k)) ** 2;
+/** The goblins' resting hunch (gob3d.ts sets the ribcage at this). */
+const HUNCH = 0.4;
+
+export function poseGob(f: FoeFig, e: Enemy, t: number, now: number, walked: number): boolean {
+  if (!poseFoe(f, e, t, now, walked)) return false;
+  f.tor.rotation.x = HUNCH;
+  f.head.rotation.x = 0;
+  if (e.act === 'dead' || e.act === 'stunned' || e.act === 'pinned' || (e.air ?? 0) > 0 || Math.hypot(e.kvx, e.kvy) > 6) return true;
+  if (e.moving && e.act === 'chase') run(f, e, t, walked);
+  const a = e.attack;
+  if (a && e.act === 'attack' && a.kind === 'slam') (a.spin ? spin : slam)(f, a.t, a.windup, a.active, a.recover, now);
+  return true;
+}
+
+function run(f: FoeFig, e: Enemy, t: number, walked: number): void {
+  const big = f.big, p = walked * (big ? 2.7 : 4.3), s = Math.sin(p), lift = Math.abs(Math.cos(p));
+  // A scramble: a few strides in every so many, a different few for each goblin; always in a sprint's burst.
+  const scramble = !big && (((e.id * 7 + Math.floor(walked / 2.2)) % 3 === 0) || sprinting(e, t) === 'burst');
+  const stride = big ? 0.6 : scramble ? 1.0 : 0.85;
+  f.legs[0].rotation.x = stride * s;
+  f.legs[1].rotation.x = -stride * s;
+  f.mid.position.y += (big ? 0.035 : 0.05) * lift - (scramble ? 0.08 : 0.03);
+  f.mid.rotation.x = big ? 0.12 : scramble ? 0.42 : 0.22;
+  f.tor.rotation.x = HUNCH + (big ? 0.15 : scramble ? 0.55 : 0.35);
+  // The head held up, looking where it goes, whatever the back does.
+  f.head.rotation.x = -(f.mid.rotation.x + f.tor.rotation.x - HUNCH) * 0.8;
+  if (big) {
+    f.aR.rotation.x = -0.5 - 0.35 * s;
+    f.aL.rotation.x = -0.2 + 0.35 * s;
+    return;
+  }
+  // The knife held low and trailing; the free hand pumping, or clawing the ground on its stride in a scramble.
+  f.aR.rotation.x = 0.55 + 0.25 * s;
+  f.aR.rotation.z = -0.2;
+  f.aL.rotation.x = scramble ? -0.75 - 0.45 * Math.sin(p + Math.PI) : -0.3 - 0.45 * s;
+  f.aL.rotation.z = scramble ? 0.15 : 0.1;
+}
+
+function spin(f: FoeFig, at: number, windup: number, active: number, recover: number, now: number): void {
+  const wk = clamp(at / windup), going = at >= windup, out = going ? 1 : ease(wk);
+  // Wound back over the wind-up (turned away, the weapon drawn round behind), then flung out wide.
+  f.mid.rotation.y = going ? 0 : 0.9 * ease(wk);
+  f.tor.rotation.x = HUNCH * 0.4;
+  f.aR.rotation.set(-0.25 * out, 0, -1.4 * out);
+  f.aL.rotation.set(-0.2 * out, 0, 1.25 * out);
+  f.mid.rotation.z = going ? 0.14 : 0;
+  // Feet stepping round under the turn, wide.
+  const step = going ? Math.sin(now * 16) * 0.35 : 0;
+  f.legs[0].rotation.set(step, 0, 0.28 * out);
+  f.legs[1].rotation.set(-step, 0, -0.28 * out);
+  f.mid.position.y -= 0.06 * out;
+  f.head.rotation.x = -0.2;
+  void active, void recover;
+}
+
+function slam(f: FoeFig, at: number, windup: number, active: number, recover: number, now: number): void {
+  const wk = clamp(at / windup), h = clamp((at - windup) / Math.max(0.05, active)), r = clamp((at - windup - active) / Math.max(0.05, recover));
+  if (at < windup) {
+    // Up on the toes, leaning back, the weapon raised over the head in both hands.
+    const k = ease(wk);
+    f.mid.position.y += 0.06 * k;
+    f.tor.rotation.x = HUNCH - 0.75 * k;
+    f.head.rotation.x = 0.25 * k;
+    f.aR.rotation.set(-2.9 * k, 0, 0.3 * k);
+    f.aL.rotation.set(-2.9 * k, 0, -0.3 * k);
+    if (wk > 0.8) f.mid.position.x += Math.sin(now * 50) * 0.015;
+    return;
+  }
+  // Brought down with the whole body into a deep squat, the weapon into the ground; held a beat, then hauled up.
+  const hitting = at < windup + active, down = r < 0.45 ? 1 : 1 - ease((r - 0.45) / 0.55), k = hitting ? ease(h) : down;
+  f.tor.rotation.x = hitting ? HUNCH - 0.75 + 1.75 * k : HUNCH + down;
+  f.aR.rotation.set(hitting ? -2.9 + 2.4 * k : -0.5, 0, 0.3);
+  f.aL.rotation.set(hitting ? -2.9 + 2.4 * k : -0.5, 0, -0.3);
+  f.mid.position.y -= 0.2 * k;
+  f.legs[0].rotation.set(-0.45 * k, 0, 0.2 * k);
+  f.legs[1].rotation.set(0.45 * k, 0, -0.2 * k);
+  f.head.rotation.x = -0.6 * k;
+}

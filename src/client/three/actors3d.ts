@@ -18,7 +18,10 @@ import { foeLook, makeGoblin, type FoeFig } from './goblins3d';
 import { makeKnight, type KnightFig } from './knight3d';
 import { makeR1, poseR1 } from './route1figs';
 import { makeGob } from './gob3d';
-import { route1Foe, route1Hero } from './route1';
+import { ROUTE1, route1Foe, route1Hero } from './route1';
+
+/** How long a blow's mark stays on the floor (s). */
+const MARK_TIME = 1.1;
 import { makeDummy, makeSpider } from './spiders3d';
 import { poseFoe } from './foepose3d';
 import { makeFolk, makeHound, poseFolk, poseHound } from './folk3d';
@@ -39,8 +42,9 @@ import { makeBottle, makeCoins, makeLoot } from './loot3d';
 import { itemCol } from '../uniquelook';
 import { boltLook, makeBolt, makeExit, makeJavelin, makeRing, placeBolt, placeJavelin } from './shots3d';
 import { surfAt } from './hazards3d';
-import { isRound } from '../../sim/types';
+import { isRound, type EnemyAttack } from '../../sim/types';
 import { flashFig, quietTell } from './tell3d';
+import { poseGob } from './gobpose3d';
 import { relicCol } from '../relicicons';
 import type { Figure } from './rig';
 import { BOXFIGS } from './look';
@@ -61,6 +65,9 @@ export class Actors {
   private folk = new Pool<Figure>(this.group);
   private hounds = new Pool<Figure>(this.group);
   private teles = new Pool<Held & { root: THREE.Mesh }>(this.group);
+  /** Route 1's after-marks: each big blow once (`marked`), where it landed and when. */
+  private marked = new WeakSet<object>();
+  private marks: { a: EnemyAttack; at: number; floor: number }[] = [];
   private things = new Pool<Held>(this.group);
   private chests = new Pool<ChestFig>(this.group);
   private walked = new Map<string, [number, number, number]>();
@@ -97,9 +104,18 @@ export class Actors {
       if (e.attack && (e.act === 'attack' || (e.boss?.who === 'listener' && e.boss.lmove === 'rise')) && !(route1Foe(e) && quietTell(e))) {
         // A round one on water lies on its surface, with the oil it's about (hazards3d.ts).
         const m = this.teles.get('t' + e.id, '', () => ({ root: makeTele() })).root, a = e.attack;
-        m.visible = shapeTele(m, a, now, isLand(room.map) ? (isRound(a.kind) ? groundTop(room.map, a.cx, a.cy, a.radius) : bodyLv(room.map, e.x, e.y, e.z)) * LEDGE_H : e.z ? lift(e.z) : isRound(a.kind) ? surfAt(room.map, a.cx, a.cy) : 0);
+        const floor = isLand(room.map) ? (isRound(a.kind) ? groundTop(room.map, a.cx, a.cy, a.radius) : bodyLv(room.map, e.x, e.y, e.z)) * LEDGE_H : e.z ? lift(e.z) : isRound(a.kind) ? surfAt(room.map, a.cx, a.cy) : 0;
+        m.visible = shapeTele(m, a, now, floor, ROUTE1 ? 1 : 0);
+        // (Route 1: a big blow landing leaves its mark on the floor a moment: marks below.)
+        if (ROUTE1 && a.t >= a.windup && !this.marked.has(a) && (isRound(a.kind) || a.kind === 'cleave')) this.marked.add(a), this.marks.push({ a: { ...a }, at: now, floor });
       }
     }
+    // Where big blows landed (route 1): cracks and scorch, and a slam's dust ring, thinning away.
+    this.marks = this.marks.filter((k) => now - k.at < MARK_TIME);
+    this.marks.forEach((k, i) => {
+      const m = this.teles.get('mk' + i, '', () => ({ root: makeTele() })).root;
+      m.visible = shapeTele(m, k.a, now, k.floor - 0.005, 1, (now - k.at) / MARK_TIME);
+    });
     // A storm's lightning coming: its circle, the striped edge (sim/stormshape.ts, the shape the room judges).
     for (const s of room.strikes ?? []) {
       const a = strikeShape(s, t);
@@ -184,7 +200,7 @@ export class Actors {
     const r1 = route1Foe(e), f = this.foes.get('e' + e.id, foeLook(e) + (r1 ? ':r1' : ''), () => r1 ? makeGob(e) : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
     const carrier = room.heroes.find((h) => h.carrying === e.id);
     const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : lerp('e:' + e.id, e.x, e.y);
-    if (!poseFoe(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
+    if (!(r1 ? poseGob : poseFoe)(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
     // A small goblin's tell (route 1, in place of its cone): it flashes pale twice in the last moment of its wind-up.
     if (r1) {
       const a = e.attack, left = a && e.act === 'attack' && quietTell(e) ? a.windup - a.t : -1;

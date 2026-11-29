@@ -13,7 +13,7 @@ import { HERO } from '../../shared/tuning';
 import { FX_LAYER } from './hazards3d';
 
 const FS = BAYER + `
-uniform float uKind, uR, uW, uCos, uProg, uUnb, uT, uSlam, uChev, uSign; uniform vec2 uSize; varying vec2 vP;
+uniform float uKind, uR, uW, uCos, uProg, uUnb, uT, uSlam, uChev, uSign, uStyle, uAfter, uAge; uniform vec2 uSize; varying vec2 vP;
 float h21(vec2 a){ return fract(sin(dot(a, vec2(12.9898, 78.233))) * 43758.5453); }
 // What's inside a round one (../telegraph2.ts): 1 the net's mesh, 2 drops where the pot will burst, 3 the ground
 // cracking over a sapper, 4 the torch's flames at its edge, 5 the skimmer's oil spreading and catching, 6 the hex's sign.
@@ -57,6 +57,43 @@ void main(){
   if (inside < 0.5) discard;
   vec3 col; float al;
   bool edge = edgeD < ew || (uKind > 2.5);
+  // Route 1's after-mark (Kyle, 2026-11-29): where a big blow landed, cracks and scorch left on the floor, thinning
+  // away over its age; a slam's dust ring rolling out past its edge.
+  if (uAfter > 0.5) {
+    float d = length(p), an = atan(p.y, p.x), b = bay4(fc);
+    if (uKind < 0.5) {
+      for (int i = 0; i < 7; i++) {
+        float q = float(i) * 0.9 + 0.4 + sin(d * 13.0 + float(i)) * 0.12; vec2 u = vec2(cos(q), sin(q));
+        if (dot(p, u) > 0.0 && abs(p.x * u.y - p.y * u.x) < 0.03 + 0.02 * (1.0 - d / uR) && b > uAge * 0.9) { gl_FragColor = vec4(0.08, 0.06, 0.05, 1.0); return; }
+      }
+    }
+    if (b < 0.55 * (1.0 - uAge) && mod(fc.x + fc.y, 2.0) < 0.5) { gl_FragColor = vec4(0.16, 0.1, 0.07, 1.0); return; }
+    discard;
+  }
+  // Route 1's warning (Kyle, 2026-11-29: "better ground warnings"): a dark scorched fill behind a bright front that
+  // grows out from the goblin over the wind-up, a crisp edge that pulses quicker and flares in its last moment, and
+  // in a slam's circle the ground cracking as it comes. Striped edges stay striped: still a dodge, not a block.
+  if (uStyle > 0.5) {
+    float last = smoothstep(0.8, 1.0, uProg), beat = 0.5 + 0.5 * sin(uT * (8.0 + 34.0 * last));
+    vec3 hot = vec3(1.0, 0.86, 0.6), fillS = uSlam > 0.5 ? vec3(0.95, 0.36, 0.12) : vec3(0.9, 0.22, 0.16);
+    if (edge && uKind < 2.5) {
+      if (uUnb > 0.5) { float stripe = mod(floor((p.x + p.y) * 3.2), 2.0); col = stripe > 0.5 ? mix(vec3(1.0, 0.82, 0.25), hot, last * beat) : vec3(0.17, 0.08, 0.03); }
+      else col = mix(fillS, hot, 0.25 + 0.75 * last * beat);
+      gl_FragColor = vec4(col, 0.25); return;
+    }
+    if (uKind > 2.5) { if (along > uProg || mod(fc.x + fc.y, 2.0) > 0.5) discard; gl_FragColor = vec4(mix(fillS, hot, last * beat), 0.2); return; }
+    if (abs(along - uProg) < 0.035) { gl_FragColor = vec4(mix(fillS * 1.15, hot, last), 0.25); return; }
+    if (along < uProg) {
+      if (uSlam > 0.5 && uKind < 0.5) {
+        float d = length(p);
+        for (int i = 0; i < 6; i++) { float q = float(i) * 1.05 + 0.2 + sin(d * 15.0 + float(i) * 2.0) * 0.1; vec2 u = vec2(cos(q), sin(q)); if (dot(p, u) > 0.0 && abs(p.x * u.y - p.y * u.x) < 0.025) { gl_FragColor = vec4(mix(fillS, hot, 0.5 + 0.5 * last * beat), 0.25); return; } }
+      }
+      if (mod(fc.x + fc.y, 2.0) > 0.5) discard;
+      gl_FragColor = vec4(fillS * (0.42 + 0.35 * last * beat), 0.9); return;
+    }
+    if (bay4(fc) > 0.06) discard;
+    gl_FragColor = vec4(fillS * 0.6, 0.85); return;
+  }
   if (!edge && uKind < 0.5 && uSign > 0.5 && inner(p, dist, fc, col, al)) { gl_FragColor = vec4(col, al); return; }
   vec3 fill = uSlam > 0.5 ? vec3(0.91, 0.31, 0.12) : vec3(0.89, 0.23, 0.19);
   if (edge) {
@@ -85,7 +122,7 @@ const SIGN: Partial<Record<string, number>> = { net: 1, lob: 2, erupt: 3, torch:
 
 export function makeTele(): THREE.Mesh {
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uKind: { value: 0 }, uR: { value: 1 }, uW: { value: 0.5 }, uCos: { value: 0 }, uProg: { value: 0 }, uUnb: { value: 0 }, uT: { value: 0 }, uSlam: { value: 0 }, uChev: { value: 0 }, uSign: { value: 0 }, uSize: { value: new THREE.Vector2(1, 1) } },
+    uniforms: { uKind: { value: 0 }, uR: { value: 1 }, uW: { value: 0.5 }, uCos: { value: 0 }, uProg: { value: 0 }, uUnb: { value: 0 }, uT: { value: 0 }, uSlam: { value: 0 }, uChev: { value: 0 }, uSign: { value: 0 }, uStyle: { value: 0 }, uAfter: { value: 0 }, uAge: { value: 0 }, uSize: { value: new THREE.Vector2(1, 1) } },
     vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: FS,
     blending: THREE.NoBlending,
@@ -102,11 +139,15 @@ export function makeTele(): THREE.Mesh {
 }
 
 /** Shape the mesh to this attack. `lift`: the floor's height there. */
-export function shapeTele(m: THREE.Mesh, a: EnemyAttack, now: number, lift: number): boolean {
-  if (a.t >= a.windup + a.active) return false;
+export function shapeTele(m: THREE.Mesh, a: EnemyAttack, now: number, lift: number, style = 0, afterAge = -1): boolean {
+  const uu = (m.material as THREE.ShaderMaterial).uniforms;
+  uu.uStyle.value = style;
+  uu.uAfter.value = afterAge >= 0 ? 1 : 0;
+  uu.uAge.value = Math.max(0, afterAge);
+  if (afterAge < 0 && a.t >= a.windup + a.active) return false;
   // (A boss's pose first, then its floor: sim/bosskit.ts BOSS.tell.)
   const tell = a.tell ?? 0;
-  if (a.t < tell) return false;
+  if (afterAge < 0 && a.t < tell) return false;
   const u = (m.material as THREE.ShaderMaterial).uniforms, prog = Math.min(1, (a.t - tell) / Math.max(0.05, a.windup - tell - (a.hold ?? 0)));
   const round = isRound(a.kind), lane = a.kind === 'charge' || a.kind === 'draw' || a.kind === 'pounce' || a.kind === 'hook', shot = a.kind === 'shot';
   u.uProg.value = prog;

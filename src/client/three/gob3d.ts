@@ -16,11 +16,12 @@ import { blob, collect, middle, pivot, stars } from './rig';
 import type { FoeFig } from './goblins3d';
 import type { Enemy } from '../../sim/types';
 import { lump, slab, spike, tube } from './roundparts';
+import { banner, cleaver, club, hexStaff, knife, pick, pole, spear, torch } from './gobgear3d';
 
 // (Greyer, Kyle 2026-11-29: "almost too green": a sick grey-olive, the green only a cast.)
 const SKIN = M(0x5c6048), SKIN_D = M(0x35392a), BONE = M(0x7e8068), RAG = M(0x3a2a1e), RAG_D = M(0x22180f), RUST = M(0x6a4028), FANG = M(0xd8d0b0);
-const JERKIN = M(0x4a3a2a), PATCH = M(0x5a4836), BELT = M(0x2a2018), FLAME = G(0xffa040), SOOT = M(0x1c1a1c);
-const VOID = G(0x050404), EYE = G(0xff3a20), HEX = G(0x9be040), WOOD = M(0x3e2a1a), IRON = M(0x4a4e58), HIDE = M(0x8a7a58), APRON = M(0x6e6452), BLOOD = M(0x5a1410);
+const JERKIN = M(0x4a3a2a), PATCH = M(0x5a4836), BELT = M(0x2a2018), SOOT = M(0x1c1a1c);
+const VOID = G(0x050404), EYE = G(0xff3a20), WOOD = M(0x3e2a1a), IRON = M(0x4a4e58), HIDE = M(0x8a7a58), APRON = M(0x6e6452), BLOOD = M(0x5a1410);
 
 /**
  * The goblins route 1 draws (route1.ts route1Foe): every scrapper but the special armoured and meaty sorts and the
@@ -123,17 +124,10 @@ export function makeGob(e: Enemy): FoeFig {
   if (v === 'drummer') (tube(tor, 0.12, 0.12, 0.14, WOOD, 0, 0.08, 0.17, 1, Math.PI / 2), tube(tor, 0.125, 0.125, 0.01, HIDE, 0, 0.08, 0.245, 1, Math.PI / 2));
   if (v === 'hexer') slab(head, [[-0.12, 0.08], [0.12, 0.08], [0.1, -0.06], [0, -0.12], [-0.1, -0.06]], 0.02, FANG, 0, 0.1, 0.17);
   if (e.bow) lump(head, [0.18, 0.12, 0.17], RAG, 0, 0.17, -0.02, 0, 0, true);
-  tube(wpn, 0.02, 0.02, 0.1, RAG_D, 0, 0.02, 0);
-  if (butcher) slab(wpn, [[-0.02, -0.04], [0.16, -0.04], [0.18, -0.34], [-0.02, -0.4]], 0.025, RUST, 0, 0, 0);
-  else if (v === 'heavy') (tube(wpn, 0.025, 0.03, 0.45, WOOD, 0, -0.2, 0), lump(wpn, [0.08, 0.13, 0.08], WOOD, 0, -0.46, 0), spike(wpn, 0.02, 0.07, IRON, 0.07, -0.48, 0, 0, -Math.PI / 2, 4));
-  else if (v === 'stoker') (tube(wpn, 0.016, 0.016, 1.1, WOOD, 0, -0.3, 0.08, 1, 0.3), tube(wpn, 0.02, 0.02, 0.3, IRON, 0, -0.84, 0.25, 1, 1.6));
-  else if (v === 'lunger') (tube(wpn, 0.016, 0.016, 1.3, WOOD, 0, 0.0, 0.2, 1, 1.2), spike(wpn, 0.035, 0.2, IRON, 0, -0.3, 0.8, Math.PI / 2 + 0.37, 0, 4));
-  else if (v === 'hexer') (tube(wpn, 0.016, 0.02, 0.7, WOOD, 0, 0.1, 0), lump(wpn, [0.05, 0.05, 0.05], HEX, 0, 0.48, 0).castShadow = false, spike(wpn, 0.03, 0.1, FANG, 0, 0.4, 0, Math.PI, 0, 4));
-  else if (v === 'drummer') (tube(wpn, 0.012, 0.012, 0.28, WOOD, 0, -0.1, 0.05), tube(off, 0.012, 0.012, 0.28, WOOD, 0, -0.1, 0.05));
-  else if (v === 'banner') (tube(wpn, 0.016, 0.016, 1.3, WOOD, 0, 0.35, 0), slab(wpn, [[0, 0], [0.34, -0.02], [0.3, -0.2], [0.34, -0.36], [0, -0.34]], 0.012, RAG, 0.02, 0.98, 0), lump(wpn, [0.05, 0.05, 0.02], BLOOD, 0.15, 0.82, 0.01));
-  else if (v === 'torch') (tube(wpn, 0.018, 0.022, 0.42, WOOD, 0, 0.12, 0), lump(wpn, [0.04, 0.05, 0.04], RAG_D, 0, 0.34, 0), (lump(wpn, [0.045, 0.08, 0.045], FLAME, 0, 0.41, 0).castShadow = false));
-  else if (v === 'sapper') (tube(wpn, 0.016, 0.016, 0.5, WOOD, 0, -0.18, 0), spike(wpn, 0.025, 0.16, IRON, 0.08, -0.42, 0, 0, -Math.PI / 2, 4), spike(wpn, 0.025, 0.12, IRON, -0.07, -0.42, 0, 0, Math.PI / 2, 4));
-  else if (!e.bow) slab(wpn, [[-0.03, -0.04], [0.04, -0.04], [0.05, -0.16], [0.025, -0.2], [0.045, -0.3], [0, -0.46], [-0.025, -0.32], [-0.04, -0.18]], 0.02, RUST, 0, 0, 0);
+  // The weapon (gobgear3d.ts): the butcher's cleaver, a heavy's club, the poles and staffs, else a knife.
+  const kit = butcher ? cleaver : v === 'heavy' ? club : v === 'stoker' ? pole : v === 'lunger' ? spear : v === 'hexer' ? hexStaff : v === 'banner' ? banner : v === 'torch' ? torch : v === 'sapper' ? pick : v === 'drummer' || e.bow ? null : knife;
+  if (kit) kit(wpn);
+  if (v === 'drummer') (tube(wpn, 0.012, 0.012, 0.28, WOOD, 0, -0.1, 0.05), tube(off, 0.012, 0.012, 0.28, WOOD, 0, -0.1, 0.05));
   if (e.bow) {
     for (const s of [-1, 1]) tube(off, 0.014, 0.012, 0.32, WOOD, 0, s * 0.14, 0.08, 1, s * 0.45);
     tube(off, 0.004, 0.004, 0.5, FANG, 0, 0, -0.02);
