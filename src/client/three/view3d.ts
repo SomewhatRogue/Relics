@@ -34,6 +34,7 @@ import { BOXFIGS, QUALITY, brightGamma, perfOn, quality, type Quality } from './
 import { Figs } from './figs3d';
 import { putCards } from './cards3d';
 import { CHARS, Chars } from './chars3d';
+import { SMOOTH, Smooth } from './smooth3d';
 import { Overlay, type Marks } from './overlay3d';
 import { People } from './people3d';
 import { Grim3D } from './grim3d';
@@ -85,6 +86,8 @@ export class View3D {
   private figs = new Figs();
   // The new look's characters (chars3d.ts, under `?street`).
   private chars = CHARS ? new Chars() : null;
+  // The smooth characters pilot (smooth3d.ts, under `?smooth`): the Warrior at full resolution over the view.
+  private smooth = SMOOTH ? new Smooth() : null;
   private buildings = new Buildings();
   /** The new look's tall inside walls (insidekit.ts). */
   private inside: THREE.Group | null = null;
@@ -122,7 +125,7 @@ export class View3D {
     this.canvas.id = 'game3d';
     // Just over the pixel scene's canvas, under the bubbles, the HUD and the buttons.
     const game = document.getElementById('game');
-    game?.after(this.canvas, this.overlay.canvas);
+    game?.after(this.canvas, ...(this.smooth ? [this.smooth.canvas] : []), this.overlay.canvas);
     this.overlay.canvas.style.display = 'none';
     this.postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post));
     this.scene.add(this.lights.group, this.fires.group, this.actors.group, this.buildings.group, this.people.group, this.grim.group, this.witch.group, this.beacon.group, this.figs.group, this.hazards.group);
@@ -155,6 +158,7 @@ export class View3D {
   show(on: boolean): void {
     const d = on ? '' : 'none';
     this.canvas.style.display = this.overlay.canvas.style.display = d;
+    this.smooth?.show(on);
     const game = document.getElementById('game');
     if (game) game.style.visibility = on ? 'hidden' : '';
     this.perf.show(on);
@@ -187,6 +191,7 @@ export class View3D {
     const css: [string, string] = [(W * S) / this.dpr + 'px', (H * S) / this.dpr + 'px'];
     [this.canvas.style.width, this.canvas.style.height] = css;
     this.overlay.resize(W, H, css);
+    this.smooth?.resize(W, H, S, css);
     this.rt?.depthTexture?.dispose();
     this.rt?.dispose();
     this.rt = makeRT(W, H, true);
@@ -283,6 +288,7 @@ export class View3D {
       this.figs.begin(this.view.ppu, P, this.view.W, this.view.H, now, room.time);
       putCards(this.figs, room, meId, others, lerp);
       this.chars?.put(this.figs, room, meId, others, lerp, now);
+      this.smooth?.put(this.figs, room, lerp);
       this.figs.end();
     }
     this.ground!.decals(fx);
@@ -349,6 +355,7 @@ export class View3D {
     this.post.uniforms.tDep.value = this.rt!.depthTexture;
     this.gl.setRenderTarget(null);
     this.gl.render(this.postScene, this.quad);
+    this.smooth?.draw(room, P, this.view.ppu, this.lights, now);
     const og = this.overlay.g;
     const ex = { room, meId, lerp, P, now, W: this.view.W, H: this.view.H, fanfare: !!marks.fanfare, stains: fx.decals, others, mist: [at.x * this.view.ppu, at.z * this.view.ppu * Math.sin(PITCH)] as [number, number] };
     this.overlay.draw(room, meId, fx, marks, P, lerp, now, this.view.ppu);
