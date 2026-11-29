@@ -90,8 +90,11 @@ export function paintButton(c: HTMLCanvasElement, f: Face): void {
   if (f.shape === 'orb') for (let a = 0; a < 6; a++) { const t = 3.5 + a * 0.18, x = Math.round(cx + Math.cos(t) * (r - 5)), y = Math.round(cy + Math.sin(t) * (r - 5)); if (d[y * n + x] >= 3) put(x, y, [220, 230, 240], a < 4 ? 200 : 110); }
   g.putImageData(img, 0, 0);
   if (f.icon) {
-    const s = f.iconScale ?? 1, iw = (f.icon as HTMLCanvasElement).width * s, ih = (f.icon as HTMLCanvasElement).height * s;
-    g.imageSmoothingEnabled = false;
+    // (The pack's icons are drawn large since 2026-11-28, 128 px smooth or 96 px for a relic: fitted to the size a
+    // 12 px picture had here, a touch bigger as they carry their own margin, smoothed down, never drawn full size.)
+    const w0 = (f.icon as HTMLCanvasElement).width, big = w0 > n;
+    const s = big ? ((f.iconScale ?? 1) * 14) / w0 : f.iconScale ?? 1, iw = w0 * s, ih = (f.icon as HTMLCanvasElement).height * s;
+    g.imageSmoothingEnabled = big;
     g.drawImage(f.icon, Math.round(cx - iw / 2), Math.round(cy - ih / 2 + (f.shape === 'shield' ? -1 : 0)), iw, ih);
     if (f.grade === 'stone') desaturate(g, n);
   }

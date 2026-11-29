@@ -844,3 +844,14 @@ phone; full suite green. Claude Opus 5.5.
 - (Later) The sword and the spear are SWORD AND SHIELD and SPEAR AND SHIELD: their icons now show a heater shield
   behind the weapon, planks in the weapon's wood and a rim in its fittings (iconvecweapons.ts shieldBehind).
   Claude Opus 5.5.
+
+## 2026-11-28: the smooth icons everywhere (Kyle: "make everything use the new icons")
+
+- Loot on the floor in 2.5D is the pack's icon: three/lootcards.ts puts each drop and dropped potion as an <img>
+  over the view at full screen resolution (the 3D canvas is drawn small and scaled up, which would crush them),
+  stood at its spot, bobbing, glowing in its tier's colour from forged up; loot3d.ts keeps only the tier's ring of
+  dots under it. Unlit, so loot reads in the dark. The flat view (the weak-phone fallback) keeps its pixel loot.
+- Found on the way: the HUD's attack, relic and potion buttons drew the new big icons at full size (a zoomed blade
+  filling the button) since the icon change. btnart.ts now fits a big icon to the size the old 12 px one had,
+  smoothed down. Shops, the roll card, the item pop-up and the weapons list shrink the icons smoothly
+  (icard.css), not with pixel art's hard edges. Claude Opus 5.5.

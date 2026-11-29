@@ -25,3 +25,6 @@ body .vsworn[open] summary { margin-bottom: 4px; }
 body .vsworn > :not(summary) { opacity: 0.85; }
 /* Whose perk a dim modifier is, on its own line under it. */
 body :is(#pack, *) .icard .tr.mod.nouse i { display: block; font-size: 0.85em; color: var(--i-quiet); }
+/* The item icons are smooth and drawn large (client/iconvec*.ts): shrunk smoothly wherever they're shown, never
+   with the pixel art's hard edges, which shred them (shops, the roll card, the item pop-up, the weapons list). */
+html body :is(#panel .good, #panel .spcard .ph, #roll .rhead, .kitabout h4) img { image-rendering: auto; }

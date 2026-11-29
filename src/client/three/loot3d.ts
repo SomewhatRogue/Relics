@@ -48,9 +48,11 @@ function weapon(g: THREE.Group, kit: string, tier: number, look: WeaponLook): [n
 }
 
 /** Gear on the floor: lying at a slant, a dotted ring of its tier's colour round it. `userData.tick(now)` runs the glint. */
-export function makeLoot(item: Item, col: string, id: number): THREE.Group {
+export function makeLoot(item: Item, col: string, id: number, icon = true): THREE.Group {
   const root = new THREE.Group(), tier = hex(col);
   for (let i = 0; i < 12; i++) if (i % 3) part(root, 0.06, 0.01, 0.06, G(tier, 0.3), Math.cos((i / 12) * Math.PI * 2) * 0.5, 0.01, Math.sin((i / 12) * Math.PI * 2) * 0.3);
+  // The piece itself is the pack's smooth icon now (lootcards.ts), stood over this ring of its tier.
+  if (icon) return root;
   const lay = pivot(root, 0, 0.05, 0);
   lay.rotation.set(-Math.PI / 2, 0, 0.6 + (id % 5) * 0.5);
   const g = pivot(lay, 0, -0.35, 0), kind = item.slot ?? 'weapon', look = weaponLookOf(item), el = elCol(look);
@@ -87,8 +89,9 @@ export function makeCoins(gold: number): THREE.Group {
   return root;
 }
 
-/** A potion: a corked bottle, its colour glowing inside. */
+/** A potion: a corked bottle, its colour glowing inside (a dropped potion is the pack's flask icon now: lootcards.ts). */
 export function makeBottle(potion?: string): THREE.Group {
+  if (potion) return new THREE.Group();
   const root = new THREE.Group(), col = hex(potion ? POTIONS[potion as keyof typeof POTIONS].col : '#c0392b');
   part(root, 0.2, 0.18, 0.2, M(0x8a9aa8), 0, 0.1, 0), part(root, 0.15, 0.13, 0.15, G(col), 0, 0.1, 0.03);
   part(root, 0.07, 0.08, 0.07, M(0x8a9aa8), 0, 0.23, 0), part(root, 0.08, 0.06, 0.08, M(0x8a6a3a), 0, 0.3, 0);

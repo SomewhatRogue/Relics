@@ -4,6 +4,7 @@
  * whole number with nearest-pixel sampling; the flat layer of words and marks goes over it at the same
  * size. Only draws; the room decides everything. Built the first time it's wanted (main.ts).
  */
+import { LootCards } from './lootcards';
 import { camScale } from '../camwide';
 import { drawCuts } from '../cutdraw';
 import { mistFrame } from '../fenmistdraw';
@@ -98,6 +99,8 @@ export class View3D {
   private sky = STREET ? new StreetSky() : null;
   private map: GameMap | null = null;
   private overlay = new Overlay();
+  /** Loot on the floor as the pack's smooth icons, at full resolution (lootcards.ts). */
+  private loot = new LootCards();
   private perf = new Perf(perfOn());
   private dpr = 1;
   private S = 1;
@@ -122,7 +125,7 @@ export class View3D {
     this.canvas.id = 'game3d';
     // Just over the pixel scene's canvas, under the bubbles, the HUD and the buttons.
     const game = document.getElementById('game');
-    game?.after(this.canvas, this.overlay.canvas);
+    game?.after(this.canvas, this.overlay.canvas, this.loot.host);
     this.overlay.canvas.style.display = 'none';
     this.postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post));
     this.scene.add(this.lights.group, this.fires.group, this.actors.group, this.buildings.group, this.people.group, this.grim.group, this.witch.group, this.beacon.group, this.figs.group, this.hazards.group);
@@ -155,6 +158,7 @@ export class View3D {
   show(on: boolean): void {
     const d = on ? '' : 'none';
     this.canvas.style.display = this.overlay.canvas.style.display = d;
+    this.loot.show(on);
     const game = document.getElementById('game');
     if (game) game.style.visibility = on ? 'hidden' : '';
     this.perf.show(on);
@@ -352,6 +356,7 @@ export class View3D {
     const og = this.overlay.g;
     const ex = { room, meId, lerp, P, now, W: this.view.W, H: this.view.H, fanfare: !!marks.fanfare, stains: fx.decals, others, mist: [at.x * this.view.ppu, at.z * this.view.ppu * Math.sin(PITCH)] as [number, number] };
     this.overlay.draw(room, meId, fx, marks, P, lerp, now, this.view.ppu);
+    this.loot.draw(room, meId, P, this.S / this.dpr, this.view.ppu, now);
     drawSkills3(og, room, P, lerp, this.view.ppu, now);
     drawSpellGround3(og, room, P, this.view.ppu, lerp);
     drawDoorsteps(og, room, meId, P, this.view.ppu);
