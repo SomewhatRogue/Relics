@@ -174,3 +174,18 @@ on one uniform. Opus 5.5.
   depth, only the shadow (three.js chooses shadow casters by the main camera's layers, so a layer of its own doesn't
   work). Hooks: lights3d.ts `setSky` calls `sunAt`; figs3d.ts `end` calls `castFigures`.
 - Torches don't throw figure shadows yet (a point light's shadow is six renders; too dear on a phone). Opus 5.5.
+
+## 2026-11-28: the smooth characters pilot, slice 1, turned down and parked (branch `smooth-pilot`)
+
+- Built per docs/design/smooth-characters.md: the Warrior as a vector puppet in the pack icons' style (`puppet/rig.ts`,
+  `kit.ts`, `shield.ts`, `warrior.ts`), idle and walk facing you, away and side-on, his look's sash or bare head and his
+  chosen shield, moved by the pose code and held.ts's blade, behind `?smooth`. The 2.5D view is drawn small and scaled
+  up in whole pixels, so a card inside it can never be smooth: the puppet goes on its own full-resolution canvas over
+  the view (`three/smooth3d.ts`), placed where its card stands and lit by the 3D lights worked out at its chest. Also
+  tried `?smooth=px`: the same puppet as pixel art at twice the world's density.
+- Kyle (phone shots side by side with today's): "looks like... weird early 2000 flash animation"; both the smooth and
+  the 2x pixel version "look soft". Today's figures read "cool and edgy". He'd like the pixel world's style kept, only
+  more detailed, and thinks the stance (the legs) and the sword held off to the side are part of it. **He will send
+  example mockups**; nothing more is built until then.
+- Nothing on main. The branch keeps the full-resolution layer and the rig in case a mockup wants either.
+  `scripts/smooth-look.cjs` (on the branch) shoots today's look against a switch on the phone. Opus 5.5.

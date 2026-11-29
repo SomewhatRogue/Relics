@@ -1,5 +1,9 @@
 # Smooth characters: a pilot (the Warrior, the knife goblin, the brute)
 
+**Parked 2026-11-28 after slice 1.** Kyle found the smooth puppet (and a 2x pixel version of it) soft, like early-2000s
+Flash; today's pixel figures read cooler and edgier. He wants the pixel world's style kept, only more detailed, and will
+send mockups. The work is on the branch `smooth-pilot`; see docs/decisions/new-look-characters.md.
+
 Kyle, 2026-11-28, after the pack's icons went smooth: "That looks so much nicer... can we do smooth high res in the
 game too?", then "I'd like to see the main warrior replaced with smooth high res. Also one of the goblins and a big
 goblin, let's start there." Written by Claude Opus 5.5 (General chat). A pilot behind a switch, judged on his phone
