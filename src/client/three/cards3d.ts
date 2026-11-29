@@ -5,6 +5,7 @@
  * nests, someone caged waving through the bars and calling out, the freed, the map's people (Wickhold's folk, Hew, the dead), and the scenes past the wood's trees. Positions eased between
  * the room's ticks as everywhere else. Only draws.
  */
+import { ROUTE1 } from './route1';
 import { giverGone } from '../fxmini';
 import { lurking } from '../../sim/lurk';
 import { lurkFrame } from '../fenlurk';
@@ -167,6 +168,7 @@ export function putCards(f: Figs, room: ArenaRoom, meId: string, others: Hero[],
     // (A mini quest's giver who has gone home: ../fxmini.ts.)
     if (giverGone(room, n)) return;
     const at = npcAt(n, t), near = !!me && Math.hypot(me.x - at.x, me.y - at.y) <= SPOT_REACH;
-    f.put('n' + i + n.name, at.x, stacked(map) ? lift(levelAt(map, at.x, at.y)) : 0, at.y, (c, px, py) => drawNpc(c, n, px, py, near && !n.mute, at.fx, !!n.path && !at.still, at.x, at.fy), { pool: n.pose ? 0 : 0.3, bias: n.pose ? -0.3 : 0 });
+    // (Route 1's test draws the townsfolk as jointed figures, villager3d.ts: their cards stay blank.)
+    f.put('n' + i + n.name, at.x, stacked(map) ? lift(levelAt(map, at.x, at.y)) : 0, at.y, ROUTE1 ? () => {} : (c, px, py) => drawNpc(c, n, px, py, near && !n.mute, at.fx, !!n.path && !at.still, at.x, at.fy), { pool: n.pose || ROUTE1 ? 0 : 0.3, bias: n.pose ? -0.3 : 0 });
   });
 }

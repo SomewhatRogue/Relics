@@ -1,0 +1,93 @@
+/**
+ * Route 1's townsfolk (`?route1`): Wickhold's people (and Hew in the wood, and the dead on the Greyhollow field) on the
+ * jointed body the heroes wear (knight3d.ts: hips, knees, elbows), in the colours of their pixel sprites (npcs.ts
+ * LOOKS): a trade's coat with its trim at the waist and collar, an apron, hair or a cap, a beard, Vell's tall hat, a
+ * guard's helm. Lean like the heroes, a little shorter, a child smaller still. Posed by work3d.ts poseNpc as the box
+ * figures were (digging, carrying, walking a round), then poseVillager gives them hips that don't lean with the body
+ * and knees that bend on the stride. Paint only.
+ */
+import * as THREE from 'three';
+import { LOOKS, type Look } from '../npcs';
+import { G } from './mats';
+import { K } from './pixmat';
+import { bake } from './bake3d';
+import { blob, collect, middle, pivot, stars } from './rig';
+import { lump, slab, spike, tube } from './roundparts';
+import type { NpcFig } from './npcs3d';
+import type { Npc } from '../../shared/arena';
+import { poseNpc } from './work3d';
+
+/** A sprite colour, a little darker: the pixel shading lifts lit faces about a third. */
+const C = (h: string, k = 0.82) => {
+  const n = parseInt(h.slice(1), 16);
+  return K((Math.round(((n >> 16) & 255) * k) << 16) | (Math.round(((n >> 8) & 255) * k) << 8) | Math.round((n & 255) * k));
+};
+const colOf = (p: (string | number)[]) => String(p[p.length - 1]);
+const HOSE = K(0x2a2428), BOOT = K(0x1a1410), EYES = G(0x0c0a10), STEEL = K(0x7a7e8a);
+
+export interface VillagerFig extends NpcFig { pelvis: THREE.Group; shins: THREE.Group[] }
+
+export function makeVillager(look: string): VillagerFig {
+  const child = look === 'child', l: Look = LOOKS[look] ?? (child ? { body: '#6a7a4a', trim: '#5a6a3a', skin: '#c79c78', hair: [['r', 3, 0, 4, 1, '#8a5a2a']] } : LOOKS.villager);
+  const coat = C(l.body), trim = C(l.trim), skin = C(l.skin, 0.9);
+  const top = l.hair.find((p) => (p[2] as number) <= 2) ?? l.hair[0], beard = l.hair.find((p) => (p[2] as number) >= 5), tall = l.hair.find((p) => (p[2] as number) < 0);
+  const hair = C(colOf(top));
+  const root = new THREE.Group(), [mid, body] = middle(root, 0.62);
+  blob(root, 0.26);
+  // Legs in hose and boots, hung from the hips, a knee each.
+  const pelvis = pivot(root, 0, 0.62, 0);
+  const legs = [pivot(pelvis, 0.08, 0.24, 0), pivot(pelvis, -0.08, 0.24, 0)], shins: THREE.Group[] = [];
+  for (const L of legs) {
+    tube(L, 0.052, 0.044, 0.42, HOSE, 0, -0.21, 0);
+    const S = pivot(L, 0, -0.42, 0);
+    tube(S, 0.044, 0.04, 0.32, HOSE, 0, -0.17, 0);
+    lump(S, [0.05, 0.045, 0.12], BOOT, 0, -0.4, 0.04, 0, 0, true);
+    shins.push(S);
+  }
+  // The coat to the thigh, the trim at waist and collar, an apron if the trade wears one.
+  tube(body, 0.13, 0.17, 0.26, coat, 0, 0.78, 0, 0.8);
+  tube(body, 0.135, 0.135, 0.045, trim, 0, 0.92, 0, 0.82);
+  tube(body, 0.15, 0.125, 0.46, coat, 0, 1.16, 0, 0.74);
+  tube(body, 0.1, 0.12, 0.06, trim, 0, 1.4, 0, 0.9);
+  if (l.apron) slab(body, [[-0.1, 0.3], [0.1, 0.3], [0.12, -0.3], [-0.12, -0.3]], 0.016, C(l.apron), 0, 0.98, 0.11);
+  // The cloak pivot the route 1 figures share (a short one, nearly hidden; streams back as they walk).
+  const cape = pivot(body, 0, 1.38, -0.11);
+  slab(cape, [[-0.12, 0], [0.12, 0], [0.13, -0.42], [-0.13, -0.42]], 0.014, coat, 0, 0, -0.02);
+  // The head: the face, dark eyes, hair over the top and back, a beard, a helm or Vell's hat.
+  const head = pivot(body, 0, 1.52, 0);
+  lump(head, [0.1, 0.12, 0.1], skin, 0, 0.1, 0);
+  for (const s of [1, -1]) lump(head, [0.018, 0.016, 0.01], EYES, s * 0.04, 0.12, 0.095).castShadow = false;
+  lump(head, [0.11, 0.07, 0.11], hair, 0, 0.18, -0.01, 0, 0, true);
+  lump(head, [0.1, 0.09, 0.05], hair, 0, 0.12, -0.07);
+  if (beard) spike(head, 0.075, 0.2, C(colOf(beard)), 0, -0.02, 0.06, Math.PI + 0.2, 0, 5);
+  if (look === 'guard' || look === 'soldier') (lump(head, [0.12, 0.1, 0.12], STEEL, 0, 0.17, 0, 0, 0, true), tube(head, 0.012, 0.012, 0.12, STEEL, 0, 0.12, 0.11));
+  if (tall) {
+    const hat = C(colOf(tall));
+    tube(head, 0.22, 0.22, 0.02, hat, 0, 0.21, 0);
+    spike(head, 0.1, 0.4, hat, 0.02, 0.42, -0.03, -0.25, 0, 6);
+  }
+  // Arms in the coat's sleeves, bare hands; a hand to hold a tool, a shoulder to carry on.
+  const arm = (x: number): [THREE.Group, THREE.Group] => {
+    const A = pivot(body, x, 1.36, 0);
+    A.rotation.order = 'YXZ';
+    tube(A, 0.045, 0.042, 0.28, coat, 0, -0.15, 0);
+    const F = pivot(A, 0, -0.3, 0);
+    tube(F, 0.042, 0.04, 0.22, coat, 0, -0.11, 0);
+    lump(F, [0.04, 0.045, 0.04], skin, 0, -0.26, 0.01);
+    return [A, F];
+  };
+  const [aR] = arm(-0.2), [aL] = arm(0.2);
+  const tool = pivot(aR, 0, -0.58, 0.02), shoulder = pivot(body, 0, 1.36, 0);
+  root.scale.setScalar(child ? 0.8 : 1.32);
+  bake(root);
+  const st = stars(root, 2.1);
+  return { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), tool, shoulder, child, pelvis, shins, cape } as VillagerFig;
+}
+
+/** Posed as the box figures were (work3d.ts), then hips that don't lean with the body and knees that bend on the stride. */
+export function poseVillager(f: VillagerFig, n: Npc, fx: number, fy: number, x: number, now: number, walked: number): void {
+  poseNpc(f, n, fx, fy, x, now, walked);
+  f.pelvis.position.copy(f.mid.position);
+  f.pelvis.rotation.set(f.mid.rotation.x * 0.3, f.mid.rotation.y, f.mid.rotation.z);
+  for (const [i, s] of f.shins.entries()) s.rotation.set(0.12 + Math.max(0, -f.legs[i].rotation.x) * 0.9, 0, 0);
+}

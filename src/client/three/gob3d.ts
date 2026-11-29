@@ -14,12 +14,20 @@ import { K as M } from './pixmat';
 import { bake } from './bake3d';
 import { blob, collect, middle, pivot, stars } from './rig';
 import type { FoeFig } from './goblins3d';
+import type { Enemy } from '../../sim/types';
 import { lump, slab, spike, tube } from './roundparts';
 
 const SKIN = M(0x56653a), SKIN_D = M(0x323c20), BONE = M(0x7a8458), RAG = M(0x3a2a1e), RAG_D = M(0x22180f), RUST = M(0x6a4028), FANG = M(0xd8d0b0);
-const VOID = G(0x050404), EYE = G(0xff3a20);
+const VOID = G(0x050404), EYE = G(0xff3a20), HEX = G(0x9be040), WOOD = M(0x3e2a1a), IRON = M(0x4a4e58), HIDE = M(0x8a7a58), APRON = M(0x6e6452), BLOOD = M(0x5a1410);
 
-export function makeKnifeGob(): FoeFig {
+/**
+ * The goblins route 1 draws (route1.ts route1Foe): every scrapper but the special armoured and meaty sorts and the
+ * named, and the butcher. Each the same skeletal body with its own gear and size (as goblins3d.ts gives the box ones).
+ */
+export const GOB_VARIANTS = new Set([undefined, 'lunger', 'looter', 'heavy', 'stoker', 'shield', 'hexer', 'drummer', 'thief']);
+
+export function makeGob(e: Enemy): FoeFig {
+  const v = e.variant, butcher = e.kind === 'butcher', big = butcher || v === 'heavy' || v === 'stoker';
   const root = new THREE.Group(), [mid, body] = middle(root, 0.38);
   blob(root, 0.26);
   // Bony legs: thin thigh, a knob of a knee, a thinner shin, long flat feet.
@@ -75,10 +83,30 @@ export function makeKnifeGob(): FoeFig {
     for (const x of [-0.025, 0, 0.025]) spike(A, 0.009, 0.11, FANG, x, -0.6, 0.06, 2.6, 0, 4);
   }
   const wpn = pivot(aR, 0, -0.55, 0.03), off = pivot(aL, 0, -0.52, 0.04);
+  // The gear: a big one's crude plates; the butcher's apron, bloodied; a looter's sack; a drum on a drummer's belly;
+  // a hexer's bone mask; an archer's hood.
+  if (big && !butcher) for (const s of [1, -1]) lump(tor, [0.09, 0.06, 0.09], IRON, s * 0.14, 0.34, -0.02, 0, -s * 0.4, true);
+  if (big && !butcher) tube(tor, 0.13, 0.1, 0.14, IRON, 0, 0.24, 0.01, 0.8);
+  if (butcher) (slab(tor, [[-0.13, 0.12], [0.13, 0.12], [0.15, -0.3], [-0.15, -0.3]], 0.016, APRON, 0, 0.2, 0.1), lump(tor, [0.05, 0.06, 0.01], BLOOD, 0.05, 0.12, 0.12), lump(tor, [0.04, 0.05, 0.01], BLOOD, -0.06, 0.02, 0.12));
+  if (v === 'looter' || v === 'thief') lump(tor, [0.13, 0.13, 0.1], HIDE, 0, 0.2, -0.17);
+  if (v === 'drummer') (tube(tor, 0.12, 0.12, 0.14, WOOD, 0, 0.08, 0.17, 1, Math.PI / 2), tube(tor, 0.125, 0.125, 0.01, HIDE, 0, 0.08, 0.245, 1, Math.PI / 2));
+  if (v === 'hexer') slab(head, [[-0.12, 0.08], [0.12, 0.08], [0.1, -0.06], [0, -0.12], [-0.1, -0.06]], 0.02, FANG, 0, 0.1, 0.17);
+  if (e.bow) lump(head, [0.18, 0.12, 0.17], RAG, 0, 0.17, -0.02, 0, 0, true);
   tube(wpn, 0.02, 0.02, 0.1, RAG_D, 0, 0.02, 0);
-  slab(wpn, [[-0.03, -0.04], [0.04, -0.04], [0.05, -0.16], [0.025, -0.2], [0.045, -0.3], [0, -0.46], [-0.025, -0.32], [-0.04, -0.18]], 0.02, RUST, 0, 0, 0);
+  if (butcher) slab(wpn, [[-0.02, -0.04], [0.16, -0.04], [0.18, -0.34], [-0.02, -0.4]], 0.025, RUST, 0, 0, 0);
+  else if (v === 'heavy') (tube(wpn, 0.025, 0.03, 0.45, WOOD, 0, -0.2, 0), lump(wpn, [0.08, 0.13, 0.08], WOOD, 0, -0.46, 0), spike(wpn, 0.02, 0.07, IRON, 0.07, -0.48, 0, 0, -Math.PI / 2, 4));
+  else if (v === 'stoker') (tube(wpn, 0.016, 0.016, 1.1, WOOD, 0, -0.3, 0.08, 1, 0.3), tube(wpn, 0.02, 0.02, 0.3, IRON, 0, -0.84, 0.25, 1, 1.6));
+  else if (v === 'lunger') (tube(wpn, 0.016, 0.016, 1.3, WOOD, 0, 0.0, 0.2, 1, 1.2), spike(wpn, 0.035, 0.2, IRON, 0, -0.3, 0.8, Math.PI / 2 + 0.37, 0, 4));
+  else if (v === 'hexer') (tube(wpn, 0.016, 0.02, 0.7, WOOD, 0, 0.1, 0), lump(wpn, [0.05, 0.05, 0.05], HEX, 0, 0.48, 0).castShadow = false, spike(wpn, 0.03, 0.1, FANG, 0, 0.4, 0, Math.PI, 0, 4));
+  else if (v === 'drummer') (tube(wpn, 0.012, 0.012, 0.28, WOOD, 0, -0.1, 0.05), tube(off, 0.012, 0.012, 0.28, WOOD, 0, -0.1, 0.05));
+  else if (!e.bow) slab(wpn, [[-0.03, -0.04], [0.04, -0.04], [0.05, -0.16], [0.025, -0.2], [0.045, -0.3], [0, -0.46], [-0.025, -0.32], [-0.04, -0.18]], 0.02, RUST, 0, 0, 0);
+  if (e.bow) {
+    for (const s of [-1, 1]) tube(off, 0.014, 0.012, 0.32, WOOD, 0, s * 0.14, 0.08, 1, s * 0.45);
+    tube(off, 0.004, 0.004, 0.5, FANG, 0, 0, -0.02);
+  }
+  if (v === 'shield') (slab(off, [[-0.24, 0.42], [0.24, 0.42], [0.26, -0.3], [-0.26, -0.3]], 0.04, WOOD, 0, 0.12, 0.1), tube(off, 0.27, 0.27, 0.04, IRON, 0, 0.5, 0.12, 0.2), lump(off, [0.06, 0.06, 0.04], IRON, 0, 0.18, 0.14));
   bake(root);
   const st = stars(root, 1.3);
-  root.scale.setScalar(1.35);
-  return { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), wpn, off, tor, big: false };
+  root.scale.setScalar(butcher ? 2.1 : big ? 1.75 : v === 'looter' || v === 'thief' ? 1.05 : 1.35);
+  return { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), wpn, off, tor, big };
 }

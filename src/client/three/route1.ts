@@ -4,6 +4,7 @@
  * cards emptied so they don't draw twice (the models bring their own shadow pool). Only draws.
  */
 import { WEAPONS } from '../../shared/weapons';
+import { GOB_VARIANTS } from './gob3d';
 import type { ArenaRoom } from '../../sim/room';
 import type { Enemy, Hero } from '../../sim/types';
 import type { Figs } from './figs3d';
@@ -30,7 +31,8 @@ const KNIFE = new Set([undefined, 'lunger', 'looter']);
  * three and the Cleric's three (route1figs.ts builds and poses each). */
 const KITS = new Set(['sword', 'daggers', 'rapier', 'wand', 'staff', 'spellblade', 'mace', 'censer', 'flail']);
 export const route1Hero = (h: Hero) => ROUTE1 && KITS.has(h.weapon) && h.act !== 'down' && h.act !== 'carry';
-export const route1Foe = (e: Enemy) => ROUTE1 && e.kind === 'scrapper' && KNIFE.has(e.variant) && !e.corpse && !(e.act === 'dead' && (e.death !== '' || e.eaten || e.ashed));
+/** Every scrapper route 1 has gear for (gob3d.ts GOB_VARIANTS), not the named, and the butcher. */
+export const route1Foe = (e: Enemy) => ROUTE1 && (e.kind === 'butcher' || (e.kind === 'scrapper' && GOB_VARIANTS.has(e.variant))) && !e.name && !e.boss && !e.corpse && !(e.act === 'dead' && (e.death !== '' || e.eaten || e.ashed));
 
 /** Empty the cards of the figures drawn as models. After cards3d's putCards. */
 export function emptyCards(f: Figs, room: ArenaRoom, lerp: Lerp): void {

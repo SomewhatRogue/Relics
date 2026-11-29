@@ -16,6 +16,8 @@ import { Pool } from './pool3d';
 import { flash, part } from './rig';
 import { poseNpc } from './work3d';
 import { BOXFIGS } from './look';
+import { ROUTE1 } from './route1';
+import { makeVillager, poseVillager } from './villager3d';
 import { makeRack, showRack, type RackFig } from './rack3d';
 import { waiting } from '../../sim/practice';
 
@@ -43,6 +45,13 @@ export class People {
     for (const p of [this.npcs, this.others, this.decoys]) p.begin();
     // Flat cards stand for all of these (cards3d.ts) unless ?figs=3d.
     if (BOXFIGS) this.boxes(room, map, others, now);
+    // (Route 1's test: the townsfolk as jointed figures, villager3d.ts; their cards go blank, cards3d.ts.)
+    else if (ROUTE1)
+      (map.npcs ?? []).forEach((n, i) => {
+        const at = npcAt(n, room.time), key = 'n' + i + n.name, f = this.npcs.get(key, 'r1' + n.look, () => makeVillager(n.look));
+        poseVillager(f as ReturnType<typeof makeVillager>, { ...n, path: at.still ? undefined : n.path }, at.fx, at.fy, at.x, now, this.stride(key, at.x, at.y));
+        f.root.position.set(at.x, f.root.position.y, at.y);
+      });
     for (const p of [this.npcs, this.others, this.decoys]) p.end();
     if (map === ARENA && !this.cage) this.group.add((this.cage = cage()));
     if (map !== ARENA && this.cage) this.group.remove(this.cage), (this.cage = null);

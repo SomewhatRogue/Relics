@@ -17,7 +17,7 @@ import { poseHero } from './heropose3d';
 import { foeLook, makeGoblin, type FoeFig } from './goblins3d';
 import { makeKnight, type KnightFig } from './knight3d';
 import { makeR1, poseR1 } from './route1figs';
-import { makeKnifeGob } from './gob3d';
+import { makeGob } from './gob3d';
 import { route1Foe, route1Hero } from './route1';
 import { makeDummy, makeSpider } from './spiders3d';
 import { poseFoe } from './foepose3d';
@@ -179,7 +179,7 @@ export class Actors {
 
   private foe(room: ArenaRoom, e: ArenaRoom['enemies'][number], now: number, lerp: Lerp): void {
     const lift = (z?: number) => (z ?? 0) * LEDGE_H;
-    const r1 = route1Foe(e), f = this.foes.get('e' + e.id, foeLook(e) + (r1 ? ':r1' : ''), () => r1 ? makeKnifeGob() : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
+    const r1 = route1Foe(e), f = this.foes.get('e' + e.id, foeLook(e) + (r1 ? ':r1' : ''), () => r1 ? makeGob(e) : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
     const carrier = room.heroes.find((h) => h.carrying === e.id);
     const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : lerp('e:' + e.id, e.x, e.y);
     if (!poseFoe(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
