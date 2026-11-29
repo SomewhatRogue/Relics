@@ -32,10 +32,12 @@ export function makeGob(e: Enemy): FoeFig {
   blob(root, 0.26);
   // Bony legs: thin thigh, a knob of a knee, a thinner shin, long flat feet.
   const legs = [pivot(body, 0.1, 0.36, 0), pivot(body, -0.1, 0.36, 0)];
+  // (The butcher alone is jacked, Kyle's call: the same rig with slab muscle on it; `j` thickens his limbs.)
+  const j = butcher ? 2.3 : 1;
   for (const L of legs) {
-    tube(L, 0.032, 0.026, 0.19, SKIN, 0, -0.09, 0.03, 1, 0.35);
-    lump(L, [0.036, 0.036, 0.036], BONE, 0, -0.18, 0.06);
-    tube(L, 0.025, 0.02, 0.17, SKIN_D, 0, -0.27, 0.01, 1, -0.3);
+    tube(L, 0.032 * j, 0.026 * j, 0.19, SKIN, 0, -0.09, 0.03, 1, 0.35);
+    lump(L, [0.036 * j, 0.036 * j, 0.036 * j], BONE, 0, -0.18, 0.06);
+    tube(L, 0.025 * j, 0.02 * j, 0.17, SKIN_D, 0, -0.27, 0.01, 1, -0.3);
     spike(L, 0.03, 0.14, SKIN_D, 0, -0.355, 0.07, Math.PI / 2, 0, 4);
   }
   // A rag at the waist, torn into tongues.
@@ -45,8 +47,13 @@ export function makeGob(e: Enemy): FoeFig {
   const tor = pivot(body, 0, 0.4, 0);
   tor.rotation.x = 0.4;
   tube(tor, 0.045, 0.04, 0.12, SKIN_D, 0, 0.05, 0);
-  tube(tor, 0.12, 0.075, 0.26, SKIN, 0, 0.22, 0, 0.75);
-  for (const y of [0.15, 0.21, 0.27]) tube(tor, 0.1 - (y - 0.15) * 0.2, 0.1 - (y - 0.15) * 0.2, 0.014, BONE, 0, y, 0.004, 0.78);
+  if (butcher) {
+    // A barrel chest over a hard gut, slabs of pec, traps humped up to the ears.
+    tube(tor, 0.25, 0.17, 0.3, SKIN, 0, 0.22, 0, 0.78);
+    lump(tor, [0.17, 0.13, 0.13], SKIN, 0, 0.06, 0.04);
+    for (const x of [1, -1]) (lump(tor, [0.11, 0.08, 0.05], SKIN, x * 0.1, 0.28, 0.13), lump(tor, [0.1, 0.07, 0.09], SKIN_D, x * 0.11, 0.37, -0.03, 0, -x * 0.5));
+  } else tube(tor, 0.12, 0.075, 0.26, SKIN, 0, 0.22, 0, 0.75);
+  if (!butcher) for (const y of [0.15, 0.21, 0.27]) tube(tor, 0.1 - (y - 0.15) * 0.2, 0.1 - (y - 0.15) * 0.2, 0.014, BONE, 0, y, 0.004, 0.78);
   for (const y of [0.1, 0.17, 0.24, 0.31]) spike(tor, 0.018, 0.04, BONE, 0, y, -0.075, -1.3, 0, 4);
   // A thin neck, the head thrust forward: a narrow skull, a hooked nose, a pointed chin; long thin ears out and back;
   // black sunken sockets with a red glow in them; a grimace of fangs.
@@ -73,13 +80,14 @@ export function makeGob(e: Enemy): FoeFig {
   for (const x of [-0.085, -0.055, -0.025, 0.005, 0.035, 0.065]) spike(head, 0.015, Math.abs(x) > 0.06 ? 0.08 : 0.055, FANG, x + 0.01, -0.035, 0.18, Math.PI, 0, 4);
   for (const x of [-0.07, -0.03, 0.01, 0.05]) spike(head, 0.014, 0.05, FANG, x + 0.01, -0.09, 0.175, 0, 0, 4);
   // Long thin arms, knobbed elbows, long claws; the knife in the right.
-  const aR = pivot(tor, -0.13, 0.33, 0.02), aL = pivot(tor, 0.13, 0.33, 0.02);
+  const sh = butcher ? 0.27 : 0.13, aR = pivot(tor, -sh, 0.33, 0.02), aL = pivot(tor, sh, 0.33, 0.02);
   for (const A of [aR, aL]) {
     A.rotation.order = 'YXZ';
-    tube(A, 0.026, 0.022, 0.26, SKIN, 0, -0.13, 0);
-    lump(A, [0.032, 0.032, 0.032], BONE, 0, -0.27, 0);
-    tube(A, 0.022, 0.018, 0.25, SKIN_D, 0, -0.4, 0.02);
-    lump(A, [0.035, 0.03, 0.035], SKIN, 0, -0.53, 0.03);
+    tube(A, 0.026 * j, 0.022 * j, 0.26, SKIN, 0, -0.13, 0);
+    if (butcher) (lump(A, [0.1, 0.09, 0.1], SKIN, 0, 0.0, 0), lump(A, [0.065, 0.075, 0.07], SKIN, 0, -0.12, 0.03));
+    lump(A, [0.032 * j, 0.032 * j, 0.032 * j], BONE, 0, -0.27, 0);
+    tube(A, 0.022 * j * 1.15, 0.018 * j, 0.25, SKIN_D, 0, -0.4, 0.02);
+    lump(A, [0.035 * j, 0.03 * j, 0.035 * j], SKIN, 0, -0.53, 0.03);
     for (const x of [-0.025, 0, 0.025]) spike(A, 0.009, 0.11, FANG, x, -0.6, 0.06, 2.6, 0, 4);
   }
   const wpn = pivot(aR, 0, -0.55, 0.03), off = pivot(aL, 0, -0.52, 0.04);
@@ -87,7 +95,7 @@ export function makeGob(e: Enemy): FoeFig {
   // a hexer's bone mask; an archer's hood.
   if (big && !butcher) for (const s of [1, -1]) lump(tor, [0.09, 0.06, 0.09], IRON, s * 0.14, 0.34, -0.02, 0, -s * 0.4, true);
   if (big && !butcher) tube(tor, 0.13, 0.1, 0.14, IRON, 0, 0.24, 0.01, 0.8);
-  if (butcher) (slab(tor, [[-0.13, 0.12], [0.13, 0.12], [0.15, -0.3], [-0.15, -0.3]], 0.016, APRON, 0, 0.2, 0.1), lump(tor, [0.05, 0.06, 0.01], BLOOD, 0.05, 0.12, 0.12), lump(tor, [0.04, 0.05, 0.01], BLOOD, -0.06, 0.02, 0.12));
+  if (butcher) (slab(tor, [[-0.17, 0.12], [0.17, 0.12], [0.2, -0.32], [-0.2, -0.32]], 0.016, APRON, 0, 0.16, 0.19), lump(tor, [0.06, 0.07, 0.01], BLOOD, 0.06, 0.1, 0.205), lump(tor, [0.05, 0.06, 0.01], BLOOD, -0.08, -0.02, 0.205));
   if (v === 'looter' || v === 'thief') lump(tor, [0.13, 0.13, 0.1], HIDE, 0, 0.2, -0.17);
   if (v === 'drummer') (tube(tor, 0.12, 0.12, 0.14, WOOD, 0, 0.08, 0.17, 1, Math.PI / 2), tube(tor, 0.125, 0.125, 0.01, HIDE, 0, 0.08, 0.245, 1, Math.PI / 2));
   if (v === 'hexer') slab(head, [[-0.12, 0.08], [0.12, 0.08], [0.1, -0.06], [0, -0.12], [-0.1, -0.06]], 0.02, FANG, 0, 0.1, 0.17);
