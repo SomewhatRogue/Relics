@@ -129,6 +129,11 @@ export const BIG = {
  *   `cover` tiles) `pull` tiles nearer when they choose who to aim at.
  */
 export const SPRINT = { after: 3, lean: 0.4, leanPace: 0.3, burst: 1.3, pace: 2, near: 7 };
+/**
+ * The sprint stab (Kyle, 2026-11-29: "gobbos to have a sprint attack"): a small knife goblin in its chase sprint's
+ * burst, between `from` and its reach, throws itself in on a running stab (the pounce's lunge, shorter and quicker).
+ */
+export const RUNSTAB = { from: 1.8, spec: { windup: 0.3, active: 0.2, recover: 0.8, dmg: 9, knock: 4, range: 3.2, radius: 0.5, unblockable: false } as EnemyAttackSpec };
 export const LEAP = { from: 2.6, spec: { windup: 0.7, active: 0.28, recover: 0.9, dmg: 10, knock: 5, range: 4.6, radius: 0.55, unblockable: false } as EnemyAttackSpec };
 export const FLANK = { from: 3, angle: 1.1, lead: 2.2, close: 2.2 };
 export const RANGED = { pull: 3, cover: 1.6 };

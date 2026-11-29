@@ -27,6 +27,13 @@ if (ROUTE1) {
     const c = WEAPONS.censer.combo[i], before = c.windup + c.active + c.recover, after = w + a + c.recover;
     Object.assign(c, { windup: w, active: a, dmg: Math.round((c.dmg * after) / before) });
   }
+  // (Kyle, 2026-11-29: the greatsword cut as a longsword is, a full arc "but keep it slow": the sweep itself takes
+  // longer so the arc reads; damage a second kept.)
+  for (const c of WEAPONS.greatsword.combo) {
+    const before = c.windup + c.active + c.recover, after = c.windup + 0.24 + c.recover;
+    Object.assign(c, { active: 0.24, dmg: Math.round((c.dmg * after) / before) });
+  }
+  WEAPONS.greatsword.heavy.active = 0.22;
   // (Kyle, 2026-11-29: the Rogue walks slower holding his throw. Was 0.7 of his pace.)
   WEAPONS.daggers.chargeSpeed = 0.5;
 }

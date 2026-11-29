@@ -37,13 +37,13 @@ import type { Slick } from './oil';
 import { gather, rushClock, rushLocked } from './rushguard';
 import { count, dealt } from './score';
 import { chalkTarget } from './chalker';
-import { chaseOn, flankTo, fleeing, rangedPull, sprintPace } from './chase';
+import { chaseOn, flankTo, fleeing, rangedPull, sprinting, sprintPace } from './chase';
 import { stomp } from './bigone';
 import { atLip, reachShift } from './highrange';
 import { standHeld } from './pacing';
 import { stepLurk } from './lurk';
 import { mistReach, mistSight } from '../shared/fenmist';
-import { LEAP } from '../shared/threat';
+import { LEAP, RUNSTAB } from '../shared/threat';
 import { PLANKER } from '../shared/meaty';
 import { gorges, quicken, quickPace, quickPause } from './elite';
 import { edgePause, edgeWind } from './deepedge';
@@ -399,6 +399,8 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
   // Kiting answered (sim/chase.ts): the chase clock and its sprint; a lunger leaps at a hero running from it.
   if (paced) chaseOn(e, t, d, reach, true, now);
   if (paced && v === 'lunger' && !netted && e.cooldown <= 0 && facing > 0.85 && d > LEAP.from && d < LEAP.spec.range! - 0.4 && fleeing(t, e)) return begin(e, 'pounce', LEAP.spec, t, ev);
+  // The sprint stab: a small knife goblin in its sprint's burst runs straight on into a stab (shared/threat.ts RUNSTAB).
+  if (paced && level && (!v || v === 'looter' || v === 'thief' || v === 'lunger') && e.kind === 'scrapper' && !e.bow && !netted && e.cooldown <= 0 && facing > 0.85 && d > RUNSTAB.from && d < RUNSTAB.spec.range! - 0.3 && sprinting(e, now) === 'burst') return begin(e, 'pounce', RUNSTAB.spec, t, ev);
   if (v === 'stoker' && !netted && level && e.cooldown <= 0 && facing > 0.85 && d > VARIANTS.stoker.chargeFrom && d < VARIANTS.stoker.charge.range! - 1 && rng.next() < VARIANTS.stoker.chargeChance) return begin(e, 'charge', VARIANTS.stoker.charge, t, ev);
   if (v === 'stoker' && !netted && level && e.cooldown <= 0 && facing > 0.8 && d > VARIANTS.stoker.drawFrom && d < VARIANTS.stoker.draw.range! - 0.5 && rng.next() < VARIANTS.stoker.drawEvery) return begin(e, 'draw', VARIANTS.stoker.draw, t, ev);
   if (level && d <= reach && e.cooldown <= 0 && facing > 0.75) {

@@ -31,6 +31,11 @@ export const KV = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors:
 KV.onBeforeCompile = (sh) => void (sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', BANDS));
 KV.customProgramCacheKey = () => 'pixmat-vc';
 
+/** KV whitened: a figure's flash just before a small goblin strikes (actors3d.ts, in place of its floor cone). */
+export const KV_FLASH = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true });
+KV_FLASH.onBeforeCompile = (sh) => void (sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', BANDS.replace('gl_FragColor = vec4(outgoingLight', 'outgoingLight = mix(outgoingLight, vec3(1.0, 0.93, 0.82), 0.62);\ngl_FragColor = vec4(outgoingLight')));
+KV_FLASH.customProgramCacheKey = () => 'pixmat-vc-flash';
+
 /** A pixel-shaded material of this colour (one per colour, shared). */
 export function K(hex: number): THREE.MeshLambertMaterial {
   let m = cache.get(hex);

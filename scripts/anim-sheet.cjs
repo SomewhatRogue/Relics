@@ -40,6 +40,14 @@ for (const k of Object.keys(BLOWS)) {
     ['guard, held, let go', 1, 0, [{ t: 'guard', act: 'idle' }, { t: 'block', act: 'idle', blocking: true }, { t: 'held', act: 'charge', actT: 0.6 }, { t: 'held 2', act: 'charge', actT: 0.9 }, ...[hw * 0.5, hw + ha * 0.6, hw + ha + 0.05, hw + ha + 0.25].map((actT, i) => ({ t: `go ${i + 1}`, act: 'attack', heavy: true, actT }))]],
   ];
 }
+// The greatsword: each blow's arc frame by frame (its sweep 0.24 s in the route 1 test), and the overhead.
+const arc = (combo, w, a = 0.24) => [0.5 * w, w, ...[0.25, 0.5, 0.75].map((k) => w + a * k), w + a + 0.05, w + a + 0.3].map((actT, i) => ({ t: `c${combo + 1} ${i}`, act: 'attack', combo, actT }));
+KITROWS.greatsword = () => [
+  ['zornhau east', 1, 0, arc(0, 0.48)],
+  ['unterhau east', 1, 0, arc(1, 0.44)],
+  ['zornhau south', 0, 1, arc(0, 0.48)],
+  ['held, scheitel', 1, 0, [{ t: 'held', act: 'charge', actT: 0.5 }, ...[0.05, 0.1, 0.16, 0.22, 0.32, 0.6].map((actT, i) => ({ t: `down ${i + 1}`, act: 'attack', heavy: true, actT }))]],
+];
 // The Ranger's kits: the short sword's two cuts, then the bow drawn and loosed (the crossbow aimed, loosed, wound).
 for (const k of ['longbow', 'shortbow', 'crossbow']) {
   const shoot = (fx, fy) => [{ t: 'guard', act: 'idle', xbowEmpty: false }, ...[0.15, 0.5, 1.0, 1.8].map((actT, i) => ({ t: `draw ${i + 1}`, act: 'charge', actT, xbowEmpty: false })), ...[0.02, 0.06, 0.2].map((actT, i) => ({ t: `loose ${i + 1}`, act: 'attack', heavy: true, actT, xbowEmpty: false }))];

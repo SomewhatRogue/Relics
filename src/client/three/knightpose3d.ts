@@ -67,24 +67,50 @@ const KNIGHT: MoveSet = {
   heavy: { coil: { ...BLOCK, ...LOW, crouch: 0.16, lunge: -0.05 }, strike: { ...BRACE, lx: -1.5, ly: -0.15, lf: -0.05, yaw: -0.6, hips: -0.3, lean: 0.35, lunge: 0.4, legF: 0.55, legB: -0.15 }, step: true, trail: false },
 };
 
-/** The greatsword: both hands on the grip high at the right shoulder, the blade sloped back; feet wide and low. */
-const GG = P({ rx: -1.25, rz: -0.3, rf: -1.75, hx: -1.05, yaw: -0.4, lean: 0.08, crouch: 0.07, legF: 0.26, legB: -0.24, wide: 0.09, turn: 0.6 });
-const OVER: Pose = { ...GG, rx: -3.0, rz: -0.1, rf: -0.9, hx: -0.7, yaw: -0.15, crouch: 0.1, lean: -0.08, lunge: -0.05 };
+/**
+ * The greatsword, cut the longsword's way (Meyer's square; Liechtenauer's Zornhau): every blow a full arc. Arm angles
+ * for each key fitted so the blade points where the manuals put it (tools: /tmp solve, by hand position and blade line).
+ *  - Guard, Vom Tag at the shoulder (Zornhut): both hands by the right shoulder, the blade hanging back behind him.
+ *  - 1, Zornhau: from behind the shoulder up over the head, down through the goblin on the diagonal, and on to finish
+ *    low on the left (Wechsel), past the left foot, on a passing step of the right foot.
+ *  - 2, Unterhau from the left: from there back up across the body, rising, to finish high on the right (Ochs), on a
+ *    step of the left foot; the recovery carries it back over the shoulder to Vom Tag.
+ *  - Held, the sword raised straight overhead; let go, the Scheitelhau: straight down the middle to Alber, point low.
+ */
+const arms = (rx: number, ry: number, rz: number, rf: number, hx: number) => ({ rx, ry, rz, rf, hx, hz: 0 });
+const ZORNHUT = arms(-1.42, 0.29, 0, -2.6, -1.33), OVERHEAD = arms(-2.7, 0.53, 0.1, 0, -0.71), IMPACT = arms(-1.27, 0.32, 0.23, -0.41, 0.42);
+const WECHSEL = arms(-0.48, 0, 0.73, 0, 1.0), RISE = arms(-0.75, -0.21, 0.74, -0.35, -0.87), OCHS = arms(-1.8, 0.06, 0, -1.24, 1.12);
+const RAISED = arms(-3.0, 0.03, 0.41, 0, -1.5), DOWN_MID = arms(-2.37, 0.68, -0.05, 0, -0.53), ALBER = arms(-0.9, 0.47, 0, 0, 0.03);
+const GG = P({ ...ZORNHUT, yaw: -0.45, lean: 0.06, crouch: 0.07, legF: 0.26, legB: -0.24, wide: 0.09, turn: 0.6 });
+const OVER: Pose = { ...GG, ...RAISED, yaw: -0.15, crouch: 0.1, lean: -0.08, lunge: -0.05 };
 const GREAT: MoveSet = {
   guard: GG, block: { ...GG, rx: -1.4, ry: 0.5, rf: -1.4, hx: 1.3, crouch: 0.12 },
   gait: { cycle: 2.5, lift: 0.28, bob: 0.09, drop: 0.08, lean: 0.17 },
-  carry: { rx: -0.75, rz: -0.25, rf: -1.9, hx: -1.2 },
-  sprint: { rx: -0.75, rz: -0.25, rf: -1.9, hx: -1.2 }, pump: [0.15, 0.6],
+  carry: { ...ZORNHUT },
+  sprint: { ...ZORNHUT }, pump: [0.08, 0.6],
   // Sprinting, the greatsword slung across his back, hilt over the right shoulder.
   stow: { R: [-0.14, 1.4, -0.21, 0, 0, 0.5] },
   cuts: [
-    // A forehand from high on the right, down across to the left, the whole body turning through it on a step.
-    { coil: { ...GG, rx: -2.5, ry: -1.3, rf: -1.0, hx: -0.9, yaw: -1.0, hips: -0.4, lean: -0.06, lunge: -0.08, crouch: 0.1 }, strike: { ...GG, rx: -1.25, ry: 1.15, rf: -0.15, hx: 0, yaw: 0.95, hips: 0.5, lean: 0.22, lunge: 0.28, crouch: 0.2, legF: -0.05, legB: 0.34 }, step: true, width: 0.6 },
-    // Back the other way: up from the left and down across to the right, on a step of the left foot.
-    { coil: { ...GG, rx: -2.6, ry: 1.0, rf: -1.1, hx: -0.6, yaw: 0.8, hips: 0.35, crouch: 0.1 }, strike: { ...GG, rx: -0.95, ry: -0.85, rf: -0.1, hx: 0.2, yaw: -0.65, hips: -0.4, lean: 0.28, lunge: 0.32, crouch: 0.22, legF: 0.46, legB: -0.22 }, step: true, width: 0.6 },
+    {
+      coil: { ...GG, yaw: -0.8, hips: -0.35, lean: -0.06, lunge: -0.08, crouch: 0.1 },
+      via: [{ ...GG, ...OVERHEAD, yaw: -0.35, hips: -0.1, lean: 0.02, crouch: 0.08 }, { ...GG, ...IMPACT, yaw: 0.35, hips: 0.3, lean: 0.2, lunge: 0.22, crouch: 0.16 }],
+      strike: { ...GG, ...WECHSEL, yaw: 0.85, hips: 0.5, lean: 0.26, lunge: 0.3, crouch: 0.22, legF: -0.05, legB: 0.36 },
+      step: true, width: 0.7,
+    },
+    {
+      coil: { ...GG, ...WECHSEL, yaw: 0.95, hips: 0.5, lean: 0.2, crouch: 0.2, legF: -0.05, legB: 0.36 },
+      via: [{ ...GG, ...RISE, yaw: 0.25, hips: 0.1, lean: 0.14, lunge: 0.18, crouch: 0.16 }],
+      strike: { ...GG, ...OCHS, yaw: -0.5, hips: -0.4, lean: 0.1, lunge: 0.26, crouch: 0.1, legF: 0.45, legB: -0.2 },
+      step: true, width: 0.7,
+    },
   ],
-  charge: (_h: Hero, now: number) => ({ ...OVER, rz: -0.1 + Math.sin(now * 30) * 0.02 }),
-  heavy: { coil: OVER, strike: { ...GG, rx: -0.85, rf: -0.1, hx: 0.3, yaw: 0, lean: 0.36, lunge: 0.42, crouch: 0.28, legF: 0.5, legB: -0.3 }, step: true, width: 0.7 },
+  charge: (_h: Hero, now: number) => ({ ...OVER, rz: RAISED.rz + Math.sin(now * 30) * 0.02 }),
+  heavy: {
+    coil: OVER,
+    via: [{ ...OVER, ...DOWN_MID, lean: 0.06, lunge: 0.1, crouch: 0.12 }],
+    strike: { ...GG, ...ALBER, yaw: 0, lean: 0.36, lunge: 0.42, crouch: 0.28, legF: 0.5, legB: -0.3 },
+    step: true, width: 0.7,
+  },
 };
 
 /** The spear underhand at the hip, level at the goblin, the shield up as the sword's. */

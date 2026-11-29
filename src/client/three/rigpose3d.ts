@@ -32,7 +32,11 @@ export interface Pose {
 export const P = (o: Partial<Pose>): Pose => ({ rx: 0, ry: 0, rz: 0, rf: 0, hx: 0, hz: 0, lx: 0, ly: 0, lz: 0, lf: 0, ox: 0, yaw: 0, lean: 0, lunge: 0, crouch: 0, hips: 0, legF: 0, legB: 0, liftF: 0, liftB: 0, wide: 0, turn: 0, roll: 0, ...o });
 
 /** A blow: coil (anticipation) and strike (impact). `step`: the coil moves the feet too. `hand`: whose blade trails. */
-export interface Move { coil: Pose; strike: Pose; step?: boolean; hand?: 'R' | 'L'; width?: number; trail?: boolean }
+export interface Move {
+  coil: Pose; strike: Pose; step?: boolean; hand?: 'R' | 'L'; width?: number; trail?: boolean;
+  /** Poses the blow passes through between coil and strike (a big arc: up over the head and down through), evenly. */
+  via?: Pose[];
+}
 export interface MoveSet {
   guard: Pose; block: Pose;
   /** Running, the arms carried this way instead of the guard's. */
@@ -67,6 +71,12 @@ export function mix(a: Pose, b: Pose, k: number): Pose {
   for (const key of Object.keys(a) as (keyof Pose)[]) o[key] = a[key] + (b[key] - a[key]) * k;
   return o;
 }
+/** `t` (0 to 1) of the way along a path of poses, each leg of it an equal share, eased within (a blade keeps its speed). */
+function along(path: Pose[], t: number): Pose {
+  const n = path.length - 1, x = clamp(t) * n, i = Math.min(n - 1, Math.floor(x));
+  return mix(path[i], path[i + 1], x - i);
+}
+
 /** As mix, with a foot that has somewhere to go lifted on the way (a step, not a slide). */
 function stepTo(a: Pose, b: Pose, k: number): Pose {
   const o = mix(a, b, k), arc = Math.sin(Math.PI * clamp(k));
@@ -232,7 +242,7 @@ function follow(f: KnightFig): void {
 
 // The trail: the blade's path from the coil to now, sampled through the poses, as a ribbon tapering to nothing behind.
 const N = 10, V = new THREE.Vector3(), W = new THREE.Vector3();
-function trail(f: KnightFig, from: Pose, to: Pose, q: number, base: THREE.Vector3, width: number, shield: boolean, hand: 'R' | 'L'): void {
+function trail(f: KnightFig, path: Pose[], q: number, base: THREE.Vector3, width: number, shield: boolean, hand: 'R' | 'L'): void {
   const m = f.smear, tip = hand === 'L' ? f.offTip ?? f.bladeTip : f.bladeTip, bottom = hand === 'L' ? f.offBase ?? f.bladeBase : f.bladeBase;
   if (!m.userData.ribbon) {
     m.geometry.dispose();
@@ -246,7 +256,7 @@ function trail(f: KnightFig, from: Pose, to: Pose, q: number, base: THREE.Vector
   const pos = m.geometry.getAttribute('position') as THREE.BufferAttribute;
   for (let i = 0; i <= N; i++) {
     const k = i / N;
-    apply(f, mix(from, to, q * k), base, shield);
+    apply(f, along(path, q * k), base, shield);
     f.root.updateMatrixWorld(true);
     f.root.worldToLocal(tip.getWorldPosition(V));
     f.root.worldToLocal(bottom.getWorldPosition(W));
@@ -328,11 +338,14 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
   const width = mv.width ?? 0.4, trails = mv.trail !== false, hand = mv.hand ?? 'R';
   if (T < w + a) {
     const q = clamp((T - w + 1 / STEP) / Math.max(0.01, a));
-    if (trails) trail(f, coil, mv.strike, q, base, width, sh, hand);
-    return out(go(stepTo(coil, mv.strike, q)));
+    const path = [coil, ...(mv.via ?? []), mv.strike];
+    if (trails) trail(f, path, q, base, width, sh, hand);
+    // (The feet step from the coil to the strike; everything else follows the blow's path through its keys.)
+    const feet = stepTo(coil, mv.strike, q);
+    return out(go(mv.via ? { ...along(path, q), legF: feet.legF, legB: feet.legB, liftF: feet.liftF, liftB: feet.liftB } : feet));
   }
   // The impact held (shaking while the room's hitstop holds the blow), the trail one step on; then back to guard.
-  if (trails && T < w + a + 1 / STEP) trail(f, coil, mv.strike, 1, base, width, sh, hand);
+  if (trails && T < w + a + 1 / STEP) trail(f, [coil, ...(mv.via ?? []), mv.strike], 1, base, width, sh, hand);
   // (A slide holds low on the far side for its pause before he rises: SLIDE.pause.)
   const hold = HOLD + (h.slide && !h.heavy ? SLIDE.pause * 0.85 : 0);
   const r = easeOut((T - w - a - hold) / Math.max(0.01, s.recover - hold)), p = stepTo(mv.strike, set.guard, r);

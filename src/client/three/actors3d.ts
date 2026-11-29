@@ -40,6 +40,7 @@ import { itemCol } from '../uniquelook';
 import { boltLook, makeBolt, makeExit, makeJavelin, makeRing, placeBolt, placeJavelin } from './shots3d';
 import { surfAt } from './hazards3d';
 import { isRound } from '../../sim/types';
+import { flashFig, quietTell } from './tell3d';
 import { relicCol } from '../relicicons';
 import type { Figure } from './rig';
 import { BOXFIGS } from './look';
@@ -92,7 +93,8 @@ export class Actors {
     for (const h of room.heroes) if (BOXFIGS || route1Hero(h)) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H);
     for (const e of room.enemies) {
       if (BOXFIGS || route1Foe(e)) this.foe(room, e, now, lerp);
-      if (e.attack && (e.act === 'attack' || (e.boss?.who === 'listener' && e.boss.lmove === 'rise'))) {
+      // (Route 1: a small goblin's blow has no floor cone; the goblin flashes just before it lands instead: foe().)
+      if (e.attack && (e.act === 'attack' || (e.boss?.who === 'listener' && e.boss.lmove === 'rise')) && !(route1Foe(e) && quietTell(e))) {
         // A round one on water lies on its surface, with the oil it's about (hazards3d.ts).
         const m = this.teles.get('t' + e.id, '', () => ({ root: makeTele() })).root, a = e.attack;
         m.visible = shapeTele(m, a, now, isLand(room.map) ? (isRound(a.kind) ? groundTop(room.map, a.cx, a.cy, a.radius) : bodyLv(room.map, e.x, e.y, e.z)) * LEDGE_H : e.z ? lift(e.z) : isRound(a.kind) ? surfAt(room.map, a.cx, a.cy) : 0);
@@ -183,6 +185,11 @@ export class Actors {
     const carrier = room.heroes.find((h) => h.carrying === e.id);
     const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : lerp('e:' + e.id, e.x, e.y);
     if (!poseFoe(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
+    // A small goblin's tell (route 1, in place of its cone): it flashes pale twice in the last moment of its wind-up.
+    if (r1) {
+      const a = e.attack, left = a && e.act === 'attack' && quietTell(e) ? a.windup - a.t : -1;
+      flashFig(f.root, left > 0 && left < 0.22 && Math.floor(left * 28) % 2 === 0);
+    }
     f.root.position.x = x;
     f.root.position.z = y;
     f.root.position.y += carrier ? 1.25 + lift(carrier.z) : bodyLv(room.map, x, y, e.z) * LEDGE_H;
