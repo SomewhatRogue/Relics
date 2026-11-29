@@ -9,6 +9,8 @@ import './trial.css';
 import { CLASS_NAME } from '../shared/classes';
 import type { HeroClass } from '../shared/weapons';
 import { SKILL_CHOICES } from '../shared/magic';
+import { CLASS_KITS, WEAPONS } from '../shared/weapons';
+import { ROUTE1 } from './three/route1';
 import { newProfile } from '../shared/progress';
 import { isDead } from '../sim/damage';
 import type { Game } from './game';
@@ -34,6 +36,7 @@ export class Trial {
       if (d?.spawn) this.spawn(d.spawn as Kind);
       else if (d?.clear !== undefined) this.clear();
       else if (d?.done !== undefined) this.finish();
+      else if (d?.kit !== undefined) this.kit();
     });
   }
 
@@ -102,13 +105,25 @@ export class Trial {
     this.draw();
   }
 
+  /** (Route 1's test build: the class's next kit, so each one's moves can be tried without the yard's racks.) */
+  private kit(): void {
+    const g = this.g, h = g.hero, p = g.save.heroes[0] as { weapon?: string } | undefined;
+    if (!h || h.act !== 'idle') return;
+    const kits = CLASS_KITS[this.cls], next = kits[(kits.indexOf(h.weapon) + 1) % kits.length];
+    h.weapon = next;
+    if (p) p.weapon = next;
+    this.draw();
+  }
+
   private said = '';
   private draw(): void {
     const gob = this.up('scrapper'), bu = this.up('butcher');
     const html = `<b>TRYING THE ${CLASS_NAME[this.cls]}</b>` +
       `<button data-spawn="scrapper"${gob >= TRIAL.goblins ? ' disabled' : ''}>GOBLIN ${gob}/${TRIAL.goblins}</button>` +
       `<button data-spawn="butcher"${bu >= TRIAL.butchers ? ' disabled' : ''}>BUTCHER ${bu}/${TRIAL.butchers}</button>` +
-      `<button data-clear>CLEAR</button><button data-done class="primary">DONE</button>`;
+      `<button data-clear>CLEAR</button>` +
+      (ROUTE1 ? `<button data-kit>${this.g.hero ? WEAPONS[this.g.hero.weapon].name : 'KIT'}</button>` : '') +
+      `<button data-done class="primary">DONE</button>`;
     if (html !== this.said) this.el.innerHTML = this.said = html;
   }
 }

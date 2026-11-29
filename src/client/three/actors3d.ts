@@ -15,6 +15,10 @@ import { levelAt } from '../../shared/arena';
 import { clsOf, heroKey, makeHero, type HeroFig } from './heroes3d';
 import { poseHero } from './heropose3d';
 import { foeLook, makeGoblin, type FoeFig } from './goblins3d';
+import { makeKnight, type KnightFig } from './knight3d';
+import { makeR1, poseR1 } from './route1figs';
+import { makeKnifeGob } from './gob3d';
+import { route1Foe, route1Hero } from './route1';
 import { makeDummy, makeSpider } from './spiders3d';
 import { poseFoe } from './foepose3d';
 import { makeFolk, makeHound, poseFolk, poseHound } from './folk3d';
@@ -85,9 +89,9 @@ export class Actors {
     const t = room.time, lift = (z?: number) => (z ?? 0) * LEDGE_H;
     for (const p of [this.heroes, this.foes, this.folk, this.hounds, this.teles, this.things, this.chests]) p.begin();
     // The figures are flat cards (cards3d.ts) unless ?figs=3d: then these, built from boxes.
-    if (BOXFIGS) for (const h of room.heroes) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H);
+    for (const h of room.heroes) if (BOXFIGS || route1Hero(h)) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H);
     for (const e of room.enemies) {
-      if (BOXFIGS) this.foe(room, e, now, lerp);
+      if (BOXFIGS || route1Foe(e)) this.foe(room, e, now, lerp);
       if (e.attack && (e.act === 'attack' || (e.boss?.who === 'listener' && e.boss.lmove === 'rise'))) {
         // A round one on water lies on its surface, with the oil it's about (hazards3d.ts).
         const m = this.teles.get('t' + e.id, '', () => ({ root: makeTele() })).root, a = e.attack;
@@ -175,7 +179,7 @@ export class Actors {
 
   private foe(room: ArenaRoom, e: ArenaRoom['enemies'][number], now: number, lerp: Lerp): void {
     const lift = (z?: number) => (z ?? 0) * LEDGE_H;
-    const f = this.foes.get('e' + e.id, foeLook(e), () => (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
+    const r1 = route1Foe(e), f = this.foes.get('e' + e.id, foeLook(e) + (r1 ? ':r1' : ''), () => r1 ? makeKnifeGob() : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
     const carrier = room.heroes.find((h) => h.carrying === e.id);
     const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : lerp('e:' + e.id, e.x, e.y);
     if (!poseFoe(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
@@ -187,8 +191,14 @@ export class Actors {
   }
 
   private hero(h: Hero, lerp: Lerp, now: number, up: number): void {
-    const [x, y] = lerp('h:' + h.id, h.x, h.y), f = this.heroes.get('h' + h.id, heroKey(h), () => xray(makeHero(clsOf(h.weapon), h.look ?? 0, h.weapon)));
-    poseHero(f, h, now, this.stride('h' + h.id, x, y));
+    const r1 = route1Hero(h), [x, y] = lerp('h:' + h.id, h.x, h.y), f = this.heroes.get('h' + h.id, heroKey(h) + (r1 ? ':r1' : ''), () => xray(r1 ? makeR1(h.weapon, clsOf(h.weapon)) : makeHero(clsOf(h.weapon), h.look ?? 0, h.weapon)));
+    const walked = this.stride('h' + h.id, x, y);
+    poseHero(f, h, now, walked);
+    // (Route 1's knight: the cloak streams back as he moves, and stirs standing.)
+    const cape = (f as Partial<KnightFig>).cape;
+    if (cape) poseR1(f as KnightFig, h, now, walked);
+    // (It hangs from the shoulders but falls straight down whatever the lean, not tilted out with the body like a board.)
+    if (cape) cape.rotation.x = (h.moving ? 0.45 + Math.sin(now * 11) * 0.08 : 0.06 + Math.sin(now * 1.7) * 0.03) - f.mid.rotation.x;
     f.root.position.set(x, f.root.position.y + up, y);
     if (h.hound) {
       const d = h.hound, [dx, dy] = lerp('d:' + h.id, d.x, d.y), g = this.hounds.get('d' + h.id, '', makeHound);

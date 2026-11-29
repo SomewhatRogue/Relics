@@ -1,0 +1,84 @@
+/**
+ * Route 1 of the character look (`?route1`): the knife goblin as a low-poly model drawn by the 2.5D view itself (its
+ * pixels the world's, lit and outlined like the rest), after today's pixel goblin (sprites.ts), which Kyle finds "more
+ * evil": skinny, nearly skeletal (Kyle, 2026-11-29: "skinny almost skeletal and evil looking... stop making things
+ * chunky"). Thin bony limbs with knobs at the knees and elbows, a hunched narrow ribcage with the spine showing, a rag
+ * at the waist; a narrow angular skull pushed forward on a thin neck, a hooked nose and a pointed chin, long thin ears
+ * out and back, black sunken sockets with a red glow in them, a grimace of fangs; long claws and a jagged rusty knife.
+ * Sickly grey-olive. Built from thin tubes and points, not round blobs (blobs read chunky at this size).
+ * On the box goblins' pivots, so foepose3d.ts poses it.
+ */
+import * as THREE from 'three';
+import { G } from './mats';
+import { K as M } from './pixmat';
+import { bake } from './bake3d';
+import { blob, collect, middle, pivot, stars } from './rig';
+import type { FoeFig } from './goblins3d';
+import { lump, slab, spike, tube } from './roundparts';
+
+const SKIN = M(0x56653a), SKIN_D = M(0x323c20), BONE = M(0x7a8458), RAG = M(0x3a2a1e), RAG_D = M(0x22180f), RUST = M(0x6a4028), FANG = M(0xd8d0b0);
+const VOID = G(0x050404), EYE = G(0xff3a20);
+
+export function makeKnifeGob(): FoeFig {
+  const root = new THREE.Group(), [mid, body] = middle(root, 0.38);
+  blob(root, 0.26);
+  // Bony legs: thin thigh, a knob of a knee, a thinner shin, long flat feet.
+  const legs = [pivot(body, 0.1, 0.36, 0), pivot(body, -0.1, 0.36, 0)];
+  for (const L of legs) {
+    tube(L, 0.032, 0.026, 0.19, SKIN, 0, -0.09, 0.03, 1, 0.35);
+    lump(L, [0.036, 0.036, 0.036], BONE, 0, -0.18, 0.06);
+    tube(L, 0.025, 0.02, 0.17, SKIN_D, 0, -0.27, 0.01, 1, -0.3);
+    spike(L, 0.03, 0.14, SKIN_D, 0, -0.355, 0.07, Math.PI / 2, 0, 4);
+  }
+  // A rag at the waist, torn into tongues.
+  tube(body, 0.09, 0.11, 0.06, RAG, 0, 0.38, 0, 0.8);
+  for (const [x, h] of [[-0.07, 0.16], [0, 0.22], [0.07, 0.14]] as const) slab(body, [[-0.035, 0], [0.035, 0], [0.015, -h], [-0.01, -h + 0.04]], 0.015, RAG_D, x, 0.36, 0.08);
+  // The hunched ribcage: a narrow chest, ribs ridged across it, the spine knobbed down the bent back.
+  const tor = pivot(body, 0, 0.4, 0);
+  tor.rotation.x = 0.4;
+  tube(tor, 0.045, 0.04, 0.12, SKIN_D, 0, 0.05, 0);
+  tube(tor, 0.12, 0.075, 0.26, SKIN, 0, 0.22, 0, 0.75);
+  for (const y of [0.15, 0.21, 0.27]) tube(tor, 0.1 - (y - 0.15) * 0.2, 0.1 - (y - 0.15) * 0.2, 0.014, BONE, 0, y, 0.004, 0.78);
+  for (const y of [0.1, 0.17, 0.24, 0.31]) spike(tor, 0.018, 0.04, BONE, 0, y, -0.075, -1.3, 0, 4);
+  // A thin neck, the head thrust forward: a narrow skull, a hooked nose, a pointed chin; long thin ears out and back;
+  // black sunken sockets with a red glow in them; a grimace of fangs.
+  tube(tor, 0.03, 0.03, 0.12, SKIN_D, 0, 0.38, 0.04, 1, 0.5);
+  const head = pivot(tor, 0, 0.44, 0.08);
+  // (Big, as the pixel goblin's: the head and ears carry him; the body under them stays thin.)
+  head.rotation.x = -0.4;
+  tube(head, 0.17, 0.12, 0.24, SKIN, 0, 0.07, 0, 0.88);
+  spike(head, 0.17, 0.12, SKIN, 0, 0.25, -0.01, 0, 0, 5);
+  spike(head, 0.035, 0.12, SKIN_D, 0, 0.0, 0.17, 2.0, 0, 4);
+  spike(head, 0.07, 0.15, SKIN_D, 0, -0.08, 0.07, 2.6, 0, 4);
+  for (const s of [1, -1]) {
+    // (Swept out and back, a little up: thin as blades, as the pixel goblin's.)
+    // (Out to the sides and only a little back: swept back, this high camera turns them up into antennae.)
+    const ear = spike(head, 0.07, 0.5, SKIN, s * 0.38, 0.13, -0.03, 0, -s * 1.45, 4);
+    ear.rotation.order = 'YXZ';
+    ear.rotation.y = s * 0.15;
+    // (Out on the face, in front of the skull, so the sockets and the glow read from the front.)
+    lump(head, [0.07, 0.05, 0.04], VOID, s * 0.08, 0.1, 0.16).castShadow = false;
+    lump(head, [0.045, 0.03, 0.03], EYE, s * 0.085, 0.1, 0.19).castShadow = false;
+  }
+  lump(head, [0.11, 0.03, 0.04], VOID, 0, -0.06, 0.16).castShadow = false;
+  // A mouthful of fangs: a row down from above, a row up from below, the corners longest.
+  for (const x of [-0.085, -0.055, -0.025, 0.005, 0.035, 0.065]) spike(head, 0.015, Math.abs(x) > 0.06 ? 0.08 : 0.055, FANG, x + 0.01, -0.035, 0.18, Math.PI, 0, 4);
+  for (const x of [-0.07, -0.03, 0.01, 0.05]) spike(head, 0.014, 0.05, FANG, x + 0.01, -0.09, 0.175, 0, 0, 4);
+  // Long thin arms, knobbed elbows, long claws; the knife in the right.
+  const aR = pivot(tor, -0.13, 0.33, 0.02), aL = pivot(tor, 0.13, 0.33, 0.02);
+  for (const A of [aR, aL]) {
+    A.rotation.order = 'YXZ';
+    tube(A, 0.026, 0.022, 0.26, SKIN, 0, -0.13, 0);
+    lump(A, [0.032, 0.032, 0.032], BONE, 0, -0.27, 0);
+    tube(A, 0.022, 0.018, 0.25, SKIN_D, 0, -0.4, 0.02);
+    lump(A, [0.035, 0.03, 0.035], SKIN, 0, -0.53, 0.03);
+    for (const x of [-0.025, 0, 0.025]) spike(A, 0.009, 0.11, FANG, x, -0.6, 0.06, 2.6, 0, 4);
+  }
+  const wpn = pivot(aR, 0, -0.55, 0.03), off = pivot(aL, 0, -0.52, 0.04);
+  tube(wpn, 0.02, 0.02, 0.1, RAG_D, 0, 0.02, 0);
+  slab(wpn, [[-0.03, -0.04], [0.04, -0.04], [0.05, -0.16], [0.025, -0.2], [0.045, -0.3], [0, -0.46], [-0.025, -0.32], [-0.04, -0.18]], 0.02, RUST, 0, 0, 0);
+  bake(root);
+  const st = stars(root, 1.3);
+  root.scale.setScalar(1.35);
+  return { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), wpn, off, tor, big: false };
+}

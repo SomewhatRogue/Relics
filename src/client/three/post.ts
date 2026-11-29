@@ -93,6 +93,8 @@ ${MIST_GLSL}
 ${AIR_GLSL}
 float D(vec2 p){ return ${near.toFixed(1)} + texture2D(tDep, p).x * ${(far - near).toFixed(1)}; }
 vec3 glowAt(vec2 p){ vec4 s = texture2D(tCol, p); return s.rgb * (1.0 - s.a); }
+// A route 1 character's pixel (pixmat.ts writes alpha 254 of 255): the pixel-art rules below are for these only.
+float CH(vec2 p){ float a = texture2D(tCol, p).a; return (a > 0.993 && a < 0.998) ? 1.0 : 0.0; }
 void main(){
   vec2 px = floor(gl_FragCoord.xy); vec2 t = 1.0 / uRes; vec2 uv = (px + 0.5) * t;
   vec4 c = texture2D(tCol, uv);
@@ -108,6 +110,20 @@ void main(){
     if (behind > 0.32) { vec3 o = col * ${TILES.on ? '0.16' : '0.42'}; col = max(mix(vec3(dot(o, vec3(0.3, 0.55, 0.15))), o, ${TILES.on ? '0.6' : '1.4'}), 0.0) + vec3(0.006, 0.005, 0.012); }
     else if (lap > 0.04) col *= 1.4;
     else if (lap < -0.04) col *= 0.72;
+  }
+  // Route 1's characters drawn by pixel-art rules (pixmat.ts tags them): a stray pixel of one dropped and a pinhole in
+  // one filled; a clean outline one pixel outside the silhouette, a dark shade of the colour beside it (not black);
+  // a one-pixel highlight where the silhouette faces the light (upper left); inside, the depth lines as ever.
+  {
+    vec2 L = uv - vec2(t.x, 0.0), R = uv + vec2(t.x, 0.0), Dn = uv - vec2(0.0, t.y), Up = uv + vec2(0.0, t.y);
+    float me = CH(uv), cl = CH(L), cr = CH(R), cd = CH(Dn), cu = CH(Up), nb = cl + cr + cd + cu;
+    vec3 sc = texture2D(tCol, L).rgb * cl + texture2D(tCol, R).rgb * cr + texture2D(tCol, Dn).rgb * cd + texture2D(tCol, Up).rgb * cu;
+    vec3 sw = texture2D(tCol, L).rgb * (1.0 - cl) + texture2D(tCol, R).rgb * (1.0 - cr) + texture2D(tCol, Dn).rgb * (1.0 - cd) + texture2D(tCol, Up).rgb * (1.0 - cu);
+    vec3 own = c.rgb;
+    if (me > 0.5 && nb < 1.5) { col = sw / max(1.0, 4.0 - nb); me = 0.0; nb = 0.0; }
+    else if (me < 0.5 && nb > 2.5 && c.a > 0.995) { own = col = sc / nb; me = 1.0; }
+    if (me > 0.5 && nb < 3.5) col = (cu < 0.5 || cl < 0.5) ? own * 1.3 + vec3(0.035, 0.03, 0.0) : own;
+    else if (me < 0.5 && nb > 0.5 && c.a > 0.995) col = (sc / nb) * 0.2 + vec3(0.008, 0.006, 0.016);
   }
   // Fog (client/skyfx.ts): ordinary surfaces go into its colour in stepped, dithered bands, thicker
   // further across the ground from your hero (screen rows squashed by the tilt); glowing things show through.
