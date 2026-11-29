@@ -31,7 +31,9 @@ const cuts = (g: Pose) => [
 const BOW: MoveSet = {
   guard: GUARD,
   block: { ...GUARD, rx: -1.4, ry: 0.4, rf: -1.3, hx: 1.2, crouch: 0.1 },
+  // Jogging, the sword low and ready, the bow at his side; sprinting, the sword trailing back, the bow arm pumping.
   carry: { rx: -0.35, rz: -0.15, rf: -0.6, hx: 0.9, lx: 0.2, lz: 0.12, lf: -0.3 },
+  sprint: { rx: 0.7, rz: -0.2, rf: -0.4, hx: 0.6, lx: -0.2, lz: 0.12, lf: -1.2 }, pump: [0.15, 0.5],
   cuts: cuts(GUARD),
   charge: () => DRAW,
   heavy: { coil: DRAW, strike: { ...DRAW, lean: -0.03, lunge: -0.05, crouch: 0.05 }, trail: false },
@@ -39,7 +41,9 @@ const BOW: MoveSet = {
 const XGUARD = { ...GUARD, lx: -0.5, lf: -0.5, ox: -1.3 };
 const XBOW: MoveSet = {
   ...BOW, guard: XGUARD, block: { ...XGUARD, rx: -1.4, ry: 0.4, rf: -1.3, hx: 1.2, crouch: 0.1 }, cuts: cuts(XGUARD),
+  // Jogging, the crossbow forward at the hip; sprinting, hugged across the chest, the sword arm driving.
   carry: { ...BOW.carry, lx: -0.3, lf: -0.6, ox: -1.2 },
+  sprint: { rx: 0.6, rz: -0.2, rf: -0.4, hx: 0.6, lx: -0.55, lz: -0.15, lf: -1.7, ox: -0.2 }, pump: [0.3, 0.08],
   charge: () => AIM,
   heavy: { coil: AIM, strike: { ...AIM, lx: -1.75, lf: -0.5, lean: -0.05, lunge: -0.06 }, trail: false },
 };

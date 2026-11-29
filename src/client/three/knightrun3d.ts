@@ -35,28 +35,55 @@ function foot(p: number, g: Gait): [number, number] {
   return [-half + smooth(s) * 2 * half, Math.sin(Math.PI * s) * g.lift];
 }
 
-/** The pose `dist` (model units walked) into the cycle at `speed` (units a second); `back` runs it in reverse. */
-export function runPose(guard: Pose, dist: number, speed: number, back: boolean, carry: Partial<Pose>, gait: Partial<Gait> = {}): Pose {
-  const g: Gait = speed > RUN_FROM ? { ...RUN, ...gait } : WALK, k = Math.min(1, speed / RUN_FROM);
+/**
+ * How a kit runs, from a jog to a sprint (Kyle, 2026-11-29: "a better jog and fast run for each class, the weapons
+ * held differently"): `sprint` its arms at full pace (`carry` is the jog's), `pump` how hard each arm drives against
+ * the legs [right, left] (a free hand pumps; a hand steadying a shield or a staff hardly moves), `gait` its own sprint.
+ */
+export interface RunStyle { sprint: Partial<Pose>; pump: [number, number]; gait?: Partial<Gait> }
+
+/** A jog (half a push of the stick, a creep's pace) and a sprint (full pace and more), the gait blended between. */
+const JOG: Gait = { cycle: 1.75, down: 0.36, lift: 0.12, bob: 0.025, lean: 0.08, drop: 0.025 };
+const SPRINT: Gait = { cycle: 2.7, down: 0.24, lift: 0.24, bob: 0.035, lean: 0.24, drop: 0.045 };
+const JOG_V = 1.8, SPRINT_V = 3.4;
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+function blend<T extends object>(a: T, b: Partial<T>, k: number): T {
+  const o = { ...a } as Record<string, number>;
+  for (const [key, v] of Object.entries(b)) o[key] = lerp(o[key] ?? 0, v as number, k);
+  return o as T;
+}
+
+/**
+ * The pose `dist` (model units walked) into the cycle at `speed` (units a second); `back` runs it in reverse. `gait`
+ * replaces the whole gait (a careful held walk); `style` is the kit's own run, jog to sprint by speed.
+ */
+export function runPose(guard: Pose, dist: number, speed: number, back: boolean, carry: Partial<Pose>, gait: Partial<Gait> = {}, style?: RunStyle): Pose {
+  const running = speed > RUN_FROM, s = Math.min(1, Math.max(0, (speed - JOG_V) / (SPRINT_V - JOG_V)));
+  const sprint = { ...SPRINT, ...style?.gait }, k = Math.min(1, speed / RUN_FROM);
+  const g: Gait = !running ? WALK : Object.keys(gait).length ? { ...RUN, ...gait } : style ? blend(JOG, sprint, s) : RUN;
   let p = (dist / g.cycle) % 1;
   if (back) p = 1 - p;
   const [zL, lL] = foot(p, g), [zR, lR] = foot((p + 0.5) % 1, g);
   // Lowest just after each landing (a quarter into a foot's time down), highest between steps.
   const bob = Math.cos(2 * Math.PI * 2 * (p - g.down / 4)) * g.bob;
-  const turn = Math.sin(2 * Math.PI * p);
-  const arms = speed > RUN_FROM ? { ...guard, ...carry } : guard;
+  // The legs' swing: +1 with the left foot out in front, -1 with the right.
+  const swing = Math.cos(2 * Math.PI * p);
+  const jog = { ...guard, ...carry }, arms: Pose = !running ? guard : style ? blend(jog, style.sprint, s) : jog;
+  // Each arm drives against its opposite leg (the right forward with the left foot), harder the faster; the elbow
+  // folds more as the arm comes forward and opens as it goes back, a beat behind (overlap).
+  const [pr, pl] = style?.pump ?? [0.08, 0.28], drive = k * (0.6 + 0.6 * s);
+  const lag = Math.cos(2 * Math.PI * p - 0.7);
   return {
     ...arms,
     legF: zL, legB: zR, liftF: lL, liftB: lR,
     // (Moving, the stance narrows to a walker's track and the feet point where he goes.)
     wide: arms.wide * 0.5 * (1 - k), turn: 0,
-    crouch: g.drop + bob, lean: g.lean * k + 0.04, lunge: 0,
-    hips: 0.16 * turn * k, yaw: guard.yaw * 0.5 - 0.12 * turn * k,
+    crouch: g.drop + bob, lean: g.lean * k + 0.04 + arms.lean * 0.3, lunge: 0,
+    // The hips turn with the leading leg, the shoulders against them, both more at a sprint.
+    hips: 0.16 * swing * k * (1 + 0.5 * s), yaw: guard.yaw * 0.5 * (1 - s) + (arms.yaw - guard.yaw) - 0.12 * swing * k * (1 + 0.5 * s),
     // The hips dip on the landing leg's side, the shoulders the other way (apply() tilts the chest against it).
     roll: -0.08 * k * Math.cos(2 * Math.PI * (p - g.down / 4)),
-    // The sword carried at the shoulder, bouncing a little; the shield arm swinging a little against the legs. Each
-    // forearm trails its upper arm by a beat (shoulder, elbow, wrist: overlap), so the arms whip rather than swing stiff.
-    rx: arms.rx + 0.08 * Math.sin(4 * Math.PI * p) * k, rf: arms.rf - 0.12 * k * Math.max(0, Math.sin(4 * Math.PI * p - 1.1)),
-    lx: arms.lx + 0.28 * turn * k, lf: arms.lf - 0.15 * Math.max(0, turn) * k - 0.22 * k * Math.max(0, Math.sin(2 * Math.PI * p - 0.9)),
+    rx: arms.rx - pr * drive * swing, rf: arms.rf - pr * drive * 0.5 * Math.max(0, lag),
+    lx: arms.lx + pl * drive * swing, lf: arms.lf - pl * drive * 0.6 * Math.max(0, -lag),
   };
 }

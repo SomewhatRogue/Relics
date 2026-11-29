@@ -35,6 +35,8 @@ export interface MoveSet {
   guard: Pose; block: Pose;
   /** Running, the arms carried this way instead of the guard's. */
   carry: Partial<Pose>;
+  /** Its own run: the arms at a sprint and how hard each pumps (knightrun3d.ts RunStyle); `gait`, its sprint's gait. */
+  sprint?: Partial<Pose>; pump?: [number, number];
   gait?: Partial<Gait>;
   cuts: Move[];
   /** The held attack: what it looks like held (`now`, the hero) and let go. */
@@ -195,7 +197,7 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
   }
   if (h.act === 'idle' || h.act === 'carry') {
     const g = h.blocking ? set.block : set.guard;
-    return out(h.moving ? runPose(g, walked / scale, v, back, h.blocking ? {} : set.carry, set.gait) : g);
+    return out(h.moving ? runPose(g, walked / scale, v, back, h.blocking ? {} : set.carry, {}, h.blocking ? undefined : { sprint: set.sprint ?? set.carry, pump: set.pump ?? [0.15, 0.35], gait: set.gait }) : g);
   }
   if (h.act !== 'attack') return;
   const s = currentSwing(h), T = step(h.actT), w = s.windup, a = s.active;

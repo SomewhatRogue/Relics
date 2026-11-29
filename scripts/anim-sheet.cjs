@@ -59,6 +59,8 @@ const ROWS = KITROWS[KIT] ? KITROWS[KIT]() : [
   ['combo south', 0, 1, [...cut(0, 0.18, 0.12), ...cut(1, 0.16, 0.12), ...cut(2, 0.28, 0.15)]],
   ['bash, guard', 1, 0, [{ t: 'guard', act: 'idle' }, { t: 'block', act: 'idle', blocking: true }, { t: 'held', act: 'charge' }, ...[0.03, 0.1, 0.17, 0.26, 0.4].map((actT, i) => ({ t: `bash ${i + 1}`, act: 'attack', heavy: true, actT }))]],
 ];
+// Every kit's jog (a half push: about a creep's pace) and sprint (full pace), one cycle each (knightrun3d.ts JOG, SPRINT).
+ROWS.push(['jog east', 1, 0, cycle(6, 1.75 * 1.35, 1.9)], ['sprint east', 1, 0, cycle(6, 2.7 * 1.35, 3.6)]);
 const ONLY = process.env.ONLY;
 if (ONLY) ROWS.splice(0, ROWS.length, ...ROWS.filter((r) => r[0].includes(ONLY)));
 (async () => {
