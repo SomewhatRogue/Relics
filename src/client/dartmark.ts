@@ -7,12 +7,11 @@
 import { DARTS, WEAPONS } from '../shared/tuning';
 import type { Hero } from '../sim/types';
 import type { Ctx } from './draw';
-import { ROUTE1 } from './three/route1';
 
-export function drawDarts(c: Ctx, h: Hero, x: number, y: number, t: number): void {
+export function drawDarts(c: Ctx, h: Hero, x: number, y: number, t: number, over = 38): void {
   if (!WEAPONS[h.weapon].heavy.venom || h.act === 'down') return;
-  // (Over the 1.5x hero's head, as the crossbow's ring: heroscale.ts; route 1's jointed hero stands lower.)
-  const left = h.darts ?? DARTS.most, g = c.glow, top = Math.round(y - (ROUTE1 ? 34 : 38)), n = DARTS.most, x0 = Math.round(x) - (n * 4 - 1) / 2;
+  // (Over the 1.5x hero's head, as the crossbow's ring: heroscale.ts; `over` lower for 2.5D's jointed hero.)
+  const left = h.darts ?? DARTS.most, g = c.glow, top = Math.round(y - over), n = DARTS.most, x0 = Math.round(x) - (n * 4 - 1) / 2;
   g.fillStyle = '#0c0e0a';
   g.fillRect(x0 - 1, top - 1, n * 4 + 1, 4);
   const back = h.dartAt === undefined ? 0 : 1 - Math.max(0, h.dartAt - t) / DARTS.back;

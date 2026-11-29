@@ -69,9 +69,10 @@ export const MORE_KITS: Record<MoreKitId, Weapon> = {
     name: 'SWORD AND CENSER',
     cls: 'HEALER',
     combo: [
-      { windup: 0.09, active: 0.08, recover: 0.2, dmg: 11, range: 1.45, arc: 110, lunge: 0.35, knock: 3 },
-      { windup: 0.09, active: 0.08, recover: 0.2, dmg: 11, range: 1.45, arc: 110, lunge: 0.35, knock: 3 },
-      { windup: 0.2, active: 0.12, recover: 0.4, dmg: 12, range: 1.8, arc: 170, lunge: 0.3, knock: 5, heal: 8, burn: true, coals: true },
+      // (2026-11-29: the cuts were "too much": slower, each harder by the same share, the damage a second kept.)
+      { windup: 0.17, active: 0.12, recover: 0.2, dmg: 15, range: 1.45, arc: 110, lunge: 0.35, knock: 3 },
+      { windup: 0.16, active: 0.12, recover: 0.2, dmg: 14, range: 1.45, arc: 110, lunge: 0.35, knock: 3 },
+      { windup: 0.3, active: 0.15, recover: 0.4, dmg: 14, range: 1.8, arc: 170, lunge: 0.3, knock: 5, heal: 8, burn: true, coals: true },
     ],
     heavy: { windup: 0.12, active: 0.14, recover: 0.5, dmg: 16, dmgFull: 36, range: 1.9, arc: 360, lunge: 0, knock: 5, knockFull: 10, heal: 8, burn: true, holy: true },
     draw: 1.1, early: 'fizzle', // As the flail: the whirl goes only at full (Kyle, 2026-11-08).

@@ -189,9 +189,11 @@ export const WEAPONS: Record<KitId, Weapon> = {
     cls: 'WARRIOR',
     combo: [
       // (12, 12, 22 to 11, 11, 19: Kyle, 2026-11-23, "tune it a little"; about 30 a second, still the most.)
-      { windup: 0.1, active: 0.08, recover: 0.2, dmg: 11, range: 1.45, arc: 110, lunge: 0.35, knock: 3 },
-      { windup: 0.09, active: 0.08, recover: 0.2, dmg: 11, range: 1.45, arc: 110, lunge: 0.35, knock: 3 },
-      { windup: 0.16, active: 0.1, recover: 0.36, dmg: 19, range: 1.6, arc: 140, lunge: 0.6, knock: 7 },
+      // (2026-11-29, the jointed figures: "slow down the swing ... more anticipation and swing": longer wind-ups and
+      // swings, each blow harder by the same share, so the damage a second stays what it was.)
+      { windup: 0.18, active: 0.12, recover: 0.2, dmg: 14, range: 1.45, arc: 110, lunge: 0.35, knock: 3 },
+      { windup: 0.16, active: 0.12, recover: 0.2, dmg: 14, range: 1.45, arc: 110, lunge: 0.35, knock: 3 },
+      { windup: 0.28, active: 0.15, recover: 0.36, dmg: 24, range: 1.6, arc: 140, lunge: 0.6, knock: 7 },
     ],
     // Held: a shield bash that stuns the goblin in front (Kyle's rework): short, little damage, a solid stagger.
     heavy: { windup: 0.06, active: 0.1, recover: 0.32, dmg: 6, dmgFull: 12, range: 1.35, arc: 80, lunge: 0.5, knock: 5, knockFull: 9, hits: 1, shieldBash: true },
@@ -206,11 +208,13 @@ export const WEAPONS: Record<KitId, Weapon> = {
       // Wide, slow, ponderous sweeps for a crowd (Kyle 2026-11-04: slower first swing, big heavy hits).
       // Each lands with the heavy hitstop. Slower again and bigger a hit (Kyle, 2026-11-23: "slower but more
       // damage"), about the same a second as before.
-      { windup: 0.48, active: 0.12, recover: 0.5, dmg: 32, range: 2.1, arc: 210, lunge: 0.45, knock: 9 },
-      { windup: 0.44, active: 0.12, recover: 0.7, dmg: 44, range: 2.2, arc: 240, lunge: 0.6, knock: 14 },
+      // (2026-11-29: cut in full arcs, "but keep it slow": the sweep itself twice as long so the arc reads, harder by
+      // the same share.)
+      { windup: 0.48, active: 0.24, recover: 0.5, dmg: 35, range: 2.1, arc: 210, lunge: 0.45, knock: 9 },
+      { windup: 0.44, active: 0.24, recover: 0.7, dmg: 48, range: 2.2, arc: 240, lunge: 0.6, knock: 14 },
     ],
     // Held: the overhead (it breaks heavy wind-ups); let go on the white flash and it sends out a shockwave.
-    heavy: { windup: 0.1, active: 0.16, recover: 0.6, dmg: 45, dmgFull: 90, range: 2.4, arc: 110, lunge: 0.9, knock: 10, knockFull: 20, quake: true },
+    heavy: { windup: 0.1, active: 0.22, recover: 0.6, dmg: 45, dmgFull: 90, range: 2.4, arc: 110, lunge: 0.9, knock: 10, knockFull: 20, quake: true },
     // A plain block like the Warrior's other kits, but a slow one: a narrow arc, a crawl while held, and it REALLY
     // drains stamina (Kyle, 2026-11-23: 1.3 to 3 times a blow's cost), so dodge or time it.
     blockSpeed: 0.35, chargeSpeed: 0.25, guardArc: 110, guardCost: 3, speed: 0.8, ponderous: true,
@@ -244,7 +248,7 @@ export const WEAPONS: Record<KitId, Weapon> = {
     ],
     // Held: a dagger thrown (Kyle), harder the longer it's held; it sticks where it lands.
     heavy: { windup: 0.05, active: 0.04, recover: 0.3, dmg: 14, dmgFull: 30, range: 8, arc: 0, lunge: -0.15, knock: 2, knockFull: 5, shot: 'knife', speed: 24 },
-    blockSpeed: 0.6, chargeSpeed: 0.7, backstab: 2.5, front: 0.6, single: true, guardArc: 100, guardCost: 1.8, speed: 1.1,
+    blockSpeed: 0.6, chargeSpeed: 0.5, backstab: 2.5, front: 0.6, single: true, guardArc: 100, guardCost: 1.8, speed: 1.1,
     dodge: { kind: 'dash', distance: 4.3, time: 0.22, iFrom: 0, iTo: 0.22, stamina: 30, cooldown: 0.35 },
   },
   /** A short sword on a tap; held, the longbow draws for 1.7 s, harder the longer, and pierces a line.

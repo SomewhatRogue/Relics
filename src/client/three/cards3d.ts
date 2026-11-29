@@ -5,7 +5,7 @@
  * nests, someone caged waving through the bars and calling out, the freed, the map's people (Wickhold's folk, Hew, the dead), and the scenes past the wood's trees. Positions eased between
  * the room's ticks as everywhere else. Only draws.
  */
-import { ROUTE1 } from './route1';
+import { ROUTE1, route1Hero } from './route1';
 import { giverGone } from '../fxmini';
 import { lurking } from '../../sim/lurk';
 import { lurkFrame } from '../fenlurk';
@@ -98,7 +98,8 @@ export function putCards(f: Figs, room: ArenaRoom, meId: string, others: Hero[],
   for (const ch of room.chests) f.put('ch' + ch.id, ch.x, bodyLv(map, ch.x, ch.y, levelAt(map, ch.x, ch.y)) * LEDGE_H, ch.y, (c, px, py) => drawChestArt(c, ch, px, py), { pool: 0.25 });
   for (const h of others) {
     // (At the level they stand on: lifted, as your own hero is.)
-    f.put('o' + h.id, h.x, bodyLv(map, h.x, h.y, levelAt(map, h.x, h.y)) * LEDGE_H, h.y, (c, px, py) => drawHero(c, h, px, py, false, t), { pool: 0.3 });
+    // (2.5D's jointed figures draw other players too: people3d.ts; the card stays, blank, for its place.)
+    f.put('o' + h.id, h.x, bodyLv(map, h.x, h.y, levelAt(map, h.x, h.y)) * LEDGE_H, h.y, route1Hero(h) ? () => {} : (c, px, py) => drawHero(c, h, px, py, false, t), { pool: route1Hero(h) ? 0 : 0.3 });
     // Another player's Ranger: their hound at heel, as this screen walks it (idlehound.ts).
     const d = companion(h, f.now);
     if (d) hound(f, h, d, d.x, d.y, h.x, h.y, me, map);

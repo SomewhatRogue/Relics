@@ -18,7 +18,9 @@ import { Pool } from './pool3d';
 import { flash, part } from './rig';
 import { poseNpc } from './work3d';
 import { BOXFIGS } from './look';
-import { ROUTE1 } from './route1';
+import { ROUTE1, route1Hero } from './route1';
+import { makeR1, poseR1 } from './route1figs';
+import type { KnightFig } from './knight3d';
 import { makeVillager, poseVillager } from './villager3d';
 import { makeRack, showRack, type RackFig } from './rack3d';
 import { waiting } from '../../sim/practice';
@@ -55,6 +57,14 @@ export class People {
         // (Stood on the ground's height there, as the heroes are: at level 0 their legs sank into the raised square.)
         f.root.position.set(at.x, f.root.position.y + bodyLv(room.map, at.x, at.y, levelAt(room.map, at.x, at.y)) * LEDGE_H, at.y);
       });
+    // Other players about the town, jointed as your own hero is (route1figs.ts).
+    if (ROUTE1) for (const h of others) {
+      if (!route1Hero(h)) continue;
+      const key = 'o' + h.id, f = this.others.get(key, 'r1' + h.weapon, () => makeR1(h.weapon, clsOf(h.weapon)));
+      f.root.rotation.y = Math.atan2(h.fx, h.fy);
+      poseR1(f as KnightFig, h, now, this.stride(key, h.x, h.y));
+      f.root.position.set(h.x, f.root.position.y + bodyLv(room.map, h.x, h.y, levelAt(room.map, h.x, h.y)) * LEDGE_H, h.y);
+    }
     for (const p of [this.npcs, this.others, this.decoys]) p.end();
     if (map === ARENA && !this.cage) this.group.add((this.cage = cage()));
     if (map !== ARENA && this.cage) this.group.remove(this.cage), (this.cage = null);

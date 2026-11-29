@@ -10,7 +10,7 @@ import { CLASS_NAME } from '../shared/classes';
 import type { HeroClass } from '../shared/weapons';
 import { SKILL_CHOICES } from '../shared/magic';
 import { CLASS_KITS, WEAPONS } from '../shared/weapons';
-import { ROUTE1 } from './three/route1';
+import { R1TEST } from './three/route1';
 import { newProfile } from '../shared/progress';
 import { isDead } from '../sim/damage';
 import type { Game } from './game';
@@ -122,7 +122,7 @@ export class Trial {
       `<button data-spawn="scrapper"${gob >= TRIAL.goblins ? ' disabled' : ''}>GOBLIN ${gob}/${TRIAL.goblins}</button>` +
       `<button data-spawn="butcher"${bu >= TRIAL.butchers ? ' disabled' : ''}>BUTCHER ${bu}/${TRIAL.butchers}</button>` +
       `<button data-clear>CLEAR</button>` +
-      (ROUTE1 ? `<button data-kit>${this.g.hero ? WEAPONS[this.g.hero.weapon].name : 'KIT'}</button>` : '') +
+      (R1TEST ? `<button data-kit>${this.g.hero ? WEAPONS[this.g.hero.weapon].name : 'KIT'}</button>` : '') +
       `<button data-done class="primary">DONE</button>`;
     if (html !== this.said) this.el.innerHTML = this.said = html;
   }

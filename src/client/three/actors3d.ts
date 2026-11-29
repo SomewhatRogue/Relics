@@ -18,7 +18,9 @@ import { foeLook, makeGoblin, type FoeFig } from './goblins3d';
 import { makeKnight, type KnightFig } from './knight3d';
 import { makeR1, poseR1 } from './route1figs';
 import { makeGob } from './gob3d';
-import { ROUTE1, route1Foe, route1Hero } from './route1';
+import { ROUTE1, SPIDERS, route1Foe, route1Hero } from './route1';
+import { makeSpiderR1 } from './spider3dr1';
+import { poseSpiderR1 } from './spiderpose3dr1';
 
 /** Route 1's things on the floor, smaller to sit with its smaller heroes. */
 const small = <T extends THREE.Object3D>(o: T): T => (ROUTE1 && o.scale.multiplyScalar(0.6), o);
@@ -200,10 +202,10 @@ export class Actors {
 
   private foe(room: ArenaRoom, e: ArenaRoom['enemies'][number], now: number, lerp: Lerp): void {
     const lift = (z?: number) => (z ?? 0) * LEDGE_H;
-    const r1 = route1Foe(e), f = this.foes.get('e' + e.id, foeLook(e) + (r1 ? ':r1' : ''), () => r1 ? makeGob(e) : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
+    const r1 = route1Foe(e), f = this.foes.get('e' + e.id, foeLook(e) + (r1 ? ':r1' : ''), () => r1 ? (SPIDERS.has(e.kind) ? makeSpiderR1(e) : makeGob(e)) : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
     const carrier = room.heroes.find((h) => h.carrying === e.id);
     const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : lerp('e:' + e.id, e.x, e.y);
-    if (!(r1 ? poseGob : poseFoe)(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
+    if (!(r1 ? (SPIDERS.has(e.kind) ? poseSpiderR1 : poseGob) : poseFoe)(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
     // A small goblin's tell (route 1, in place of its cone): it flashes pale twice in the last moment of its wind-up.
     if (r1) {
       const a = e.attack, left = a && e.act === 'attack' && quietTell(e) ? a.windup - a.t : -1;
