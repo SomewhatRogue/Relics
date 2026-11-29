@@ -865,3 +865,7 @@ felled trees go the same way. tests/felling.test.ts follows. Claude Opus 5.5.
 - (2026-11-29) A felled tree's stump is walked over (Kyle: "when I chop trees I can't go over the stumps"): the
   round gets `low` (shared/arena.ts), which collide and the goblins' path grid pass over; a friend's screen marks
   it the same (client/felled.ts). Map-made stumps still stand. Claude Opus 5.5.
+- (2026-11-29) The walk-over stumps tripped the Hempen clear test (a sword Warrior alone, day 4): the boss still
+  fell sooner (49 s), but the test bot then got stuck at a bank behind which a straggler and a netter stood, and
+  never struggled out of a net. tests/bossbot.ts now finds its way as goblins do (sim/pathing.ts wayTo) and mashes
+  out of nets as a player does. Every boss clear wins again. Claude Opus 5.5.

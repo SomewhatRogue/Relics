@@ -17,6 +17,7 @@ import { ropeBlow } from '../src/sim/hempenbook';
 import { HERO, SPELL, TICK, WEAPONS, CLASS_DODGES, guardOf, type WeaponId } from '../src/shared/tuning';
 import { isDead } from '../src/sim/damage';
 import { attackCovers } from '../src/sim/combat';
+import { wayTo } from '../src/sim/pathing';
 import { doorShut } from '../src/sim/doorwall';
 import { newRun, runRoom } from '../src/sim/run';
 import type { ArenaRoom } from '../src/sim/room';
@@ -95,6 +96,8 @@ function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
   const now = room.time, w = WEAPONS[h.weapon], dodger = CLASS_DODGES[w.cls], blocker = guardOf(w) === 'full';
   const d = (e: Enemy) => Math.hypot(e.x - h.x, e.y - h.y);
   const i: Intent = { ...NO_INTENT, attackSeq: s.a, rollSeq: s.r };
+  // Netted: struggle out, as a player mashes (sim/netter.ts); a blow taken while held keeps the net on.
+  if ((h.netUntil ?? -9) > now) return { ...i, attackSeq: ++s.a };
   // The floor first: any boss blow showing under me.
   const threats = floors(foes, now).filter((q) => onFloor(q.a, h));
   for (const { e, a } of threats) {
@@ -118,8 +121,9 @@ function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
   let gx = tgt.x, gy = tgt.y;
   if (tgt.boss && doorShut(tgt, now)) (gx = tgt.x - tgt.fx * (tgt.radius + 0.7)), (gy = tgt.y - tgt.fy * (tgt.radius + 0.7));
   const gd = Math.hypot(gx - h.x, gy - h.y), td = d(tgt);
-  // Go round wide of its front rather than through it.
-  let mx = gx - h.x, my = gy - h.y;
+  // The way there as a goblin finds it (round banks, ledges, water), then round wide of its front rather than through it.
+  const wp = wayTo({ x: h.x, y: h.y, radius: HERO.radius, z: h.z }, gx, gy);
+  let mx = wp.x - h.x, my = wp.y - h.y;
   if (tgt.boss && doorShut(tgt, now) && ((h.x - tgt.x) * tgt.fx + (h.y - tgt.y) * tgt.fy) / (td || 1) > -0.2) (mx += -tgt.fy * 1.5), (my += tgt.fx * 1.5);
   (i.ax = tgt.x - h.x), (i.ay = tgt.y - h.y);
   if (gd > 0.35 && !(td <= reach && !(tgt.boss && doorShut(tgt, now) && ((h.x - tgt.x) * tgt.fx + (h.y - tgt.y) * tgt.fy) / (td || 1) > -0.2))) (i.mx = mx), (i.my = my);
