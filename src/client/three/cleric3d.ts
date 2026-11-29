@@ -33,6 +33,8 @@ export function makeCleric(weapon: string): KnightFig {
   // Mail legs, leather boots; the tabard's front split so it moves with each leg.
   const pelvis = pivot(root, 0, 0.62, 0);
   const legs = [pivot(pelvis, 0.085, HIP - 0.62, 0), pivot(pelvis, -0.085, HIP - 0.62, 0)], shins: THREE.Group[] = [];
+  // A mail skirt to the knee over the thighs (long bare thighs read as stilts); the tabard hangs past it.
+  tube(pelvis, 0.15, 0.21, 0.46, MAIL, 0, 0.08, 0, 0.82);
   for (const [i, L] of legs.entries()) {
     const s = i ? -1 : 1;
     tube(L, 0.055, 0.046, 0.42, MAIL, 0, -0.21, 0);

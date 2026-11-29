@@ -46,6 +46,9 @@ export function makeKnight(): KnightFig {
   // like `mid`, so it can copy it), with a knee each.
   const pelvis = pivot(root, 0, 0.62, 0);
   const legs = [pivot(pelvis, 0.09, HIP - 0.62, 0), pivot(pelvis, -0.09, HIP - 0.62, 0)], shins: THREE.Group[] = [];
+  // A mail skirt to the knee over the thighs (long bare thighs read as stilts); greaves and sabatons below it.
+  tube(pelvis, 0.16, 0.22, 0.46, MAIL, 0, 0.08, 0, 0.82);
+  tube(pelvis, 0.221, 0.225, 0.035, EDGE, 0, -0.15, 0, 0.82);
   for (const L of legs) {
     tube(L, 0.082, 0.064, 0.4, MAIL, 0, -0.2, 0);
     tube(L, 0.084, 0.07, 0.12, PLATE, 0, -0.16, 0.012);

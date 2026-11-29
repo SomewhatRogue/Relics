@@ -23,19 +23,19 @@ const HIP = 0.86, SH = 1.42, NECK = 1.56;
 export function makeMage(weapon: string): KnightFig {
   const root = new THREE.Group(), [mid, body] = middle(root, 0.62);
   blob(root, 0.26);
-  // Thin legs in dark hose and soft boots, hung from the hips; a robe panel on each thigh, so the robe parts as he walks.
+  // Legs hidden in the robe (Kyle: no legs on the Mage); only the soft boots show under the hem as he steps.
   const pelvis = pivot(root, 0, 0.62, 0);
   const legs = [pivot(pelvis, 0.08, HIP - 0.62, 0), pivot(pelvis, -0.08, HIP - 0.62, 0)], shins: THREE.Group[] = [];
   for (const [i, L] of legs.entries()) {
-    const s = i ? -1 : 1;
-    tube(L, 0.066, 0.056, 0.42, ROBE_D, 0, -0.21, 0);
-    slab(L, [[-0.02 * s, 0.04], [0.1 * s, 0.04], [0.12 * s, -0.58], [0.05 * s, -0.63], [-0.02 * s, -0.56]], 0.016, ROBE, 0, 0, 0.06);
+    void i;
     const S = pivot(L, 0, -0.42, 0);
-    tube(S, 0.056, 0.05, 0.3, INK, 0, -0.17, 0);
     lump(S, [0.05, 0.045, 0.12], BOOT, 0, -0.4, 0.04, 0, 0, true);
     shins.push(S);
   }
-  // The robe: its back falling to the ankles, a gold-buckled belt, a slim body, a high collar and a short mantle.
+  // The robe: a full skirt from the belt to the ankles, hung from the hips so it sways with the stride, not the lean.
+  tube(pelvis, 0.15, 0.27, 0.8, ROBE, 0, -0.1, 0, 0.86);
+  tube(pelvis, 0.271, 0.28, 0.04, ROBE_D, 0, -0.5, 0, 0.86);
+  // Its back falling to the ankles, a gold-buckled belt, a slim body, a high collar and a short mantle.
   slab(pelvis, [[-0.17, 0.3], [0.17, 0.3], [0.21, -0.5], [0.08, -0.56], [-0.06, -0.5], [-0.21, -0.55]], 0.018, ROBE, 0, 0, -0.1);
   tube(body, 0.13, 0.17, 0.2, ROBE, 0, HIP - 0.02, 0, 0.8);
   tube(body, 0.135, 0.135, 0.045, GOLD, 0, HIP + 0.1, 0, 0.82);

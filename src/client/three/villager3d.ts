@@ -53,6 +53,8 @@ export function makeVillager(look: string): VillagerFig {
   tube(body, 0.2, 0.16, 0.46, coat, 0, 1.17, 0, 0.74);
   tube(body, 0.12, 0.14, 0.06, trim, 0, 1.41, 0, 0.9);
   if (l.apron) slab(body, [[-0.1, 0.3], [0.1, 0.3], [0.12, -0.3], [-0.12, -0.3]], 0.016, C(l.apron), 0, 0.98, 0.11);
+  // The coat's skirt to just above the knee, hung from the hips so it swings with the stride; shins and boots below.
+  tube(pelvis, 0.17, 0.22, 0.4, coat, 0, 0.1, 0, 0.82);
   // The cloak pivot the route 1 figures share (a short one, nearly hidden; streams back as they walk).
   const cape = pivot(body, 0, 1.38, -0.11);
   slab(cape, [[-0.12, 0], [0.12, 0], [0.13, -0.42], [-0.13, -0.42]], 0.014, coat, 0, 0, -0.02);
