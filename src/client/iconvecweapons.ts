@@ -3,7 +3,7 @@
  * lying along x (hilt left, tip right, y across with the lit side at -y), the renderer turns it up 45 degrees. Colours
  * come from the weapon's tier palette (iconvecpal.ts weaponPal); an element lights the tip.
  */
-import { alpha, bloom, ell, glint, gem, matte, metal, mix, orb, part, poly, rivet, rrect, stitch, tone, trail, tube, type Ctx, type Ramp, type Shape } from './iconvec';
+import { alpha, bloom, ell, glint, gem, matte, metal, mix, orb, part, poly, rivet, rrect, soft, stitch, tone, trail, tube, type Ctx, type Ramp, type Shape } from './iconvec';
 import type { WPal } from './iconvecpal';
 
 /** A glow and a star at a weapon's tip in the element's colour. */
@@ -106,4 +106,27 @@ const flail = (c: Ctx, p: WPal) => {
   orb(c, 26, 0, 7.4, p.steel, true); glint(c, 23.5, -3, 1.9); spark(c, p, 38, -1);
 };
 
-export const BLADES: Record<string, (c: Ctx, p: WPal) => void> = { sword, greatsword, rapier, poisoner, spellblade, daggers, spear, wand, staff, mace, flail };
+/**
+ * A heater shield behind a kit that carries one (Kyle, 2026-11-28: "sword and shield"): planks in the weapon's wood,
+ * a rim in its fittings, a steel boss. Drawn upright (the weapon's 45 degrees undone), to the lower left, so the
+ * blade crosses in front of it.
+ */
+function shieldBehind(c: Ctx, p: WPal) {
+  c.save();
+  c.rotate(Math.PI / 4);
+  const s = soft([[-27, -12], [3, -12], [3, 6], [-4, 18], [-12, 25], [-20, 18], [-27, 6]]);
+  part(c, s, matte(c, s, p.wood), p.wood, { sh: true, lw: 2.6, inner: () => {
+    c.strokeStyle = alpha(p.wood.d, 0.75); c.lineWidth = 1;
+    for (const x of [-19.5, -12, -4.5]) c.stroke(trail([[x, -12], [x, 26]]));
+    // The rim in the fittings' colour, inside the outline.
+    c.lineWidth = 2.4; c.strokeStyle = p.fit.m; c.stroke(s.path);
+    c.lineWidth = 0.8; c.strokeStyle = alpha(p.fit.l, 0.8); c.stroke(trail([[-26, -10.8], [2, -10.8]]));
+  } });
+  orb(c, -12, 4, 5, p.steel, true);
+  for (const [x, y] of [[-23, -8], [-1, -8], [-23, 8], [-1, 8]]) rivet(c, x, y, p.fit);
+  c.restore();
+}
+const swordShield = (c: Ctx, p: WPal) => { shieldBehind(c, p); sword(c, p); };
+const spearShield = (c: Ctx, p: WPal) => { shieldBehind(c, p); spear(c, p); };
+
+export const BLADES: Record<string, (c: Ctx, p: WPal) => void> = { sword: swordShield, greatsword, rapier, poisoner, spellblade, daggers, spear: spearShield, wand, staff, mace, flail };

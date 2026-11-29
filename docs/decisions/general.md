@@ -841,3 +841,6 @@ client/iconvec*.ts): drawn on a 64 box at 128 px, gradients lit from the upper l
 a glint; tiers in their colours and metalwork, seeded variety, named uniques as their base shape in their own
 colours with a gold star. The pack only: the world stays pixel art. cells.css draws them smoothed. Checked on a
 phone; full suite green. Claude Opus 5.5.
+- (Later) The sword and the spear are SWORD AND SHIELD and SPEAR AND SHIELD: their icons now show a heater shield
+  behind the weapon, planks in the weapon's wood and a rim in its fittings (iconvecweapons.ts shieldBehind).
+  Claude Opus 5.5.
