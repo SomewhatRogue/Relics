@@ -64,7 +64,7 @@ export function fell(m: GameMap, i: number, dx: number, dy: number, now: number,
   const size = t.r < 0.4 ? 0 : t.r < 0.65 ? 1 : 2;
   const b: Block = { kind: 'log', ...q, soft: true, hp: FELL.hp, maxHp: FELL.hp, burning: -1, look: 10 + far + wood * 2 + size * 8, lands: now + FELL.fall, stump: i };
   ev.push({ k: 'timber', x: t.x, y: t.y, way, wood, r: t.r });
-  Object.assign(t, { kind: 'stump', r: 0.3, look: undefined });
+  Object.assign(t, { kind: 'stump', r: 0.3, look: undefined, low: true });
   m.blocks.push(b);
   return b;
 }

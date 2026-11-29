@@ -862,3 +862,6 @@ sim/felling.ts: a felled trunk now hurts what's under it and within FELL.crown (
 then lies a moment (FELL.linger, 0.9 s), never in the way, splinters (the collapse event, its sound) and is gone; the
 stump stays. It used to lie there for good as cover that burned (Kyle's 2026-11-19 call, now replaced). Fury bosses'
 felled trees go the same way. tests/felling.test.ts follows. Claude Opus 5.5.
+- (2026-11-29) A felled tree's stump is walked over (Kyle: "when I chop trees I can't go over the stumps"): the
+  round gets `low` (shared/arena.ts), which collide and the goblins' path grid pass over; a friend's screen marks
+  it the same (client/felled.ts). Map-made stumps still stand. Claude Opus 5.5.

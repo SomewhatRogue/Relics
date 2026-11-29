@@ -71,6 +71,10 @@ describe('felling a tree', () => {
     secs(FELL.linger + 0.1);
     expect(room.map.blocks.includes(b)).toBe(false);
     expect(room.map.rounds[i].kind).toBe('stump');
+    // And its stump is walked over (Kyle, 2026-11-29: "I can't go over the stumps").
+    const st = room.map.rounds[i], p = { x: st.x, y: st.y, z: 0 };
+    collide(p, 0.3);
+    expect(Math.hypot(p.x - st.x, p.y - st.y)).toBeLessThan(0.05);
   });
 
   it('a Warrior`s charged heavy swing does it, a quick cut does not, and a Ranger`s never', () => {

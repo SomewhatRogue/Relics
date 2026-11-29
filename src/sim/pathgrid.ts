@@ -60,7 +60,7 @@ function build(m: GameMap, size: number, sig: string): Grid {
     } else if (!(w.span && laid.length)) box(w);
   }
   for (const b of m.blocks) if (solid(b)) box(b);
-  for (const c of m.rounds) disc(c.x, c.y, c.r);
+  for (const c of m.rounds) if (!c.low) disc(c.x, c.y, c.r);
   for (const b of m.braziers) disc(b.x, b.y, b.r);
   // (Not Hew: he walks about the wood, so where he stood when the grid was built would block his own way.)
   for (const n of m.npcs ?? []) if (!n.path && !n.pose && n.talk !== 'hew') disc(n.x, n.y, 0.32);

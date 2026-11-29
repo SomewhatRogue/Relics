@@ -18,7 +18,7 @@ import { SPRITES } from './sprites';
 export function syncFelled(map: GameMap): void {
   for (const b of map.blocks) {
     const t = b.stump === undefined ? undefined : map.rounds[b.stump];
-    if (t && t.kind !== 'stump') Object.assign(t, { kind: 'stump', r: 0.3, look: undefined });
+    if (t && t.kind !== 'stump') Object.assign(t, { kind: 'stump', r: 0.3, look: undefined, low: true });
   }
 }
 export const felledCount = (map: GameMap): number => map.blocks.reduce((n, b) => n + (b.stump === undefined ? 0 : 1), 0);

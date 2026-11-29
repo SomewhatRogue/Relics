@@ -70,6 +70,8 @@ export interface Round extends Circle {
   look?: number;
   /** Paint only: the plinth's statue (none yet: an empty plinth and a sign). */
   hero?: import('./statue.js').StatueHero;
+  /** A stump a felled tree left (sim/felling.ts): walked over, never in the way (Kyle, 2026-11-29). */
+  low?: boolean;
 }
 /**
  * A stretch of an instance's one map (docs/design/open-cut-map.md): the named ones `keep` to kill before its gate
@@ -544,7 +546,7 @@ export function collide(p: { x: number; y: number }, r: number): void {
   p.y = Math.max(r * 0.6, Math.min(m.h - r, p.y));
   // A big map: only what's near (shared/mapgrid.ts).
   const near = nearby(m, p.x, p.y) ?? m;
-  for (const c of near.rounds) push(p, r, c);
+  for (const c of near.rounds) if (!c.low) push(p, r, c);
   for (const c of near.braziers) push(p, r, c);
   for (const n of m.npcs ?? []) if (!n.path && !n.pose) push(p, r, { x: n.x, y: n.y, r: 0.32 });
   for (const b of near.blocks) {
