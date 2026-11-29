@@ -47,7 +47,7 @@ function foot(p: number, g: Gait): [number, number] {
  * held differently"): `sprint` its arms at full pace (`carry` is the jog's), `pump` how hard each arm drives against
  * the legs [right, left] (a free hand pumps; a hand steadying a shield or a staff hardly moves), `gait` its own sprint.
  */
-export interface RunStyle { sprint: Partial<Pose>; pump: [number, number]; gait?: Partial<Gait> }
+export interface RunStyle { sprint: Partial<Pose>; pump: [number, number]; gait?: Partial<Gait>; full?: number }
 
 /** A jog (half a push of the stick, a creep's pace) and a sprint (full pace and more), the gait blended between. */
 const JOG: Gait = { cycle: 2.0, down: 0.34, lift: 0.22, bob: 0.045, lean: 0.11, drop: 0.04 };
@@ -67,7 +67,9 @@ function blend<T extends object>(a: T, b: Partial<T>, k: number): T {
  * replaces the whole gait (a careful held walk); `style` is the kit's own run, jog to sprint by speed.
  */
 export function runPose(guard: Pose, dist: number, speed: number, back: boolean, carry: Partial<Pose>, gait: Partial<Gait> = {}, style?: RunStyle): Pose {
-  const running = speed > RUN_FROM, s = Math.min(1, Math.max(0, (speed - JOG_V) / (SPRINT_V - JOG_V)));
+  // (Jog to sprint by the kit's own top pace when it's given: a slow kit at full stick still sprints.)
+  const lo = style?.full ? style.full * 0.5 : JOG_V, hi = style?.full ? style.full * 0.92 : SPRINT_V;
+  const running = speed > RUN_FROM, s = Math.min(1, Math.max(0, (speed - lo) / (hi - lo)));
   const sprint = { ...SPRINT, ...style?.gait }, k = Math.min(1, speed / RUN_FROM);
   const g: Gait = !running ? WALK : Object.keys(gait).length ? { ...RUN, ...gait } : style ? blend(JOG, sprint, s) : RUN;
   let p = (dist / g.cycle) % 1;

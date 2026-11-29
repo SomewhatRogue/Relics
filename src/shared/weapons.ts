@@ -117,6 +117,9 @@ export interface Weapon {
   /** The hold keeps the guard up (the sword and shield: Kyle 2026-11-29, "holding it down, it continues to block"):
    *  a block while it's held, the shield driven out when it's let go. */
   holdGuard?: boolean;
+  /** Put away at a sprint, this much quicker (the wand: Kyle 2026-11-29, "put away for a small speed boost";
+   *  sim/walkspeed.ts, after SLIDE.after s of sprinting). */
+  stowHaste?: number;
   /** The class this kit stands in for. */
   cls: HeroClass;
   combo: Swing[];
@@ -290,7 +293,7 @@ export const WEAPONS: Record<KitId, Weapon> = {
     heavy: { windup: 0.06, active: 0.04, recover: 0.3, dmg: 10, dmgFull: 18, range: 9, arc: 0, lunge: 0, knock: 3, knockFull: 7, shot: 'spark', speed: 19, burst: 0.8, interrupts: true, spell: true },
     // (Kyle, 2026-11-16: the wand's hold is about timing: a tight flash, half the magic on it, and less than the staff's.)
     draw: 0.5, early: 'fizzle', flashWindow: 0.12,
-    blockSpeed: 0.4, chargeSpeed: 0.55, guardArc: 100, guardCost: 2, speed: 0.7, castWalk: 0.9,
+    blockSpeed: 0.4, chargeSpeed: 0.55, guardArc: 100, guardCost: 2, speed: 0.7, castWalk: 0.9, stowHaste: 1.15,
     dodge: BLINK,
   },
   /** Rooted and heavy (Kyle, 2026-11-16): a quick sweep that knocks back most goblins; held, the wand's

@@ -15,7 +15,7 @@ import type { HeroFig } from './heroes3d';
 import { lump, slab, spike, tube } from './roundparts';
 
 const PLATE = M(0x2a2a34), EDGE = M(0x5a5d70), DARK = M(0x121016), CRIMSON = M(0xa81c22), CRIM_D = M(0x6a1218);
-const GOLD = M(0xe0ae3e), LEATHER = M(0x3e2a1c), STEEL = M(0xd4d8e0), STEEL_D = M(0x7a808c), MAIL = M(0x3a3c46), SLIT = G(0x050407);
+const GOLD = M(0xe0ae3e), LEATHER = M(0x3e2a1c), WOOD = M(0x5a3e22), STEEL = M(0xd4d8e0), STEEL_D = M(0x7a808c), MAIL = M(0x3a3c46), SLIT = G(0x050407);
 
 export interface KnightFig extends HeroFig {
   /** The cloak, hung from the back of the neck: it streams back as he moves. */
@@ -39,7 +39,8 @@ export interface KnightFig extends HeroFig {
 /** Hip, shoulder and neck heights (the model is about 1.95 tall). */
 const HIP = 0.86, SH = 1.42, NECK = 1.56;
 
-export function makeKnight(): KnightFig {
+export function makeKnight(weapon = 'sword'): KnightFig {
+  const great = weapon === 'greatsword', spear = weapon === 'spear';
   const root = new THREE.Group(), [mid, body] = middle(root, 0.62);
   blob(root, 0.32);
   // Legs: long and thin; mail thighs, a cop at the knee, plate greaves, pointed sabatons. Hung from the hips (a pivot
@@ -111,19 +112,42 @@ export function makeKnight(): KnightFig {
   };
   const [aR, foreR] = arm(-0.3), [aL, foreL] = arm(0.3);
   const held = pivot(foreR, 0, -0.3, 0.02), off = pivot(foreL, 0, -0.18, 0.07);
-  const bladeBase = pivot(held, 0, -0.08, 0), bladeTip = pivot(held, 0, -1.28, 0);
-  // The longsword: leather grip, gold pommel and swept guard, a long narrow blade with a fuller.
-  tube(held, 0.02, 0.02, 0.16, LEATHER, 0, 0.07, 0);
-  lump(held, [0.03, 0.03, 0.03], GOLD, 0, 0.17, 0);
-  slab(held, [[-0.17, 0.05], [-0.13, 0.02], [0.13, 0.02], [0.17, 0.05], [0.15, -0.02], [-0.15, -0.02]], 0.05, GOLD, 0, -0.03, 0);
-  slab(held, [[-0.04, -0.05], [0.04, -0.05], [0.032, -1.16], [0, -1.3], [-0.032, -1.16]], 0.026, STEEL, 0, 0, 0);
-  slab(held, [[-0.009, -0.06], [0.009, -0.06], [0.009, -1.06], [-0.009, -1.06]], 0.03, STEEL_D, 0, 0, 0);
-  // The kite shield: tall and narrow, crimson with a gold rim and a gold cross.
-  const kite: [number, number][] = [[-0.18, 0.32], [0.18, 0.32], [0.19, 0.07], [0.125, -0.27], [0, -0.52], [-0.125, -0.27], [-0.19, 0.07]];
-  slab(off, kite.map(([a, b]) => [a * 1.12, b * 1.06 + 0.005] as [number, number]), 0.04, GOLD, 0, 0, 0.09);
-  slab(off, kite, 0.05, CRIMSON, 0, 0, 0.11);
-  slab(off, [[-0.025, 0.28], [0.025, 0.28], [0.025, -0.38], [-0.025, -0.38]], 0.02, GOLD, 0, 0, 0.14);
-  slab(off, [[-0.15, 0.1], [0.15, 0.1], [0.15, 0.05], [-0.15, 0.05]], 0.02, GOLD, 0, 0, 0.14);
+  let bladeBase: THREE.Object3D, bladeTip: THREE.Object3D;
+  if (great) {
+    // The greatsword: a long two-handed grip wrapped in leather, a wide straight cross, a broad blade near his height.
+    tube(held, 0.022, 0.022, 0.34, LEATHER, 0, 0.13, 0);
+    lump(held, [0.04, 0.04, 0.04], GOLD, 0, 0.32, 0);
+    slab(held, [[-0.26, 0.03], [0.26, 0.03], [0.26, -0.03], [-0.26, -0.03]], 0.06, GOLD, 0, -0.04, 0);
+    slab(held, [[-0.06, -0.06], [0.06, -0.06], [0.05, -1.45], [0, -1.6], [-0.05, -1.45]], 0.032, STEEL, 0, 0, 0);
+    slab(held, [[-0.012, -0.07], [0.012, -0.07], [0.012, -1.3], [-0.012, -1.3]], 0.036, STEEL_D, 0, 0, 0);
+    bladeBase = pivot(held, 0, -0.1, 0);
+    bladeTip = pivot(held, 0, -1.58, 0);
+  } else if (spear) {
+    // The spear: a long ash shaft through the fist, a leaf blade at its head, an iron butt-spike.
+    tube(held, 0.02, 0.02, 2.1, WOOD, 0, -0.45, 0);
+    slab(held, [[-0.05, 0], [0.05, 0], [0.035, -0.22], [0, -0.32], [-0.035, -0.22]], 0.024, STEEL, 0, -1.5, 0);
+    tube(held, 0.026, 0.02, 0.06, GOLD, 0, -1.48, 0);
+    spike(held, 0.022, 0.08, STEEL_D, 0, 0.62, 0, 0);
+    bladeBase = pivot(held, 0, -1.2, 0);
+    bladeTip = pivot(held, 0, -1.8, 0);
+  } else {
+    bladeBase = pivot(held, 0, -0.08, 0);
+    bladeTip = pivot(held, 0, -1.28, 0);
+    // The longsword: leather grip, gold pommel and swept guard, a long narrow blade with a fuller.
+    tube(held, 0.02, 0.02, 0.16, LEATHER, 0, 0.07, 0);
+    lump(held, [0.03, 0.03, 0.03], GOLD, 0, 0.17, 0);
+    slab(held, [[-0.17, 0.05], [-0.13, 0.02], [0.13, 0.02], [0.17, 0.05], [0.15, -0.02], [-0.15, -0.02]], 0.05, GOLD, 0, -0.03, 0);
+    slab(held, [[-0.04, -0.05], [0.04, -0.05], [0.032, -1.16], [0, -1.3], [-0.032, -1.16]], 0.026, STEEL, 0, 0, 0);
+    slab(held, [[-0.009, -0.06], [0.009, -0.06], [0.009, -1.06], [-0.009, -1.06]], 0.03, STEEL_D, 0, 0, 0);
+  }
+  // The kite shield (not with the greatsword: both hands on that): tall and narrow, crimson, a gold rim and cross.
+  if (!great) {
+    const kite: [number, number][] = [[-0.18, 0.32], [0.18, 0.32], [0.19, 0.07], [0.125, -0.27], [0, -0.52], [-0.125, -0.27], [-0.19, 0.07]];
+    slab(off, kite.map(([a, b]) => [a * 1.12, b * 1.06 + 0.005] as [number, number]), 0.04, GOLD, 0, 0, 0.09);
+    slab(off, kite, 0.05, CRIMSON, 0, 0, 0.11);
+    slab(off, [[-0.025, 0.28], [0.025, 0.28], [0.025, -0.38], [-0.025, -0.38]], 0.02, GOLD, 0, 0, 0.14);
+    slab(off, [[-0.15, 0.1], [0.15, 0.1], [0.15, 0.05], [-0.15, 0.05]], 0.02, GOLD, 0, 0, 0.14);
+  }
   // The trail: a ribbon behind the blade, drawn bright and unlit, in the root's own space; hidden but in a cut.
   const smear = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x8e9fb8, side: THREE.DoubleSide }));
   smear.visible = false;

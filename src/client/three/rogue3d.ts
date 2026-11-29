@@ -80,7 +80,22 @@ export function makeRogue(weapon: string): KnightFig {
   const [aR, foreR] = arm(-0.23), [aL, foreL] = arm(0.23);
   const held = pivot(foreR, 0, -0.3, 0.02), off = pivot(foreL, 0, -0.3, 0.02);
   let bladeBase: THREE.Object3D, bladeTip: THREE.Object3D, offBase: THREE.Object3D | undefined, offTip: THREE.Object3D | undefined;
-  if (weapon === 'rapier') {
+  if (weapon === 'poisoner') {
+    // The short sword (a broad leaf of a blade) in the right; a blowpipe of dark cane in the left, and the same pipe
+    // put to the mouth under the wrap while he aims (shown then, rogue pose: the hand's one hidden).
+    tube(held, 0.018, 0.018, 0.11, GRIP, 0, 0.0, 0);
+    slab(held, [[-0.06, 0.01], [0.06, 0.01], [0.05, -0.02], [-0.05, -0.02]], 0.03, GOLD, 0, -0.06, 0);
+    slab(held, [[-0.03, 0], [0.034, -0.1], [0.026, -0.4], [0, -0.48], [-0.026, -0.38]], 0.018, STEEL, 0, -0.08, 0);
+    bladeBase = pivot(held, 0, -0.12, 0);
+    bladeTip = pivot(held, 0, -0.54, 0);
+    tube(off, 0.016, 0.016, 0.62, GRIP, 0, -0.12, 0);
+    for (const y of [0.15, -0.38]) tube(off, 0.02, 0.02, 0.03, GOLD, 0, y, 0);
+    const pipe = pivot(head, 0, 0.06, 0.14);
+    tube(pipe, 0.016, 0.016, 0.62, GRIP, 0, 0, 0.31, 1, Math.PI / 2);
+    for (const z of [0.05, 0.56]) tube(pipe, 0.02, 0.02, 0.03, GOLD, 0, 0, z, 1, Math.PI / 2);
+    pipe.visible = false;
+    root.userData.pipe = pipe;
+  } else if (weapon === 'rapier') {
     // The chain sickle: a short haft, a hooked blade; the chain's coil in the left fist.
     tube(held, 0.02, 0.02, 0.3, GRIP, 0, -0.08, 0);
     slab(held, [[0, 0], [0.05, -0.02], [0.2, -0.06], [0.3, -0.02], [0.33, 0.06], [0.28, 0.02], [0.2, -0.01], [0.06, 0.03]], 0.02, STEEL, -0.02, -0.24, 0).rotation.z = -0.2;

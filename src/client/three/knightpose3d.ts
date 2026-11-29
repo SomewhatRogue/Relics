@@ -7,18 +7,28 @@
  *  - The combo: 1, a descending diagonal from the shoulder with a passing step of the right foot; 2, a flat snap at
  *    head height round the shield's edge, the right foot shuffling on; 3, the shield punched out on a step of the left
  *    foot to open the way, then an overhead cleave driven in deep.
- *  - The held attack is the Warrior's shield bash: shield drawn in while held (holding it doesn't block), then driven
+ *  - The held attack is the Warrior's shield bash: the guard held up while held (it blocks), then the shield driven
  *    out on a step, the sword kept low.
+ * The greatsword: both hands on the long grip, carried high on the right shoulder (the German Vom Tag); two wide
+ * sweeps from there, a forehand cut down across and a backhand back; held, raised straight overhead, then brought down.
+ * The spear and shield: the spear underhand at the hip, level at the goblin, the shield as the sword's; thrusts from
+ * the hip, the third a lunging one on a step; held, drawn back over the shoulder for the chain throw.
+ * Sprinting, every kit puts its arms away: the shield onto the back, the blade at the hip or slung on the back.
  */
 import type { Hero } from '../../sim/types';
 import type { KnightFig } from './knight3d';
 import { P, poseRig, type MoveSet, type Pose } from './rigpose3d';
+import { reach } from './armik3d';
+import * as THREE from 'three';
 
 /** Shield forward rim out, the sword back over the right shoulder, left foot leading. */
 const GUARD = P({ rx: -0.9, rz: -0.35, rf: -2.1, hx: -0.75, lx: -1.0, ly: -0.35, lz: 0.1, lf: -0.5, yaw: -0.25, lean: 0.06, crouch: 0.045, legF: 0.22, legB: -0.2, wide: 0.07, turn: 0.6 });
 /** The shield bash: drawn in tight while held, then driven out on a step of the left foot; the sword kept low. */
 const LOW = { rx: 0.35, ry: 0, rz: -0.2, rf: -0.35, hx: -0.3, hz: 0 };
 const BRACE: Pose = { ...GUARD, ...LOW, lx: -0.55, ly: -0.6, lf: -1.6, yaw: 0.25, crouch: 0.14, lean: 0.05, lunge: -0.05, legF: 0.26, legB: -0.26 };
+
+/** The shield slung on his back, its face out behind him (rigpose3d.ts stow). */
+const SHIELD_BACK = [0, 1.12, -0.17, 0, Math.PI, 0];
 
 /** The guard up: the shield square in front, braced on the back foot (the block, and the held attack: it blocks). */
 const BLOCK: Pose = { ...GUARD, lx: -1.3, ly: -0.25, lf: -0.35, yaw: -0.35, crouch: 0.12, legF: 0.26, legB: -0.24 };
@@ -33,8 +43,8 @@ const KNIGHT: MoveSet = {
   sprint: { rx: -0.3, rz: -0.2, rf: -1.6, hx: -1.0, lx: -0.6, ly: -0.15, lf: -1.3 }, pump: [0.22, 0.15],
   // (A heavy man in plate: a shorter stride, the hips sinking hard on each landing.)
   gait: { cycle: 2.6, lift: 0.3, bob: 0.085, drop: 0.075, lean: 0.18 },
-  // Sprinting, the sword across his back (hilt over the right shoulder), the shield kept on its arm at the chest.
-  stow: { R: [-0.14, 1.38, -0.2, 0, 0, 0.55], sprint: { rx: -0.25, rz: -0.1, rf: -1.5, hx: 0, lx: -0.6, ly: -0.15, lz: 0, lf: -1.3 }, pump: [0.7, 0.18] },
+  // Sprinting, the sword sheathed at the left hip and the shield slung on his back, both arms free.
+  stow: { R: [0.17, 0.95, 0.06, 1.05, 0, 0.12], L: SHIELD_BACK },
   shield: true,
   cuts: [
     {
@@ -57,4 +67,53 @@ const KNIGHT: MoveSet = {
   heavy: { coil: { ...BLOCK, ...LOW, crouch: 0.16, lunge: -0.05 }, strike: { ...BRACE, lx: -1.5, ly: -0.15, lf: -0.05, yaw: -0.6, hips: -0.3, lean: 0.35, lunge: 0.4, legF: 0.55, legB: -0.15 }, step: true, trail: false },
 };
 
-export const poseKnight = (f: KnightFig, h: Hero, now: number, walked: number) => poseRig(f, h, now, walked, KNIGHT);
+/** The greatsword: both hands on the grip high at the right shoulder, the blade sloped back; feet wide and low. */
+const GG = P({ rx: -1.25, rz: -0.3, rf: -1.75, hx: -1.05, yaw: -0.4, lean: 0.08, crouch: 0.07, legF: 0.26, legB: -0.24, wide: 0.09, turn: 0.6 });
+const OVER: Pose = { ...GG, rx: -3.0, rz: -0.1, rf: -0.9, hx: -0.7, yaw: -0.15, crouch: 0.1, lean: -0.08, lunge: -0.05 };
+const GREAT: MoveSet = {
+  guard: GG, block: { ...GG, rx: -1.4, ry: 0.5, rf: -1.4, hx: 1.3, crouch: 0.12 },
+  gait: { cycle: 2.5, lift: 0.28, bob: 0.09, drop: 0.08, lean: 0.17 },
+  carry: { rx: -0.75, rz: -0.25, rf: -1.9, hx: -1.2 },
+  sprint: { rx: -0.75, rz: -0.25, rf: -1.9, hx: -1.2 }, pump: [0.15, 0.6],
+  // Sprinting, the greatsword slung across his back, hilt over the right shoulder.
+  stow: { R: [-0.14, 1.4, -0.21, 0, 0, 0.5] },
+  cuts: [
+    // A forehand from high on the right, down across to the left, the whole body turning through it on a step.
+    { coil: { ...GG, rx: -2.5, ry: -1.3, rf: -1.0, hx: -0.9, yaw: -1.0, hips: -0.4, lean: -0.06, lunge: -0.08, crouch: 0.1 }, strike: { ...GG, rx: -1.25, ry: 1.15, rf: -0.15, hx: 0, yaw: 0.95, hips: 0.5, lean: 0.22, lunge: 0.28, crouch: 0.2, legF: -0.05, legB: 0.34 }, step: true, width: 0.6 },
+    // Back the other way: up from the left and down across to the right, on a step of the left foot.
+    { coil: { ...GG, rx: -2.6, ry: 1.0, rf: -1.1, hx: -0.6, yaw: 0.8, hips: 0.35, crouch: 0.1 }, strike: { ...GG, rx: -0.95, ry: -0.85, rf: -0.1, hx: 0.2, yaw: -0.65, hips: -0.4, lean: 0.28, lunge: 0.32, crouch: 0.22, legF: 0.46, legB: -0.22 }, step: true, width: 0.6 },
+  ],
+  charge: (_h: Hero, now: number) => ({ ...OVER, rz: -0.1 + Math.sin(now * 30) * 0.02 }),
+  heavy: { coil: OVER, strike: { ...GG, rx: -0.85, rf: -0.1, hx: 0.3, yaw: 0, lean: 0.36, lunge: 0.42, crouch: 0.28, legF: 0.5, legB: -0.3 }, step: true, width: 0.7 },
+};
+
+/** The spear underhand at the hip, level at the goblin, the shield up as the sword's. */
+const SG = P({ ...GUARD, rx: -0.15, rz: -0.15, rf: -1.45, hx: 0.1, yaw: -0.3, crouch: 0.06, legF: 0.24, legB: -0.22 });
+const SPEAR_BACK: Pose = { ...SG, rx: -2.6, rz: -0.25, rf: -1.2, hx: -0.5, yaw: -0.55, lunge: -0.06, crouch: 0.08 };
+const thrust = (deep: number) => ({
+  coil: { ...SG, rx: 0.35, rf: -1.65, hx: 0.1, yaw: -0.5, hips: -0.15, lunge: -0.08 },
+  strike: { ...SG, rx: -1.45, rf: -0.05, hx: 0.05, yaw: 0.25, hips: 0.2, lean: 0.16 + deep * 0.1, lunge: 0.24 + deep * 0.2, crouch: 0.12, ...(deep ? { legF: 0.5, legB: -0.2 } : {}) },
+  step: !!deep, width: 0.3,
+});
+const SPEAR: MoveSet = {
+  ...KNIGHT, guard: SG, block: { ...BLOCK, rx: -0.15, rz: -0.15, rf: -1.45, hx: 0.05 },
+  carry: { rx: -0.5, rz: -0.3, rf: -1.7, hx: -1.1, lx: -0.65, ly: -0.2, lf: -0.85 },
+  sprint: { rx: -0.5, rz: -0.3, rf: -1.7, hx: -1.1, lx: -0.85, ly: -0.1, lz: 0.12, lf: -1.5 },
+  // Sprinting, the spear slung across his back over the shield.
+  stow: { R: [-0.1, 1.25, -0.24, 0, 0, 0.5], L: SHIELD_BACK },
+  cuts: [thrust(0), thrust(0), thrust(1)],
+  charge: (_h: Hero, now: number) => ({ ...SPEAR_BACK, rz: -0.25 + Math.sin(now * 30) * 0.02 }),
+  heavy: { coil: SPEAR_BACK, strike: { ...SG, rx: -1.3, rf: 0, hx: 0, lean: 0.26, lunge: 0.2, yaw: 0.3 }, trail: false },
+};
+
+const GRIP = new THREE.Vector3();
+export function poseKnight(f: KnightFig, h: Hero, now: number, walked: number): void {
+  poseRig(f, h, now, walked, h.weapon === 'greatsword' ? GREAT : h.weapon === 'spear' ? SPEAR : KNIGHT);
+  // (The spear out on its chain is drawn by the chain itself: none in the fist meanwhile.)
+  if (h.chainOut) f.held.visible = false;
+  // Both hands on the greatsword: the left on the grip under the pommel, wherever the right takes it.
+  if (h.weapon === 'greatsword' && f.held.visible) {
+    f.root.updateMatrixWorld(true);
+    reach(f.aL, f.foreL, f.held.localToWorld(GRIP.set(0, 0.2, 0)), 1);
+  }
+}

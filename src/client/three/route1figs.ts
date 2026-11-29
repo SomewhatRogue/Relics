@@ -17,7 +17,7 @@ import { poseRanger } from './rangerpose3d';
 
 type Pose = (f: KnightFig, h: Hero, now: number, walked: number) => void;
 const BY_CLS: Record<string, { make: (weapon: string) => KnightFig; pose: Pose }> = {
-  WARRIOR: { make: () => makeKnight(), pose: poseKnight },
+  WARRIOR: { make: makeKnight, pose: poseKnight },
   ROGUE: { make: makeRogue, pose: poseRogue },
   MAGE: { make: makeMage, pose: poseMage },
   HEALER: { make: makeCleric, pose: poseCleric },

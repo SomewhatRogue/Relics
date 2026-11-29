@@ -12,6 +12,7 @@ import type { Hero } from '../../sim/types';
 import type { KnightFig } from './knight3d';
 import { P, poseRig, type MoveSet, type Pose } from './rigpose3d';
 import { reach } from './armik3d';
+import { castElement } from '../../sim/channel';
 import * as THREE from 'three';
 
 const GRIP = new THREE.Vector3();
@@ -31,6 +32,23 @@ const WAND: MoveSet = {
   cuts: [{ coil: { ...WG, rx: -2.4, rz: -0.3, rf: -1.3, hx: -0.4, lx: -1.4, ly: -0.1, lf: 0, yaw: -0.45, lunge: -0.05 }, strike: { ...WG, rx: -1.55, rf: 0, hx: 0.2, lx: -0.8, lf: -1.0, yaw: 0.2, lean: 0.1, lunge: 0.06, legF: 0.22 }, trail: false }],
   charge: (_h: Hero, now: number) => ({ ...WAND_HELD, rz: -0.2 + Math.sin(now * 30) * 0.03 }),
   heavy: { coil: WAND_HELD, strike: { ...WG, rx: -1.5, rf: 0, hx: 0.2, lx: -1.4, ly: -0.15, lf: 0, lean: 0.16, lunge: 0.1, legF: 0.26 }, trail: false },
+};
+
+/**
+ * A different flick for each spell (Kyle, 2026-11-29): fire, the wand cocked back over the shoulder and flung down at
+ * the goblin; frost, drawn low to the hip and jabbed straight out, the off hand's palm pushing with it; storm, whipped
+ * across the body and snapped out sidearm, the wrist cracking it like a lash.
+ */
+const WANDS: Record<string, MoveSet> = {
+  fire: WAND,
+  frost: { ...WAND, cuts: [{
+    coil: { ...WG, rx: 0.35, rz: -0.25, rf: -1.25, hx: 0.9, lx: -0.5, lf: -1.4, yaw: -0.45, crouch: 0.08, lunge: -0.05 },
+    strike: { ...WG, rx: -1.25, rz: -0.1, rf: -0.05, hx: 0.1, lx: -1.3, ly: -0.1, lf: -0.1, yaw: 0.25, lean: 0.12, lunge: 0.08, crouch: 0.06, legF: 0.24 }, trail: false,
+  }] },
+  storm: { ...WAND, cuts: [{
+    coil: { ...WG, rx: -1.3, ry: 1.15, rf: -1.4, hx: 0.3, lx: -0.6, lf: -1.0, yaw: 0.45, lunge: -0.03 },
+    strike: { ...WG, rx: -1.4, ry: -0.95, rf: -0.1, hx: 0.1, hz: -0.4, lx: -0.9, lf: -1.2, yaw: -0.4, hips: -0.15, lean: 0.08, lunge: 0.05 }, trail: false,
+  }] },
 };
 
 /** The staff upright at his right side: the forearm forward, the staff turned up through the fist. */
@@ -71,7 +89,7 @@ const BLADE: MoveSet = {
 };
 
 export function poseMage(f: KnightFig, h: Hero, now: number, walked: number): void {
-  poseRig(f, h, now, walked, h.weapon === 'staff' ? STAFF : h.weapon === 'spellblade' ? BLADE : WAND);
+  poseRig(f, h, now, walked, h.weapon === 'staff' ? STAFF : h.weapon === 'spellblade' ? BLADE : WANDS[castElement(h)] ?? WAND);
   // The staff in both hands (as a quarterstaff is held: one hand low, the other up the shaft): the left hand on the
   // shaft above the right fist, wherever the right arm takes it, in the guard, the sweep and the raised crystal.
   if (h.weapon === 'staff') {

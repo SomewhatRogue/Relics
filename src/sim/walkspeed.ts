@@ -7,7 +7,7 @@
  * An oil slick works on the stick before it gets here (sim/oil.ts slipIntent), the same on both sides.
  */
 import { mapHaste, wadeAt } from '../shared/arena';
-import { HERO, STEALTH, STREAM, VANISH, WEAPONS, guardOf } from '../shared/tuning';
+import { HERO, SLIDE, STEALTH, STREAM, VANISH, WEAPONS, guardOf } from '../shared/tuning';
 import { brandySpeed } from './brandy';
 import { quickMult } from './charge';
 import { statsOf } from './gearstats';
@@ -25,7 +25,9 @@ export function walkSpeed(h: Hero, inp: Intent, now: number, k = 1): number {
   if (m < 0.05) return 0;
   // (A storm stream at its full build slows you: shared/spellbook.ts STREAM.topWalk.)
   const heavy = h.stream && h.stream.step >= STREAM.steps.length ? STREAM.topWalk : 1;
-  return HERO.speed * WEAPONS[h.weapon].speed * statsOf(h).speed * k * heavy * (m >= STEALTH.slow ? 1 : STEALTH.creep) * wadeAt(h.x, h.y) * mapHaste() * brandySpeed(h, now) * quickMult(h, now) * ((h.vanishUntil ?? -9) > now ? VANISH.pace : 1);
+  // (A wand put away at a sprint, a little quicker: shared/weapons.ts stowHaste.)
+  const stowed = WEAPONS[h.weapon].stowHaste && k === 1 && (h.sprintT ?? 0) >= SLIDE.after ? WEAPONS[h.weapon].stowHaste! : 1;
+  return stowed * HERO.speed * WEAPONS[h.weapon].speed * statsOf(h).speed * k * heavy * (m >= STEALTH.slow ? 1 : STEALTH.creep) * wadeAt(h.x, h.y) * mapHaste() * brandySpeed(h, now) * quickMult(h, now) * ((h.vanishUntil ?? -9) > now ? VANISH.pace : 1);
 }
 
 /** The walking pace of what the hero is doing now (`null`: this act doesn't walk on the stick). */

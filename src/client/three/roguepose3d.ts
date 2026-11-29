@@ -8,12 +8,17 @@
  *    sickle low in the right, the chain's coil at the chest in the left. 1, a forehand hook; 2, the backhand back;
  *    3, the whole body whipped round behind a wide cut. Held: the right arm up, the wrist circling (the whirl itself is
  *    sicklespin.ts's, so the sickle in the fist is hidden meanwhile); let go, the arm flings it out.
+ *  - Short sword and blowpipe (shared/kits.ts: three cuts; held, a poisoned dart): the sword low in the right, the
+ *    pipe held down along the left forearm. Cuts: a forehand, a backhand, a rising cut. Held: the pipe to the mouth
+ *    under the wrap and both hands on it, squared up, the sword held down behind; let go, the dart puffs out.
  * Running: lower and leaning more than the knight, knives back, a quicker stride.
  */
 import type { Hero } from '../../sim/types';
 import type { KnightFig } from './knight3d';
 import { P, poseRig, type MoveSet, type Pose } from './rigpose3d';
 import { spinAngle } from '../sicklespin';
+import { reach } from './armik3d';
+import * as THREE from 'three';
 
 const STANCE = { yaw: -0.4, lean: 0.16, crouch: 0.1, legF: 0.28, legB: -0.26, wide: 0.05, turn: 0.45 };
 const GAIT = { cycle: 2.7, down: 0.26, lift: 0.4, bob: 0.035, lean: 0.24, drop: 0.06 };
@@ -73,9 +78,40 @@ const SICKLE: MoveSet = {
   heavy: { coil: { ...SK, rx: -1.7, rf: -0.6, yaw: -0.3, crouch: 0.12 }, strike: { ...SK, rx: -1.45, ry: 0.2, rf: 0, hx: 0.3, yaw: 0.35, lean: 0.2, lunge: 0.1 }, trail: false },
 };
 
+/** Short sword and blowpipe: the sword low and forward, the pipe down along the left forearm. */
+const PG = P({ ...STANCE, rx: -0.85, rz: -0.15, rf: -0.9, hx: 0.9, lx: -0.3, lz: 0.12, lf: -0.7, ox: 0 });
+const BLOW: Pose = { ...PG, yaw: -0.1, crouch: 0.12, lean: 0.06, rx: 0.2, rz: -0.2, rf: -0.4, hx: 0.6 };
+const POISON: MoveSet = {
+  guard: PG, block: { ...PG, rx: -1.3, ry: 0.4, rf: -1.3, hx: 1.2, crouch: 0.14 },
+  carry: { rx: 0.35, rz: -0.15, rf: -0.4, hx: 0.6, lx: 0.2, lz: 0.12, lf: -0.5 },
+  sprint: { rx: -0.25, rz: -0.1, rf: -1.5, hx: 2.6, lx: -0.25, lz: 0.1, lf: -1.5 }, pump: [0.7, 0.7],
+  // Sprinting, the sword sheathed at the left hip, the pipe pushed through the belt at the right.
+  stow: { R: [0.16, 0.96, 0.05, 1.05, 0, 0.12], L: [-0.16, 0.98, 0.06, 0.4, 0, -0.1] },
+  gait: GAIT,
+  cuts: [
+    { coil: { ...PG, rx: -2.0, ry: -0.7, rf: -1.1, hx: 0.4, yaw: -0.55, lunge: -0.04 }, strike: { ...PG, rx: -1.2, ry: 0.8, rf: -0.2, hx: 1.2, yaw: 0.4, hips: 0.2, lunge: 0.16, crouch: 0.12 }, width: 0.6 },
+    { coil: { ...PG, rx: -0.7, ry: 0.9, rf: -0.8, hx: 1.0, yaw: 0.45, crouch: 0.1 }, strike: { ...PG, rx: -1.9, ry: -0.75, rf: -0.3, hx: 0.8, yaw: -0.45, hips: -0.2, lunge: 0.18, crouch: 0.1 }, width: 0.6 },
+    { coil: { ...PG, rx: 0.3, ry: -0.2, rf: -0.4, hx: 0.3, yaw: -0.45, crouch: 0.18, lunge: -0.04 }, strike: { ...PG, rx: -2.3, ry: 0.3, rf: -0.3, hx: 0.2, yaw: 0.35, lean: 0.04, lunge: 0.22, crouch: 0.08, legB: 0.26, legF: 0.06 }, step: true, width: 0.6 },
+  ],
+  charge: () => BLOW,
+  heavy: { coil: BLOW, strike: { ...BLOW, lean: 0.12, lunge: 0.04 }, trail: false },
+};
+
+const MOUTH = new THREE.Vector3();
 export function poseRogue(f: KnightFig, h: Hero, now: number, walked: number): void {
-  const sickle = h.weapon === 'rapier';
-  poseRig(f, h, now, walked, sickle ? SICKLE : DAGGERS);
+  const sickle = h.weapon === 'rapier', poison = h.weapon === 'poisoner';
+  poseRig(f, h, now, walked, sickle ? SICKLE : poison ? POISON : DAGGERS);
+  // The blowpipe at the mouth while he aims and blows: the one in the hand hidden, the left hand on the pipe.
+  const pipe = f.root.userData.pipe as THREE.Object3D | undefined;
+  if (pipe) {
+    const blowing = h.act === 'charge' || (h.act === 'attack' && h.heavy);
+    pipe.visible = blowing;
+    if (blowing) {
+      f.off.visible = false;
+      f.root.updateMatrixWorld(true);
+      reach(f.aL, f.foreL, pipe.localToWorld(MOUTH.set(0, -0.02, 0.3)), 1);
+    }
+  }
   // (The whirl draws its own sickle at the chain's end: none in the fist meanwhile.)
   if (sickle && h.act === 'charge') f.held.visible = false;
 }

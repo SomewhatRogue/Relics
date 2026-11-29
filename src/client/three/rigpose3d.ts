@@ -7,10 +7,10 @@
  */
 import * as THREE from 'three';
 import type { Hero } from '../../sim/types';
-import { SLIDE } from '../../shared/tuning';
+import { HERO, SLIDE, WEAPONS } from '../../shared/tuning';
 import { currentSwing } from '../../sim/hero';
 import type { KnightFig } from './knight3d';
-import { runPose, SPRINT_FROM, type Gait } from './knightrun3d';
+import { runPose, type Gait } from './knightrun3d';
 import { reach } from './armik3d';
 
 /**
@@ -132,7 +132,8 @@ type Stow = { stowT?: number; stowAt?: number; drawAt?: number; stowed?: boolean
  */
 function stowing(f: KnightFig, h: Hero, now: number, v: number, set: MoveSet): boolean {
   const u = f.root.userData as Stow;
-  const sprinting = !!set.stow && h.moving && h.act === 'idle' && !h.blocking && v > SPRINT_FROM;
+  // (A sprint is near the kit's own top pace: the Mage's wand and the greatsword are slower than the rest.)
+  const sprinting = !!set.stow && h.moving && h.act === 'idle' && !h.blocking && v > 0.8 * fullPace(f, h);
   if (sprinting && !u.stowed && u.stowAt === undefined) (u.stowT ??= now);
   else if (!sprinting) u.stowT = undefined;
   if (u.stowT !== undefined && now - u.stowT >= STOW_AFTER && u.stowAt === undefined && !u.stowed) u.stowAt = now;
@@ -160,6 +161,9 @@ function stowing(f: KnightFig, h: Hero, now: number, v: number, set: MoveSet): b
   place(f.off, set.stow?.L, 'stowL');
   return !!u.stowed || u.stowAt !== undefined;
 }
+
+/** The kit's top pace in the model's own units a second (the room's: HERO.speed times the kit's). */
+export const fullPace = (f: KnightFig, h: Hero) => (HERO.speed * (WEAPONS[h.weapon]?.speed ?? 1)) / f.root.scale.x;
 
 const SPOT = new THREE.Vector3(), Q0 = new THREE.Quaternion();
 /** The hands' reach to the stow spots, `k` of the way from the pose (0) to the spot (1), after the pose is applied. */
@@ -293,7 +297,8 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
   if (h.act === 'idle' || h.act === 'carry') {
     // (Weapons away and standing, or walking: the hands empty, hanging easy at his sides.)
     const g = h.blocking ? set.block : stowed && !(f.root.userData as Stow).stowAt ? easy(set) : set.guard;
-    const style = stowed ? { sprint: set.stow?.sprint ?? SPRINTER, pump: set.stow?.pump ?? ([0.7, 0.7] as [number, number]), gait: set.gait } : { sprint: set.sprint ?? set.carry, pump: set.pump ?? ([0.15, 0.35] as [number, number]), gait: set.gait };
+    const full = fullPace(f, h);
+    const style = stowed ? { sprint: set.stow?.sprint ?? SPRINTER, pump: set.stow?.pump ?? ([0.7, 0.7] as [number, number]), gait: set.gait, full } : { sprint: set.sprint ?? set.carry, pump: set.pump ?? ([0.15, 0.35] as [number, number]), gait: set.gait, full };
     return out(h.moving ? runPose(g, walked / scale, v, back, h.blocking || stowed ? {} : set.carry, {}, h.blocking ? undefined : style) : g);
   }
   if (h.act !== 'attack') return;
