@@ -114,6 +114,9 @@ export type HeroClass = 'WARRIOR' | 'RANGER' | 'ROGUE' | 'MAGE' | 'HEALER';
 
 export interface Weapon {
   name: string;
+  /** The hold keeps the guard up (the sword and shield: Kyle 2026-11-29, "holding it down, it continues to block"):
+   *  a block while it's held, the shield driven out when it's let go. */
+  holdGuard?: boolean;
   /** The class this kit stands in for. */
   cls: HeroClass;
   combo: Swing[];
@@ -189,7 +192,7 @@ export const WEAPONS: Record<KitId, Weapon> = {
     ],
     // Held: a shield bash that stuns the goblin in front (Kyle's rework): short, little damage, a solid stagger.
     heavy: { windup: 0.06, active: 0.1, recover: 0.32, dmg: 6, dmgFull: 12, range: 1.35, arc: 80, lunge: 0.5, knock: 5, knockFull: 9, hits: 1, shieldBash: true },
-    blockSpeed: 0.45, chargeSpeed: 0.4, guardArc: 170, guardCost: 1, speed: 0.8,
+    blockSpeed: 0.45, chargeSpeed: 0.4, guardArc: 170, guardCost: 1, speed: 0.8, holdGuard: true,
     dodge: ROLL,
   },
   greatsword: {

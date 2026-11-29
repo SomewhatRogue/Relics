@@ -22,6 +22,11 @@ if (ROUTE1) {
     const c = WEAPONS.sword.combo[i], before = c.windup + c.active + c.recover, after = w + a + c.recover;
     Object.assign(c, { windup: w, active: a, dmg: Math.round((c.dmg * after) / before) });
   }
+  // (Kyle, 2026-11-29: the Cleric's sword cuts "too much": slower the same way, damage a second kept.)
+  for (const [i, [w, a]] of ([[0.17, 0.12], [0.16, 0.12], [0.3, 0.15]] as const).entries()) {
+    const c = WEAPONS.censer.combo[i], before = c.windup + c.active + c.recover, after = w + a + c.recover;
+    Object.assign(c, { windup: w, active: a, dmg: Math.round((c.dmg * after) / before) });
+  }
   // (Kyle, 2026-11-29: the Rogue walks slower holding his throw. Was 0.7 of his pace.)
   WEAPONS.daggers.chargeSpeed = 0.5;
 }

@@ -7,9 +7,10 @@
  */
 import * as THREE from 'three';
 import type { Hero } from '../../sim/types';
+import { SLIDE } from '../../shared/tuning';
 import { currentSwing } from '../../sim/hero';
 import type { KnightFig } from './knight3d';
-import { runPose, type Gait } from './knightrun3d';
+import { runPose, SPRINT_FROM, type Gait } from './knightrun3d';
 
 /**
  * A whole-body pose. Arms: upper arm x/y/z, forearm x (elbows fold forward: 0 or less); the weapon hand's tilt and
@@ -37,6 +38,12 @@ export interface MoveSet {
   carry: Partial<Pose>;
   /** Its own run: the arms at a sprint and how hard each pumps (knightrun3d.ts RunStyle); `gait`, its sprint's gait. */
   sprint?: Partial<Pose>; pump?: [number, number];
+  /**
+   * Where the weapons go when he sprints (Kyle, 2026-11-29: "put it away as you start sprinting and take it out at the
+   * finish, or when you dash attack"): the right hand's and the left's, each [x, y, z, rx, ry, rz] on the body (a
+   * hip, the back), and how the empty arms then run (a sprinter's, unless given: a shield stays on its arm).
+   */
+  stow?: { R?: number[]; L?: number[]; sprint?: Partial<Pose>; pump?: [number, number] };
   gait?: Partial<Gait>;
   cuts: Move[];
   /** The held attack: what it looks like held (`now`, the hero) and let go. */
@@ -91,6 +98,50 @@ function apply(f: KnightFig, p: Pose, base: THREE.Vector3, shield: boolean): voi
   f.legs[0].rotation.y = behind(p.legB - p.legF);
   f.legs[1].rotation.y = -behind(p.legF - p.legB);
   f.root.userData.last = p;
+}
+
+/**
+ * The sprint slide (sim/slide.ts) made from a kit's first blow: dropped low into it with the lead leg shot out ahead and
+ * the back knee folded under, skidding in; the cut from there; and held low after, as the room holds him.
+ */
+function slideMove(m: Move): Move {
+  const low = { crouch: 0.3, legF: 0.52, legB: -0.3, liftF: 0, liftB: 0, wide: 0.04, turn: 0 };
+  return { ...m, coil: { ...m.coil, ...low, crouch: 0.26, lean: m.coil.lean - 0.06, lunge: 0 }, strike: { ...m.strike, ...low, lean: m.strike.lean + 0.06, lunge: 0.08 }, step: true };
+}
+
+/** A sprinter's empty arms: elbows near square, pumping from the shoulder (the stowed run's). */
+const SPRINTER: Partial<Pose> = { rx: -0.25, rz: -0.1, rf: -1.5, hx: 0, lx: -0.25, lz: 0.1, lf: -1.5, ox: 0 };
+/** Sprinting this long at full pace puts the weapons away; stopped (or slowed) this long, they come out. */
+const STOW_AFTER = 0.25, DRAW_AFTER = 0.12;
+
+/**
+ * Weapons away while he sprints, out the moment he attacks, holds, guards or stops (the stowed copies are the hand's
+ * own meshes, cloned once onto the body where the kit carries them). True while stowed.
+ */
+function stowing(f: KnightFig, h: Hero, now: number, v: number, set: MoveSet): boolean {
+  const u = f.root.userData as { stowT?: number; drawT?: number; stowed?: boolean; stowR?: THREE.Object3D; stowL?: THREE.Object3D };
+  const sprinting = !!set.stow && h.moving && h.act === 'idle' && !h.blocking && v > SPRINT_FROM;
+  if (sprinting) (u.drawT = undefined), (u.stowT ??= now);
+  else (u.stowT = undefined), (u.drawT ??= now);
+  if (h.act !== 'idle' || h.blocking) u.stowed = false;
+  else if (sprinting && now - u.stowT! >= STOW_AFTER) u.stowed = true;
+  else if (!sprinting && now - u.drawT! >= DRAW_AFTER) u.stowed = false;
+  const place = (hand: THREE.Object3D, at: number[] | undefined, key: 'stowR' | 'stowL') => {
+    if (!at) return;
+    if (!u[key]) {
+      const c = hand.clone(true);
+      c.position.set(at[0], at[1], at[2]);
+      c.rotation.set(at[3], at[4], at[5]);
+      f.body.add(c);
+      u[key] = c;
+    }
+    u[key]!.visible = !!u.stowed;
+    hand.visible = !u.stowed;
+  };
+  f.held.visible = f.off.visible = true;
+  place(f.held, set.stow?.R, 'stowR');
+  place(f.off, set.stow?.L, 'stowL');
+  return !!u.stowed;
 }
 
 /** How fast a carried-over difference dies away (seconds to about a third). */
@@ -180,6 +231,7 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
   const scale = f.root.scale.x, base = f.mid.position.clone(), { v, back } = motion(f, h, now, walked, scale), u = f.root.userData, sh = !!set.shield;
   const lastShown = u.last as Pose | undefined;
   follow(f);
+  const stowed = stowing(f, h, now, v, set);
   // Inertialization (Bollo, Gears of War 4): when what he's doing changes (a run into a blow, a blow back to the guard,
   // a stop), the difference from the pose last shown carries over and dies away, so nothing snaps; the new motion
   // takes over at once underneath it.
@@ -197,12 +249,13 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
   }
   if (h.act === 'idle' || h.act === 'carry') {
     const g = h.blocking ? set.block : set.guard;
-    return out(h.moving ? runPose(g, walked / scale, v, back, h.blocking ? {} : set.carry, {}, h.blocking ? undefined : { sprint: set.sprint ?? set.carry, pump: set.pump ?? [0.15, 0.35], gait: set.gait }) : g);
+    const style = stowed ? { sprint: set.stow?.sprint ?? SPRINTER, pump: set.stow?.pump ?? ([0.7, 0.7] as [number, number]), gait: set.gait } : { sprint: set.sprint ?? set.carry, pump: set.pump ?? ([0.15, 0.35] as [number, number]), gait: set.gait };
+    return out(h.moving ? runPose(g, walked / scale, v, back, h.blocking ? {} : set.carry, {}, h.blocking ? undefined : style) : g);
   }
   if (h.act !== 'attack') return;
   const s = currentSwing(h), T = step(h.actT), w = s.windup, a = s.active;
   // A new blow starts from wherever the last pose left him (so a combo walks him on, and nothing pops).
-  const key = `${h.combo}${h.heavy}`;
+  const key = `${h.combo}${h.heavy}${h.slide ? 's' : ''}`;
   if (!u.atk || u.atk.key !== key || h.actT < u.atk.t) u.atk = { key, from: lastShown ?? set.guard, v0: v };
   u.atk.t = h.actT;
   // (Moving through a blow, a Mage's cast on the move: the feet walk under it, short steps.)
@@ -215,7 +268,7 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
     const w = runPose(p, walked / scale, v, back, {}, HELD_WALK);
     return { ...p, legF: w.legF + p.lunge, legB: w.legB + p.lunge, liftF: w.liftF, liftB: w.liftB, wide: p.wide * 0.5, turn: 0 };
   };
-  const from: Pose = u.atk.from, mv: Move = h.heavy ? set.heavy : set.cuts[Math.min(set.cuts.length - 1, h.combo)];
+  const from: Pose = u.atk.from, mv: Move = h.heavy ? set.heavy : h.slide ? slideMove(set.cuts[0]) : set.cuts[Math.min(set.cuts.length - 1, h.combo)];
   const coil = mv.step ? mv.coil : { ...mv.coil, legF: from.legF, legB: from.legB };
   // Anticipation: most of the way into the coil fast, then on past it, slowly winding tighter, till the cut.
   if (T < w) {
@@ -231,7 +284,9 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
   }
   // The impact held (shaking while the room's hitstop holds the blow), the trail one step on; then back to guard.
   if (trails && T < w + a + 1 / STEP) trail(f, coil, mv.strike, 1, base, width, sh, hand);
-  const r = easeOut((T - w - a - HOLD) / Math.max(0.01, s.recover - HOLD)), p = stepTo(mv.strike, set.guard, r);
+  // (A slide holds low on the far side for its pause before he rises: SLIDE.pause.)
+  const hold = HOLD + (h.slide && !h.heavy ? SLIDE.pause * 0.85 : 0);
+  const r = easeOut((T - w - a - hold) / Math.max(0.01, s.recover - hold)), p = stepTo(mv.strike, set.guard, r);
   if (h.hitstop > 0) p.lunge += Math.sin(now * 90) * 0.025;
   if (T < w + a + HOLD) p.crouch += 0.03;
   out(go(p));

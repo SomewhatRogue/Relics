@@ -415,6 +415,10 @@ export interface Hero extends Body {
   strideY?: number;
   strideAt?: number;
   shoulder?: boolean;
+  /** The sprint slide (sim/slide.ts): how long he's sprinted, when last, and whether this blow is a slide. */
+  sprintT?: number;
+  sprintAt?: number;
+  slide?: boolean;
   nockAt?: number;
   nocked?: boolean;
   maxHp: number;

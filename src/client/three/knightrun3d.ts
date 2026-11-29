@@ -53,6 +53,8 @@ export interface RunStyle { sprint: Partial<Pose>; pump: [number, number]; gait?
 const JOG: Gait = { cycle: 2.0, down: 0.34, lift: 0.22, bob: 0.045, lean: 0.11, drop: 0.04 };
 const SPRINT: Gait = { cycle: 2.8, down: 0.26, lift: 0.36, bob: 0.06, lean: 0.22, drop: 0.055 };
 const JOG_V = 1.8, SPRINT_V = 3.4;
+/** Above this (the model's units a second) it's a sprint: weapons go away (rigpose3d.ts stowing). */
+export const SPRINT_FROM = SPRINT_V * 0.85;
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 function blend<T extends object>(a: T, b: Partial<T>, k: number): T {
   const o = { ...a } as Record<string, number>;

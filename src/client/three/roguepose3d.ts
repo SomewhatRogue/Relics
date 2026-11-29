@@ -28,6 +28,8 @@ const DAGGERS: MoveSet = {
   // both blades turned back along the forearms.
   carry: { rx: 0.35, rz: -0.15, rf: -0.4, hx: 0.6, lx: 0.35, lz: 0.15, lf: -0.4, ox: 0 },
   sprint: { rx: -0.25, rz: -0.1, rf: -1.5, hx: 2.7, lx: -0.25, lz: 0.1, lf: -1.5, ox: 0 }, pump: [0.75, 0.75],
+  // Sprinting, a dagger sheathed at each hip.
+  stow: { R: [-0.16, 0.96, 0.03, 0.9, 0, -0.15], L: [0.16, 0.96, 0.03, 4.04, 0, 0.15] },
   gait: GAIT,
   cuts: [
     { coil: { ...DG, rx: -1.25, ry: -1.0, rf: -0.7, hx: 0.6, yaw: -0.6, lunge: -0.05 }, strike: { ...DG, rx: -1.35, ry: 0.75, rf: -0.2, hx: 0.9, yaw: 0.4, hips: 0.2, lunge: 0.16, crouch: 0.12, legB: 0.24, legF: 0.05 }, width: 0.7 },
@@ -51,6 +53,8 @@ const SICKLE: MoveSet = {
   // Jogging, the sickle low, the coil held at the chest; sprinting, both arms pumping, the sickle turned back.
   carry: { rx: 0.3, rz: -0.15, rf: -0.4, hx: 0.3, lx: -0.5, lf: -1.4 },
   sprint: { rx: -0.25, rz: -0.1, rf: -1.5, hx: 2.6, lx: -0.25, lf: -1.5 }, pump: [0.7, 0.7],
+  // Sprinting, the sickle tucked in his belt at the right hip, the chain's coil still in the left fist.
+  stow: { R: [-0.16, 0.96, 0.05, 0.6, 0, -0.2] },
   gait: GAIT,
   cuts: [
     { coil: { ...SK, rx: -1.35, ry: -1.25, rf: -0.6, hz: 0.6, yaw: -0.6, lunge: -0.05 }, strike: { ...SK, rx: -1.4, ry: 0.85, rf: -0.25, hz: 1.2, yaw: 0.5, hips: 0.2, lunge: 0.15, crouch: 0.12, legB: 0.22, legF: 0.06 }, width: 0.8 },

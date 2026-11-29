@@ -34,6 +34,8 @@ const BOW: MoveSet = {
   // Jogging, the sword low and ready, the bow at his side; sprinting, both arms pumping, the sword turned back.
   carry: { rx: -0.35, rz: -0.15, rf: -0.6, hx: 0.9, lx: 0.2, lz: 0.12, lf: -0.3 },
   sprint: { rx: -0.25, rz: -0.1, rf: -1.5, hx: 2.6, lx: -0.25, lz: 0.08, lf: -1.5 }, pump: [0.65, 0.6], gait: { cycle: 2.7, lift: 0.36, lean: 0.21 },
+  // Sprinting, the sword sheathed at the left hip and the bow slung across his back.
+  stow: { R: [0.16, 0.96, 0.05, 1.05, 0, 0.12], L: [0.02, 1.2, -0.21, 0, 0, -0.45] },
   cuts: cuts(GUARD),
   charge: () => DRAW,
   heavy: { coil: DRAW, strike: { ...DRAW, lean: -0.03, lunge: -0.05, crouch: 0.05 }, trail: false },
@@ -44,6 +46,8 @@ const XBOW: MoveSet = {
   // Jogging, the crossbow forward at the hip; sprinting, hugged across the chest, the sword arm driving.
   carry: { ...BOW.carry, lx: -0.3, lf: -0.6, ox: -1.2 },
   sprint: { rx: -0.25, rz: -0.1, rf: -1.5, hx: 2.6, lx: -0.7, lz: -0.1, lf: -1.6, ox: -0.2 }, pump: [0.65, 0.12],
+  // Sprinting, the sword at the left hip and the crossbow slung on his back.
+  stow: { R: [0.16, 0.96, 0.05, 1.05, 0, 0.12], L: [0.0, 1.22, -0.21, 0, 0, 2.6] },
   charge: () => AIM,
   heavy: { coil: AIM, strike: { ...AIM, lx: -1.75, lf: -0.5, lean: -0.05, lunge: -0.06 }, trail: false },
 };
@@ -62,7 +66,7 @@ function string(f: RangerFig, draw: THREE.Vector3): void {
 export function poseRanger(fig: RangerFig, h: Hero, now: number, walked: number): void {
   const f = fig, xbow = f.bow === 'crossbow', shooting = h.act === 'charge' || (h.act === 'attack' && h.heavy);
   poseRig(f, h, now, walked, xbow ? XBOW : BOW);
-  f.held.visible = !shooting && !(xbow && h.xbowEmpty);
+  f.held.visible &&= !shooting && !(xbow && h.xbowEmpty);
   f.arrow.visible = false;
   if (f.bolt) f.bolt.visible = !h.xbowEmpty && !(h.act === 'attack' && h.heavy);
   const n = f.nockTop.position, rest = V.set(0, 0, (n.z + f.nockBottom.position.z) / 2);

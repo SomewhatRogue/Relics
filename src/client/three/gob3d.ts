@@ -40,6 +40,8 @@ export function makeGob(e: Enemy): FoeFig {
     tube(L, 0.032 * j, 0.026 * j, 0.19, SKIN, 0, -0.09, 0.03, 1, 0.35);
     lump(L, [0.036 * j, 0.036 * j, 0.036 * j], BONE, 0, -0.18, 0.06);
     tube(L, 0.025 * j, 0.02 * j, 0.17, SKIN_D, 0, -0.27, 0.01, 1, -0.3);
+    // (Sinewy, Kyle 2026-11-29: "skinnier but more muscular": a hard knot of thigh and calf on the thin bone.)
+    if (!big) (lump(L, [0.036, 0.05, 0.036], SKIN, 0, -0.07, 0.035), lump(L, [0.028, 0.045, 0.03], SKIN, 0, -0.24, -0.01));
     spike(L, 0.03, 0.14, SKIN_D, 0, -0.355, 0.07, Math.PI / 2, 0, 4);
   }
   // A rag at the waist, torn into tongues.
@@ -88,6 +90,8 @@ export function makeGob(e: Enemy): FoeFig {
     A.rotation.order = 'YXZ';
     tube(A, 0.026 * j, 0.022 * j, 0.26, SKIN, 0, -0.13, 0);
     if (butcher) (lump(A, [0.1, 0.09, 0.1], SKIN, 0, 0.0, 0), lump(A, [0.065, 0.075, 0.07], SKIN, 0, -0.12, 0.03));
+    // The small ones: a knot of shoulder, a hard little bicep, a ropy forearm; still thin as a rail.
+    else if (!big) (lump(A, [0.042, 0.038, 0.042], SKIN, 0, -0.01, 0), lump(A, [0.03, 0.05, 0.034], SKIN, 0, -0.12, 0.018), lump(A, [0.028, 0.06, 0.028], SKIN_D, 0, -0.36, 0.022));
     lump(A, [0.032 * j, 0.032 * j, 0.032 * j], BONE, 0, -0.27, 0);
     tube(A, 0.022 * j * 1.15, 0.018 * j, 0.25, SKIN_D, 0, -0.4, 0.02);
     lump(A, [0.035 * j, 0.03 * j, 0.035 * j], SKIN, 0, -0.53, 0.03);

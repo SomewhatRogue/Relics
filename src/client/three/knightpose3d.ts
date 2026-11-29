@@ -20,9 +20,12 @@ const GUARD = P({ rx: -0.9, rz: -0.35, rf: -2.1, hx: -0.75, lx: -1.0, ly: -0.35,
 const LOW = { rx: 0.35, ry: 0, rz: -0.2, rf: -0.35, hx: -0.3, hz: 0 };
 const BRACE: Pose = { ...GUARD, ...LOW, lx: -0.55, ly: -0.6, lf: -1.6, yaw: 0.25, crouch: 0.14, lean: 0.05, lunge: -0.05, legF: 0.26, legB: -0.26 };
 
+/** The guard up: the shield square in front, braced on the back foot (the block, and the held attack: it blocks). */
+const BLOCK: Pose = { ...GUARD, lx: -1.3, ly: -0.25, lf: -0.35, yaw: -0.35, crouch: 0.12, legF: 0.26, legB: -0.24 };
+
 const KNIGHT: MoveSet = {
   guard: GUARD,
-  block: { ...GUARD, lx: -1.3, ly: -0.25, lf: -0.35, yaw: -0.35, crouch: 0.12, legF: 0.26, legB: -0.24 },
+  block: BLOCK,
   // Running, the sword shouldered lower and the shield arm loose, so the arms can swing.
   // Jogging, the sword sloped on the shoulder, the shield up in front; sprinting, the sword still sloped back in a
   // bent arm that drives from the shoulder, the shield held in at the chest, pumping a little.
@@ -30,6 +33,8 @@ const KNIGHT: MoveSet = {
   sprint: { rx: -0.3, rz: -0.2, rf: -1.6, hx: -1.0, lx: -0.6, ly: -0.15, lf: -1.3 }, pump: [0.22, 0.15],
   // (A heavy man in plate: a shorter stride, the hips sinking hard on each landing.)
   gait: { cycle: 2.6, lift: 0.3, bob: 0.085, drop: 0.075, lean: 0.18 },
+  // Sprinting, the sword across his back (hilt over the right shoulder), the shield kept on its arm at the chest.
+  stow: { R: [-0.14, 1.38, -0.2, 0, 0, 0.55], sprint: { rx: -0.25, rz: -0.1, rf: -1.5, hx: 0, lx: -0.6, ly: -0.15, lz: 0, lf: -1.3 }, pump: [0.7, 0.18] },
   shield: true,
   cuts: [
     {
@@ -46,8 +51,10 @@ const KNIGHT: MoveSet = {
       step: true, width: 0.5,
     },
   ],
-  charge: (_h: Hero, now: number) => ({ ...BRACE, lz: Math.sin(now * 40) * 0.03 }),
-  heavy: { coil: BRACE, strike: { ...BRACE, lx: -1.5, ly: -0.15, lf: -0.05, yaw: -0.6, hips: -0.3, lean: 0.35, lunge: 0.4, legF: 0.55, legB: -0.15 }, step: true, trail: false },
+  // Held, the guard stays up (it blocks: shared/weapons.ts holdGuard), sunk a little lower; let go, the shield is
+  // driven straight out on a step of the left foot, the sword kept low and back.
+  charge: (_h: Hero, now: number) => ({ ...BLOCK, crouch: 0.15, lz: Math.sin(now * 40) * 0.015 }),
+  heavy: { coil: { ...BLOCK, ...LOW, crouch: 0.16, lunge: -0.05 }, strike: { ...BRACE, lx: -1.5, ly: -0.15, lf: -0.05, yaw: -0.6, hips: -0.3, lean: 0.35, lunge: 0.4, legF: 0.55, legB: -0.15 }, step: true, trail: false },
 };
 
 export const poseKnight = (f: KnightFig, h: Hero, now: number, walked: number) => poseRig(f, h, now, walked, KNIGHT);

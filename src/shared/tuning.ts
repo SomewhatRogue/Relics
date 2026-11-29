@@ -588,3 +588,10 @@ export const LAND = { rest: 2, giveUp: 1, homeSpeed: 2.2 };
  * three fell anything that is not a boss. They pay the party nothing.
  */
 export const CAMP_GUARD = { every: 1.4, harm: 40, share: 0.34, speed: 16 };
+
+/**
+ * The sprint slide (sim/slide.ts; Kyle, 2026-11-29): the stick pushed at least `push` for `after` s, attack within
+ * `grace` s of it, and the first blow slides `reach` tiles further in (its windup at least `windup`), reaches `range`
+ * more, and holds `pause` s longer on the far side.
+ */
+export const SLIDE = { push: 0.9, after: 0.45, grace: 0.15, reach: 1.6, range: 0.25, windup: 0.22, pause: 0.55 };

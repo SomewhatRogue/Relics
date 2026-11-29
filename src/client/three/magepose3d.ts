@@ -26,6 +26,8 @@ const WAND: MoveSet = {
   // Jogging, the wand up at the chest; sprinting, both arms pumping, the wand in the fist.
   carry: { rx: -0.3, rf: -0.6, hx: 0.6, lx: -0.4, lf: -0.9 }, gait: GAIT,
   sprint: { rx: -0.25, rf: -1.5, hx: 1.2, lx: -0.25, lf: -1.5 }, pump: [0.55, 0.55],
+  // Sprinting, the wand pushed through his belt.
+  stow: { R: [-0.15, 0.96, 0.09, 0.35, 0, -0.1], pump: [0.55, 0.55] },
   cuts: [{ coil: { ...WG, rx: -2.4, rz: -0.3, rf: -1.3, hx: -0.4, lx: -1.4, ly: -0.1, lf: 0, yaw: -0.45, lunge: -0.05 }, strike: { ...WG, rx: -1.55, rf: 0, hx: 0.2, lx: -0.8, lf: -1.0, yaw: 0.2, lean: 0.1, lunge: 0.06, legF: 0.22 }, trail: false }],
   charge: (_h: Hero, now: number) => ({ ...WAND_HELD, rz: -0.2 + Math.sin(now * 30) * 0.03 }),
   heavy: { coil: WAND_HELD, strike: { ...WG, rx: -1.5, rf: 0, hx: 0.2, lx: -1.4, ly: -0.15, lf: 0, lean: 0.16, lunge: 0.1, legF: 0.26 }, trail: false },
@@ -39,6 +41,8 @@ const STAFF: MoveSet = {
   // Jogging, the staff upright before him in both hands; sprinting, carried slanted across the body in both hands.
   carry: { rx: -0.2, rf: -1.3, hx: 1.6 }, gait: GAIT,
   sprint: { rx: -0.6, rz: -0.1, rf: -1.2, hx: 1.2 }, pump: [0.15, 0],
+  // Sprinting, the staff slung across his back, the crystal over the left shoulder.
+  stow: { R: [0, 1.15, -0.2, 0, 0, -0.5], pump: [0.55, 0.55] },
   cuts: [{
     coil: { ...SG, rx: -0.9, ry: -1.2, rf: -0.6, hx: 1.2, lx: -1.2, ly: -0.8, lf: -0.6, yaw: -0.7, hips: -0.2, crouch: 0.08, lunge: -0.06 },
     strike: { ...SG, rx: -1.3, ry: 0.9, rf: -0.4, hx: 1.3, lx: -1.0, ly: 0.4, lf: -0.7, yaw: 0.6, hips: 0.25, lean: 0.12, crouch: 0.1, lunge: 0.1, legB: 0.1 },
@@ -55,6 +59,8 @@ const BLADE: MoveSet = {
   // Jogging, the blade low at his side; sprinting, both arms pumping, the blade turned back along the forearm.
   carry: { rx: 0.3, rf: -0.4, hx: 0.6, lx: -0.5, lf: -0.9 }, gait: GAIT,
   sprint: { rx: -0.25, rz: -0.12, rf: -1.5, hx: 2.6, lx: -0.25, lf: -1.5 }, pump: [0.6, 0.6],
+  // Sprinting, the blade sheathed at the left hip.
+  stow: { R: [0.16, 0.96, 0.05, 1.05, 0, 0.12], pump: [0.55, 0.55] },
   cuts: [
     { coil: { ...BG, rx: -2.6, rz: -0.4, rf: -1.0, hx: -1.2, yaw: -0.7, lean: -0.08, lunge: -0.1 }, strike: { ...BG, rx: -1.1, ry: 0.5, rz: 0.1, rf: -0.15, hx: 0, yaw: 0.45, hips: 0.3, lean: 0.2, lunge: 0.2, crouch: 0.12, legF: -0.06, legB: 0.36 }, width: 0.45 },
     { coil: { ...BG, rx: 0.1, ry: 0.6, rf: -0.5, hx: 0.4, yaw: 0.4, crouch: 0.12 }, strike: { ...BG, rx: -2.2, ry: -0.4, rf: -0.3, hx: 0.2, yaw: -0.4, lunge: 0.16, legF: 0.3, legB: -0.1 }, width: 0.45 },

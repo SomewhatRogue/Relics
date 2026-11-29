@@ -60,6 +60,7 @@ const ROWS = KITROWS[KIT] ? KITROWS[KIT]() : [
   ['bash, guard', 1, 0, [{ t: 'guard', act: 'idle' }, { t: 'block', act: 'idle', blocking: true }, { t: 'held', act: 'charge' }, ...[0.03, 0.1, 0.17, 0.26, 0.4].map((actT, i) => ({ t: `bash ${i + 1}`, act: 'attack', heavy: true, actT }))]],
 ];
 // Every kit's jog (a half push: about a creep's pace) and sprint (full pace), one cycle each (knightrun3d.ts JOG, SPRINT).
+ROWS.push(['slide west', -1, 0, [0.05, 0.14, 0.22, 0.3, 0.45, 0.7, 0.95].map((actT, i) => ({ t: `slide ${i + 1}`, act: 'attack', combo: 0, slide: true, actT }))]);
 ROWS.push(['jog west', -1, 0, cycle(6, 2.0 * 1.16, 2.1)], ['sprint west', -1, 0, cycle(6, 2.8 * 1.16, 4.2)]);
 const ONLY = process.env.ONLY;
 if (ONLY) ROWS.splice(0, ROWS.length, ...ROWS.filter((r) => r[0].includes(ONLY)));
@@ -89,7 +90,7 @@ if (ONLY) ROWS.splice(0, ROWS.length, ...ROWS.filter((r) => r[0].includes(ONLY))
       const s = window.__frame;
       if (!s) return;
       const fx = s.fx, fy = s.fy, d = s.d ?? 0;
-      Object.assign(h, { act: 'idle', actT: 0, moving: false, blocking: false, heavy: false, combo: 0, ...s.hero, weapon: window.__kit || h.weapon, x: X + fx * d, y: Y + fy * d, fx, fy, hp: 9999, maxHp: 9999, hitstop: 0, z: 0 });
+      Object.assign(h, { act: 'idle', actT: 0, moving: false, blocking: false, heavy: false, combo: 0, slide: false, ...s.hero, weapon: window.__kit || h.weapon, x: X + fx * d, y: Y + fy * d, fx, fy, hp: 9999, maxHp: 9999, hitstop: 0, z: 0 });
       globalThis.__animV = s.v ?? 0;
       // (The camera held on him, so a long run stays in frame: CAMLOCK=1.)
       if (window.__camlock) g.cutFocus = () => ({ x: h.x, y: h.y, snap: true });

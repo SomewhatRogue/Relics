@@ -27,6 +27,7 @@ import { deepDue, deepPressed, startDeep, stepDeep } from './deepskill';
 import { streamFace } from './stream';
 import { knows, type Enemy, type FightEvent, type Hero, type Intent } from './types';
 import { primeShoulder, stride } from './techwarrior';
+import { primeSlide, slideSwing, sprintTick } from './slide';
 import { nockHead, quickNock } from './techranger';
 import { airShot, airSwing, jumpShot } from './ladderranger';
 import { JUMP_SHOT, knowsRung } from '../shared/ladder';
@@ -50,7 +51,7 @@ export function currentSwing(h: Hero): Swing {
   const k = h.power, hv = w.heavy;
   // A drawn shot only pierces at a full draw.
   // (The sword's bash let go on the flash takes every goblin in a wider arc: sim/warrior.ts.)
-  const s = !h.heavy ? tapSwing(h, w.combo[h.combo]) : flashBash(h, { ...hv, dmg: Math.round(hv.dmg + (hv.dmgFull * (1 + (g.fx.full ?? 0)) - hv.dmg) * k), knock: hv.knock + (hv.knockFull - hv.knock) * k, pierce: hv.pierce && k >= 1 });
+  const s = !h.heavy ? (h.slide ? slideSwing(tapSwing(h, w.combo[h.combo])) : tapSwing(h, w.combo[h.combo])) : flashBash(h, { ...hv, dmg: Math.round(hv.dmg + (hv.dmgFull * (1 + (g.fx.full ?? 0)) - hv.dmg) * k), knock: hv.knock + (hv.knockFull - hv.knock) * k, pierce: hv.pierce && k >= 1 });
   // Modifiers: how well (shared/gear.ts).
   // FINISHER: the last blow of the combo (shared/mods.ts); SWEEP widens a swung arc, never a thrust or a shot.
   const fin = !h.heavy && h.combo === w.combo.length - 1 && w.combo.length >= 2 ? g.finisher : 0, wide = !s.thrust && !s.shot && s.arc > 0 ? g.arc : 0;
@@ -99,6 +100,7 @@ function walk(h: Hero, inp: Intent, k: number, dt: number, now: number, ev: Figh
   travel(h, (inp.mx / l) * sp * dt, (inp.my / l) * sp * dt, HERO.radius);
   h.moving = true;
   stride(h, inp.mx / l, inp.my / l, m, dt, now, ev);
+  sprintTick(h, m, k, dt, now);
 }
 
 /** Room callbacks: `fire` a relic; `loose` a swing's moment of release (a shot, a blessing). */
@@ -306,6 +308,8 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
     face(h, inp, enemies, false);
     walk(h, inp, w.chargeSpeed, dt, now, ev);
     collide(h, HERO.radius);
+    // The sword and shield's hold is a block as well (shared/weapons.ts holdGuard): the guard up while there's breath.
+    if (w.holdGuard) h.blocking = h.stamina > 0 && !h.winded;
     // Calling a smite down costs faith as you hold it (shared/cleric.ts FAITH); run out and it's lost.
     if (w.heavy.shot === 'smite' && w.cls === 'HEALER') {
       Object.assign(h, { stamina: h.stamina - FAITH.smite * dt, staminaAt: now });
@@ -462,6 +466,8 @@ function startSwing(h: Hero, i: number, inp: Intent, enemies: Enemy[], now: numb
   if (h.counter) h.counterUntil = -9;
   // SHOULDER CHARGE: straight off a long walk, this blow knocks down the first goblin it hits.
   primeShoulder(h, now);
+  // SPRINT SLIDE: straight out of a sprint, the first blow slides in further and pauses after (sim/slide.ts).
+  primeSlide(h, i === 0, now);
   // (A Ranger's tap is the short sword: it sounds like one.)
   ev.push({ k: 'swing', x: h.x, y: h.y, src: !currentSwing(h).shot && WEAPONS[h.weapon].cls === 'RANGER' ? 'sword' : h.weapon, heavy: h.heavy });
 }
