@@ -11,6 +11,7 @@ import { SLIDE } from '../../shared/tuning';
 import { currentSwing } from '../../sim/hero';
 import type { KnightFig } from './knight3d';
 import { runPose, SPRINT_FROM, type Gait } from './knightrun3d';
+import { reach } from './armik3d';
 
 /**
  * A whole-body pose. Arms: upper arm x/y/z, forearm x (elbows fold forward: 0 or less); the weapon hand's tilt and
@@ -109,23 +110,39 @@ function slideMove(m: Move): Move {
   return { ...m, coil: { ...m.coil, ...low, crouch: 0.26, lean: m.coil.lean - 0.06, lunge: 0 }, strike: { ...m.strike, ...low, lean: m.strike.lean + 0.06, lunge: 0.08 }, step: true };
 }
 
+/** Standing with the weapons away: hands hanging easy (a hand that still holds something, a shield, keeps its guard). */
+function easy(set: MoveSet): Pose {
+  const g = set.guard, R = { rx: 0.08, ry: 0, rz: -0.1, rf: -0.3, hx: 0, hz: 0 }, L = { lx: 0.08, ly: 0, lz: 0.1, lf: -0.3, ox: 0 };
+  return { ...g, ...R, ...(set.stow?.L ? L : {}), yaw: g.yaw * 0.4, crouch: 0.02, lean: 0.03 };
+}
+
 /** A sprinter's empty arms: elbows near square, pumping from the shoulder (the stowed run's). */
 const SPRINTER: Partial<Pose> = { rx: -0.25, rz: -0.1, rf: -1.5, hx: 0, lx: -0.25, lz: 0.1, lf: -1.5, ox: 0 };
-/** Sprinting this long at full pace puts the weapons away; stopped (or slowed) this long, they come out. */
-const STOW_AFTER = 0.25, DRAW_AFTER = 0.12;
+/** Sprinting this long at full pace puts the weapons away; the put-away and the draw take this long (s). */
+const STOW_AFTER = 0.25, STOW_TIME = 0.3, DRAW_TIME = 0.14;
+
+type Stow = { stowT?: number; stowAt?: number; drawAt?: number; stowed?: boolean; stowR?: THREE.Object3D; stowL?: THREE.Object3D };
 
 /**
- * Weapons away while he sprints, out the moment he attacks, holds, guards or stops (the stowed copies are the hand's
- * own meshes, cloned once onto the body where the kit carries them). True while stowed.
+ * Weapons away while he sprints, and kept away (Kyle, 2026-11-29: "it can stay away until you attack next") until he
+ * attacks, holds or guards. Put away: the hand reaches to the hip or back, the weapon goes onto it halfway, the hand
+ * comes back (STOW_TIME). Drawn: in the hand at once, the arm starting from where it hung and swinging into the blow
+ * (DRAW_TIME), so the draw is the start of the cut. The stowed copies are the hand's own meshes, cloned once onto the
+ * body where the kit carries them. True while stowed (or going).
  */
 function stowing(f: KnightFig, h: Hero, now: number, v: number, set: MoveSet): boolean {
-  const u = f.root.userData as { stowT?: number; drawT?: number; stowed?: boolean; stowR?: THREE.Object3D; stowL?: THREE.Object3D };
+  const u = f.root.userData as Stow;
   const sprinting = !!set.stow && h.moving && h.act === 'idle' && !h.blocking && v > SPRINT_FROM;
-  if (sprinting) (u.drawT = undefined), (u.stowT ??= now);
-  else (u.stowT = undefined), (u.drawT ??= now);
-  if (h.act !== 'idle' || h.blocking) u.stowed = false;
-  else if (sprinting && now - u.stowT! >= STOW_AFTER) u.stowed = true;
-  else if (!sprinting && now - u.drawT! >= DRAW_AFTER) u.stowed = false;
+  if (sprinting && !u.stowed && u.stowAt === undefined) (u.stowT ??= now);
+  else if (!sprinting) u.stowT = undefined;
+  if (u.stowT !== undefined && now - u.stowT >= STOW_AFTER && u.stowAt === undefined && !u.stowed) u.stowAt = now;
+  if (u.stowAt !== undefined && now - u.stowAt >= STOW_TIME / 2) (u.stowed = true);
+  if (u.stowAt !== undefined && now - u.stowAt >= STOW_TIME) u.stowAt = undefined;
+  // Fighting draws it at once.
+  if ((h.act !== 'idle' && h.act !== 'carry') || h.blocking) {
+    if (u.stowed || u.stowAt !== undefined) u.drawAt = now;
+    Object.assign(u, { stowed: false, stowAt: undefined, stowT: undefined });
+  }
   const place = (hand: THREE.Object3D, at: number[] | undefined, key: 'stowR' | 'stowL') => {
     if (!at) return;
     if (!u[key]) {
@@ -141,7 +158,32 @@ function stowing(f: KnightFig, h: Hero, now: number, v: number, set: MoveSet): b
   f.held.visible = f.off.visible = true;
   place(f.held, set.stow?.R, 'stowR');
   place(f.off, set.stow?.L, 'stowL');
-  return !!u.stowed;
+  return !!u.stowed || u.stowAt !== undefined;
+}
+
+const SPOT = new THREE.Vector3(), Q0 = new THREE.Quaternion();
+/** The hands' reach to the stow spots, `k` of the way from the pose (0) to the spot (1), after the pose is applied. */
+function toStow(f: KnightFig, set: MoveSet, k: number): void {
+  if (k <= 0) return;
+  f.root.updateMatrixWorld(true);
+  for (const [arm, fore, at, out] of [[f.aR, f.foreR, set.stow?.R, -1], [f.aL, f.foreL, set.stow?.L, 1]] as const) {
+    if (!at) continue;
+    Q0.copy(arm.quaternion);
+    const bend = fore.rotation.x;
+    reach(arm, fore, f.body.localToWorld(SPOT.set(at[0], at[1], at[2])), out);
+    arm.quaternion.slerpQuaternions(Q0, arm.quaternion.clone(), k);
+    fore.rotation.x = bend + (fore.rotation.x - bend) * k;
+  }
+}
+/** How far the hands are toward the stow spots now: out and back on a put-away, back from them on a draw. */
+function stowReach(f: KnightFig, now: number): number {
+  const u = f.root.userData as Stow;
+  if (u.stowAt !== undefined) {
+    const t = (now - u.stowAt) / STOW_TIME;
+    return Math.sin(Math.PI * Math.min(1, t));
+  }
+  if (u.drawAt !== undefined && now - u.drawAt < DRAW_TIME) return 1 - easeOut((now - u.drawAt) / DRAW_TIME);
+  return 0;
 }
 
 /** How fast a carried-over difference dies away (seconds to about a third). */
@@ -240,6 +282,7 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
     if (u.state !== state) Object.assign(u, { state, off: lastShown ? lastShown : null, offP: p, offT: now });
     const k = Math.exp(-(now - u.offT) / FADE);
     apply(f, u.off && k > 0.01 ? carryOver(p, u.off, u.offP, k) : p, base, sh);
+    toStow(f, set, stowReach(f, now));
   };
   if (h.act !== 'attack') u.atk = null;
   // Held, he can still walk (slowly, the kit's chargeSpeed): the held pose on top, the feet walking under it.
@@ -248,9 +291,10 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
     return out(h.moving ? { ...runPose(held, walked / scale, v, back, {}, HELD_WALK), lean: held.lean + 0.04, yaw: held.yaw } : held);
   }
   if (h.act === 'idle' || h.act === 'carry') {
-    const g = h.blocking ? set.block : set.guard;
+    // (Weapons away and standing, or walking: the hands empty, hanging easy at his sides.)
+    const g = h.blocking ? set.block : stowed && !(f.root.userData as Stow).stowAt ? easy(set) : set.guard;
     const style = stowed ? { sprint: set.stow?.sprint ?? SPRINTER, pump: set.stow?.pump ?? ([0.7, 0.7] as [number, number]), gait: set.gait } : { sprint: set.sprint ?? set.carry, pump: set.pump ?? ([0.15, 0.35] as [number, number]), gait: set.gait };
-    return out(h.moving ? runPose(g, walked / scale, v, back, h.blocking ? {} : set.carry, {}, h.blocking ? undefined : style) : g);
+    return out(h.moving ? runPose(g, walked / scale, v, back, h.blocking || stowed ? {} : set.carry, {}, h.blocking ? undefined : style) : g);
   }
   if (h.act !== 'attack') return;
   const s = currentSwing(h), T = step(h.actT), w = s.windup, a = s.active;
