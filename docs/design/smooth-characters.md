@@ -53,3 +53,42 @@ parked behind its switch like the generated sheets.
 A big new topic: its own chat, taking over the parked "New look: characters" row (board) and its files where it
 needs them (charframe.ts, chars3d.ts), with figs3d.ts and cards3d.ts as small hook edits. Builder agents per slice,
 sonnet, with the files named.
+
+## The style prompt (2026-11-28, after the pilot was turned down)
+
+Kyle's seven reference pictures (other artists' work, for the language only, not copied) are "the exact feel": chunky
+pixels, posterized shading in a few flat tones, a muted earthy palette with one strong accent, ragged cloaks, a
+planted stance, the weapon held where it shows. What made the pilot soft was gradient shading and smooth or
+half-size edges; what makes today's Warrior cool is hard contrast and a graphic outline. The prompt for the Warrior,
+waiting on the node in Kyle's ElevenLabs flow "Relic: character style prompt (Warrior)" (`s2pwHAnqvWnrBAAMoFea`,
+gpt-image-2.5-sunburst, 190 credits an image; the workspace had 17 left, so nothing has been generated yet):
+
+> Flat solid magenta (#FF00FF) background with nothing else in the picture: no ground, no scenery, no shadow, no text,
+> no border. One pixel art game character in the middle, the whole figure, cloak and weapon inside the frame with a
+> margin all round.
+>
+> Medium: hand-placed pixel art about 80 pixels tall, shown enlarged with big crisp square pixels on an even grid. No
+> anti-aliasing, no blur, no gradients, no soft airbrushed shading, no painterly texture. Shading is posterized: three
+> or four flat tones per material laid in bold, chunky clusters, light from the upper left, a single bright pixel or
+> two of highlight on metal edges. Almost no dithering. Outlines are the darkest tone of each material (near-black),
+> so the silhouette is sharp and graphic. A limited, muted, earthy palette of about 20 colours: blackened iron in four
+> tones, worn dark brown leather and cloth, a deep crimson as the one strong accent, thin lines of dull old gold.
+>
+> The character: a grim, battle-worn dark fantasy knight, the Warrior of a gritty top-down action RPG. Heroic, stocky
+> proportions about six heads tall: broad shoulders, big gauntlets and boots that read at small size. Closed great
+> helm with a narrow black visor slit and a short spike on top. Chunky layered plate: big rounded pauldrons, a gorget,
+> a dented breastplate, a crimson tabard hanging in a long strip between the legs from a heavy belt, thick greaves and
+> sabatons. A long heavy cloak, dark brown outside and crimson inside, ragged and torn at the hem, sweeping out behind
+> him to one side as if caught by wind.
+>
+> Pose and attitude: three-quarter view, turned toward the lower left, standing planted with feet wide and weight on
+> the back leg, chest open to the viewer, confident and dangerous. In his right hand a long straight sword held low,
+> the blade angled down across the front of his body toward the ground, clearly visible against the body. On his left
+> arm a battered crimson heater shield with an old gold chevron, held a little forward. Bold, readable silhouette,
+> stylish and edgy, like a character sprite from a modern indie pixel art game.
+>
+> Intended use: a character sprite sheet reference for a dark, gritty pixel art action RPG.
+
+Next: run it (four takes), Kyle picks or redirects, the prompt is tuned until one is right, then the same prompt
+skeleton for a goblin and the brute. How a picked figure gets into the game (shrunk to the grid and cut into parts as
+docs/design/new-figures.md did, or redrawn by code from it) comes after.
