@@ -47,11 +47,11 @@ export function makeKnight(): KnightFig {
   const pelvis = pivot(root, 0, 0.62, 0);
   const legs = [pivot(pelvis, 0.09, HIP - 0.62, 0), pivot(pelvis, -0.09, HIP - 0.62, 0)], shins: THREE.Group[] = [];
   for (const L of legs) {
-    tube(L, 0.068, 0.056, 0.4, MAIL, 0, -0.2, 0);
-    tube(L, 0.07, 0.06, 0.12, PLATE, 0, -0.16, 0.012);
+    tube(L, 0.082, 0.064, 0.4, MAIL, 0, -0.2, 0);
+    tube(L, 0.084, 0.07, 0.12, PLATE, 0, -0.16, 0.012);
     const S = pivot(L, 0, -0.42, 0);
     lump(S, [0.062, 0.06, 0.06], EDGE, 0, 0, 0.03);
-    tube(S, 0.058, 0.044, 0.34, PLATE, 0, -0.2, 0);
+    tube(S, 0.068, 0.05, 0.34, PLATE, 0, -0.2, 0);
     lump(S, [0.062, 0.05, 0.15], PLATE, 0, -0.4, 0.06, 0, 0, true);
     shins.push(S);
   }
@@ -64,7 +64,8 @@ export function makeKnight(): KnightFig {
   slab(body, [[-0.025, -0.06], [0.025, -0.06], [0.025, -0.38], [-0.025, -0.38]], 0.022, GOLD, 0, HIP + 0.05, 0.135);
   slab(body, rag, 0.02, CRIM_D, 0, HIP + 0.05, -0.13);
   // The torso: a narrow waist rising to a ridged breastplate.
-  tube(body, 0.2, 0.135, 0.5, PLATE, 0, 1.17, 0, 0.7);
+  // (Lean but muscular: a broad chest down to a narrow waist.)
+  tube(body, 0.25, 0.14, 0.5, PLATE, 0, 1.17, 0, 0.72);
   tube(body, 0.022, 0.03, 0.4, EDGE, 0, 1.18, 0.13);
   // The red scarf at the throat, its tail hanging at the chest.
   tube(body, 0.12, 0.15, 0.09, CRIMSON, 0, NECK - 0.07, 0, 0.9);
@@ -98,14 +99,14 @@ export function makeKnight(): KnightFig {
   const arm = (x: number): [THREE.Group, THREE.Group] => {
     const A = pivot(body, x, SH - 0.04, 0);
     A.rotation.order = 'YXZ';
-    tube(A, 0.055, 0.05, 0.28, PLATE, 0, -0.15, 0);
+    tube(A, 0.07, 0.062, 0.28, PLATE, 0, -0.15, 0);
     const F = pivot(A, 0, -0.3, 0);
-    lump(F, [0.06, 0.055, 0.06], EDGE, 0, 0, -0.01);
-    tube(F, 0.05, 0.058, 0.24, PLATE, 0, -0.13, 0);
+    lump(F, [0.07, 0.065, 0.07], EDGE, 0, 0, -0.01);
+    tube(F, 0.06, 0.066, 0.24, PLATE, 0, -0.13, 0);
     lump(F, [0.068, 0.06, 0.07], DARK, 0, -0.28, 0.01);
     return [A, F];
   };
-  const [aR, foreR] = arm(-0.27), [aL, foreL] = arm(0.27);
+  const [aR, foreR] = arm(-0.3), [aL, foreL] = arm(0.3);
   const held = pivot(foreR, 0, -0.3, 0.02), off = pivot(foreL, 0, -0.18, 0.07);
   const bladeBase = pivot(held, 0, -0.08, 0), bladeTip = pivot(held, 0, -1.28, 0);
   // The longsword: leather grip, gold pommel and swept guard, a long narrow blade with a fuller.

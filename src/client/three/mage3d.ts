@@ -28,10 +28,10 @@ export function makeMage(weapon: string): KnightFig {
   const legs = [pivot(pelvis, 0.08, HIP - 0.62, 0), pivot(pelvis, -0.08, HIP - 0.62, 0)], shins: THREE.Group[] = [];
   for (const [i, L] of legs.entries()) {
     const s = i ? -1 : 1;
-    tube(L, 0.05, 0.042, 0.42, ROBE_D, 0, -0.21, 0);
+    tube(L, 0.066, 0.056, 0.42, ROBE_D, 0, -0.21, 0);
     slab(L, [[-0.02 * s, 0.04], [0.1 * s, 0.04], [0.12 * s, -0.58], [0.05 * s, -0.63], [-0.02 * s, -0.56]], 0.016, ROBE, 0, 0, 0.06);
     const S = pivot(L, 0, -0.42, 0);
-    tube(S, 0.042, 0.04, 0.3, INK, 0, -0.17, 0);
+    tube(S, 0.056, 0.05, 0.3, INK, 0, -0.17, 0);
     lump(S, [0.05, 0.045, 0.12], BOOT, 0, -0.4, 0.04, 0, 0, true);
     shins.push(S);
   }
@@ -39,7 +39,8 @@ export function makeMage(weapon: string): KnightFig {
   slab(pelvis, [[-0.17, 0.3], [0.17, 0.3], [0.21, -0.5], [0.08, -0.56], [-0.06, -0.5], [-0.21, -0.55]], 0.018, ROBE, 0, 0, -0.1);
   tube(body, 0.13, 0.17, 0.2, ROBE, 0, HIP - 0.02, 0, 0.8);
   tube(body, 0.135, 0.135, 0.045, GOLD, 0, HIP + 0.1, 0, 0.82);
-  tube(body, 0.15, 0.12, 0.5, ROBE, 0, 1.17, 0, 0.72);
+  // (An ordinary build: not the Rogue's starved one, not the Warrior's.)
+  tube(body, 0.18, 0.145, 0.5, ROBE, 0, 1.17, 0, 0.74);
   slab(body, [[-0.03, 0.22], [0.03, 0.22], [0.03, -0.25], [-0.03, -0.25]], 0.018, ROBE_D, 0, 1.17, 0.1);
   tube(body, 0.2, 0.22, 0.1, ROBE_D, 0, SH - 0.02, 0, 0.8);
   tube(body, 0.08, 0.1, 0.1, ROBE_D, 0, NECK - 0.06, 0, 0.9);
@@ -60,13 +61,13 @@ export function makeMage(weapon: string): KnightFig {
   const arm = (x: number): [THREE.Group, THREE.Group] => {
     const A = pivot(body, x, SH - 0.04, 0);
     A.rotation.order = 'YXZ';
-    tube(A, 0.045, 0.045, 0.28, ROBE, 0, -0.15, 0);
+    tube(A, 0.056, 0.054, 0.28, ROBE, 0, -0.15, 0);
     const F = pivot(A, 0, -0.3, 0);
     tube(F, 0.045, 0.075, 0.22, ROBE, 0, -0.11, 0);
     lump(F, [0.035, 0.05, 0.035], SKIN, 0, -0.27, 0.01);
     return [A, F];
   };
-  const [aR, foreR] = arm(-0.22), [aL, foreL] = arm(0.22);
+  const [aR, foreR] = arm(-0.25), [aL, foreL] = arm(0.25);
   const held = pivot(foreR, 0, -0.3, 0.02), off = pivot(foreL, 0, -0.3, 0.02);
   let bladeBase: THREE.Object3D, bladeTip: THREE.Object3D;
   if (weapon === 'staff') {

@@ -23,13 +23,14 @@ const C = (h: string, k = 0.82) => {
   return K((Math.round(((n >> 16) & 255) * k) << 16) | (Math.round(((n >> 8) & 255) * k) << 8) | Math.round((n & 255) * k));
 };
 const colOf = (p: (string | number)[]) => String(p[p.length - 1]);
-const HOSE = K(0x2a2428), BOOT = K(0x1a1410), EYES = G(0x0c0a10), STEEL = K(0x7a7e8a);
+// (Brown hose, a little lighter than the cobbles, so the legs read.)
+const HOSE = K(0x4e3e30), BOOT = K(0x34241a), EYES = G(0x0c0a10), STEEL = K(0x7a7e8a);
 
 export interface VillagerFig extends NpcFig { pelvis: THREE.Group; shins: THREE.Group[] }
 
 export function makeVillager(look: string): VillagerFig {
   const child = look === 'child', l: Look = LOOKS[look] ?? (child ? { body: '#6a7a4a', trim: '#5a6a3a', skin: '#c79c78', hair: [['r', 3, 0, 4, 1, '#8a5a2a']] } : LOOKS.villager);
-  const coat = C(l.body), trim = C(l.trim), skin = C(l.skin, 0.9);
+  const coat = C(l.body, 0.9), trim = C(l.trim, 0.9), skin = C(l.skin, 1.0);
   const top = l.hair.find((p) => (p[2] as number) <= 2) ?? l.hair[0], beard = l.hair.find((p) => (p[2] as number) >= 5), tall = l.hair.find((p) => (p[2] as number) < 0);
   const hair = C(colOf(top));
   const root = new THREE.Group(), [mid, body] = middle(root, 0.62);
@@ -38,27 +39,29 @@ export function makeVillager(look: string): VillagerFig {
   const pelvis = pivot(root, 0, 0.62, 0);
   const legs = [pivot(pelvis, 0.08, 0.24, 0), pivot(pelvis, -0.08, 0.24, 0)], shins: THREE.Group[] = [];
   for (const L of legs) {
-    tube(L, 0.052, 0.044, 0.42, HOSE, 0, -0.21, 0);
+    tube(L, 0.075, 0.064, 0.42, HOSE, 0, -0.21, 0);
     const S = pivot(L, 0, -0.42, 0);
-    tube(S, 0.044, 0.04, 0.32, HOSE, 0, -0.17, 0);
-    lump(S, [0.05, 0.045, 0.12], BOOT, 0, -0.4, 0.04, 0, 0, true);
+    tube(S, 0.064, 0.056, 0.3, HOSE, 0, -0.16, 0);
+    tube(S, 0.062, 0.062, 0.12, BOOT, 0, -0.34, 0.005);
+    lump(S, [0.065, 0.05, 0.13], BOOT, 0, -0.41, 0.04, 0, 0, true);
     shins.push(S);
   }
   // The coat to the thigh, the trim at waist and collar, an apron if the trade wears one.
-  tube(body, 0.13, 0.17, 0.26, coat, 0, 0.78, 0, 0.8);
-  tube(body, 0.135, 0.135, 0.045, trim, 0, 0.92, 0, 0.82);
-  tube(body, 0.15, 0.125, 0.46, coat, 0, 1.16, 0, 0.74);
-  tube(body, 0.1, 0.12, 0.06, trim, 0, 1.4, 0, 0.9);
+  // (An ordinary build, not the Rogue's starved one; the coat stops above the knee so the legs show.)
+  tube(body, 0.16, 0.19, 0.16, coat, 0, 0.84, 0, 0.8);
+  tube(body, 0.165, 0.165, 0.05, trim, 0, 0.94, 0, 0.82);
+  tube(body, 0.2, 0.16, 0.46, coat, 0, 1.17, 0, 0.74);
+  tube(body, 0.12, 0.14, 0.06, trim, 0, 1.41, 0, 0.9);
   if (l.apron) slab(body, [[-0.1, 0.3], [0.1, 0.3], [0.12, -0.3], [-0.12, -0.3]], 0.016, C(l.apron), 0, 0.98, 0.11);
   // The cloak pivot the route 1 figures share (a short one, nearly hidden; streams back as they walk).
   const cape = pivot(body, 0, 1.38, -0.11);
   slab(cape, [[-0.12, 0], [0.12, 0], [0.13, -0.42], [-0.13, -0.42]], 0.014, coat, 0, 0, -0.02);
   // The head: the face, dark eyes, hair over the top and back, a beard, a helm or Vell's hat.
   const head = pivot(body, 0, 1.52, 0);
-  lump(head, [0.1, 0.12, 0.1], skin, 0, 0.1, 0);
-  for (const s of [1, -1]) lump(head, [0.018, 0.016, 0.01], EYES, s * 0.04, 0.12, 0.095).castShadow = false;
-  lump(head, [0.11, 0.07, 0.11], hair, 0, 0.18, -0.01, 0, 0, true);
-  lump(head, [0.1, 0.09, 0.05], hair, 0, 0.12, -0.07);
+  lump(head, [0.12, 0.135, 0.115], skin, 0, 0.1, 0);
+  for (const s of [1, -1]) lump(head, [0.02, 0.018, 0.01], EYES, s * 0.045, 0.12, 0.11).castShadow = false;
+  lump(head, [0.13, 0.08, 0.125], hair, 0, 0.18, -0.01, 0, 0, true);
+  lump(head, [0.12, 0.1, 0.06], hair, 0, 0.12, -0.08);
   if (beard) spike(head, 0.075, 0.2, C(colOf(beard)), 0, -0.02, 0.06, Math.PI + 0.2, 0, 5);
   if (look === 'guard' || look === 'soldier') (lump(head, [0.12, 0.1, 0.12], STEEL, 0, 0.17, 0, 0, 0, true), tube(head, 0.012, 0.012, 0.12, STEEL, 0, 0.12, 0.11));
   if (tall) {
@@ -70,13 +73,13 @@ export function makeVillager(look: string): VillagerFig {
   const arm = (x: number): [THREE.Group, THREE.Group] => {
     const A = pivot(body, x, 1.36, 0);
     A.rotation.order = 'YXZ';
-    tube(A, 0.045, 0.042, 0.28, coat, 0, -0.15, 0);
+    tube(A, 0.062, 0.056, 0.28, coat, 0, -0.15, 0);
     const F = pivot(A, 0, -0.3, 0);
-    tube(F, 0.042, 0.04, 0.22, coat, 0, -0.11, 0);
-    lump(F, [0.04, 0.045, 0.04], skin, 0, -0.26, 0.01);
+    tube(F, 0.056, 0.05, 0.22, coat, 0, -0.11, 0);
+    lump(F, [0.05, 0.055, 0.05], skin, 0, -0.26, 0.01);
     return [A, F];
   };
-  const [aR] = arm(-0.2), [aL] = arm(0.2);
+  const [aR] = arm(-0.25), [aL] = arm(0.25);
   const tool = pivot(aR, 0, -0.58, 0.02), shoulder = pivot(body, 0, 1.36, 0);
   root.scale.setScalar(child ? 0.8 : 1.32);
   bake(root);

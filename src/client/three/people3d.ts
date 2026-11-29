@@ -4,7 +4,9 @@
  * the room), a Mage's blink image flickering where they stood until it goes, and the yard's cage.
  */
 import * as THREE from 'three';
-import { ARENA, npcAt, type GameMap } from '../../shared/arena';
+import { ARENA, levelAt, npcAt, type GameMap } from '../../shared/arena';
+import { bodyLv } from '../../shared/heights';
+import { LEDGE_H } from './ground';
 import { makeFolk } from './folk3d';
 import type { ArenaRoom } from '../../sim/room';
 import type { Hero } from '../../sim/types';
@@ -50,7 +52,8 @@ export class People {
       (map.npcs ?? []).forEach((n, i) => {
         const at = npcAt(n, room.time), key = 'n' + i + n.name, f = this.npcs.get(key, 'r1' + n.look, () => makeVillager(n.look));
         poseVillager(f as ReturnType<typeof makeVillager>, { ...n, path: at.still ? undefined : n.path }, at.fx, at.fy, at.x, now, this.stride(key, at.x, at.y));
-        f.root.position.set(at.x, f.root.position.y, at.y);
+        // (Stood on the ground's height there, as the heroes are: at level 0 their legs sank into the raised square.)
+        f.root.position.set(at.x, f.root.position.y + bodyLv(room.map, at.x, at.y, levelAt(room.map, at.x, at.y)) * LEDGE_H, at.y);
       });
     for (const p of [this.npcs, this.others, this.decoys]) p.end();
     if (map === ARENA && !this.cage) this.group.add((this.cage = cage()));
