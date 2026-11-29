@@ -20,6 +20,8 @@ import { makeR1, poseR1 } from './route1figs';
 import { makeGob } from './gob3d';
 import { ROUTE1, route1Foe, route1Hero } from './route1';
 
+/** Route 1's things on the floor, smaller to sit with its smaller heroes. */
+const small = <T extends THREE.Object3D>(o: T): T => (ROUTE1 && o.scale.multiplyScalar(0.6), o);
 /** How long a blow's mark stays on the floor (s). */
 const MARK_TIME = 1.1;
 import { makeDummy, makeSpider } from './spiders3d';
@@ -168,11 +170,12 @@ export class Actors {
     for (const d of room.drops) {
       if (d.owner && d.owner !== meId) continue;
       // Lying on the floor as itself, a glint down its blade now and then (loot3d.ts).
-      const o = this.things.get('d' + d.id, d.item.quality, () => ({ root: makeLoot(d.item, itemCol(d.item), d.id) })).root;
+      // (Route 1: smaller, as the heroes are now: Kyle, 2026-11-29, "way too big".)
+      const o = this.things.get('d' + d.id, d.item.quality, () => ({ root: small(makeLoot(d.item, itemCol(d.item), d.id)) })).root;
       o.position.set(d.x, bodyLv(room.map, d.x, d.y, levelAt(room.map, d.x, d.y)) * LEDGE_H, d.y);
       o.userData.tick?.(now);
     }
-    for (const p of room.pickups) this.things.get('k' + p.id, '', () => ({ root: p.gold ? makeCoins(p.gold) : p.mat ? makeMatCard(p.mat) : p.potion ? makeBottle(p.potion) : makePickup(false, undefined, p.relic && relicCol(p.relic)) })).root.position.set(p.x, bodyLv(room.map, p.x, p.y, levelAt(room.map, p.x, p.y)) * LEDGE_H, p.y);
+    for (const p of room.pickups) this.things.get('k' + p.id, '', () => ({ root: small(p.gold ? makeCoins(p.gold) : p.mat ? makeMatCard(p.mat) : p.potion ? makeBottle(p.potion) : makePickup(false, undefined, p.relic && relicCol(p.relic))) })).root.position.set(p.x, bodyLv(room.map, p.x, p.y, levelAt(room.map, p.x, p.y)) * LEDGE_H, p.y);
     // (On a land everything in the air or on the floor is at the ground's height there; a shot flies from the level it
     // was loosed at: shared/heights.ts shotLv. It was all drawn at level 0, under a hero stood on a height.)
     const gl = (x: number, y: number) => groundLv(room.map, x, y) * LEDGE_H;
