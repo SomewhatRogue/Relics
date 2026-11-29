@@ -48,6 +48,8 @@ export function runPose(guard: Pose, dist: number, speed: number, back: boolean,
   return {
     ...arms,
     legF: zL, legB: zR, liftF: lL, liftB: lR,
+    // (Moving, the stance narrows to a walker's track and the feet point where he goes.)
+    wide: arms.wide * 0.5 * (1 - k), turn: 0,
     crouch: g.drop + bob, lean: g.lean * k + 0.04, lunge: 0,
     hips: 0.16 * turn * k, yaw: guard.yaw * 0.5 - 0.12 * turn * k,
     // The sword carried at the shoulder, bouncing a little; the shield arm swinging a little against the legs.

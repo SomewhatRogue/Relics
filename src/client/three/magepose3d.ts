@@ -12,7 +12,7 @@ import type { Hero } from '../../sim/types';
 import type { KnightFig } from './knight3d';
 import { P, poseRig, type MoveSet, type Pose } from './rigpose3d';
 
-const STAND = { yaw: -0.15, lean: 0.04, crouch: 0.03, legF: 0.15, legB: -0.13 };
+const STAND = { yaw: -0.15, lean: 0.04, crouch: 0.03, legF: 0.15, legB: -0.13, wide: 0.03, turn: 0.4 };
 const GAIT = { lean: 0.1, lift: 0.14 };
 
 const WG = P({ ...STAND, rx: -0.6, rz: -0.15, rf: -0.9, hx: 0.4, lx: -0.7, ly: -0.25, lf: -1.2 });
@@ -40,7 +40,7 @@ const STAFF: MoveSet = {
   heavy: { coil: STAFF_HELD, strike: { ...SG, rx: -1.5, rf: 0, hx: 3.0, lx: -1.3, lf: -0.2, lean: 0.14, lunge: 0.08 }, trail: false },
 };
 
-const BG = P({ ...STAND, yaw: -0.3, crouch: 0.06, legF: 0.22, legB: -0.2, rx: -0.9, rz: -0.15, rf: -0.9, hx: 0.6, lx: -0.5, lz: 0.25, lf: -1.2 });
+const BG = P({ ...STAND, yaw: -0.3, crouch: 0.06, legF: 0.22, legB: -0.2, wide: 0.06, turn: 0.55, rx: -0.9, rz: -0.15, rf: -0.9, hx: 0.6, lx: -0.5, lz: 0.25, lf: -1.2 });
 const BLADE_HELD: Pose = { ...BG, rx: 0.3, rf: -0.5, hx: 0.3, lx: -1.5, lf: 0, yaw: -0.5, crouch: 0.12, lunge: -0.06 };
 const BLADE: MoveSet = {
   guard: BG, block: { ...BG, rx: -1.4, ry: 0.5, rf: -1.2, hx: 1.2, crouch: 0.1 },

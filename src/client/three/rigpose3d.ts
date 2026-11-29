@@ -22,8 +22,10 @@ export interface Pose {
   lx: number; ly: number; lz: number; lf: number; ox: number;
   yaw: number; lean: number; lunge: number; crouch: number; hips: number;
   legF: number; legB: number; liftF: number; liftB: number;
+  /** Stance width (each foot out from under its hip) and how far the rear foot turns out: a fighting stance's base. */
+  wide: number; turn: number;
 }
-export const P = (o: Partial<Pose>): Pose => ({ rx: 0, ry: 0, rz: 0, rf: 0, hx: 0, hz: 0, lx: 0, ly: 0, lz: 0, lf: 0, ox: 0, yaw: 0, lean: 0, lunge: 0, crouch: 0, hips: 0, legF: 0, legB: 0, liftF: 0, liftB: 0, ...o });
+export const P = (o: Partial<Pose>): Pose => ({ rx: 0, ry: 0, rz: 0, rf: 0, hx: 0, hz: 0, lx: 0, ly: 0, lz: 0, lf: 0, ox: 0, yaw: 0, lean: 0, lunge: 0, crouch: 0, hips: 0, legF: 0, legB: 0, liftF: 0, liftB: 0, wide: 0, turn: 0, ...o });
 
 /** A blow: coil (anticipation) and strike (impact). `step`: the coil moves the feet too. `hand`: whose blade trails. */
 export interface Move { coil: Pose; strike: Pose; step?: boolean; hand?: 'R' | 'L'; width?: number; trail?: boolean }
@@ -75,20 +77,38 @@ function apply(f: KnightFig, p: Pose, base: THREE.Vector3, shield: boolean): voi
   // The hips go where the middle goes but don't lean; they turn with the leading leg.
   f.pelvis.position.copy(f.mid.position);
   f.pelvis.rotation.set(0, p.hips + p.yaw * 0.3, 0);
-  ik(f, 0, p.legF - p.lunge, HIP - p.crouch - p.liftF, 0.06);
-  ik(f, 1, p.legB - p.lunge, HIP - p.crouch - p.liftB, -0.06);
+  ik(f, 0, p.legF - p.lunge, HIP - p.crouch - p.liftF, 0.06 + p.wide);
+  ik(f, 1, p.legB - p.lunge, HIP - p.crouch - p.liftB, -0.06 - p.wide);
+  // The rear foot (whichever is behind; a passing step hands it over smoothly) turned out, its knee with it: the
+  // fighting stance's base (lead foot at the foe, rear foot out about 45 degrees, feet about shoulder width).
+  const behind = (d: number) => Math.min(1, Math.max(0, d / 0.2)) * p.turn;
+  f.legs[0].rotation.y = behind(p.legB - p.legF);
+  f.legs[1].rotation.y = -behind(p.legF - p.legB);
   f.root.userData.last = p;
 }
 
 /** Thigh and shin, hip down to sole, and the hips' height off the ground at rest (the model's own units). */
 const THIGH = 0.42, SHIN = 0.44, HIP = 0.86;
 /** One leg's knee solved so its foot sits `hip` below the hip and `z` forward of it; `splay` turns it out a little. */
-function ik(f: KnightFig, i: number, z: number, hip: number, splay: number): void {
+function ik(f: Pick<KnightFig, 'legs' | 'shins'>, i: number, z: number, hip: number, splay: number): void {
   const D = Math.min(THIGH + SHIN - 1e-3, Math.hypot(z, hip)), at = Math.atan2(z, hip);
   const bend = Math.acos(Math.min(1, (THIGH * THIGH + D * D - SHIN * SHIN) / (2 * THIGH * D)));
   const knee = Math.PI - Math.acos(Math.max(-1, Math.min(1, (THIGH * THIGH + SHIN * SHIN - D * D) / (2 * THIGH * SHIN))));
   f.legs[i].rotation.set(-(at + bend), 0, splay);
   f.shins[i].rotation.set(knee, 0, 0);
+}
+
+/**
+ * Legs only, for figures with no move set (the townsfolk): the same distance-driven walk the heroes use, so a planted
+ * foot slides back exactly as far as the ground goes by. `dist` and `v` in the model's own units; always a walk.
+ */
+export function walkLegs(f: Pick<KnightFig, 'mid' | 'pelvis' | 'legs' | 'shins'>, dist: number, v: number): void {
+  const w = runPose(P({}), dist, Math.min(v, 1.6), false, {});
+  f.mid.position.y -= w.crouch;
+  f.pelvis.position.copy(f.mid.position);
+  f.pelvis.rotation.set(0, f.mid.rotation.y + w.hips, 0);
+  ik(f, 0, w.legF, HIP - w.crouch - w.liftF, 0.05);
+  ik(f, 1, w.legB, HIP - w.crouch - w.liftB, -0.05);
 }
 
 /** For whatever the engine doesn't pose (rolls, falls): the hips copy the middle, as the legs did before. */
@@ -164,7 +184,7 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
   const go = (p: Pose): Pose => {
     if (!h.moving) return p;
     const w = runPose(p, walked / scale, v, back, {}, HELD_WALK);
-    return { ...p, legF: w.legF + p.lunge, legB: w.legB + p.lunge, liftF: w.liftF, liftB: w.liftB };
+    return { ...p, legF: w.legF + p.lunge, legB: w.legB + p.lunge, liftF: w.liftF, liftB: w.liftB, wide: p.wide * 0.5, turn: 0 };
   };
   const from: Pose = u.atk.from, mv: Move = h.heavy ? set.heavy : set.cuts[Math.min(set.cuts.length - 1, h.combo)];
   const coil = mv.step ? mv.coil : { ...mv.coil, legF: from.legF, legB: from.legB };

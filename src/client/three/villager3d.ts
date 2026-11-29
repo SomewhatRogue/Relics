@@ -16,6 +16,7 @@ import { lump, slab, spike, tube } from './roundparts';
 import type { NpcFig } from './npcs3d';
 import type { Npc } from '../../shared/arena';
 import { poseNpc } from './work3d';
+import { walkLegs } from './rigpose3d';
 
 /** A sprite colour, a little darker: the pixel shading lifts lit faces about a third. */
 const C = (h: string, k = 0.82) => {
@@ -90,8 +91,27 @@ export function makeVillager(look: string): VillagerFig {
 }
 
 /** Posed as the box figures were (work3d.ts), then hips that don't lean with the body and knees that bend on the stride. */
+/** Two steps, in the model's units: knightrun3d.ts's walk. */
+const WALK_CYCLE = 1.2;
+
 export function poseVillager(f: VillagerFig, n: Npc, fx: number, fy: number, x: number, now: number, walked: number): void {
   poseNpc(f, n, fx, fy, x, now, walked);
+  // Ground speed from the distance walked, eased; walking, the feet are planted by distance (rigpose3d.ts walkLegs),
+  // not swung on a clock, so they never skate whatever pace the townsfolk keep.
+  const u = f.root.userData as { w?: number; t?: number; v?: number }, scale = f.root.scale.x;
+  const dt = u.t === undefined ? 0 : now - u.t, dw = u.w === undefined ? 0 : walked - u.w;
+  if (dt > 0 && dt < 0.25) u.v = (u.v ?? 0) * 0.8 + (dw / dt / scale) * 0.2;
+  Object.assign(u, { w: walked, t: now });
+  if ((u.v ?? 0) > 0.08 && !n.kneel && !n.sneak && !n.pose) {
+    walkLegs(f, walked / scale, u.v ?? 0);
+    // The arms on the same cycle as the feet (each against its opposite leg), in place of work3d's own swing.
+    if (n.path || n.walking) {
+      const old = Math.sin(walked * 4.5) * 0.35, swing = Math.cos((2 * Math.PI * walked) / scale / WALK_CYCLE) * 0.3;
+      f.aR.rotation.x += -old - swing;
+      f.aL.rotation.x += old + swing;
+    }
+    return;
+  }
   f.pelvis.position.copy(f.mid.position);
   f.pelvis.rotation.set(f.mid.rotation.x * 0.3, f.mid.rotation.y, f.mid.rotation.z);
   for (const [i, s] of f.shins.entries()) s.rotation.set(0.12 + Math.max(0, -f.legs[i].rotation.x) * 0.9, 0, 0);

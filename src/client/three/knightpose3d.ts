@@ -15,7 +15,7 @@ import type { KnightFig } from './knight3d';
 import { P, poseRig, type MoveSet, type Pose } from './rigpose3d';
 
 /** Shield forward rim out, the sword back over the right shoulder, left foot leading. */
-const GUARD = P({ rx: -0.9, rz: -0.35, rf: -2.1, hx: -0.75, lx: -1.0, ly: -0.35, lz: 0.1, lf: -0.5, yaw: -0.25, lean: 0.06, crouch: 0.045, legF: 0.22, legB: -0.2 });
+const GUARD = P({ rx: -0.9, rz: -0.35, rf: -2.1, hx: -0.75, lx: -1.0, ly: -0.35, lz: 0.1, lf: -0.5, yaw: -0.25, lean: 0.06, crouch: 0.045, legF: 0.22, legB: -0.2, wide: 0.07, turn: 0.6 });
 /** The shield bash: drawn in tight while held, then driven out on a step of the left foot; the sword kept low. */
 const LOW = { rx: 0.35, ry: 0, rz: -0.2, rf: -0.35, hx: -0.3, hz: 0 };
 const BRACE: Pose = { ...GUARD, ...LOW, lx: -0.55, ly: -0.6, lf: -1.6, yaw: 0.25, crouch: 0.14, lean: 0.05, lunge: -0.05, legF: 0.26, legB: -0.26 };

@@ -14,7 +14,7 @@ import type { Hero } from '../../sim/types';
 import type { KnightFig } from './knight3d';
 import { P, poseRig, type MoveSet, type Pose } from './rigpose3d';
 
-const STAND = { yaw: -0.25, lean: 0.06, crouch: 0.05, legF: 0.22, legB: -0.2 };
+const STAND = { yaw: -0.25, lean: 0.06, crouch: 0.05, legF: 0.22, legB: -0.2, wide: 0.07, turn: 0.55 };
 
 const MG = P({ ...STAND, rx: -1.0, rz: -0.3, rf: -1.7, hx: -0.5, lx: -0.6, ly: -0.2, lf: -0.4 });
 const MACE_HELD: Pose = { ...MG, rx: -2.9, rz: -0.2, rf: -0.3, hx: 0.1, lx: -1.2, lf: -0.3, crouch: 0.08 };

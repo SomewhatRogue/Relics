@@ -15,7 +15,7 @@ import type { KnightFig } from './knight3d';
 import { P, poseRig, type MoveSet, type Pose } from './rigpose3d';
 import { spinAngle } from '../sicklespin';
 
-const STANCE = { yaw: -0.4, lean: 0.16, crouch: 0.1, legF: 0.28, legB: -0.26 };
+const STANCE = { yaw: -0.4, lean: 0.16, crouch: 0.1, legF: 0.28, legB: -0.26, wide: 0.05, turn: 0.45 };
 const GAIT = { cycle: 2.4, down: 0.27, lift: 0.2, bob: 0.03, lean: 0.24, drop: 0.04 };
 
 /** Daggers: both forward low, the right point-forward, the left reverse grip along the forearm. */
