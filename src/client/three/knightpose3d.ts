@@ -29,7 +29,7 @@ const KNIGHT: MoveSet = {
   carry: { rx: -0.55, rz: -0.3, rf: -1.7, hx: -1.15, lx: -0.65, ly: -0.2, lf: -0.85 },
   sprint: { rx: -0.3, rz: -0.2, rf: -1.6, hx: -1.0, lx: -0.6, ly: -0.15, lf: -1.3 }, pump: [0.22, 0.15],
   // (A heavy man in plate: a shorter stride, the hips sinking hard on each landing.)
-  gait: { cycle: 2.4, lift: 0.28, bob: 0.055, drop: 0.07, lean: 0.17 },
+  gait: { cycle: 2.6, lift: 0.3, bob: 0.085, drop: 0.075, lean: 0.18 },
   shield: true,
   cuts: [
     {

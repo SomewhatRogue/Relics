@@ -136,7 +136,7 @@ export function makeRanger(weapon: string): RangerFig {
   smear.frustumCulled = false;
   smear.userData.keep = true;
   root.add(smear);
-  root.scale.setScalar(1.33);
+  root.scale.setScalar(1.1); // (A fifth smaller: see knight3d.ts.)
   bake(root);
   const st = stars(root, 2.1);
   return {

@@ -133,7 +133,7 @@ export function makeKnight(): KnightFig {
   // A slight forward set to the shoulders: a fighter's stance, not a statue's.
   body.rotation.x = 0.05;
   // Bigger than the box figures (Kyle, 2026-11-28: "just make the character bigger"), so the detail reads at world pixels.
-  root.scale.setScalar(1.4);
+  root.scale.setScalar(1.16); // (A fifth smaller, Kyle 2026-11-29: at the old size a full run covered only two of his heights a second.)
   bake(root);
   const st = stars(root, 2.15);
   return { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), cls: 'WARRIOR', held, off, tip: null, cape, smear, foreR, foreL, bladeBase, bladeTip, pelvis, shins };

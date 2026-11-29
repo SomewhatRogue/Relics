@@ -50,8 +50,8 @@ function foot(p: number, g: Gait): [number, number] {
 export interface RunStyle { sprint: Partial<Pose>; pump: [number, number]; gait?: Partial<Gait> }
 
 /** A jog (half a push of the stick, a creep's pace) and a sprint (full pace and more), the gait blended between. */
-const JOG: Gait = { cycle: 1.8, down: 0.36, lift: 0.2, bob: 0.03, lean: 0.1, drop: 0.04 };
-const SPRINT: Gait = { cycle: 2.6, down: 0.27, lift: 0.34, bob: 0.045, lean: 0.2, drop: 0.055 };
+const JOG: Gait = { cycle: 2.0, down: 0.34, lift: 0.22, bob: 0.045, lean: 0.11, drop: 0.04 };
+const SPRINT: Gait = { cycle: 2.8, down: 0.26, lift: 0.36, bob: 0.06, lean: 0.22, drop: 0.055 };
 const JOG_V = 1.8, SPRINT_V = 3.4;
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 function blend<T extends object>(a: T, b: Partial<T>, k: number): T {
@@ -71,8 +71,10 @@ export function runPose(guard: Pose, dist: number, speed: number, back: boolean,
   let p = (dist / g.cycle) % 1;
   if (back) p = 1 - p;
   const [zL, lL] = foot(p, g), [zR, lR] = foot((p + 0.5) % 1, g);
-  // Lowest just after each landing (a quarter into a foot's time down), highest between steps.
-  const bob = Math.cos(2 * Math.PI * 2 * (p - g.down / 4)) * g.bob;
+  // Weight: the hips drop hard as each foot takes the load (fast in, quickest early in the stance) and rise through
+  // the push into the air between steps, where he hangs highest (a run's float). Walking, the old gentle bob.
+  const load = (q: number) => (q < g.down ? Math.sin(Math.PI * Math.min(1, (q / g.down) * 1.6)) ** 0.6 : 0);
+  const bob = !running ? Math.cos(2 * Math.PI * 2 * (p - g.down / 4)) * g.bob : g.bob * (1.5 * Math.max(load(p), load((p + 0.5) % 1)) - 0.5);
   // The legs' swing: +1 with the left foot out in front, -1 with the right.
   const swing = Math.cos(2 * Math.PI * p), late = Math.cos(2 * Math.PI * p - 0.5);
   const jog = { ...guard, ...carry }, arms: Pose = !running ? guard : style ? blend(jog, style.sprint, s) : jog;

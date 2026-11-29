@@ -99,7 +99,7 @@ export function makeMage(weapon: string): KnightFig {
   smear.frustumCulled = false;
   smear.userData.keep = true;
   root.add(smear);
-  root.scale.setScalar(1.35);
+  root.scale.setScalar(1.12); // (A fifth smaller: see knight3d.ts.)
   bake(root);
   const st = stars(root, 2.4);
   return { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), cls: 'MAGE', held, off, tip: null, cape, smear, foreR, foreL, bladeBase, bladeTip, pelvis, shins };

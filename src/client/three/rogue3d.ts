@@ -110,7 +110,7 @@ export function makeRogue(weapon: string): KnightFig {
   smear.frustumCulled = false;
   smear.userData.keep = true;
   root.add(smear);
-  root.scale.setScalar(1.3);
+  root.scale.setScalar(1.08); // (A fifth smaller, Kyle 2026-11-29: at the old size a full run covered only two of his heights a second.)
   bake(root);
   const st = stars(root, 2.1);
   return { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), cls: 'ROGUE', held, off, tip: null, cape, smear, foreR, foreL, bladeBase, bladeTip, offBase, offTip, pelvis, shins };

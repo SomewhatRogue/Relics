@@ -119,7 +119,7 @@ export function makeCleric(weapon: string): KnightFig {
   smear.frustumCulled = false;
   smear.userData.keep = true;
   root.add(smear);
-  root.scale.setScalar(1.38);
+  root.scale.setScalar(1.14); // (A fifth smaller: see knight3d.ts.)
   bake(root);
   const st = stars(root, 2.2);
   return { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), cls: 'HEALER', held, off, tip: null, cape, smear, foreR, foreL, bladeBase, bladeTip, pelvis, shins };
