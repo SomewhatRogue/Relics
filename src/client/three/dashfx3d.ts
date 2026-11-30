@@ -1,65 +1,110 @@
 /**
- * The Rogue's dash as a blur (Kyle, 2026-11-30: "Rogue dash looks like he's skating ... I want it a blur forwards
- * quickly"): streaks of motion along the path he's just covered, at the heights of his head, shoulders, hips and knees,
- * the nearest ends drawn in close behind him, the far ends ragged; they hang a moment after he stops and fade.
- * Drawing only: from where he stood when the dash began (lastRollAt) to where he is. actors3d.ts calls `track` for each
- * hero, `step` once a frame (view3d.ts).
+ * The Rogue's dash as a vanish and a reappearing (Kyle, 2026-11-30: "more like a vanish / reappear, ghosting in between;
+ * don't have them look like they're ice skating"): a puff of smoke where he goes, the figure itself gone for the middle
+ * of it, smoky afterimages of him strung along the way, and a puff where he comes back. The afterimages are the figure
+ * itself drawn again at points along the path in a smoke-dark see-through (`drawAfterimages`, view3d.ts, after the
+ * see-through pass); they fade a moment after he's back. Drawing only, timed by his own dodge (actT / actDur).
+ * actors3d.ts calls `track` for each hero, `step` once a frame.
  */
 import * as THREE from 'three';
 import type { Hero } from '../../sim/types';
 import { WEAPONS } from '../../shared/tuning';
+import { HERO_LAYER } from './xray3d';
 
-/** The streaks' heights (world units), how pale each, and how long they hang once he's stopped (s). */
-const ROWS = [1.32, 1.08, 0.82, 0.56, 0.3], SHADE = [0xe8ecf2, 0xc8ced8, 0xdde2ea, 0xa8b0bc, 0x8c94a0], HANG = 0.22;
+/** Gone from this share of the dash to that; the afterimages along it (share of the way), how long they hang after (s). */
+const GONE = [0.12, 0.86], AT = [0.22, 0.48, 0.74], HANG = 0.3;
+/** A puff: how many motes, how long it lasts (s), how far they spread. */
+const PUFF = { n: 14, life: 0.38, spread: 0.9 };
 
-class Blur {
-  from = new THREE.Vector3();
-  to = new THREE.Vector3();
-  key = -1;
-  endAt = 0;
-  seen = 0;
-  readonly lines = ROWS.map((_, i) => {
-    const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-    const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: SHADE[i], transparent: true, depthWrite: false }));
-    l.frustumCulled = false;
-    return l;
-  });
-}
+/** The smoke-dark see-through the afterimages are drawn in: the figure's own colours sunk toward grey, `a` how solid. */
+const AFTER = new THREE.ShaderMaterial({
+  vertexColors: true,
+  vertexShader: 'varying vec3 vC; void main(){ vC = vec3(0.5); \n#ifdef USE_COLOR\n vC = color.rgb; \n#endif\n gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform float a; varying vec3 vC; void main(){ gl_FragColor = vec4(mix(vC * 0.7, vec3(0.2, 0.21, 0.26), 0.55), a); }',
+  uniforms: { a: { value: 0.5 } },
+  depthWrite: false,
+  transparent: true,
+  blending: THREE.CustomBlending,
+  blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+});
+
+interface Dash { root: THREE.Object3D; from: THREE.Vector3; to: THREE.Vector3; key: number; on: boolean; endAt: number; seen: number }
+interface Puff { pts: THREE.Points; at: THREE.Vector3; t: number; dirs: THREE.Vector3[] }
 
 export class DashFx {
   readonly group = new THREE.Group();
-  private blurs = new Map<string, Blur>();
-  private fwd = new THREE.Vector3();
+  private dashes = new Map<string, Dash>();
+  private puffs: Puff[] = [];
+  private stage = new THREE.Scene();
+  private keep = new THREE.Vector3();
 
-  /** A hero this frame, at (x, ground, y), scaled `s`: while dashing, the path behind him streaks. */
-  track(h: Hero, x: number, up: number, y: number, s: number, now: number): void {
+  /** A hero this frame, his figure's root placed at (x, ground, y): while dashing he's gone between, with puffs at the ends. */
+  track(h: Hero, root: THREE.Object3D, x: number, up: number, y: number, now: number): void {
     const dashing = h.act === 'roll' && WEAPONS[h.weapon]?.dodge.kind === 'dash';
-    let b = this.blurs.get(h.id);
-    if (!dashing && !b) return;
-    if (!b) this.blurs.set(h.id, (b = new Blur())), this.group.add(...b.lines);
-    b.seen = now;
+    let d = this.dashes.get(h.id);
+    if (!dashing && !d) return;
+    if (!d) this.dashes.set(h.id, (d = { root, from: new THREE.Vector3(), to: new THREE.Vector3(), key: -1, on: false, endAt: -9, seen: now }));
+    d.root = root;
+    d.seen = now;
     if (dashing) {
-      if (b.key !== h.lastRollAt) (b.key = h.lastRollAt), b.from.set(x, up, y);
-      b.to.set(x, up, y);
-      b.endAt = now;
-    }
-    const left = 1 - (now - b.endAt) / HANG, d = b.from.distanceTo(b.to);
-    b.lines.forEach((l, i) => {
-      l.visible = left > 0 && d > 0.3;
-      if (!l.visible) return;
-      // Each from a little short of him back along the path, the far end ragged, the nearest pulled in as it fades.
-      this.fwd.subVectors(b!.to, b!.from).normalize();
-      const near = 0.25 + (1 - left) * d * 0.6, far = d * (0.55 + ((i * 37) % 10) / 22);
-      const pos = l.geometry.getAttribute('position') as THREE.BufferAttribute, hy = up + ROWS[i] * s;
-      pos.setXYZ(0, b!.to.x - this.fwd.x * near, hy, b!.to.z - this.fwd.z * near);
-      pos.setXYZ(1, b!.to.x - this.fwd.x * Math.max(near + 0.1, far), hy, b!.to.z - this.fwd.z * Math.max(near + 0.1, far));
+      if (d.key !== h.lastRollAt) (d.key = h.lastRollAt), d.from.set(x, up, y), this.puff(d.from, now);
+      d.to.set(x, up, y);
+      d.on = true;
+      const k = h.actDur > 0 ? h.actT / h.actDur : 0;
+      root.visible = k < GONE[0] || k > GONE[1];
+    } else if (d.on) (d.on = false), (d.endAt = now), this.puff(d.to, now), (root.visible = true);
+  }
+
+  private puff(at: THREE.Vector3, now: number): void {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(PUFF.n * 3), 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x5c6070, size: 2, sizeAttenuation: false, transparent: true, depthWrite: false }));
+    pts.frustumCulled = false;
+    // Motes thrown out round him from waist height, a little up (cosmetic: Math.random is fine here).
+    const dirs = Array.from({ length: PUFF.n }, () => new THREE.Vector3(Math.random() - 0.5, 0.2 + Math.random() * 0.9, Math.random() - 0.5));
+    this.group.add(pts);
+    this.puffs.push({ pts, at: at.clone(), t: now, dirs });
+  }
+
+  /** Once a frame: the puffs spread and thin, and the dashes of heroes gone from view go. */
+  step(now: number): void {
+    for (const [id, d] of this.dashes) if (now - d.seen > 0.5 || (!d.on && now - d.endAt > HANG)) this.dashes.delete(id);
+    this.puffs = this.puffs.filter((p) => {
+      const k = (now - p.t) / PUFF.life;
+      if (k >= 1) return this.group.remove(p.pts), p.pts.geometry.dispose(), false;
+      const pos = p.pts.geometry.getAttribute('position') as THREE.BufferAttribute, r = PUFF.spread * Math.sqrt(k);
+      p.dirs.forEach((v, i) => pos.setXYZ(i, p.at.x + v.x * r, p.at.y + 0.35 + v.y * r * 0.8, p.at.z + v.z * r));
       pos.needsUpdate = true;
-      (l.material as THREE.LineBasicMaterial).opacity = 0.85 * left;
+      (p.pts.material as THREE.PointsMaterial).opacity = 0.85 * (1 - k);
+      return true;
     });
   }
 
-  /** Once a frame: blurs of heroes gone from view go. */
-  step(now: number): void {
-    for (const [id, b] of this.blurs) if (now - b.seen > 0.5) (this.group.remove(...b.lines), this.blurs.delete(id));
+  /**
+   * The afterimages: each dashing (or just-back) hero's figure drawn again along his path, the oldest faintest, in a
+   * small stage of its own so nothing else draws with it; then put back as it was. After the see-through pass.
+   */
+  drawAfterimages(gl: THREE.WebGLRenderer, cam: THREE.Camera, now: number): void {
+    if (!this.dashes.size) return;
+    cam.layers.set(HERO_LAYER);
+    this.stage.overrideMaterial = AFTER;
+    for (const d of this.dashes.values()) {
+      const fade = d.on ? 1 : 1 - (now - d.endAt) / HANG;
+      if (fade <= 0 || d.from.distanceTo(d.to) < 0.3) continue;
+      const parent = d.root.parent, shown = d.root.visible;
+      this.keep.copy(d.root.position);
+      this.stage.add(d.root);
+      d.root.visible = true;
+      AT.forEach((f, i) => {
+        d.root.position.lerpVectors(d.from, d.to, f).setY(this.keep.y);
+        AFTER.uniforms.a.value = (0.18 + 0.14 * i) * fade;
+        gl.render(this.stage, cam);
+      });
+      d.root.position.copy(this.keep);
+      d.root.visible = shown;
+      parent?.add(d.root);
+    }
+    this.stage.overrideMaterial = null;
   }
 }

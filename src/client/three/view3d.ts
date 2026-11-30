@@ -357,7 +357,7 @@ export class View3D {
       this.figs.xray(false);
       gl.render(this.scene, cam);
       // The jointed figures the same way, each on its own layer (xray3d.ts).
-      if (ROUTE1 && !BOXFIGS) drawSeeThrough(gl, this.scene, cam);
+      if (ROUTE1 && !BOXFIGS) drawSeeThrough(gl, this.scene, cam), this.actors.dashes.drawAfterimages(gl, cam, now);
       calls += gl.info.render.calls * 2;
       tris += gl.info.render.triangles * 2;
       // Last, smoke and steam, then the telegraphs over them (hazards3d.ts): depth-tested against everything,

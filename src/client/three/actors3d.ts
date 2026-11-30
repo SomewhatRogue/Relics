@@ -84,7 +84,7 @@ export class Actors {
   fishTip: THREE.Object3D | null = null;
   /** The Mage's wand streaks (wandtrail3d.ts): view3d.ts adds them to the scene and steps them. */
   readonly wands = new WandTrails();
-  /** The Rogue's dash, a blur along its path (dashfx3d.ts): added and stepped by view3d.ts too. */
+  /** The Rogue's dash, a vanish and a reappearing with afterimages between (dashfx3d.ts): added, stepped and drawn by view3d.ts. */
   readonly dashes = new DashFx();
   private villagers = new Pool<VillagerFig>(this.group);
   private teles = new Pool<Held & { root: THREE.Mesh }>(this.group);
@@ -260,7 +260,7 @@ export class Actors {
     if (r1 && FISH3D.on && FISH3D.s && h.id === FISH3D.who) this.fishTip = poseFisher(f as KnightFig, FISH3D.s, now, fishFacing(x, y, h.fx, h.fy));
     else if (r1) unFish(f as KnightFig);
     f.root.position.set(x, f.root.position.y + up, y);
-    if (r1) this.dashes.track(h, x, up, y, f.root.scale.y, now);
+    if (r1) this.dashes.track(h, f.root, x, up, y, now);
     if (h.hound && r1) {
       // (Jointed, in its coat, where it plays: houndr1.ts.)
       const d = h.hound, [dx, dy] = lerp('d:' + h.id, d.x, d.y), p = houndPlace(h, d, dx, dy, x, y, now), g = this.hounds.get('d' + h.id, 'r1' + houndKey(h.houndLook), () => makeHoundIn(h.houndLook));

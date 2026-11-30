@@ -195,3 +195,8 @@ Claude Opus 5.5.
 
 - "I want warrior to move at that speed but his movements to read as heavier and slower basically but still dynamic, just firm": the same speed in fewer, longer steps (run cycle 3.1, was 2.6; his own jog 2.4 over the common 2.0, `MoveSet.jog` / `RunStyle.jog` new), each foot on the ground the same share so the reach stays inside the leg, the feet kept lower (lift 0.2, jog 0.15), the hips sinking harder on each landing (bob 0.11, drop 0.09), the weight rolling foot to foot (`Gait.sway` new, 0.13; 0.07 for everyone else as before), and the arms driving less (pump 0.16 / 0.1, weapons away 0.18). The greatsword sinks and rolls a little more again.
 - Not seen in play here. Claude Opus 5.5
+
+## 2026-11-30: the Rogue's dash a vanish and a reappearing
+
+- "I want the rogue dash to look more like a vanish / reappear, ghosting in between; don't have them look like they're ice skating": the streaks are gone. A puff of smoke where he goes, the figure itself gone from 12% to 86% of the dash, three smoky afterimages of him strung along the way (the figure itself drawn again at those points in a smoke-dark see-through, `dashfx3d.ts` `drawAfterimages`, after the see-through pass in view3d.ts), and a puff where he comes back; the afterimages fade over 0.3 s. Timed by his own dodge (actT / actDur). The low driving pose stays for the moment he goes and the moment he's back.
+- Not seen in play here (a dash doesn't fire in town). Claude Opus 5.5
