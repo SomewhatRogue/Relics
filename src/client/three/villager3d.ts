@@ -96,6 +96,35 @@ export function makeVillager(look: string): VillagerFig {
 const WALK_CYCLE = 1.2;
 
 export function poseVillager(f: VillagerFig, n: Npc, fx: number, fy: number, x: number, now: number, walked: number): void {
+  poseLimbs(f, n, fx, fy, x, now, walked);
+  if (!n.path && !n.walking && !n.pose && n.work !== 'bury' && n.work !== 'dig') f.root.rotation.y = lookAbout(now, n.x * 7 + n.y * 3);
+  if (n.look === 'guard' && !n.pose) guardSpear(f, now, n.x);
+}
+
+/**
+ * Where someone standing about faces: a heading held a while, then a quick turn to another (Kyle, 2026-11-30: "weird
+ * colors and shadows on characters who are just standing around in town ... it makes them look busy"). work3d.ts swivelled
+ * them on a slow wave, so the pixel shading's bands crawled over their coats the whole time.
+ */
+function lookAbout(now: number, seed: number): number {
+  const fr = (v: number) => v - Math.floor(v), at = (i: number) => fr(Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453) - 0.5, t = now / 6 + (seed % 1) * 6, i = Math.floor(t), k = Math.min(1, (t - i) * 6 / 0.6);
+  return at(i - 1) + (at(i) - at(i - 1)) * k * k * (3 - 2 * k);
+}
+
+/**
+ * A guard's spear in his right hand, upright, the arm steady as he walks (Kyle, 2026-11-30: "guards walking around
+ * aren't holding their weapons correctly"): work3d.ts hung it off the body for the box figures, so the jointed arm swung
+ * away from it. Moved into the hand once, then the arm held a little forward and the spear kept straight up.
+ */
+function guardSpear(f: VillagerFig, now: number, seed: number): void {
+  const spear = (f.root.userData.kit as { spear?: THREE.Group } | undefined)?.spear;
+  if (!spear) return;
+  if (spear.parent !== f.tool) (f.tool.add(spear), spear.position.set(0, -0.8, 0.03));
+  f.aR.rotation.set(-0.42 + Math.sin(now * 1.3 + seed) * 0.03, 0, -0.08);
+  spear.rotation.set(0.42, 0, 0.08);
+}
+
+function poseLimbs(f: VillagerFig, n: Npc, fx: number, fy: number, x: number, now: number, walked: number): void {
   poseNpc(f, n, fx, fy, x, now, walked);
   // Ground speed from the distance walked, eased; walking, the feet are planted by distance (rigpose3d.ts walkLegs),
   // not swung on a clock, so they never skate whatever pace the townsfolk keep.

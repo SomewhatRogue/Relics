@@ -163,3 +163,9 @@ Claude Opus 5.5.
   dithered silhouette where anything nearer covers them; foes behind a tree likewise, in red (`behindtree.ts`). The
   lights shine on the two new layers (`lights3d.ts`, the performance sweep's: one line). In `view3d.ts` after the
   cards' own pass.
+
+## 2026-11-30: townsfolk standing still, guards' spears, the light once a figure
+
+- Kyle: "weird colors and shadows on characters who are just standing around in town ... it makes them look busy". Two causes. Standing townsfolk swivelled the whole time on a slow wave (work3d.ts, from the box figures), so the pixel shading's bands crawled over their coats; now they hold a heading and turn now and then, quickly (`villager3d.ts` `lookAbout`). And the room's light was stepped face by face, so a torch to one side lit some faces a step over their neighbours; now the lights see one normal straight up for every figure and the face's own normal picks only the three fixed shades (`pixmat.ts` `LIGHT_ONCE`, all jointed figures). Torches and the moon still brighten and warm a figure by where it stands.
+- "Guards walking around aren't holding their weapons correctly": the spear hung off the body for the box figures while the jointed arm swung away from it. Now it's in the right hand, upright, the arm held a little forward and steady as he walks (`villager3d.ts` `guardSpear`).
+- Claude Opus 5.5

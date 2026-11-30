@@ -8,10 +8,23 @@ import * as THREE from 'three';
 
 const cache = new Map<number, THREE.MeshLambertMaterial>();
 
+/** The shading into a Lambert fragment shader: the light once a figure, then the bands. */
+const pix = (fs: string, bands: string) => fs.replace('#include <normal_fragment_maps>', LIGHT_ONCE).replace('#include <opaque_fragment>', bands);
+
+/**
+ * The room's light, taken once for the whole figure, not face by face (Kyle, 2026-11-30: "weird colors and shadows on
+ * characters who are just standing around in town ... it makes them look busy"): stepped per face, a torch to one side
+ * lit some faces a step over their neighbours and striped the coats. So the lights see a normal straight up; the face's
+ * own normal (bandN) still picks the three fixed shades.
+ */
+const LIGHT_ONCE = /* glsl */ `#include <normal_fragment_maps>
+vec3 bandN = normal;
+normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);`;
+
 const BANDS = /* glsl */ `
 {
   vec3 kd = normalize(vec3(-0.55, 0.7, 0.45));
-  float nl = dot(normalize(normal), kd);
+  float nl = dot(normalize(bandN), kd);
   vec3 b = diffuseColor.rgb;
   float bl = max(0.02, dot(b, vec3(0.299, 0.587, 0.114)));
   float lit = dot(outgoingLight, vec3(0.299, 0.587, 0.114)) / bl;
@@ -28,12 +41,12 @@ gl_FragColor = vec4(outgoingLight, 254.0 / 255.0);`;
 
 /** The same shading with the colour in the vertices (bake3d.ts's fused figures): one material for every colour. */
 export const KV = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true });
-KV.onBeforeCompile = (sh) => void (sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', BANDS));
+KV.onBeforeCompile = (sh) => void (sh.fragmentShader = pix(sh.fragmentShader, BANDS));
 KV.customProgramCacheKey = () => 'pixmat-vc';
 
 /** KV whitened: a figure's flash just before a small goblin strikes (actors3d.ts, in place of its floor cone). */
 export const KV_FLASH = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true });
-KV_FLASH.onBeforeCompile = (sh) => void (sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', BANDS.replace('gl_FragColor = vec4(outgoingLight', 'outgoingLight = mix(outgoingLight, vec3(1.0, 0.93, 0.82), 0.62);\ngl_FragColor = vec4(outgoingLight')));
+KV_FLASH.onBeforeCompile = (sh) => void (sh.fragmentShader = pix(sh.fragmentShader, BANDS.replace('gl_FragColor = vec4(outgoingLight', 'outgoingLight = mix(outgoingLight, vec3(1.0, 0.93, 0.82), 0.62);\ngl_FragColor = vec4(outgoingLight')));
 KV_FLASH.customProgramCacheKey = () => 'pixmat-vc-flash';
 
 /** A pixel-shaded material of this colour (one per colour, shared). */
@@ -41,7 +54,7 @@ export function K(hex: number): THREE.MeshLambertMaterial {
   let m = cache.get(hex);
   if (!m) {
     m = new THREE.MeshLambertMaterial({ color: hex, flatShading: true });
-    m.onBeforeCompile = (sh) => void (sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', BANDS));
+    m.onBeforeCompile = (sh) => void (sh.fragmentShader = pix(sh.fragmentShader, BANDS));
     m.customProgramCacheKey = () => 'pixmat';
     cache.set(hex, m);
   }

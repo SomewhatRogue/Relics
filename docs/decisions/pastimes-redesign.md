@@ -75,3 +75,7 @@ The spec is docs/design/pastimes-redesign.md. Signed Claude Opus 5.5.
 ## 2026-11-30: one fish without a creel
 
 - Kyle tried to keep a fish with room in his pack and no creel, and it wouldn't go. Now you carry one fish without a creel, wrapped in dock leaves in your pack (`shared/creel.ts` `BARE`); a creel holds 3, 4 and up as before. The pack and the counting house show it under FISH until you've a creel. Full, the card says so and that Pennock's creels hold more (through the lore keeper and the line editor). Claude Opus 5.5
+
+## 2026-11-30: the pack's card beside the doll (a small edit in the UI chat's pack.css)
+
+- Kyle: "this HUGE blank space to the bottom right that we should be showing item descriptions etc in". On wide screens (700px and up) the pack is a grid: the doll down the left, the bag top right, and the piece's card under the bag beside the doll, in place of below everything. Phones unchanged. Claude Opus 5.5

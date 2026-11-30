@@ -31,7 +31,17 @@ body #pack .foot summary { color: #b8a47c; font-size: var(--fs-text); letter-spa
 body.touch #pack .top { gap: 8px; }
 body #pack .cells { grid-template-columns: repeat(4, 1fr); }
 @media (min-width: 700px) {
-  body #pack .detail { margin-left: 158px; }
+  /* The piece's card in the space beside the doll and under the bag, not below everything (Kyle, 2026-11-30: "this HUGE
+     blank space to the bottom right that we should be showing item descriptions in"; the pastimes chat). */
+  body #pack:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr auto auto; column-gap: 10px; align-content: start;
+    grid-template-areas: 'head head' 'doll bag' 'doll detail' 'relic relic' 'foot foot'; }
+  body #pack .head { grid-area: head; }
+  body #pack .top { display: contents; }
+  body #pack .doll { grid-area: doll; margin-top: 8px; }
+  body #pack .bag { grid-area: bag; margin-top: 8px; }
+  body #pack .relicrow { grid-area: relic; }
+  body #pack .foot { grid-area: foot; }
+  body #pack .detail { grid-area: detail; align-self: start; margin-left: 0; }
   body #pack .cells { grid-template-columns: repeat(auto-fill, 52px); }
   body #pack .nums > div { grid-template-columns: 1fr 64px 64px 64px; }
 }
