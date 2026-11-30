@@ -84,7 +84,8 @@ export function makeVillager(look: string): VillagerFig {
   };
   const [aR] = arm(-0.25), [aL] = arm(0.25);
   const tool = pivot(aR, 0, -0.58, 0.02), shoulder = pivot(body, 0, 1.36, 0);
-  root.scale.setScalar(child ? 0.8 : 1.32);
+  // (A touch under the heroes, who were made a fifth smaller 2026-11-29: Kyle, "villagers in town are too tall now".)
+  root.scale.setScalar(child ? 0.66 : 1.06);
   bake(root);
   const st = stars(root, 2.1);
   return { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), tool, shoulder, child, pelvis, shins, cape } as VillagerFig;

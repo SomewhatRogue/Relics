@@ -91,3 +91,5 @@ Claude Opus 5.5.
   wag (fast and high, or low when told no); its own idles left be (sniff, scratch, shake, lie with the head up now and
   then), from `houndidle.ts` as the card's.
 - A test sheet behind `?route1`: `await window.__houndSheet()` (`houndsheet.ts`), every breed in every pose.
+- **Townsfolk a size down** (Kyle, 2026-11-29: "villagers in town are too tall now"): 1.06 (children 0.66), a touch
+  under the shortest hero, since the heroes were made a fifth smaller and the townsfolk weren't (`villager3d.ts`).
