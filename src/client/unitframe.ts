@@ -8,6 +8,8 @@
  * bar's far end is cut off and darkened: the max health lost till the job ends (sim/raise.ts).
  */
 import { heroLook, lookDef } from './sprites';
+import { ROUTE1 } from './three/route1';
+import { bust3d } from './three/portrait3d';
 import { icon, type IconId } from './icons';
 import type { Game } from './game';
 import { MAX_DOWNS } from '../sim/run';
@@ -114,6 +116,9 @@ export class UnitFrame {
     this.face.height = h;
     g.clearRect(0, 0, w, h);
     g.imageSmoothingEnabled = false;
+    // (The jointed figure's own head where the 2.5D figures are jointed: three/portrait3d.ts.)
+    const b = ROUTE1 && bust3d(cls, look);
+    if (b) return void g.drawImage(b, 0, 0);
     g.drawImage(s, Math.round((s.width - w) / 2), top, w, h, 0, 1, w, h);
   }
 }

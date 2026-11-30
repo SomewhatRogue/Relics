@@ -63,3 +63,5 @@ Claude Opus 5.5.
 - **The yard's straw men** (`three/straw3d.ts`): in the practice yard the jointed goblin is made straw and sacking,
   eyes painted, not glowing (they had come out as real goblins once scrappers were jointed). They still die as goblins
   do, not into a heap of straw (the card's `drawStrawHeap`): open.
+- **The unit frame's face** (top left) is the jointed figure's head and shoulders too (`portrait3d.ts` `bust3d`, framed
+  on the figure's own head, 21 by 18 as before): one small edit in `client/unitframe.ts` (`paintFace`).

@@ -25,7 +25,6 @@ function renderer(): THREE.WebGLRenderer | null {
   try {
     gl = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false, alpha: true, preserveDrawingBuffer: true });
     gl.setPixelRatio(1);
-    gl.setSize(W, H, false);
     gl.setClearColor(0x000000, 0);
   } catch {
     gl = null;
@@ -34,37 +33,48 @@ function renderer(): THREE.WebGLRenderer | null {
 }
 
 /** The class's picture in look `look`, or null where there's no WebGL (the flat cards stand in). */
-export function portrait3d(cls: HeroClass, look = 0): HTMLCanvasElement | null {
-  const key = cls + look;
+export const portrait3d = (cls: HeroClass, look = 0) => shot(cls, look, W, H, 0.45, () => ({ span: SPAN, foot: true, y: 0 }));
+
+/** Head and shoulders for the unit frame (unitframe.ts, 21 by 18): framed on the figure's own head, turned a little. */
+export const bust3d = (cls: HeroClass, look = 0) => shot(cls, look, 21, 18, 0.3, (head) => ({ span: 0.78, foot: false, y: head - 0.12 }));
+
+type Frame = (headY: number) => { span: number; foot: boolean; y: number };
+
+function shot(cls: HeroClass, look: number, w: number, h: number, turn: number, frame: Frame): HTMLCanvasElement | null {
+  const key = `${cls}${look}:${w}x${h}`;
   const have = made.get(key);
   if (have) return have;
   const r = renderer();
   if (!r) return null;
-  const weapon = CLASS_KITS[cls][0], f = makeR1(weapon, cls, look) as KnightFig, h = newHero('card-' + cls, 0, 0);
-  Object.assign(h, { weapon, look, fx: 0, fy: 1 });
-  poseR1(f, h, 0.4, 0);
+  r.setSize(w, h, false);
+  const weapon = CLASS_KITS[cls][0], f = makeR1(weapon, cls, look) as KnightFig, hero = newHero('card-' + cls, 0, 0);
+  Object.assign(hero, { weapon, look, fx: 0, fy: 1 });
+  poseR1(f, hero, 0.4, 0);
   // (A quarter turn toward the light, so the face and the weapon both show.)
-  f.root.rotation.y = 0.45;
+  f.root.rotation.y = turn;
   f.root.position.set(0, 0, 0);
   // (No pool under the feet: the card's own well stands in for the ground.)
   f.root.children.filter((o) => o.userData.keep && (o as THREE.Mesh).geometry?.type === 'CylinderGeometry' && o.position.y < 0.02).forEach((o) => (o.visible = false));
+  f.root.updateMatrixWorld(true);
+  const fr = frame(f.head.getWorldPosition(new THREE.Vector3()).y);
   const scene = new THREE.Scene();
   scene.add(f.root, new THREE.AmbientLight(0xffffff, 1.1));
   const sun = new THREE.DirectionalLight(0xfff0dc, 1.6);
   sun.position.set(-2, 3, 2);
   scene.add(sun);
-  // Orthographic, tilted as the game's camera is: the card shows SPAN of standing height, the feet on the bottom row.
-  const cos = Math.cos(TILT), half = (SPAN * cos) / 2, foot = (2.5 / H) * 2 * half;
-  const cam = new THREE.OrthographicCamera((-half * W) / H, (half * W) / H, half, -half, 0.1, 50);
-  const ty = (half - foot) / cos;
+  // Orthographic, tilted as the game's camera is: `span` of standing height, the feet on the bottom row or the
+  // frame's middle at `y`.
+  const cos = Math.cos(TILT), half = (fr.span * cos) / 2, foot = (2.5 / h) * 2 * half;
+  const cam = new THREE.OrthographicCamera((-half * w) / h, (half * w) / h, half, -half, 0.1, 50);
+  const ty = fr.foot ? (half - foot) / cos : fr.y;
   cam.position.set(0, ty + Math.sin(TILT) * 10, cos * 10);
   cam.lookAt(0, ty, 0);
   r.render(scene, cam);
   const c = document.createElement('canvas');
-  (c.width = W), (c.height = H);
+  (c.width = w), (c.height = h);
   const x = c.getContext('2d')!;
   x.drawImage(r.domElement, 0, 0);
-  outline(x);
+  outline(x, w, h);
   scene.traverse((o) => {
     const m = o as THREE.Mesh;
     if (m.isMesh) m.geometry.dispose();
@@ -74,7 +84,7 @@ export function portrait3d(cls: HeroClass, look = 0): HTMLCanvasElement | null {
 }
 
 /** A one-pixel dark edge round the figure (the game's post pass does this on the field). */
-function outline(x: CanvasRenderingContext2D): void {
+function outline(x: CanvasRenderingContext2D, W: number, H: number): void {
   const img = x.getImageData(0, 0, W, H), d = img.data, solid = (i: number, j: number) => i >= 0 && j >= 0 && i < W && j < H && d[(j * W + i) * 4 + 3] > 40;
   const edge: number[] = [];
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
