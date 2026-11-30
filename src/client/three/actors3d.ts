@@ -4,6 +4,7 @@
  * Positions are eased between the room's ticks the way the 2D scene eases them (room.prev, alpha).
  */
 import { FISH3D, fishFacing, poseFisher, unFish } from './fishing3d';
+import { WandTrails } from './wandtrail3d';
 import { exitMats } from '../exitmark';
 import { makeExitMat } from './exitmat3d';
 import * as THREE from 'three';
@@ -80,6 +81,8 @@ export class Actors {
   private hounds = new Pool<Figure>(this.group);
   /** The rod's tip while fishing (fishing3d.ts), for the line. */
   fishTip: THREE.Object3D | null = null;
+  /** The Mage's wand streaks (wandtrail3d.ts): view3d.ts adds them to the scene and steps them. */
+  readonly wands = new WandTrails();
   private villagers = new Pool<VillagerFig>(this.group);
   private teles = new Pool<Held & { root: THREE.Mesh }>(this.group);
   /** Route 1's after-marks: each big blow once (`marked`), where it landed and when. */
@@ -250,6 +253,7 @@ export class Actors {
     // (It hangs from the shoulders but falls straight down whatever the lean, not tilted out with the body like a board.)
     if (cape) cape.rotation.x = (h.moving ? 0.45 + Math.sin(now * 11) * 0.08 : 0.06 + Math.sin(now * 1.7) * 0.03) - f.mid.rotation.x;
     // Fishing in 2.5D (fishing3d.ts): sat on the bank, the rod out; the tip kept for the line.
+    if (r1 && (f as KnightFig).cls === 'MAGE') this.wands.track(h, f as KnightFig, now);
     if (r1 && FISH3D.on && FISH3D.s && h.id === FISH3D.who) this.fishTip = poseFisher(f as KnightFig, FISH3D.s, now, fishFacing(x, y, h.fx, h.fy));
     else if (r1) unFish(f as KnightFig);
     f.root.position.set(x, f.root.position.y + up, y);

@@ -175,3 +175,12 @@ Claude Opus 5.5.
 - "Villagers don't really seem to have faces": their eyes were under a pixel across at the size they're seen. Now bigger eyes, a brow over them in the hair's colour, a nose, a mouth (`villager3d.ts`). At a laptop's zoom a head is about five pixels, so it's a few dark pixels; it reads better on the phone.
 - "On the main character select screen, when you pick a character you already made, the more zoomed in face view": the title's saved heroes show the jointed hero's head and shoulders (`portrait3d.ts` bust3d, four pixels a pixel) in place of the whole figure (`ringcard.ts` `bust`, `title.ts`, one rule in `style.css`). The new-name card keeps the whole figure.
 - Claude Opus 5.5
+
+## 2026-11-30: the Mage's run and wand, weapons away in town, the wand's streak, ghosts behind trees
+
+- "Wizard running looks weird, seeing some feet under is okay but it's coming out from the robe": a robe's legs swing a little under half as far (`MoveSet.reach`, rigpose3d.ts; the Mage's 0.45 in magepose3d.ts), so only the boots peep out at the hem.
+- "Not certain wizard etc are putting their things away while in town": in town (`PEACE`, rigpose3d.ts, set by view3d.ts on WICKHOLD) weapons go away as soon as you're at ease, walking or standing, two seconds after your last swing; out on a job, after a while still or at a sprint as before.
+- "The wizard still holds the wand upside down": the guard's shoulder, elbow and wrist added to -1.1 (forward and down, the glowing tip at the ground). Now about -2 (forward and a little up); jogging and sprinting the same way. The casts and the raised charge already pointed right.
+- "More interesting swish effects for the wand for each element": a streak behind the wand's tip while a spell is cast or held (`wandtrail3d.ts`), glowing, in one-pixel lines and two-pixel dots. Fire yellow to red with embers rising; frost white to pale blue with ice flakes drifting down; storm white to violet, forking anew each frame, sparks snapping off. Not seen in play here: clicks in town don't cast.
+- "Characters behind trees and enemies are the weird faded out, I want them to be ghosts of themselves, not the black and white": the see-through pass draws each hidden figure in its own vertex colours, lightened and half seen through, a hero's a little cold, a foe's a little red (`xray3d.ts` `ghost`), in place of a flat dithered silhouette. The post pass's glow alpha is left alone. Not seen behind a tree here.
+- Claude Opus 5.5

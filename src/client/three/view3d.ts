@@ -41,6 +41,7 @@ import { footfalls } from '../stepfx';
 import { drawSeeThrough } from './xray3d';
 import { FISH3D, FishGear, fishFacing } from './fishing3d';
 import { PondSigns } from './pondsigns3d';
+import { PEACE } from './rigpose3d';
 import { Overlay, type Marks } from './overlay3d';
 import { People } from './people3d';
 import { Grim3D } from './grim3d';
@@ -140,7 +141,7 @@ export class View3D {
     game?.after(this.canvas, ...(this.sprites ? [this.sprites.canvas] : []), this.overlay.canvas, this.loot.host);
     this.overlay.canvas.style.display = 'none';
     this.postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post));
-    this.scene.add(this.fishGear.group, this.pondSigns.group);
+    this.scene.add(this.fishGear.group, this.pondSigns.group, this.actors.wands.group);
     this.scene.add(this.lights.group, this.fires.group, this.actors.group, this.buildings.group, this.people.group, this.grim.group, this.witch.group, this.beacon.group, this.figs.group, this.hazards.group);
     if (this.sky) this.scene.add(this.sky.group);
     if (this.chars) this.scene.add(this.chars.group);
@@ -319,6 +320,7 @@ export class View3D {
     const fface = fisher ? fishFacing(fisher.x, fisher.y, fisher.fx, fisher.fy) : [1, 0];
     this.fishGear.update(fisher ? this.actors.fishTip : null, fisher?.x ?? 0, fisher?.y ?? 0, fface[0], fface[1], -0.06, now);
     this.pondSigns.update(-0.06);
+    this.actors.wands.step(now);
     this.people.update(room, map, others, now);
     const P = (x: number, y: number, z: number) => this.view.px(x, y, z);
     if (!BOXFIGS) {
@@ -426,6 +428,8 @@ export class View3D {
     // (Wickhold's halls in the new look take the town's zoom; a house on a job keeps the job's: insidedress.ts.)
     const town = map.name === 'WICKHOLD' || townInside(map);
     if (STREET && town !== this.town) (this.town = town), this.resize();
+    // (Weapons away in town: rigpose3d.ts PEACE.)
+    PEACE.on = map.name === 'WICKHOLD';
     if (this.ground) this.scene.remove(this.ground.group), this.ground.dispose();
     if (this.inside) this.scene.remove(this.inside), disposeInside(this.inside), (this.inside = null);
     this.buildings.clear();

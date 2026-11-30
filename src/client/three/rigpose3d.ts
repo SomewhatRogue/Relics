@@ -50,6 +50,11 @@ export interface MoveSet {
    */
   stow?: { R?: number[]; L?: number[]; sprint?: Partial<Pose>; pump?: [number, number] };
   gait?: Partial<Gait>;
+  /**
+   * How far the legs swing and lift (1 as they are): a long robe keeps them in (Kyle, 2026-11-30, the Mage running:
+   * "seeing some feet under is okay but it's coming out from the robe, which looks weird").
+   */
+  reach?: number;
   cuts: Move[];
   /** The held attack: what it looks like held (`now`, the hero) and let go. */
   charge: (h: Hero, now: number) => Pose;
@@ -131,7 +136,7 @@ const SPRINTER: Partial<Pose> = { rx: -0.25, rz: -0.1, rf: -1.5, hx: 0, lx: -0.2
 /** Sprinting this long at full pace puts the weapons away; the put-away and the draw take this long (s). */
 const STOW_TIME = 0.3, DRAW_TIME = 0.14;
 
-type Stow = { stowT?: number; stillT?: number; stowAt?: number; drawAt?: number; stowed?: boolean; stowR?: THREE.Object3D; stowL?: THREE.Object3D };
+type Stow = { stowT?: number; stillT?: number; stowAt?: number; drawAt?: number; fightAt?: number; stowed?: boolean; stowR?: THREE.Object3D; stowL?: THREE.Object3D };
 
 /**
  * Weapons away while he sprints, and kept away (Kyle, 2026-11-29: "it can stay away until you attack next") until he
@@ -140,6 +145,13 @@ type Stow = { stowT?: number; stillT?: number; stowAt?: number; drawAt?: number;
  * (DRAW_TIME), so the draw is the start of the cut. The stowed copies are the hand's own meshes, cloned once onto the
  * body where the kit carries them. True while stowed (or going).
  */
+/**
+ * In town, where nothing fights (view3d.ts sets it each frame): weapons go away as soon as you're at ease, walking or
+ * standing (Kyle, 2026-11-30: "not certain wizard etc are putting their things away while in town"); out on a job, after
+ * a while still or at a sprint as before.
+ */
+export const PEACE = { on: false };
+
 function stowing(f: KnightFig, h: Hero, now: number, v: number, set: MoveSet): boolean {
   const u = f.root.userData as Stow;
   // (A sprint is near the kit's own top pace: the Mage's wand and the greatsword are slower than the rest.)
@@ -150,12 +162,13 @@ function stowing(f: KnightFig, h: Hero, now: number, v: number, set: MoveSet): b
   else if (!sprinting) u.stowT = undefined;
   if (still && !u.stowed && u.stowAt === undefined) (u.stillT ??= now);
   else if (!still) u.stillT = undefined;
-  const due = (u.stowT !== undefined && now - u.stowT >= STOW.sprint) || (u.stillT !== undefined && now - u.stillT >= STOW.still);
+  const due = (PEACE.on && !!set.stow && h.act === 'idle' && !h.blocking && now - (u.fightAt ?? -9) > 2) || (u.stowT !== undefined && now - u.stowT >= STOW.sprint) || (u.stillT !== undefined && now - u.stillT >= STOW.still);
   if (due && u.stowAt === undefined && !u.stowed) u.stowAt = now;
   if (u.stowAt !== undefined && now - u.stowAt >= STOW_TIME / 2) (u.stowed = true);
   if (u.stowAt !== undefined && now - u.stowAt >= STOW_TIME) u.stowAt = undefined;
   // Fighting draws it at once.
   if ((h.act !== 'idle' && h.act !== 'carry') || h.blocking) {
+    u.fightAt = now;
     if (u.stowed || u.stowAt !== undefined) u.drawAt = now;
     Object.assign(u, { stowed: false, stowAt: undefined, stowT: undefined, stillT: undefined });
   }
@@ -300,6 +313,8 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
   const out = (p: Pose): void => {
     if (u.state !== state) Object.assign(u, { state, off: lastShown ? lastShown : null, offP: p, offT: now });
     const k = Math.exp(-(now - u.offT) / FADE);
+    const r = set.reach;
+    if (r !== undefined) p = { ...p, legF: p.legF * r, legB: p.legB * r, liftF: p.liftF * r, liftB: p.liftB * r };
     apply(f, u.off && k > 0.01 ? carryOver(p, u.off, u.offP, k) : p, base, sh);
     toStow(f, set, stowReach(f, now));
   };

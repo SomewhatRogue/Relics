@@ -19,14 +19,19 @@ const GRIP = new THREE.Vector3();
 
 const STAND = { yaw: -0.15, lean: 0.04, crouch: 0.03, legF: 0.15, legB: -0.13, wide: 0.03, turn: 0.4 };
 const GAIT = { lean: 0.15, lift: 0.3 };
+/** His legs swing a little under half as far (rigpose3d.ts MoveSet.reach): the boots peep out at the hem, no further. */
+const REACH = 0.45;
 
-const WG = P({ ...STAND, rx: -0.6, rz: -0.15, rf: -0.9, hx: 0.4, lx: -0.7, ly: -0.25, lf: -1.2 });
+// (The wand forward and a little up, its glowing tip high: shoulder, elbow and wrist together near -2, where 0 hangs it
+// straight down and -pi holds it straight up. It added to -1.1 before, the tip dipping at the ground, Kyle 2026-11-30:
+// "the wizard still holds the wand upside down".)
+const WG = P({ ...STAND, rx: -0.6, rz: -0.15, rf: -0.9, hx: -0.5, lx: -0.7, ly: -0.25, lf: -1.2 });
 const WAND_HELD: Pose = { ...WG, rx: -2.9, rz: -0.2, rf: -0.4, hx: 0.2, lx: -2.6, lz: 0.2, lf: -0.3, crouch: 0.05, lean: -0.06 };
 const WAND: MoveSet = {
   guard: WG, block: { ...WG, rx: -1.3, rf: -1.6, lx: -1.3, lf: -1.6, crouch: 0.06 },
   // Jogging, the wand up at the chest; sprinting, both arms pumping, the wand in the fist.
-  carry: { rx: -0.3, rf: -0.6, hx: 0.6, lx: -0.4, lf: -0.9 }, gait: GAIT,
-  sprint: { rx: -0.25, rf: -1.5, hx: 1.2, lx: -0.25, lf: -1.5 }, pump: [0.55, 0.55],
+  carry: { rx: -0.3, rf: -0.6, hx: -0.6, lx: -0.4, lf: -0.9 }, gait: GAIT, reach: REACH,
+  sprint: { rx: -0.25, rf: -1.5, hx: -0.2, lx: -0.25, lf: -1.5 }, pump: [0.55, 0.55],
   // Sprinting, the wand pushed through his belt.
   stow: { R: [-0.15, 0.96, 0.09, 0.35, 0, -0.1], pump: [0.55, 0.55] },
   cuts: [{ coil: { ...WG, rx: -2.4, rz: -0.3, rf: -1.3, hx: -0.4, lx: -1.4, ly: -0.1, lf: 0, yaw: -0.45, lunge: -0.05 }, strike: { ...WG, rx: -1.55, rf: 0, hx: 0.2, lx: -0.8, lf: -1.0, yaw: 0.2, lean: 0.1, lunge: 0.06, legF: 0.22 }, trail: false }],
@@ -57,7 +62,7 @@ const STAFF_HELD: Pose = { ...SG, rx: -2.8, rz: -0.15, rf: -0.3, hx: 0.3, lx: -1
 const STAFF: MoveSet = {
   guard: SG, block: { ...SG, rx: -1.2, rf: -1.0, hx: 2.6, lx: -1.2, lf: -1.0, crouch: 0.06 },
   // Jogging, the staff upright before him in both hands; sprinting, carried slanted across the body in both hands.
-  carry: { rx: -0.2, rf: -1.3, hx: 1.6 }, gait: GAIT,
+  carry: { rx: -0.2, rf: -1.3, hx: 1.6 }, gait: GAIT, reach: REACH,
   sprint: { rx: -0.6, rz: -0.1, rf: -1.2, hx: 1.2 }, pump: [0.15, 0],
   // Sprinting, the staff slung across his back, the crystal over the left shoulder.
   stow: { R: [0, 1.15, -0.2, 0, 0, -0.5], pump: [0.55, 0.55] },
