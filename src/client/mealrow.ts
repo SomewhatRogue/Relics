@@ -29,13 +29,13 @@ let asking: number | null = null;
  */
 export function creelRow(g: Game): string {
   const pr = g.profile, c = pr.catch ?? [];
-  if (!pr.creel) return '';
+  if (!pr.creel && !c.length) return '';
   const rows = c.map((f, i) => {
     const gv = mealGives(f), ask = asking === i && !!pr.meal;
     return `<li><img src="${fishIcon(f.fish)}" alt=""><span>${speciesOf(f.fish).name} <small>${weighs(f.oz)}, ${FISHW.gives(gv.stat, gv.v, WEAPONS[g.hero.weapon].cls)}, ${FISHW.jobs(mealJobs(f.fish, f.oz))}</small></span>` +
       `<button data-eat="${i}" class="${ask ? 'warn' : 'ghost'}">${ask ? FISHW.packSwap : FISHW.packEat}</button></li>`;
   }).join('');
-  return `<h3>${FISHW.creel} <i>${c.length} / ${creelHolds(pr)}</i></h3>` + (rows ? `<ul class="creel">${rows}</ul>` : '');
+  return `<h3>${pr.creel ? FISHW.creel : FISHW.carried} <i>${c.length} / ${creelHolds(pr)}</i></h3>` + (rows ? `<ul class="creel">${rows}</ul>` : '');
 }
 
 /** EAT pressed: asked first when another fish is still in you, then eaten. */

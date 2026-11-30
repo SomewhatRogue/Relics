@@ -68,10 +68,10 @@ function piece(g: Game, it: Item, acts: Act[], again: () => void, note = '', wor
 /** The vault's fish shelf and your creel, once you've a creel or anything on the shelf (shared/creel.ts). */
 function fishShelf(pr: Game['profile']): string {
   const shelf = pr.cellar ?? [], c = pr.catch ?? [];
-  if (!pr.creel && !shelf.length) return '';
+  if (!pr.creel && !shelf.length && !c.length) return '';
   const tiles = (fs: Caught[], size: number, at: string) => `<div class="cells">` +
     Array.from({ length: Math.max(size, fs.length) }, (_, i) => fs[i] ? cell(null, `${at}:${i}`, { icon: fishIcon(fs[i].fish), title: `${speciesOf(fs[i].fish).name}, ${weighs(fs[i].oz)}` }) : cell(null, null)).join('') + '</div>';
-  return h3(FISHW.shelf, `${shelf.length} / ${CELLAR}`) + tiles(shelf, CELLAR, 'cellar') + h3(FISHW.creel, `${c.length} / ${creelHolds(pr)}`) + tiles(c, creelHolds(pr), 'creel') +
+  return h3(FISHW.shelf, `${shelf.length} / ${CELLAR}`) + tiles(shelf, CELLAR, 'cellar') + h3(pr.creel ? FISHW.creel : FISHW.carried, `${c.length} / ${creelHolds(pr)}`) + tiles(c, creelHolds(pr), 'creel') +
     p(`<span class="dim">${FISHW.shelfTap}</span>`);
 }
 

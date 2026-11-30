@@ -71,3 +71,7 @@ The spec is docs/design/pastimes-redesign.md. Signed Claude Opus 5.5.
 - What a fish gives now says the bar as the class does: a Mage's MAGIC, a Cleric's FAITH (`FISHW.gives` through `barWords`; the lore keeper caught it saying "stamina" for everyone).
 - Facing: the hero turned to where the mouse was as they sat; now the fishing pose faces the cast once it's out, else the aim, else the pond's middle (`fishing3d.ts` `fishFacing`), the line too.
 - New lines through the lore keeper and the line editor. Claude Opus 5.5
+
+## 2026-11-30: one fish without a creel
+
+- Kyle tried to keep a fish with room in his pack and no creel, and it wouldn't go. Now you carry one fish without a creel, wrapped in dock leaves in your pack (`shared/creel.ts` `BARE`); a creel holds 3, 4 and up as before. The pack and the counting house show it under FISH until you've a creel. Full, the card says so and that Pennock's creels hold more (through the lore keeper and the line editor). Claude Opus 5.5

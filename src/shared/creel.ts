@@ -14,14 +14,16 @@ export interface Caught { fish: FishId; oz: number }
 
 /** Pennock's creels, each bigger than the last: how many fish it holds, and its price (copper). */
 export const CREELS = [3, 4, 5, 6].map((holds, i) => ({ holds, price: (i + 1) * 10 * COPPER_PER_SILVER }));
-/** The vault's fish shelf, how many it holds. */
+/** The vault's fish shelf, how many it holds; and how many you carry with no creel, wrapped in dock leaves in your pack
+ *  (Kyle, 2026-11-30: tried to keep one with room in his pack and no creel, and it wouldn't go). */
 export const CELLAR = 12;
+export const BARE = 1;
 
 /** What it touches of the profile. */
 export interface Creeled { gold: number; creel?: number; catch?: Caught[]; cellar?: Caught[]; meal?: Meal }
 
-/** How many fish your creel holds (none without one). */
-export const creelHolds = (p: Creeled) => (p.creel ? CREELS[p.creel - 1].holds : 0);
+/** How many fish you can carry: your creel's, or one without. */
+export const creelHolds = (p: Pick<Creeled, 'creel'>) => (p.creel ? CREELS[p.creel - 1].holds : BARE);
 /** The next creel Pennock sells you, if there's a bigger one. */
 export const nextCreel = (p: Creeled) => CREELS[p.creel ?? 0] ?? null;
 

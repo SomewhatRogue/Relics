@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buyCreel, CELLAR, CREELS, creelHolds, eatFish, fitCatch, keepFish, nextCreel, shelveFish, unshelveFish, type Creeled } from '../src/shared/creel';
+import { BARE, buyCreel, CELLAR, CREELS, creelHolds, eatFish, fitCatch, keepFish, nextCreel, shelveFish, unshelveFish, type Creeled } from '../src/shared/creel';
 import { mealJobs } from '../src/shared/fishmeal';
 
 const fresh = (gold = 100000): Creeled => ({ gold });
@@ -8,8 +8,11 @@ describe('the creel', () => {
   it("Pennock's creels: 10 silver holds 3, 20 holds 4, and up", () => {
     expect(CREELS.slice(0, 2)).toEqual([{ holds: 3, price: 1000 }, { holds: 4, price: 2000 }]);
     const p = fresh(2500);
-    expect(creelHolds(p)).toBe(0);
+    // No creel: one fish, wrapped in dock leaves in the pack.
+    expect(creelHolds(p)).toBe(BARE);
+    expect(keepFish(p, { fish: 'roach', oz: 5 })).toBe(true);
     expect(keepFish(p, { fish: 'roach', oz: 5 })).toBe(false);
+    p.catch = [];
     expect(buyCreel(p)).toBe(true);
     expect([p.gold, creelHolds(p), nextCreel(p)?.holds]).toEqual([1500, 3, 4]);
     expect(buyCreel(p)).toBe(false);

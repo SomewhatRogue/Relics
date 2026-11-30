@@ -184,7 +184,7 @@ export class FishSit {
     const eat = () => ((pr.meal = newMeal(f.sp, f.oz)), this.g.keep(), then(FISHW.ate));
     const card = fishCard(f.sp, f.oz) + p(`<b>${FISHW.landed(sp.name, f.oz)}</b>`) + note + offer;
     this.panel.show(sp.name, card, [
-      { label: FISHW.keep, primary: room > 0, disabled: room <= 0, act: () => (keepFish(pr, { fish: f.sp, oz: f.oz }), this.g.keep(), then(FISHW.kept)) },
+      { label: FISHW.keep, primary: room > 0, disabled: room <= 0, act: () => (keepFish(pr, { fish: f.sp, oz: f.oz }), this.g.keep(), then(pr.creel ? FISHW.kept : FISHW.keptBare)) },
       { label: FISHW.eat, primary: room <= 0, act: () => (pr.meal ? this.panel.show(sp.name, card + p(FISHW.carrying(speciesOf(pr.meal.fish).name)), [{ label: FISHW.eat, primary: true, act: eat }, { label: FISHW.putBack, act: () => then(FISHW.back) }], true) : eat()) },
       { label: FISHW.putBack, act: () => then(FISHW.back) },
     ], true);

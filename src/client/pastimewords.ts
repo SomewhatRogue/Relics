@@ -54,12 +54,14 @@ export const FISHW = {
   /** Eating while another's still in you (shared/creel.ts): asked first. */
   carrying: (kept: string) => `The ${kept.toLowerCase()} you ate is still working. Eat this one and the ${kept.toLowerCase()} wears off.`,
   kept: 'You wrap it in dock leaves and put it in your creel.',
+  /** With no creel: one fish, in the pack (shared/creel.ts BARE). */
+  keptBare: 'You wrap it in dock leaves and put it in your pack.',
   ate: 'You get a fire going on the bank and eat it there.',
   keep: 'KEEP IT',
   eat: 'EAT IT',
   putBack: 'PUT IT BACK',
   /** The creel (shared/creel.ts): none yet, or full. */
-  noCreel: "You've nothing to keep it in. Old Pennock sells creels.",
+  noCreel: "You've no room for another fish. Old Pennock sells creels that hold more.",
   creelFull: 'Your creel is full.',
   /** Pennock selling creels, the first and the bigger ones. */
   creelPitch: "Keep what you catch and you'll need a creel, and I weave them *myself* of a winter, so they're good ones, though I would say that.",
@@ -67,6 +69,7 @@ export const FISHW = {
   creelBought: (holds: number) => `Your creel holds ${holds} fish.`,
   /** The creel in the pack, and the vault's fish shelf. */
   creel: 'CREEL',
+  carried: 'FISH',
   shelf: 'FISH SHELF',
   shelfTap: 'Tap a fish to move it between your creel and the shelf.',
   packEat: 'EAT',
