@@ -12,6 +12,8 @@ import type { HeroClass } from '../shared/tuning';
 import { heroLook } from './sprites';
 import { coinsHtml } from '../shared/coins';
 
+import { ROUTE1 } from './three/route1';
+import { portrait3d } from './three/portrait3d';
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 type Side = 'brave' | 'unlucky';
 
@@ -26,7 +28,8 @@ function statue(cls: HeroClass, side: Side): HTMLCanvasElement {
   const key = cls + side;
   let c = statues.get(key);
   if (c) return c;
-  const src = heroLook(cls).down.c;
+  // (The jointed figure where the 2.5D figures are jointed: three/portrait3d.ts.)
+  const src = (ROUTE1 && portrait3d(cls, 0)) || heroLook(cls).down.c;
   c = document.createElement('canvas');
   (c.width = src.width), (c.height = src.height);
   const g = c.getContext('2d')!;

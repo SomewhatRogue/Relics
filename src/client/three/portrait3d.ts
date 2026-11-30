@@ -5,7 +5,8 @@
  * bottom and one scale for every class, as the flat cards were. Drawing only; one shared renderer, made once.
  */
 import * as THREE from 'three';
-import { CLASS_KITS, type HeroClass } from '../../shared/tuning';
+import { CLASS_KITS, WEAPONS, type HeroClass } from '../../shared/tuning';
+import { dress, wornKey, wornOf } from './armour3d';
 import { newHero } from '../../sim/hero';
 import { makeR1, poseR1 } from './route1figs';
 import type { KnightFig } from './knight3d';
@@ -33,21 +34,36 @@ function renderer(): THREE.WebGLRenderer | null {
 }
 
 /** The class's picture in look `look`, or null where there's no WebGL (the flat cards stand in). */
-export const portrait3d = (cls: HeroClass, look = 0) => shot(cls, look, W, H, 0.45, () => ({ span: SPAN, foot: true, y: 0 }));
+export const portrait3d = (cls: HeroClass, look = 0) => shot(`${cls}${look}`, () => fig(cls, look), W, H, 0.45, () => ({ span: SPAN, foot: 2.5, y: 0 }));
+
+/**
+ * A hero as they stand, in their own kit and look and dressed in what they wear (armour3d.ts), `w` by `h` with the
+ * feet `foot` rows up from the bottom, at the cards' scale per pixel of height (the pack's paper doll, the statues).
+ */
+export function figure3d(h: { weapon: string; look?: number } & Parameters<typeof wornOf>[0], w: number, high: number, foot = 2.5, worn = true): HTMLCanvasElement | null {
+  const cls = WEAPONS[h.weapon as keyof typeof WEAPONS].cls as HeroClass, look = h.look ?? 0, wn = worn ? wornOf(h) : null;
+  return shot(`${cls}${look}:${h.weapon}:${wn ? wornKey(wn) : ''}`, () => {
+    const f = makeR1(h.weapon, cls, look) as KnightFig;
+    return { f: wn ? dress(f, wn) : f, weapon: h.weapon, look };
+  }, w, high, 0.45, () => ({ span: (SPAN * high) / H, foot, y: 0 }));
+}
+
+const fig = (cls: HeroClass, look: number) => ({ f: makeR1(CLASS_KITS[cls][0], cls, look) as KnightFig, weapon: CLASS_KITS[cls][0], look });
 
 /** Head and shoulders for the unit frame (unitframe.ts, 21 by 18): framed on the figure's own head, turned a little. */
-export const bust3d = (cls: HeroClass, look = 0) => shot(cls, look, 21, 18, 0.3, (head) => ({ span: 0.78, foot: false, y: head - 0.12 }));
+export const bust3d = (cls: HeroClass, look = 0) => shot(`${cls}${look}`, () => fig(cls, look), 21, 18, 0.3, (head) => ({ span: 0.78, foot: 0, y: head - 0.12 }));
 
-type Frame = (headY: number) => { span: number; foot: boolean; y: number };
+/** `foot`: rows from the bottom to the feet (0: framed on `y` instead). */
+type Frame = (headY: number) => { span: number; foot: number; y: number };
 
-function shot(cls: HeroClass, look: number, w: number, h: number, turn: number, frame: Frame): HTMLCanvasElement | null {
-  const key = `${cls}${look}:${w}x${h}`;
+function shot(id: string, make: () => { f: KnightFig; weapon: string; look: number }, w: number, h: number, turn: number, frame: Frame): HTMLCanvasElement | null {
+  const key = `${id}:${w}x${h}`;
   const have = made.get(key);
   if (have) return have;
   const r = renderer();
   if (!r) return null;
   r.setSize(w, h, false);
-  const weapon = CLASS_KITS[cls][0], f = makeR1(weapon, cls, look) as KnightFig, hero = newHero('card-' + cls, 0, 0);
+  const { f, weapon, look } = make(), hero = newHero('card', 0, 0);
   Object.assign(hero, { weapon, look, fx: 0, fy: 1 });
   poseR1(f, hero, 0.4, 0);
   // (A quarter turn toward the light, so the face and the weapon both show.)
@@ -64,7 +80,7 @@ function shot(cls: HeroClass, look: number, w: number, h: number, turn: number, 
   scene.add(sun);
   // Orthographic, tilted as the game's camera is: `span` of standing height, the feet on the bottom row or the
   // frame's middle at `y`.
-  const cos = Math.cos(TILT), half = (fr.span * cos) / 2, foot = (2.5 / h) * 2 * half;
+  const cos = Math.cos(TILT), half = (fr.span * cos) / 2, foot = (fr.foot / h) * 2 * half;
   const cam = new THREE.OrthographicCamera((-half * w) / h, (half * w) / h, half, -half, 0.1, 50);
   const ty = fr.foot ? (half - foot) / cos : fr.y;
   cam.position.set(0, ty + Math.sin(TILT) * 10, cos * 10);

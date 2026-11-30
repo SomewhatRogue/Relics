@@ -18,6 +18,8 @@ import { PX } from './world';
 import { gradeHex } from './darkgold';
 import { roundBoxes } from './pieces';
 
+import { ROUTE1 } from './three/route1';
+import { figure3d } from './three/portrait3d';
 const FW = 40, FH = 48, FOOT = 4;
 /**
  * The statue's figure at a hero's own size, on a tall plinth (Kyle, 2026-11-13: doubled, with the tall heroes it
@@ -44,11 +46,16 @@ export function stoneFigure(s: StatueHero): HTMLCanvasElement {
   for (const k of [lit, glow]) (k.width = FW), (k.height = FH);
   const h = Object.assign(newHero('statue', 0, 0), { weapon: s.w, look: s.l });
   const g: Ctx = { lit: lit.getContext('2d')!, glow: glow.getContext('2d')!, now: 0, t: 0 };
-  BARE.on = true;
-  try {
-    drawHero(g, h, FW / 2, FH - FOOT, 'bare', 0);
-  } finally {
-    BARE.on = false;
+  // (The jointed figure where the 2.5D figures are jointed, three/portrait3d.ts; turned to stone the same way below.)
+  const j = ROUTE1 ? figure3d(h, FW, FH, FOOT, false) : null;
+  if (j) g.lit.drawImage(j, 0, 0);
+  else {
+    BARE.on = true;
+    try {
+      drawHero(g, h, FW / 2, FH - FOOT, 'bare', 0);
+    } finally {
+      BARE.on = false;
+    }
   }
   const lx = g.lit, d = lx.getImageData(0, 0, FW, FH), px = d.data;
   let lo = 255, hi = 0;

@@ -130,3 +130,8 @@ Claude Opus 5.5.
   where there's no WebGL or `?route1=0`).
 - **Maeve's own hound by the lodge's fire, her runner with a new Ranger's note, and Tollan's farm dog** are jointed
   (`three/townhounds3d.ts`, in `people3d.ts`), in the same places and moods; their cards are gone in 2.5D (`cards3d.ts`).
+- **The pack's paper doll** shows your hero jointed and dressed in what they wear (`portrait3d.ts` `figure3d`, a small
+  edit in UI's `pack.ts`); **the statue in the square** (`statuedraw.ts`) and **the Roll's statues** (`rollui.ts`) are
+  turned to stone from the jointed figure the same way they were from the flat one (small edits, Art's files).
+- Still flat, on purpose for now: the fishing, archery and night-watch views (painted scenes of their own), and the
+  tailor's cloth preview (the jointed figures don't wear the chosen cloth yet: next).

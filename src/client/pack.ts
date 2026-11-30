@@ -29,6 +29,9 @@ import { WORN_SLOTS, isWornSlot } from '../shared/worn';
 import { HEAD_NAME } from '../shared/loot';
 
 /** The pack says how to compare once, the first time, then never again (Kyle, 2026-11-13: declutter). */
+import { ROUTE1 } from './three/route1';
+import { figure3d } from './three/portrait3d';
+import { wornKey, wornOf } from './three/armour3d';
 const HINT_KEY = 'relic.packHint';
 const hintSeen = () => { try { return localStorage.getItem(HINT_KEY) === '1'; } catch { return true; } };
 const seeHint = () => { try { localStorage.setItem(HINT_KEY, '1'); } catch { /* no storage */ } };
@@ -40,6 +43,13 @@ const btn = (label: string, op: number, arg: number, cls = '') => `<button data-
 const figs = new Map<string, string>();
 /** The hero's own sprite, facing you, as a picture. */
 const figure = (cls: Parameters<typeof heroLook>[0], look: number) => figs.get(cls + look) ?? (figs.set(cls + look, heroLook(cls, look).down.c.toDataURL()), figs.get(cls + look)!);
+/** Where the 2.5D figures are jointed: the hero jointed and dressed in what they wear (three/portrait3d.ts), 2x in the 60px doll. */
+const dressed = (h: Hero) => {
+  const c = ROUTE1 ? figure3d(h, 30, 46) : null;
+  if (!c) return null;
+  const k = 'd:' + h.weapon + (h.look ?? 0) + wornKey(wornOf(h));
+  return figs.get(k) ?? (figs.set(k, c.toDataURL()), figs.get(k)!);
+};
 
 export class PackView {
   private el = document.createElement('div');
@@ -113,7 +123,7 @@ export class PackView {
 
   /** Your hero, with a square on each part that wears something. */
   private doll(h: Hero): string {
-    const held = h.arms[h.weapon], sel = this.sel, look = figure(WEAPONS[h.weapon].cls, h.look ?? 0);
+    const held = h.arms[h.weapon], sel = this.sel, look = dressed(h) ?? figure(WEAPONS[h.weapon].cls, h.look ?? 0);
     const slot = (name: string, inner: string) => `<div class="slot ${name}">${inner}</div>`;
     const hand = cell(held ?? null, 'hand', { dst: 'hand', sel, title: WEAPONS[h.weapon].name, icon: held ? undefined : itemIcon({ kit: h.weapon, quality: 'plain', traits: [] }), col: held ? undefined : '#e8e4ee' });
     const belt = Array.from({ length: POTION.belt }, (_, i) => cell(null, h.belt[i] ? 'belt:' + i : null, { dst: i === 0 ? 'belt' : undefined, sel, icon: h.belt[i] ? potionIcon(h.belt[i]) : undefined, col: h.belt[i] ? POTIONS[h.belt[i]].col : undefined, tag: i === 0 && h.belt[i] ? '1ST' : undefined })).join('');
