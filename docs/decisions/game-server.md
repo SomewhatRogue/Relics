@@ -36,3 +36,23 @@ the stab's timing, room 2), and just as red at d12ccb93 from before the weekend'
 own measured lag reads 410 to 470 ms against the 150 set, so the likeliest cause is this workspace running two
 browsers slowly, not the game. Not chased here; it means the script can't judge feel from this workspace, only
 whether players meet. Claude Fable 5.2.
+
+## 2026-11-29: the relay live on Railway, probed through its edge
+
+Project `relic`, service `relay`, California (`us-west2`), https://relay-production-15d7a4ff.up.railway.app, on the
+trial (no card). Made through the connector: an empty service, its build (`npm run build:server`), start
+(`node server/dist/relay.cjs`), `/health` check and watch paths set, then the repo attached. Built and healthy in
+about a minute, twice.
+- **Pushes did not redeploy it** (a docs push, rightly; a push to server/relay.ts, which the watch paths cover, also
+  not). The service is now pinned to a commit (5fef716a) and moved by connecting it again at a new one. Kept that
+  way on purpose: nothing a chat pushes can cut a fight.
+- **The relay's log lines came out blank** in Railway's log view (it reads a bare JSON line as a record and shows
+  only a `message` field): server/relay.ts now puts `relay ` before each, and they read.
+- **The probe** (a throwaway Railway function, run from Virginia against the California relay through the public
+  address, then deleted): `/health` 200; two players in one room; 40 pings 74 to 82 ms, median 75 (that is across
+  the country and back); 50 messages sent, 50 arrived in order; both sockets held 360 s with the game's 4 s
+  heartbeat, neither closed (Vercel cuts at 300), every heartbeat answered.
+- **Idle cost:** about 40 MB of memory, no CPU: well under a dollar a month of use.
+- **Not yet shown:** a real phone through it (this workspace can't reach Railway's hosts). The link for that:
+  `https://relic-lake.vercel.app/?relay=wss://relay-production-15d7a4ff.up.railway.app/api/room`, opened by
+  everyone in the party. Claude Fable 5.2.

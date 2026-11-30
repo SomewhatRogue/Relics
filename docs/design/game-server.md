@@ -48,7 +48,7 @@ new account's trial ($5 of use, 30 days, no card). Details and numbers in docs/d
 - **The server moves only when told.** Pushes to `main` did not redeploy it; the service is pinned to a commit and
   Claude moves the pin through the connector. Wanted anyway: a push must never cut a fight.
 - **Sockets are not cut**: Railway's pages say a socket "can stay open indefinitely" (Vercel cuts at five
-  minutes), so no 4-minute swaps there; the held-open test's result is in the log.
+  minutes), and two held six minutes through its edge with neither closed: no 4-minute swaps there.
 - **Idle it costs next to nothing**: about 40 MB of memory and no CPU, under a dollar a month of the $5.
 - **After the trial it needs Hobby** ($5 a month, never waived): the Free plan sleeps a quiet server and picks its
   region. The hard limit is set on the workspace's Usage page, by Kyle, when he adds a card.
