@@ -118,3 +118,7 @@ Claude Opus 5.5.
   plate veined and glowing. A worn head piece replaces the look's own head. Your hero and other players are dressed
   when made; the pool key carries `wornKey`. Named pieces show as their weight and tier (slice 2: their own shapes).
 - Test sheet behind `?route1`: `await window.__armourSheet()` (`armoursheet.ts`).
+- **A longer, more solid run** (Kyle, 2026-11-29: "the legs or hands move too fast ... the ground covered doesn't
+  match, should be more solid"): every run's stride (`knightrun3d.ts` `STRIDE`) 1.38 times longer, so about a third
+  fewer steps for the same ground, a shorter share of each step on the ground (0.82) so the reach stays inside the leg,
+  more lift and float (1.15, 1.25). The arms pump on the same, slower cycle. Kits keep their differences.

@@ -53,6 +53,8 @@ export interface RunStyle { sprint: Partial<Pose>; pump: [number, number]; gait?
 const JOG: Gait = { cycle: 2.0, down: 0.34, lift: 0.22, bob: 0.045, lean: 0.11, drop: 0.04 };
 const SPRINT: Gait = { cycle: 2.8, down: 0.26, lift: 0.36, bob: 0.06, lean: 0.22, drop: 0.055 };
 const JOG_V = 1.8, SPRINT_V = 3.4;
+/** Every run's stride against the gaits above: cycle length, the share of it on the ground, lift and float. */
+const STRIDE = { cycle: 1.38, down: 0.82, lift: 1.15, bob: 1.25 };
 /** Above this (the model's units a second) it's a sprint: weapons go away (rigpose3d.ts stowing). */
 export const SPRINT_FROM = SPRINT_V * 0.85;
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -71,7 +73,11 @@ export function runPose(guard: Pose, dist: number, speed: number, back: boolean,
   const lo = style?.full ? style.full * 0.5 : JOG_V, hi = style?.full ? style.full * 0.92 : SPRINT_V;
   const running = speed > RUN_FROM, s = Math.min(1, Math.max(0, (speed - lo) / (hi - lo)));
   const sprint = { ...SPRINT, ...style?.gait }, k = Math.min(1, speed / RUN_FROM);
-  const g: Gait = !running ? WALK : Object.keys(gait).length ? { ...RUN, ...gait } : style ? blend(JOG, sprint, s) : RUN;
+  let g: Gait = !running ? WALK : Object.keys(gait).length ? { ...RUN, ...gait } : style ? blend(JOG, sprint, s) : RUN;
+  // (Every run's stride lengthened, Kyle 2026-11-29: "the legs move too fast ... the ground covered doesn't match,
+  // should be more solid": about a third fewer steps for the same ground, a shorter share of each on the ground so the
+  // planted foot's reach stays inside the leg, and more float and a heavier landing between.)
+  if (running && !Object.keys(gait).length) g = { ...g, cycle: g.cycle * STRIDE.cycle, down: g.down * STRIDE.down, lift: g.lift * STRIDE.lift, bob: g.bob * STRIDE.bob };
   let p = (dist / g.cycle) % 1;
   if (back) p = 1 - p;
   const [zL, lL] = foot(p, g), [zR, lR] = foot((p + 0.5) % 1, g);
