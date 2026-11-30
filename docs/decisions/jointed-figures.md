@@ -122,3 +122,11 @@ Claude Opus 5.5.
   match, should be more solid"): every run's stride (`knightrun3d.ts` `STRIDE`) 1.38 times longer, so about a third
   fewer steps for the same ground, a shorter share of each step on the ground (0.82) so the reach stays inside the leg,
   more lift and float (1.15, 1.25). The arms pump on the same, slower cycle. Kits keep their differences.
+
+## 2026-11-29: every dog jointed (Kyle: "the dog in the dog selection screen ... still pixels ... update the new styles everywhere")
+
+- **Maeve's panel** (`houndpreview.ts`, the Art chat's: a small edit) shows the jointed hound as picked, side on from
+  the game's camera, going through the preview's loop (`three/houndview3d.ts`, one shared small renderer; the flat hound
+  where there's no WebGL or `?route1=0`).
+- **Maeve's own hound by the lodge's fire, her runner with a new Ranger's note, and Tollan's farm dog** are jointed
+  (`three/townhounds3d.ts`, in `people3d.ts`), in the same places and moods; their cards are gone in 2.5D (`cards3d.ts`).

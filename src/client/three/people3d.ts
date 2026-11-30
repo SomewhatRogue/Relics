@@ -22,6 +22,7 @@ import { ROUTE1, route1Hero } from './route1';
 import { makeR1, poseR1 } from './route1figs';
 import { houndKey, houndPlace, makeHoundIn, poseHoundIn } from './houndr1';
 import { dress, wornKey, wornOf } from './armour3d';
+import { TownHounds } from './townhounds3d';
 import { companion } from '../idlehound';
 import type { KnightFig } from './knight3d';
 import { makeVillager, poseVillager } from './villager3d';
@@ -33,6 +34,7 @@ export class People {
   private npcs = new Pool<NpcFig>(this.group);
   private others = new Pool<HeroFig>(this.group);
   private hounds = new Pool<Figure>(this.group);
+  private dogs = new TownHounds(this.group);
   private decoys = new Pool<HeroFig>(this.group);
   private walked = new Map<string, [number, number, number]>();
   /** The yard's cage, someone in it swaying (the flat scene's cage). */
@@ -74,6 +76,8 @@ export class People {
       const p = houndPlace(h, d, d.x, d.y, h.x, h.y, now), g = this.hounds.get('d' + h.id, 'r1' + houndKey(h.houndLook), () => makeHoundIn(h.houndLook));
       poseHoundIn(g, p, this.stride('d' + h.id, p.x, p.y), now, bodyLv(room.map, p.x, p.y, levelAt(room.map, p.x, p.y)) * LEDGE_H);
     }
+    // Maeve's hound at the lodge, her runner, Tollan's farm dog: jointed too (townhounds3d.ts).
+    if (ROUTE1) this.dogs.update(room.map, others.length ? [...room.heroes, ...others] : room.heroes, room.enemies.some((e) => !!e.name && e.act !== 'dead'), now);
     for (const p of [this.npcs, this.others, this.decoys, this.hounds]) p.end();
     if (map === ARENA && !this.cage) this.group.add((this.cage = cage()));
     if (map !== ARENA && this.cage) this.group.remove(this.cage), (this.cage = null);
