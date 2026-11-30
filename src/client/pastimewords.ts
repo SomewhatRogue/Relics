@@ -4,6 +4,8 @@
  */
 import { weighs } from '../shared/fishtune';
 import { coinsHtml } from '../shared/coins';
+import { barWords } from '../shared/barword';
+import type { HeroClass } from '../shared/weapons';
 
 export const FISHW = {
   who: 'OLD PENNOCK',
@@ -47,16 +49,34 @@ export const FISHW = {
   baitTitle: 'BAIT',
   baitAsk: 'What goes on the hook?',
   baitNone: 'BARE HOOK',
-  /** A fish kept for the road (shared/fishmeal.ts). `gives`: "+8% damage" and the like. */
-  keepOffer: (gives: string, jobs: number) => `Keep it for the road: ${gives} for your next ${jobs === 1 ? 'job' : jobs === 2 ? 'two jobs' : 'three jobs'}.`,
-  carrying: (kept: string) => `You're already keeping a ${kept.toLowerCase()}. Keep this one and the ${kept.toLowerCase()} goes back in the pond.`,
-  kept: 'You wrap it in dock leaves and put it in your pack.',
+  /** A fish eaten is carried for the road (shared/fishmeal.ts). `gives`: "+8% damage" and the like. */
+  keepOffer: (gives: string, jobs: number) => `Eat it and you'll have ${gives} for your next ${jobs === 1 ? 'job' : jobs === 2 ? 'two jobs' : 'three jobs'}.`,
+  /** Eating while another's still in you (shared/creel.ts): asked first. */
+  carrying: (kept: string) => `The ${kept.toLowerCase()} you ate is still working. Eat this one and the ${kept.toLowerCase()} wears off.`,
+  kept: 'You wrap it in dock leaves and put it in your creel.',
+  ate: 'You get a fire going on the bank and eat it there.',
   keep: 'KEEP IT',
+  eat: 'EAT IT',
   putBack: 'PUT IT BACK',
+  /** The creel (shared/creel.ts): none yet, or full. */
+  noCreel: "You've nothing to keep it in. Old Pennock sells creels.",
+  creelFull: 'Your creel is full.',
+  /** Pennock selling creels, the first and the bigger ones. */
+  creelPitch: "Keep what you catch and you'll need a creel, and I weave them *myself* of a winter, so they're good ones, though I would say that.",
+  creelBuy: (holds: number, first: boolean) => `${first ? 'A CREEL' : 'A BIGGER CREEL'}, HOLDS ${holds}`,
+  creelBought: (holds: number) => `Your creel holds ${holds} fish.`,
+  /** The creel in the pack, and the vault's fish shelf. */
+  creel: 'CREEL',
+  shelf: 'FISH SHELF',
+  shelfTap: 'Tap a fish to move it between your creel and the shelf.',
+  packEat: 'EAT',
+  jobs: (n: number) => (n === 1 ? '1 job' : `${n} jobs`),
+  packSwap: 'EAT? YOUR LAST FISH WEARS OFF',
   /** The pack's row for it. */
   packRow: (name: string, gives: string, left: number) => `${name}: ${gives.toUpperCase()}, ${left} ${left === 1 ? 'JOB' : 'JOBS'} LEFT`,
   /** What it gives, as the card and the pack say it. */
-  gives: (stat: 'damage' | 'health' | 'breath', v: number) => (stat === 'health' ? `+${v} max health` : `+${Math.round(v * 100)}% ${stat === 'damage' ? 'damage' : 'stamina'}`),
+  /** (The bar said as the class says it: a Mage's magic, a Cleric's faith, shared/barword.ts.) */
+  gives: (stat: 'damage' | 'health' | 'breath', v: number, cls?: HeroClass) => barWords(stat === 'health' ? `+${v} max health` : `+${Math.round(v * 100)}% ${stat === 'damage' ? 'damage' : 'stamina'}`, cls),
 };
 
 export const RANGEW = {

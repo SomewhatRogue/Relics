@@ -28,3 +28,12 @@ body.fishing-world :is(#hud, #corner, #touch, #prompt, #banner, #tip, #caption, 
 #panel .rangeboard li small { color: var(--bone-dim); }
 #panel .rangeboard li em { margin-left: auto; font-style: normal; color: var(--gilt, #ffd27a); }
 #panel .rangeboard li.me { color: var(--gilt, #ffd27a); }
+
+/* The creel in the pack and the vault's fish shelf (mealrow.ts, stores.ts; shared/creel.ts). */
+#pack ul.creel { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; text-align: left; }
+#pack ul.creel li { display: flex; align-items: center; gap: 8px; }
+#pack ul.creel img { width: 24px; height: 24px; image-rendering: pixelated; }
+#pack ul.creel span { flex: 1; }
+#pack ul.creel small { display: block; opacity: 0.75; }
+#pack ul.creel button { padding: 4px 8px; font-size: 11px; }
+#pack ul.creel button.warn { color: #ffd27a; border-color: #ffd27a; }

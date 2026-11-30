@@ -62,7 +62,7 @@ export class PackView {
 
   /** `tree`: open the knacks tree (treeui.ts), how many level-up picks wait, and whether you're in town. */
   /** `tree`: the knacks screen, picks waiting, in town; `relics`: which relics are still NEW, and one looked at. */
-  constructor(private gear: (op: number, arg: number) => void, private blocked: () => boolean, private tree: { open: () => void; picks: () => number; town?: () => boolean; fresh?: () => string[]; seen?: (id: string) => void }) {
+  constructor(private gear: (op: number, arg: number) => void, private blocked: () => boolean, private tree: { open: () => void; picks: () => number; town?: () => boolean; fresh?: () => string[]; seen?: (id: string) => void; eat?: (i: number) => void }) {
     this.el.id = 'pack';
     this.el.hidden = true;
     this.el.innerHTML = '<div class="head"></div><div class="top"></div><div class="detail"></div><div class="foot"></div>';
@@ -74,6 +74,8 @@ export class PackView {
       e.preventDefault();
       if (b.dataset.close !== undefined) return this.toggle(false);
       if (b.dataset.tree !== undefined) return this.toggle(false), this.tree.open();
+      // A fish from the creel (client/mealrow.ts), eaten.
+      if (b.dataset.eat !== undefined) return this.tree.eat?.(Number(b.dataset.eat));
       this.gear(Number(b.dataset.op), Number(b.dataset.arg));
       this.pick(null);
     };

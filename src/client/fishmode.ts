@@ -5,6 +5,7 @@
  * reel. A landed fish shows on a card, goes on your record if it's a best, and back in the pond. PUT THE
  * ROD BACK (or Escape) stands you up again, and the town hears that once too.
  */
+import { WEAPONS } from '../shared/weapons';
 import { FishView3D } from './fishview3d';
 import { FISH3D, fishFloor, fishIn3d } from './three/fishing3d';
 import { PondWater } from './fishwater';
@@ -12,6 +13,7 @@ import { bestRod } from '../shared/rods';
 import { BAITS, type BaitId } from '../shared/bait';
 import { MAT_NAME } from './matwords';
 import { mealGives, mealJobs, newMeal } from '../shared/fishmeal';
+import { creelHolds, keepFish } from '../shared/creel';
 import { newFishRecord, newFishing, recordCatch, seedOf, stepFish, type CastGo, type FishPhase, type FishState } from '../shared/fishing';
 import { speciesOf, weighs } from '../shared/fishtune';
 import type { Game } from './game';
@@ -174,13 +176,17 @@ export class FishSit {
     this.held = false;
     const note = [r.first ? FISHW.first(sp.name) : '', r.kind ? FISHW.kindBest(sp.name) : '', r.ever && rec.caught > 1 ? FISHW.everBest : ''].filter(Boolean).map(p).join('');
     this.hud.done(true);
-    // Keep it for the road (shared/fishmeal.ts), one at a time; or back it goes.
-    const m = mealGives({ fish: f.sp, oz: f.oz }), had = pr.meal ? speciesOf(pr.meal.fish).name : '';
-    const offer = p(FISHW.keepOffer(FISHW.gives(m.stat, m.v), mealJobs(f.sp, f.oz))) + (had ? p(`<small>${FISHW.carrying(had)}</small>`) : '');
+    // Into the creel, eaten here and carried for the road (one at a time: asked first), or back it goes (shared/creel.ts).
+    const m = mealGives({ fish: f.sp, oz: f.oz }), room = creelHolds(pr) - (pr.catch?.length ?? 0);
+    const offer = p(FISHW.keepOffer(FISHW.gives(m.stat, m.v, WEAPONS[this.g.hero.weapon].cls), mealJobs(f.sp, f.oz))) + (room > 0 ? '' : p(`<small>${pr.creel ? FISHW.creelFull : FISHW.noCreel}</small>`));
     const again = () => (this.panel.hide(), this.hud.done(false));
-    this.panel.show(sp.name, fishCard(f.sp, f.oz) + p(`<b>${FISHW.landed(sp.name, f.oz)}</b>`) + note + offer, [
-      { label: FISHW.keep, primary: true, act: () => ((pr.meal = newMeal(f.sp, f.oz)), this.g.keep(), this.panel.show(sp.name, p(FISHW.kept), [{ label: FISHW.again, primary: true, act: again }, { label: FISHW.leave, act: () => this.close() }], true)) },
-      { label: FISHW.putBack, act: () => this.panel.show(sp.name, p(FISHW.back), [{ label: FISHW.again, primary: true, act: again }, { label: FISHW.leave, act: () => this.close() }], true) },
+    const then = (said: string) => this.panel.show(sp.name, p(said), [{ label: FISHW.again, primary: true, act: again }, { label: FISHW.leave, act: () => this.close() }], true);
+    const eat = () => ((pr.meal = newMeal(f.sp, f.oz)), this.g.keep(), then(FISHW.ate));
+    const card = fishCard(f.sp, f.oz) + p(`<b>${FISHW.landed(sp.name, f.oz)}</b>`) + note + offer;
+    this.panel.show(sp.name, card, [
+      { label: FISHW.keep, primary: room > 0, disabled: room <= 0, act: () => (keepFish(pr, { fish: f.sp, oz: f.oz }), this.g.keep(), then(FISHW.kept)) },
+      { label: FISHW.eat, primary: room <= 0, act: () => (pr.meal ? this.panel.show(sp.name, card + p(FISHW.carrying(speciesOf(pr.meal.fish).name)), [{ label: FISHW.eat, primary: true, act: eat }, { label: FISHW.putBack, act: () => then(FISHW.back) }], true) : eat()) },
+      { label: FISHW.putBack, act: () => then(FISHW.back) },
     ], true);
   }
 

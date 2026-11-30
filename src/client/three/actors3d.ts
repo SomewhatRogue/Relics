@@ -3,7 +3,7 @@
  * hounds, telegraphs, props, chests, drops, shots, javelins, rings on the floor and the way out.
  * Positions are eased between the room's ticks the way the 2D scene eases them (room.prev, alpha).
  */
-import { FISH3D, poseFisher, unFish } from './fishing3d';
+import { FISH3D, fishFacing, poseFisher, unFish } from './fishing3d';
 import { exitMats } from '../exitmark';
 import { makeExitMat } from './exitmat3d';
 import * as THREE from 'three';
@@ -250,7 +250,7 @@ export class Actors {
     // (It hangs from the shoulders but falls straight down whatever the lean, not tilted out with the body like a board.)
     if (cape) cape.rotation.x = (h.moving ? 0.45 + Math.sin(now * 11) * 0.08 : 0.06 + Math.sin(now * 1.7) * 0.03) - f.mid.rotation.x;
     // Fishing in 2.5D (fishing3d.ts): sat on the bank, the rod out; the tip kept for the line.
-    if (r1 && FISH3D.on && FISH3D.s && h.id === FISH3D.who) this.fishTip = poseFisher(f as KnightFig, FISH3D.s, now);
+    if (r1 && FISH3D.on && FISH3D.s && h.id === FISH3D.who) this.fishTip = poseFisher(f as KnightFig, FISH3D.s, now, fishFacing(x, y, h.fx, h.fy));
     else if (r1) unFish(f as KnightFig);
     f.root.position.set(x, f.root.position.y + up, y);
     if (h.hound && r1) {

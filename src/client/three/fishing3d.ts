@@ -49,7 +49,19 @@ function makeRod(): THREE.Group {
 }
 
 /** Sat on the bank with the rod out over the water, its pull bending it (`pose` after the figure's own). */
-export function poseFisher(f: KnightFig, s: FishState, now: number): THREE.Object3D {
+/**
+ * Which way the fisher faces (x, y): out at the water, toward the cast once it's out, else where you're aiming, else the
+ * pond's middle (Kyle, 2026-11-30: "I keep sometimes facing down, not facing the lake"); the room's own facing is
+ * wherever the mouse was as you sat down. Unaimed (the flat view's way), the room's.
+ */
+export function fishFacing(hx: number, hy: number, fx: number, fy: number): [number, number] {
+  const s = FISH3D.s, to = (s && s.phase !== 'ready' && s.phase !== 'aim' && FISH3D.land) || FISH3D.aim || FISH3D.look;
+  const d = to ? Math.hypot(to[0] - hx, to[1] - hy) : 0;
+  return to && d > 0.2 ? [(to[0] - hx) / d, (to[1] - hy) / d] : [fx, fy];
+}
+
+export function poseFisher(f: KnightFig, s: FishState, now: number, face?: [number, number]): THREE.Object3D {
+  if (face) f.root.rotation.y = Math.atan2(face[0], face[1]);
   let rod = f.held.children.find((c) => c.userData.fishRod) as THREE.Group | undefined;
   if (!rod) ((rod = makeRod()), f.held.add(rod));
   for (const c of f.held.children) c.visible = c === rod;

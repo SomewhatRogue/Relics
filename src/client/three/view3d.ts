@@ -39,7 +39,7 @@ import { SPRITES, Sprites } from './sprite3d';
 import { ROUTE1, emptyCards } from './route1';
 import { footfalls } from '../stepfx';
 import { drawSeeThrough } from './xray3d';
-import { FISH3D, FishGear } from './fishing3d';
+import { FISH3D, FishGear, fishFacing } from './fishing3d';
 import { PondSigns } from './pondsigns3d';
 import { Overlay, type Marks } from './overlay3d';
 import { People } from './people3d';
@@ -316,7 +316,8 @@ export class View3D {
     // Fishing: the line, the float and the fish, from the rod's tip (fishing3d.ts); the camera in a step.
     if (FISH3D.on !== this.closer) (this.closer = FISH3D.on), this.resize();
     const fisher = FISH3D.on ? room.heroes.find((h) => h.id === FISH3D.who) : undefined;
-    this.fishGear.update(fisher ? this.actors.fishTip : null, fisher?.x ?? 0, fisher?.y ?? 0, fisher?.fx ?? 1, fisher?.fy ?? 0, -0.06, now);
+    const fface = fisher ? fishFacing(fisher.x, fisher.y, fisher.fx, fisher.fy) : [1, 0];
+    this.fishGear.update(fisher ? this.actors.fishTip : null, fisher?.x ?? 0, fisher?.y ?? 0, fface[0], fface[1], -0.06, now);
     this.pondSigns.update(-0.06);
     this.people.update(room, map, others, now);
     const P = (x: number, y: number, z: number) => this.view.px(x, y, z);

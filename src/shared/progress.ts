@@ -179,6 +179,10 @@ export interface Profile {
   fishing?: import('./fishing.js').FishRecord;
   /** A fish kept for the road (shared/fishmeal.ts): one at a time, spent a job at a time. */
   meal?: import('./fishmeal.js').Meal;
+  /** Pennock's creel (how many bought, the biggest), the fish in it, and the vault's fish shelf (shared/creel.ts). */
+  creel?: number;
+  catch?: import('./creel.js').Caught[];
+  cellar?: import('./creel.js').Caught[];
   /** The rods on the rack at the pond (shared/rods.ts): found in chests, fished with the best. */
   rods?: import('./rods.js').RodId[];
   /** The archery range at the hunters' lodge: rounds shot (seeds the next) and the best (shared/range.ts). */

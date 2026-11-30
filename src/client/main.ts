@@ -1,7 +1,7 @@
 /** Relic: Wickhold, the Training Yard and runs. The rooms run here in the browser (solo is a party of one). */
 import { ROUTE1 } from './three/route1';
 import { FISH3D, setFishFloor, setFishIn3d } from './three/fishing3d';
-import { mealRow } from './mealrow';
+import { creelEat, creelRow, mealRow } from './mealrow';
 import { staminaMax } from '../sim/gearstats';
 import { matsText } from './matwords';
 import { headName } from '../shared/titles';
@@ -251,7 +251,7 @@ const card = new LootCard((id) => input.take(id));
 // Boss loot: the NEED / GREED / PASS card for a unique piece up for the group's roll (rollcard.ts).
 const rollCard = new RollCard(game.lootPicks, (id) => { const h = game.room.heroes.find((x) => x.id === id); return h?.tag ?? (id === ME ? game.profile.name : id); }, (s) => chat.system(s));
 const lesson = new LessonView(game, input.touch);
-const pack = new PackView((op, arg) => input.gear(op, arg), () => title.open, { open: () => openTree(game, panel), picks: () => game.profile.picks, town: () => game.mode === 'town', fresh: () => game.profile.relicNew ?? [], seen: (id) => game.seeRelic(id) });
+const pack = new PackView((op, arg) => input.gear(op, arg), () => title.open, { open: () => openTree(game, panel), picks: () => game.profile.picks, town: () => game.mode === 'town', fresh: () => game.profile.relicNew ?? [], seen: (id) => game.seeRelic(id), eat: (i) => creelEat(game, i) });
 const music = new Music();
 const link = new WorldLink((w) => game.syncWorld(w));
 game.link = link;
@@ -479,7 +479,7 @@ function hud(now: number): void {
   const kit = (mageEl ? (input.touch ? '' : 'X ') + mageEl.toUpperCase() + '  ' : '') + kitLine(me.weapon, mageEl) + (WEAPONS[me.weapon].reloads ? (input.touch ? '  HOLD RELOAD TO WIND' : '  HOLD C TO RELOAD') : '');
   setText(one('.kit'), item ? item.traits.map((t) => TRAITS[t].name).join(' + ') + '  ' + kit : kit);
   card.update(room, me, !input.touch);
-  pack.update(me, [matsText(game.profile.mats ?? {}), mealRow(game)].filter(Boolean).join('<br>'));
+  pack.update(me, [matsText(game.profile.mats ?? {}), mealRow(game)].filter(Boolean).join('<br>') + creelRow(game));
   lesson.update();
   toggle(one('#packbtn'), 'on', pack.open);
   knackCues(game, panel.open, one('#packbtn'), (x, y, s) => fx.say(toPx(x, y)[0], toPx(x, y)[1] + 14, s, '#ffd27a', 3.2));

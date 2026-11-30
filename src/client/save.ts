@@ -5,6 +5,7 @@
  */
 import { fitRods } from '../shared/rods';
 import { fitMeal } from '../shared/fishmeal';
+import { CELLAR, CREELS, fitCatch } from '../shared/creel';
 import { mapWorn } from '../shared/worn';
 import { fitEdges } from '../shared/edges';
 import { fitBounties } from '../shared/bounties';
@@ -112,6 +113,15 @@ const hero = (old: Partial<Profile>): Profile => {
   if (p.rods) out.rods = fitRods(p.rods);
   if (p.meal) out.meal = fitMeal(p.meal);
   if (!out.meal) delete out.meal;
+  // The creel and the vault's fish shelf (shared/creel.ts).
+  const creel = Math.max(0, Math.min(CREELS.length, Math.floor(Number(p.creel) || 0)));
+  if (creel) out.creel = creel;
+  else delete out.creel;
+  const ca = fitCatch(p.catch, CREELS[creel - 1]?.holds ?? 0), ce = fitCatch(p.cellar, CELLAR);
+  if (ca) out.catch = ca;
+  else delete out.catch;
+  if (ce) out.cellar = ce;
+  else delete out.cellar;
   if (p.range) out.range = fitRangeRecord(p.range);
   if (p.arm) out.arm = fitArmRecord(p.arm);
   if (p.knives) out.knives = fitKnifeRecord(p.knives);

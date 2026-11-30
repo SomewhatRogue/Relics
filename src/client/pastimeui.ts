@@ -12,6 +12,9 @@ import { line } from './speech';
 import { openFishing } from './fishmode';
 import { openRange } from './rangemode';
 import { FISHW, RANGEW } from './pastimewords';
+import { buyCreel, creelHolds, nextCreel } from '../shared/creel';
+import { coinsHtml } from '../shared/coins';
+import { sfx } from './sfx';
 
 const p = (s: string) => `<p>${s}</p>`;
 const say = (who: string, s: string) => p(`<b>${who}:</b> ${line(`"${s}"`, who)}`);
@@ -21,7 +24,11 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 export function openPond(g: Game, panel: Panel): void {
   const rec = g.profile.fishing, kinds = rec ? SPECIES.filter((s) => rec.bests[s.id]).length : 0;
   const how = rec?.best ? p(FISHW.best(speciesOf(rec.best.sp).name, rec.best.oz)) + p(FISHW.kinds(kinds)) : p(FISHW.none);
-  panel.show(FISHW.who, say('Pennock', FISHW.greet) + how, [{ label: FISHW.take, primary: true, act: () => (panel.hide(), void openFishing(g, panel)) }]);
+  // His creels, each bigger than the last (shared/creel.ts): the next one up, while there's a bigger.
+  const pr = g.profile, c = nextCreel(pr), again = () => openPond(g, panel);
+  const buy = c ? [{ label: `${FISHW.creelBuy(c.holds, !pr.creel)} ${coinsHtml(c.price)}`, disabled: pr.gold < c.price, act: () => void (buyCreel(pr) && (g.keep(), sfx.loot(), again())) }] : [];
+  panel.show(FISHW.who, say('Pennock', FISHW.greet) + how + (pr.creel ? p(FISHW.creelBought(creelHolds(pr))) : say('Pennock', FISHW.creelPitch)),
+    [{ label: FISHW.take, primary: true, act: () => (panel.hide(), void openFishing(g, panel)) }, ...buy]);
 }
 
 /** Abel at the butts: the round, your best, and the town's board. */

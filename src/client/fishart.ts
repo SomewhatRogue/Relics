@@ -64,3 +64,17 @@ export function fishCard(sp: FishId, oz: number, scale = 4): string {
   drawFish(g, sp, w / 2, h / 2, len);
   return `<img class="fishpic" alt="" src="${c.toDataURL()}" style="width:${w * 2}px">`;
 }
+
+const ICONS = new Map<FishId, string>();
+/** A small picture of a kind, for a tile in the pack or the vault (shared/creel.ts). */
+export function fishIcon(sp: FishId): string {
+  let u = ICONS.get(sp);
+  if (u) return u;
+  const c = document.createElement('canvas');
+  c.width = c.height = 24;
+  const g = c.getContext('2d')!;
+  g.imageSmoothingEnabled = false;
+  drawFish(g, sp, 12, 12, sp === 'eel' || sp === 'pike' ? 22 : 19);
+  ICONS.set(sp, (u = c.toDataURL()));
+  return u;
+}

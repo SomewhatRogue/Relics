@@ -61,3 +61,13 @@ The spec is docs/design/pastimes-redesign.md. Signed Claude Opus 5.5.
 - **Camera:** one step closer (was two) and framed on a spot between the seat and the pond's middle, the whole pond in view on a phone.
 - **Also from the same go:** "JAVELIN DARK" on starting to fish. A panel or pastime holds the hero still, but clicks and keys still counted underneath and all fired on the way out; now the fight presses made meanwhile are dropped (`input.ts` `drop`, main.ts). The works stall, cart, Judd and his crew moved 9 tiles east off the pond's south bank ("the works below it blocks the pond", `layoutmove.ts`), the washerwoman's round with them, now from the pond's east bank and along the lane by the rescued families' homes. The hound no longer plays fetch while you fish (the stick landed in the pond and it stood on the water).
 - New lines (hintAim) through the lore keeper and the line editor. Claude Opus 5.5
+
+## 2026-11-30: the creel, the vault's fish shelf, eat when you choose; facing the water
+
+- Kyle: "a way to have the fish in your inventory and be able to put into the bank and you choose when to eat it"; his calls: fish get their own area in the pack and in the vault; "a creel ... the fisherman sells, like 10s for the first one that holds 3 and 20s for the next that holds 4, etc."; eating while another fish still works replaces it, asked first.
+- `shared/creel.ts`: Pennock's creels hold 3, 4, 5, 6 at 10, 20, 30, 40 silver (`CREELS`); the vault's fish shelf holds 12 (`CELLAR`, my number). `Profile.creel`, `catch`, `cellar` (progress.ts), kept honest in save.ts.
+- A landed fish: KEEP IT (into the creel; dim with a word when there's no creel or it's full), EAT IT (on the bank, the meal for the next jobs; with a fish still working, asked first), PUT IT BACK. Before this, KEEP IT ate it at once.
+- The pack lists the creel under the running buff: each fish, what it gives, how many jobs, EAT; with a fish still working the first tap turns the button into the question and a second eats (`mealrow.ts` `creelRow`, one line in `pack.ts` for `data-eat`). The counting house shows the fish shelf and the creel as tiles; a tap moves one (`stores.ts` `fishShelf`). Pennock sells the next creel up beside TAKE A ROD.
+- What a fish gives now says the bar as the class does: a Mage's MAGIC, a Cleric's FAITH (`FISHW.gives` through `barWords`; the lore keeper caught it saying "stamina" for everyone).
+- Facing: the hero turned to where the mouse was as they sat; now the fishing pose faces the cast once it's out, else the aim, else the pond's middle (`fishing3d.ts` `fishFacing`), the line too.
+- New lines through the lore keeper and the line editor. Claude Opus 5.5

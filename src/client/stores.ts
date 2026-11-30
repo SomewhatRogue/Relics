@@ -27,6 +27,10 @@ import { goodsList, itemPop, says, shopHead, wireGoods, type Act, type Good } fr
 import { sfxTown } from './sfxtown';
 import { PLACES, SHOPW } from './shopwords';
 import { cell, grid } from './cells';
+import { CELLAR, creelHolds, shelveFish, unshelveFish, type Caught } from '../shared/creel';
+import { speciesOf, weighs } from '../shared/fishtune';
+import { fishIcon } from './fishart';
+import { FISHW } from './pastimewords';
 import { SMITH } from './copy';
 import { BANK, FORGE, PAWN } from './storewords';
 import { forgeBody } from './forgeview';
@@ -61,10 +65,23 @@ function piece(g: Game, it: Item, acts: Act[], again: () => void, note = '', wor
     cmp: fits && !worn ? () => compare(g.hero, it) : undefined, why: fits ? '' : SHOPW.notYours });
 }
 
+/** The vault's fish shelf and your creel, once you've a creel or anything on the shelf (shared/creel.ts). */
+function fishShelf(pr: Game['profile']): string {
+  const shelf = pr.cellar ?? [], c = pr.catch ?? [];
+  if (!pr.creel && !shelf.length) return '';
+  const tiles = (fs: Caught[], size: number, at: string) => `<div class="cells">` +
+    Array.from({ length: Math.max(size, fs.length) }, (_, i) => fs[i] ? cell(null, `${at}:${i}`, { icon: fishIcon(fs[i].fish), title: `${speciesOf(fs[i].fish).name}, ${weighs(fs[i].oz)}` }) : cell(null, null)).join('') + '</div>';
+  return h3(FISHW.shelf, `${shelf.length} / ${CELLAR}`) + tiles(shelf, CELLAR, 'cellar') + h3(FISHW.creel, `${c.length} / ${creelHolds(pr)}`) + tiles(c, creelHolds(pr), 'creel') +
+    p(`<span class="dim">${FISHW.shelfTap}</span>`);
+}
+
 /** The vault, a counting house that's lost half its roof: more shelves for sale, then the vault and your pack. */
 function bank(g: Game, panel: Panel): void {
   const pr = g.profile, stash = pr.stash ?? [], more = nextVault(pr), again = () => bank(g, panel);
   const tap = (s: string, i: number) => {
+    // Fish between the creel and the vault's fish shelf (shared/creel.ts, the pastimes chat): a tap moves one.
+    if (s === 'creel') return void (shelveFish(pr, i) && (g.keep(), again()));
+    if (s === 'cellar') return void (unshelveFish(pr, i) && (g.keep(), again()));
     if (s === 'bag' && pr.bag[i]) {
       const it = pr.bag[i];
       return piece(g, it, [{ label: BANK.store, primary: true, disabled: stash.length >= vaultSize(pr), act: () => void (stow(pr, i) && syncPack(g)) }], again,
@@ -75,7 +92,7 @@ function bank(g: Game, panel: Panel): void {
   const goods: Good[] = more ? [{ name: BANK.shelves, price: more.gold, about: p(SHOPW.shelves(more.size)), why: pr.gold < more.gold ? SHOPW.poor : '', buy: () => void (growVault(pr) && syncPack(g)) }] : [];
   show(panel, PLACES.bank.name, shopHead(PLACES.bank, says('Edda', BANK.greet)) + goodsList(goods, more ? SHOPW.gold(pr.gold) : BANK.biggest) +
     h3(BANK.vault, `${stash.length} / ${vaultSize(pr)}`) + grid(stash, vaultSize(pr), 'vault', null) +
-    h3('PACK', `${pr.bag.length} / ${bagSize(pr)}`) + grid(pr.bag, bagSize(pr), 'bag', null) + p(`<span class="dim">${BANK.tap}</span>`),
+    h3('PACK', `${pr.bag.length} / ${bagSize(pr)}`) + grid(pr.bag, bagSize(pr), 'bag', null) + p(`<span class="dim">${BANK.tap}</span>`) + fishShelf(pr),
   tap, again, goods);
 }
 
