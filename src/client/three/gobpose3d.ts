@@ -6,6 +6,7 @@
  *  - The big ones lumber: a longer, heavier stride, the weapon swinging.
  *  - The spin (a heavy's or the butcher's whirl): wound back first, then arms flung out wide, the weapon at full
  *    stretch, leaning into the turn, the feet stepping round under it.
+ *  - A rope thrown (the Hempen Man's noose): whirled overhead, flung down the lane, hauled back.
  *  - The slam: up on the toes, leaning back with the weapon raised in both hands over the head; brought down with the
  *    whole body into a deep squat, the weapon in the ground; held there a beat, then hauled up.
  * The feet are driven by distance walked, so they keep to the ground.
@@ -30,7 +31,43 @@ export function poseGob(f: FoeFig, e: Enemy, t: number, now: number, walked: num
   else if (turning && e.act !== 'attack') shuffle(f);
   const a = e.attack;
   if (a && e.act === 'attack' && a.kind === 'slam') (a.spin ? spin : slam)(f, a.t, a.windup, a.active, a.recover, now);
+  if (a && e.act === 'attack' && a.kind === 'hook') rope(f, a.t, a.windup, a.active, now);
   return true;
+}
+
+/**
+ * A rope thrown (the Hempen Man's noose and haul): wound up whirling it overhead, the body turned back; flung out
+ * along the lane with the whole arm, leaning after it; then hauled back hand over hand, leaning away.
+ */
+function rope(f: FoeFig, t: number, windup: number, active: number, now: number): void {
+  const aR = f.aR, aL = f.aL;
+  if (t < windup) {
+    const k = ease(t / windup);
+    aR.rotation.x = -2.9 * k;
+    aR.rotation.z = -0.4 * k + Math.sin(now * 16) * 0.35 * k;
+    aR.rotation.y = Math.cos(now * 16) * 0.35 * k;
+    f.mid.rotation.y = 0.35 * k;
+    f.tor.rotation.x -= 0.15 * k;
+    aL.rotation.x = -0.6 * k;
+    return;
+  }
+  const h = (t - windup) / Math.max(0.05, active);
+  if (h < 1) {
+    const k = ease(h);
+    aR.rotation.x = -2.9 + 1.5 * k;
+    f.mid.rotation.y = 0.35 - 0.6 * k;
+    f.mid.rotation.x = 0.25 * k;
+    f.legs[0].rotation.x = -0.4 * k;
+    f.legs[1].rotation.x = 0.35 * k;
+    return;
+  }
+  // Hauling it in: both hands on the line in front, leaning back, the hands working.
+  const w = Math.sin(now * 12);
+  aR.rotation.x = -1.2 + w * 0.3;
+  aL.rotation.x = -1.2 - w * 0.3;
+  f.mid.rotation.x = -0.25;
+  f.legs[0].rotation.x = -0.35;
+  f.legs[1].rotation.x = 0.3;
 }
 
 /**

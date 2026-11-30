@@ -65,3 +65,16 @@ Claude Opus 5.5.
   do, not into a heap of straw (the card's `drawStrawHeap`): open.
 - **The unit frame's face** (top left) is the jointed figure's head and shoulders too (`portrait3d.ts` `bust3d`, framed
   on the figure's own head, 21 by 18 as before): one small edit in `client/unitframe.ts` (`paintFace`).
+
+## 2026-11-29: the Hempen Man jointed; hoisted heroes back to the card
+
+- **The Hempen Man** (`three/hempen3d.ts`, called from `gob3d.ts`): the butcher's frame made lean and smaller (1.65,
+  not the named butcher's 2.52), a sacking hood that is his head (no goblin face under it to poke through), rough eye
+  holes with the eyes burning, rope across him and a coil at his side, two nooses at the belt, a sacking apron, a
+  gaffer's hook. Torn open in his second phase (the figure is rebuilt when he crosses `HEMPEN_BOSS.phase2`). His noose
+  and haul (`hook`) are thrown in `gobpose3d.ts` `rope`: whirled overhead, flung down the lane, hauled back. The lane
+  is the telegraph's, the hauled hero `drawHauled`'s, both untouched.
+- **A hero hoisted by the ankle** (Hangman's Wood) is drawn by the card again (`route1Hero`), which hangs them on the
+  rope; the jointed figure has no hoisted pose.
+- Still cards: the Doorkeepers (their barn doors have many states: held square, carried, swung out, lying, two in
+  phase 2, the vault) and the Deep's own bosses (the Haulier, the Listener, the Leechman; their chat's drawing files).
