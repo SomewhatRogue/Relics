@@ -49,6 +49,7 @@ export function emptyCards(f: Figs, room: ArenaRoom, lerp: Lerp): void {
 // says whether the page stopped drawing or threw.)
 if (R1TEST && typeof window !== 'undefined') {
   (window as unknown as { __houndSheet: () => Promise<string> }).__houndSheet = () => import('./houndsheet').then((m) => m.houndSheet());
+  (window as unknown as { __armourSheet: () => Promise<string> }).__armourSheet = () => import('./armoursheet').then((m) => m.armourSheet());
   const box = document.createElement('pre');
   box.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;max-width:100vw;margin:0;padding:4px 6px;font:11px/1.3 monospace;color:#fff;background:rgba(120,0,0,.85);white-space:pre-wrap;pointer-events:none;display:none';
   const tick = document.createElement('div');

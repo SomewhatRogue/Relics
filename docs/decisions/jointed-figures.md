@@ -110,3 +110,11 @@ Claude Opus 5.5.
   white hair; the friar tonsured with his cowl down, the third Cleric in a red cap over cropped hair (cowl and cap are
   the tabard's cloth, so the colour swap turns them). The colour swaps (`looks3d.ts`) stay for the bodies.
 - The hero cards show a little more height (`SPAN` 3.4), so the knight's raised blade is no longer clipped.
+
+## 2026-11-29: armour on the jointed figures (docs/design/gear-looks-3d.md, Kyle: "ditto armor pieces")
+
+- Slice 1 in (`three/armour3d.ts`): body, legs, head, hands, feet by weight and a ring's glint, every class, read as
+  the flat figures read them (`gearlook.ts`), tinted by tier through `weaponlook.ts` `tintNum`, turning and hungry
+  plate veined and glowing. A worn head piece replaces the look's own head. Your hero and other players are dressed
+  when made; the pool key carries `wornKey`. Named pieces show as their weight and tier (slice 2: their own shapes).
+- Test sheet behind `?route1`: `await window.__armourSheet()` (`armoursheet.ts`).
