@@ -39,6 +39,33 @@ another build is refused by it and hosts the old way.
 
 A rule changes: "online play talks only to `/api/*`" becomes "to `/api/*` and the game server". Kyle's yes needed.
 
+### Railway as found (2026-11-29, the relay live on it)
+
+Project `relic`, service `relay`, California (`us-west2`), https://relay-production-15d7a4ff.up.railway.app, on the
+new account's trial ($5 of use, 30 days, no card). Details and numbers in docs/decisions/game-server.md.
+- **It runs our relay unchanged**: `server/relay.ts` is the server api/room.ts gives Vercel, listening by itself;
+  `npm run build:server` makes it one file. A build and start takes about a minute.
+- **The server moves only when told.** Pushes to `main` did not redeploy it; the service is pinned to a commit and
+  Claude moves the pin through the connector. Wanted anyway: a push must never cut a fight.
+- **Sockets are not cut**: Railway's pages say a socket "can stay open indefinitely" (Vercel cuts at five
+  minutes), so no 4-minute swaps there; the held-open test's result is in the log.
+- **Idle it costs next to nothing**: about 40 MB of memory and no CPU, under a dollar a month of the $5.
+- **After the trial it needs Hobby** ($5 a month, never waived): the Free plan sleeps a quiet server and picks its
+  region. The hard limit is set on the workspace's Usage page, by Kyle, when he adds a card.
+- **Claude can't reach Railway's hosts from its workspace**: it deploys, reads logs and metrics through the
+  connector, and tests a live server from a small probe run inside Railway, or by Kyle's phone.
+
+### The switch, so nobody is left alone
+
+A party split over two relays can't meet. So:
+1. **Trial (now):** a link with `?relay=wss://relay-production-15d7a4ff.up.railway.app/api/room`. Everyone in the
+   party opens the link; the town they see is the link's town. Nothing changes for anyone without it.
+2. **Bridge:** REDIS_URL set on the Railway service (by Kyle, in Railway's dashboard: a secret), so it shares rooms
+   with Vercel's instances as one more of them. From then a player on either meets a player on the other.
+3. **Default:** the page asks the server's `/health` as it loads and uses it if it answers within two seconds,
+   else `/api/room` as today. With the bridge in, a player who fell back still meets the rest.
+4. **Back out:** one build setting off and every page is on Vercel's relay again; nothing was removed.
+
 ## Slices
 
 0. **Reports that last** (on today's stack): each page's crash, error and connection line (netreport.ts) kept in
