@@ -10,7 +10,7 @@
 import type { Pose } from './rigpose3d';
 
 /** A gait: cycle length (two steps), how long each foot is down, lift, bob, lean and how low the hips ride. */
-export interface Gait { cycle: number; down: number; lift: number; bob: number; lean: number; drop: number }
+export interface Gait { cycle: number; down: number; lift: number; bob: number; lean: number; drop: number; /** The weight shifted side to side, foot to foot (0.07 if not said). */ sway?: number }
 
 /**
  * Cycle length (two steps), how long each foot is down, lift, bob and lean: walking, and running. Sized to the ground he
@@ -47,7 +47,7 @@ function foot(p: number, g: Gait): [number, number] {
  * held differently"): `sprint` its arms at full pace (`carry` is the jog's), `pump` how hard each arm drives against
  * the legs [right, left] (a free hand pumps; a hand steadying a shield or a staff hardly moves), `gait` its own sprint.
  */
-export interface RunStyle { sprint: Partial<Pose>; pump: [number, number]; gait?: Partial<Gait>; full?: number }
+export interface RunStyle { sprint: Partial<Pose>; pump: [number, number]; gait?: Partial<Gait>; full?: number; /** The kit's own jog, over the common one. */ jog?: Partial<Gait> }
 
 /** A jog (half a push of the stick, a creep's pace) and a sprint (full pace and more), the gait blended between. */
 const JOG: Gait = { cycle: 2.0, down: 0.34, lift: 0.22, bob: 0.045, lean: 0.11, drop: 0.04 };
@@ -74,7 +74,7 @@ export function runPose(guard: Pose, dist: number, speed: number, back: boolean,
   // (Walking below about two thirds of the kit's full pace, Kyle 2026-11-29 "pace by stick push": a light push walks.)
   const running = speed > (style?.full ? style.full * 0.66 : RUN_FROM), s = Math.min(1, Math.max(0, (speed - lo) / (hi - lo)));
   const sprint = { ...SPRINT, ...style?.gait }, k = Math.min(1, speed / RUN_FROM);
-  let g: Gait = !running ? WALK : Object.keys(gait).length ? { ...RUN, ...gait } : style ? blend(JOG, sprint, s) : RUN;
+  let g: Gait = !running ? WALK : Object.keys(gait).length ? { ...RUN, ...gait } : style ? blend({ ...JOG, ...style.jog }, sprint, s) : RUN;
   // (Every run's stride lengthened, Kyle 2026-11-29: "the legs move too fast ... the ground covered doesn't match,
   // should be more solid": about a third fewer steps for the same ground, a shorter share of each on the ground so the
   // planted foot's reach stays inside the leg, and more float and a heavier landing between.)
@@ -105,7 +105,7 @@ export function runPose(guard: Pose, dist: number, speed: number, back: boolean,
     // The hips turn a little with the leading leg; the shoulders stay nearly square (they counter, but barely).
     hips: 0.12 * swing * k, yaw: guard.yaw * 0.5 * (1 - s) + (arms.yaw - guard.yaw) - 0.06 * swing * k,
     // The hips dip on the landing leg's side, the shoulders the other way (apply() tilts the chest against it).
-    roll: -0.07 * k * Math.cos(2 * Math.PI * (p - g.down / 4)),
+    roll: -(g.sway ?? 0.07) * k * Math.cos(2 * Math.PI * (p - g.down / 4)),
     rx: arms.rx - pr * drive * swing, rf: arms.rf + 0.4 * pr * drive * Math.max(0, -late),
     lx: arms.lx + pl * drive * swing, lf: arms.lf + 0.4 * pl * drive * Math.max(0, late),
   };

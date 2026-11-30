@@ -190,3 +190,8 @@ Claude Opus 5.5.
 - "Rogue dash looks like he's skating ... I want it a blur forwards quickly": he held one pose sliding 4.3 tiles in 0.22 s. Now low and driving, arms swept back, the back leg pushing off (`heropose3d.ts`), and streaks of motion along the path just covered at head, shoulder, hip and knee height, hanging a fifth of a second after he stops and fading (`dashfx3d.ts`).
 - "Wizard running hands look dumb, ditto slower classes, they don't need to PUMP so much. Wizard should almost float": the Mage glides, barely a lift or bob, the hips level (`GAIT`), the legs only stirring under the robe (`REACH` 0.3); at full pace the wand held out ahead and the other hand low, with it away both hands low and loose (`FLOAT`), pumps 0.1 or less (were 0.55). The Warrior and the Cleric with weapons away pump 0.3 (`STOWPUMP`; it fell back to 0.7, and in town weapons are always away now); the Cleric's own sprint pump 0.3 (was 0.45).
 - Not seen in play here. Claude Opus 5.5
+
+## 2026-11-30: the Warrior firm on his feet
+
+- "I want warrior to move at that speed but his movements to read as heavier and slower basically but still dynamic, just firm": the same speed in fewer, longer steps (run cycle 3.1, was 2.6; his own jog 2.4 over the common 2.0, `MoveSet.jog` / `RunStyle.jog` new), each foot on the ground the same share so the reach stays inside the leg, the feet kept lower (lift 0.2, jog 0.15), the hips sinking harder on each landing (bob 0.11, drop 0.09), the weight rolling foot to foot (`Gait.sway` new, 0.13; 0.07 for everyone else as before), and the arms driving less (pump 0.16 / 0.1, weapons away 0.18). The greatsword sinks and rolls a little more again.
+- Not seen in play here. Claude Opus 5.5

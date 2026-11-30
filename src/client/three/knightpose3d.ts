@@ -22,7 +22,10 @@ import { reach } from './armik3d';
 import * as THREE from 'three';
 
 /** How hard the arms drive with the weapon away (Kyle, 2026-11-30: the slower classes "don't need to PUMP so much"). */
-const STOWPUMP: [number, number] = [0.3, 0.3];
+const STOWPUMP: [number, number] = [0.18, 0.18];
+/** His run and his jog (knightrun3d.ts Gait): see KNIGHT. */
+const GAIT = { cycle: 3.1, lift: 0.2, bob: 0.11, drop: 0.09, lean: 0.15, sway: 0.13 };
+const JOG = { cycle: 2.4, lift: 0.15, bob: 0.07, drop: 0.07, sway: 0.11 };
 
 /** Shield forward rim out, the sword back over the right shoulder, left foot leading. */
 const GUARD = P({ rx: -0.9, rz: -0.35, rf: -2.1, hx: -0.75, lx: -1.0, ly: -0.35, lz: 0.1, lf: -0.5, yaw: -0.25, lean: 0.06, crouch: 0.045, legF: 0.22, legB: -0.2, wide: 0.07, turn: 0.6 });
@@ -43,9 +46,12 @@ const KNIGHT: MoveSet = {
   // Jogging, the sword sloped on the shoulder, the shield up in front; sprinting, the sword still sloped back in a
   // bent arm that drives from the shoulder, the shield held in at the chest, pumping a little.
   carry: { rx: -0.55, rz: -0.3, rf: -1.7, hx: -1.15, lx: -0.65, ly: -0.2, lf: -0.85 },
-  sprint: { rx: -0.3, rz: -0.2, rf: -1.6, hx: -1.0, lx: -0.6, ly: -0.15, lf: -1.3 }, pump: [0.22, 0.15],
-  // (A heavy man in plate: a shorter stride, the hips sinking hard on each landing.)
-  gait: { cycle: 2.6, lift: 0.3, bob: 0.085, drop: 0.075, lean: 0.18 },
+  sprint: { rx: -0.3, rz: -0.2, rf: -1.6, hx: -1.0, lx: -0.6, ly: -0.15, lf: -1.3 }, pump: [0.16, 0.1],
+  // (A heavy man in plate, as fast as anyone but firm with it, Kyle 2026-11-30: "heavier and slower basically but still
+  // dynamic, just firm": fewer, longer steps for the same ground, the feet kept low, the hips sinking hard on each
+  // landing and the weight rolling from foot to foot; the arms drive less.)
+  gait: GAIT,
+  jog: JOG,
   // Sprinting, the sword sheathed at the left hip and the shield slung on his back, both arms free.
   stow: { R: [0.17, 0.95, 0.06, 1.05, 0, 0.12], L: SHIELD_BACK, pump: STOWPUMP },
   shield: true,
@@ -93,9 +99,10 @@ const SHOULDER = arms(0.41, 0.04, 0.34, -1.79, -2.52);
 const REST = P({ ...SHOULDER, yaw: -0.2, lean: 0.03, crouch: 0.03, legF: 0.12, legB: -0.1, wide: 0.06, turn: 0.3 });
 const GREAT: MoveSet = {
   guard: REST, block: { ...GG, rx: -1.4, ry: 0.5, rf: -1.4, hx: 1.3, crouch: 0.12 },
-  gait: { cycle: 2.5, lift: 0.28, bob: 0.09, drop: 0.08, lean: 0.17 },
+  gait: { ...GAIT, bob: 0.12, drop: 0.1, sway: 0.14 },
+  jog: { ...JOG, sway: 0.12 },
   carry: { ...SHOULDER },
-  sprint: { ...SHOULDER }, pump: [0.05, 0.6],
+  sprint: { ...SHOULDER }, pump: [0.05, 0.4],
   cuts: [
     {
       coil: { ...GG, yaw: -0.8, hips: -0.35, lean: -0.06, lunge: -0.08, crouch: 0.1 },
