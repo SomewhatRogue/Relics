@@ -49,7 +49,7 @@ about a minute, twice.
 - **The relay's log lines came out blank** in Railway's log view (it reads a bare JSON line as a record and shows
   only a `message` field): server/relay.ts now puts `relay ` before each, and they read.
 - **The probe** (a throwaway Railway function, run from Virginia against the California relay through the public
-  address, then deleted): `/health` 200; two players in one room; 40 pings 74 to 82 ms, median 75 (that is across
+  address; its service `probe` is still in the project, finished, for Kyle to delete or keep): `/health` 200; two players in one room; 40 pings 74 to 82 ms, median 75 (that is across
   the country and back); 50 messages sent, 50 arrived in order; both sockets held 360 s with the game's 4 s
   heartbeat, neither closed (Vercel cuts at 300), every heartbeat answered.
 - **Idle cost:** about 40 MB of memory, no CPU: well under a dollar a month of use.
