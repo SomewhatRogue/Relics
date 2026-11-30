@@ -1,4 +1,6 @@
 /** Relic: Wickhold, the Training Yard and runs. The rooms run here in the browser (solo is a party of one). */
+import { ROUTE1 } from './three/route1';
+import { FISH3D, setFishIn3d } from './three/fishing3d';
 import { mealRow } from './mealrow';
 import { staminaMax } from '../sim/gearstats';
 import { matsText } from './matwords';
@@ -230,6 +232,7 @@ const expedUi = new ExpedUi();
 (window as unknown as { __expedUi: ExpedUi }).__expedUi = expedUi;
 /** The pixel scene, or the 3D view on a job when the VIEW switch says so (three/views.ts). */
 const views = new Views(scene);
+setFishIn3d(() => ROUTE1 && views.is3d);
 const fx = new Fx();
 const ways = new WayWatch();
 const panel = new Panel();
@@ -784,7 +787,8 @@ function tick(t: number): void {
   trades.tick(performance.now() / 1000);
   // (Off screen, leading a job in the background: nothing to draw.)
   // (On the wall for the Night Watch: it paints itself over all this, watchmode.ts.)
-  if (document.hidden || away()) return;
+  // (Fishing in 2.5D is drawn in the town itself: three/fishing3d.ts.)
+  if (document.hidden || (away() && !FISH3D.on)) return;
   // Choosing a new hero round the fire (heroring.ts): the ring takes the frame, flat or 2.5D.
   if (title.ringFrame(views, scene, fx, t / 1000, dt)) return;
   // The loading page (loadpage.ts): a friend's job asks for it on a big new map here (the leader's game.ts does); the

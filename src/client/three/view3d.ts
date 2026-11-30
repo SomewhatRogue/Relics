@@ -39,6 +39,7 @@ import { SPRITES, Sprites } from './sprite3d';
 import { ROUTE1, emptyCards } from './route1';
 import { footfalls } from '../stepfx';
 import { drawSeeThrough } from './xray3d';
+import { FISH3D, FishGear } from './fishing3d';
 import { Overlay, type Marks } from './overlay3d';
 import { People } from './people3d';
 import { Grim3D } from './grim3d';
@@ -110,6 +111,9 @@ export class View3D {
   private perf = new Perf(perfOn());
   private dpr = 1;
   private S = 1;
+  /** Fishing in 2.5D (fishing3d.ts): the line, float and fish; the camera a whole step closer while it's on. */
+  private fishGear = new FishGear();
+  private closer = false;
   /** In town (the new look zooms closer there: streetkit.ts `streetScale`). */
   private town = false;
   private heroAt: [number, number] | null = null;
@@ -134,6 +138,7 @@ export class View3D {
     game?.after(this.canvas, ...(this.sprites ? [this.sprites.canvas] : []), this.overlay.canvas, this.loot.host);
     this.overlay.canvas.style.display = 'none';
     this.postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post));
+    this.scene.add(this.fishGear.group);
     this.scene.add(this.lights.group, this.fires.group, this.actors.group, this.buildings.group, this.people.group, this.grim.group, this.witch.group, this.beacon.group, this.figs.group, this.hazards.group);
     if (this.sky) this.scene.add(this.sky.group);
     if (this.chars) this.scene.add(this.chars.group);
@@ -193,6 +198,8 @@ export class View3D {
       S = this.S = Math.max(1, Math.round(Dw / (fix * across)));
       (W = Math.ceil(Dw / S)), (H = Math.ceil(Dh / S)), (ppu = fix);
     }
+    // Fishing: two whole steps closer (fishing3d.ts), the pixels still whole.
+    if (this.closer) (S = this.S = S + 2), (W = Math.ceil(Dw / S)), (H = Math.ceil(Dh / S));
     this.view.size(W, H, ppu);
     this.gl.setSize(W, H, false);
     const css: [string, string] = [(W * S) / this.dpr + 'px', (H * S) / this.dpr + 'px'];
@@ -256,7 +263,8 @@ export class View3D {
       else {
         // Upright: the hero's feet kept between the top HUD and the touch cluster (phoneband.ts).
         const band = portrait ? feetBand(this.view.H, this.S / this.dpr) : null;
-        this.view.follow(map, hx + me.fx * 0.6, hy + me.fy * 0.5 + (portrait ? (this.view.H / this.view.ppu) * 0.1 : 0), dt, fx.shake, band ? { z: hy, top: band[0], bottom: band[1] } : undefined, topPush() / (this.S / this.dpr), [hx, this.heroUp, hy]);
+        const out = FISH3D.on ? 1.6 : 0.6;
+        this.view.follow(map, hx + me.fx * out, hy + me.fy * (out - 0.1) + (portrait ? (this.view.H / this.view.ppu) * 0.1 : 0), dt, fx.shake, band ? { z: hy, top: band[0], bottom: band[1] } : undefined, topPush() / (this.S / this.dpr), [hx, this.heroUp, hy]);
       }
     }
     const at = this.view.at, fires: Spot[] = [...this.ground!.fires], ls: L3[] = [...this.ground!.lights];
@@ -291,6 +299,10 @@ export class View3D {
     this.actors.update(room, meId, now, lerp);
     // Footfalls: puffs of whatever's underfoot, by pace (../stepfx.ts).
     if (ROUTE1) footfalls(fx, room, others.length ? [...room.heroes, ...others] : room.heroes);
+    // Fishing: the line, the float and the fish, from the rod's tip (fishing3d.ts); the camera in a step.
+    if (FISH3D.on !== this.closer) (this.closer = FISH3D.on), this.resize();
+    const fisher = FISH3D.on ? room.heroes.find((h) => h.id === FISH3D.who) : undefined;
+    this.fishGear.update(fisher ? this.actors.fishTip : null, fisher?.x ?? 0, fisher?.y ?? 0, fisher?.fx ?? 1, fisher?.fy ?? 0, -0.06, now);
     this.people.update(room, map, others, now);
     const P = (x: number, y: number, z: number) => this.view.px(x, y, z);
     if (!BOXFIGS) {

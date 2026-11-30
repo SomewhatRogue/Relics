@@ -5,6 +5,8 @@
  * reel. A landed fish shows on a card, goes on your record if it's a best, and back in the pond. PUT THE
  * ROD BACK (or Escape) stands you up again, and the town hears that once too.
  */
+import { FishView3D } from './fishview3d';
+import { FISH3D, fishIn3d } from './three/fishing3d';
 import { bestRod } from '../shared/rods';
 import { BAITS, type BaitId } from '../shared/bait';
 import { MAT_NAME } from './matwords';
@@ -23,7 +25,7 @@ const p = (s: string) => `<p>${s}</p>`;
 
 export class FishSit {
   s: FishState = newFishing();
-  private view: FishView;
+  private view: FishView | FishView3D;
   private hud: PastimeHud;
   private held = false;
   private presses = 0;
@@ -38,8 +40,11 @@ export class FishSit {
 
   constructor(private g: Game, private panel: Panel) {
     g.enterPastime('fish');
-    this.view = new FishView(g.hero);
+    // In 2.5D the pond is the town's own, drawn by the game under a clear overlay (three/fishing3d.ts); else the painted bank.
+    const world = fishIn3d();
+    this.view = world ? new FishView3D() : new FishView(g.hero);
     this.hud = new PastimeHud(this.view.out, [FISHW.caught, FISHW.biggest], FISHW.leave, () => this.close());
+    if (world) (this.hud.el.classList.add('world'), document.body.classList.add('fishing-world'), Object.assign(FISH3D, { on: true, s: this.s, who: g.hero.id }));
     this.view.resize();
     const on = <K extends keyof WindowEventMap>(t: K, f: (e: WindowEventMap[K]) => void, el: EventTarget = this.hud.el, o: AddEventListenerOptions = { passive: false }) => {
       el.addEventListener(t, f as EventListener, o);
@@ -147,6 +152,8 @@ export class FishSit {
   /** Up off the bank, back in town where you sat. */
   close(): void {
     cancelAnimationFrame(this.raf);
+    Object.assign(FISH3D, { on: false, s: null });
+    document.body.classList.remove('fishing-world');
     for (const f of this.off) f();
     this.hud.remove();
     this.panel.hide();

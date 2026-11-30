@@ -2,6 +2,10 @@
    under it), a strip along the top, a cue in the middle, a hint at the foot. Cards are the usual #panel. */
 #pastime { position: fixed; inset: 0; z-index: 7; overflow: hidden; background: #0b0c12; touch-action: none; user-select: none; -webkit-user-select: none; }
 #pastime.aiming { cursor: none; }
+/* Fishing in 2.5D: the town drawn under it (three/fishing3d.ts). */
+#pastime.world { background: transparent; }
+/* (Its own HUD over the town's: the game's bars, buttons and words hidden meanwhile.) */
+body.fishing-world :is(#hud, #corner, #touch, #prompt, #banner, #tip, #caption, #bars, #boss) { visibility: hidden; }
 #pastime.done { z-index: 5; cursor: default; }
 #pastime .watch-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 #pastime .pt-hud { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; white-space: nowrap; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); font: 400 var(--fs-text)/1.2 var(--font-body); letter-spacing: 0.06em; color: var(--bone-dim); pointer-events: none; }

@@ -37,3 +37,10 @@ The spec is docs/design/pastimes-redesign.md. Signed Claude Opus 5.5.
 - Names through the lore keeper ("A PLAIN ROD", "BARE HOOK"). Lore notes for the bible from it: the millpond inside
   the walls, a miller once on its stream (nothing said of him), not Fennick Ford's mill; fishing never touches the Want.
 - Tests: `tests/rodsbait.test.ts`.
+
+## 2026-11-29: slice 1, fishing at the real pond (2.5D)
+
+- With route 1 on and the 2.5D view showing, fishing no longer opens a flat screen: the town stays drawn, the camera steps two whole pixel sizes closer and leans toward the water, and the hero sits on the bank with a rod (`three/fishing3d.ts`: `poseFisher`, `makeRod`, `FishGear` for the sagging line, the float that bobs, twitches on a nibble, sinks on a bite and drags on a run, and the fish's shadow).
+- The cast meter and tension gauge sit over the world on a clear canvas (`fishview3d.ts`); the game's own bars and buttons hide while fishing (`body.fishing-world`).
+- The old flat view still serves the 2D view and `?route1=0`. Rules unchanged, so no sim tests touched.
+- Claude Opus 5.5
