@@ -37,8 +37,12 @@ const up = async (url) => { for (let i = 0; i < 150; i++) { if (await new Promis
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const errors = [];
   let pages = 0;
+  /** Every page on this instance (a party all together), or taking turns (null: a party always split). */
+  let pin = null;
+  /** Hammering the attack button, about four presses a second, as a friend in a fight does. */
+  const mash = async (p, stop) => { while (Date.now() < stop) { await p.page.keyboard.press(' ').catch(() => {}); await wait(230); } };
   const open = async (name, cls, qs = QS) => {
-    const inst = pages++ % 2;
+    const inst = pin ?? pages++ % 2;
     const ctx = await browser.newContext({ viewport: { width: 640, height: 400 } });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${name}: ${e}`));
@@ -102,6 +106,18 @@ const up = async (url) => { for (let i = 0; i < 150; i++) { if (await new Promis
   };
   // Each scenario starts its pages on instance 0.
   const fresh = () => (pages = 0);
+  const fight4 = async (where) => {
+    pin = where;
+    const ps = [await open('KYLE', 'WARRIOR'), await open('SAM', 'RANGER'), await open('AVA', 'MAGE'), await open('BO', 'WARRIOR')];
+    pin = null;
+    const ok = await party(ps[0], ps.slice(1), '(j) => !j.exped && j.objective !== "story"');
+    await keepAlive(ps[0]);
+    const m = await measured(ps, async (stop) => Promise.all(ps.flatMap((p, i) => [walk(p, stop, [['d', 'a'], ['w', 's'], ['a', 'd'], ['s', 'w']][i], 1300, 700), mash(p, stop), ...(i ? [aim(p, stop)] : [])])));
+    const inFight = [];
+    for (const q of ps) inFight.push(await q.page.evaluate(() => `${window.__game.mode}:${window.__game.room.heroes.length}`).catch(() => '?'));
+    await done(...ps);
+    return { ...m, ok, inFight, inst: ps.map((p) => p.inst) };
+  };
   const SC = {
     async townIdle() {
       const a = await open('KYLE', 'WARRIOR');
@@ -153,6 +169,10 @@ const up = async (url) => { for (let i = 0; i < 150; i++) { if (await new Promis
       await done(...ps);
       return { ...m, ok, fps: f, inst: ps.map((p) => p.inst) };
     },
+    // Four in a fight, every friend walking, aiming AND hammering attack (Kyle, 2026-11-29: the town has no attack
+    // inputs, so what does a mission cost?): split over the two instances (the worst case), and all together.
+    async party4mash() { return fight4(null); },
+    async party4same() { return fight4(0); },
     async yardSwing() {
       // In the training yard, swinging and walking nonstop the whole window: nothing should reach the relay.
       const a = await open('KYLE', 'WARRIOR');

@@ -869,3 +869,14 @@ felled trees go the same way. tests/felling.test.ts follows. Claude Opus 5.5.
   fell sooner (49 s), but the test bot then got stuck at a bank behind which a straggler and a netter stood, and
   never struggled out of a net. tests/bossbot.ts now finds its way as goblins do (sim/pathing.ts wayTo) and mashes
   out of nets as a player does. Every boss clear wins again. Claude Opus 5.5.
+
+## 2026-11-29: what a mission costs Redis, with everyone attacking
+
+Kyle: the month's meter (50,364 of 2M) is mostly the town, "which doesn't have attack inputs", so what would
+missions cost on the $5 cap? scripts/budget-online.cjs has two new scenarios, four players in a job all walking,
+aiming and hammering attack about four times a second: `party4mash` (split over the two instances, the worst
+case) 54,000 to 55,000 commands an hour, nearly all PUBLISH (the outbox's tenth of a second holds it there
+whatever the presses); `party4same` (all on one instance) about 1,200 an hour, the host's liveness SETs and
+little else. At $0.20 per 100K that's about 11 cents an hour split and a quarter of a cent together. (In both
+runs a walking bot or two ended alone in its copy of the room, most likely through a door off the street: the
+counts are the relay's, which doesn't change with who is where.) Claude Fable 5.2.
