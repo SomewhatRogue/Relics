@@ -184,3 +184,9 @@ Claude Opus 5.5.
 - "More interesting swish effects for the wand for each element": a streak behind the wand's tip while a spell is cast or held (`wandtrail3d.ts`), glowing, in one-pixel lines and two-pixel dots. Fire yellow to red with embers rising; frost white to pale blue with ice flakes drifting down; storm white to violet, forking anew each frame, sparks snapping off. Not seen in play here: clicks in town don't cast.
 - "Characters behind trees and enemies are the weird faded out, I want them to be ghosts of themselves, not the black and white": the see-through pass draws each hidden figure in its own vertex colours, lightened and half seen through, a hero's a little cold, a foe's a little red (`xray3d.ts` `ghost`), in place of a flat dithered silhouette. The post pass's glow alpha is left alone. Not seen behind a tree here.
 - Claude Opus 5.5
+
+## 2026-11-30: the Rogue's dash a blur; the Mage glides; slower classes pump less
+
+- "Rogue dash looks like he's skating ... I want it a blur forwards quickly": he held one pose sliding 4.3 tiles in 0.22 s. Now low and driving, arms swept back, the back leg pushing off (`heropose3d.ts`), and streaks of motion along the path just covered at head, shoulder, hip and knee height, hanging a fifth of a second after he stops and fading (`dashfx3d.ts`).
+- "Wizard running hands look dumb, ditto slower classes, they don't need to PUMP so much. Wizard should almost float": the Mage glides, barely a lift or bob, the hips level (`GAIT`), the legs only stirring under the robe (`REACH` 0.3); at full pace the wand held out ahead and the other hand low, with it away both hands low and loose (`FLOAT`), pumps 0.1 or less (were 0.55). The Warrior and the Cleric with weapons away pump 0.3 (`STOWPUMP`; it fell back to 0.7, and in town weapons are always away now); the Cleric's own sprint pump 0.3 (was 0.45).
+- Not seen in play here. Claude Opus 5.5

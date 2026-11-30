@@ -71,7 +71,9 @@ export function poseHero(f: HeroFig, h: Hero, now: number, walked: number): void
     case 'roll': {
       const kind = w.dodge.kind;
       if (kind === 'blink') (f.mid.scale.y = 1 - Math.sin(k * Math.PI) * 0.8), (f.root.visible = Math.floor(now * 30) % 2 === 0 || k > 0.8);
-      else if (kind === 'dash') (f.mid.rotation.x = 0.7), (f.legs[0].rotation.x = 0.9), (f.legs[1].rotation.x = -0.6), (f.aR.rotation.x = 0.8), (f.aL.rotation.x = 0.8);
+      // The Rogue's dash: low and driving, the arms swept back, the back leg still pushing off (Kyle, 2026-11-30: it
+      // looked "like he's skating ... I want it a blur forwards quickly"; dashfx3d.ts streaks the path behind him).
+      else if (kind === 'dash') (f.mid.rotation.x = 0.95), (f.mid.position.y -= 0.12), (f.legs[0].rotation.x = 0.55), (f.legs[1].rotation.x = -1.05), (f.aR.rotation.x = 1.25), (f.aL.rotation.x = 1.15);
       else if (kind === 'backstep') (f.mid.rotation.x = -0.35), (f.mid.position.y += Math.sin(k * Math.PI) * 0.3);
       else (f.mid.rotation.x = k * Math.PI * 2), (f.mid.position.y -= Math.sin(k * Math.PI) * 0.2), (f.legs[0].rotation.x = f.legs[1].rotation.x = -1.2);
       break;

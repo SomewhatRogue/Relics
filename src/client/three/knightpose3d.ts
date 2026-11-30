@@ -21,6 +21,9 @@ import { P, poseRig, type MoveSet, type Pose } from './rigpose3d';
 import { reach } from './armik3d';
 import * as THREE from 'three';
 
+/** How hard the arms drive with the weapon away (Kyle, 2026-11-30: the slower classes "don't need to PUMP so much"). */
+const STOWPUMP: [number, number] = [0.3, 0.3];
+
 /** Shield forward rim out, the sword back over the right shoulder, left foot leading. */
 const GUARD = P({ rx: -0.9, rz: -0.35, rf: -2.1, hx: -0.75, lx: -1.0, ly: -0.35, lz: 0.1, lf: -0.5, yaw: -0.25, lean: 0.06, crouch: 0.045, legF: 0.22, legB: -0.2, wide: 0.07, turn: 0.6 });
 /** The shield bash: drawn in tight while held, then driven out on a step of the left foot; the sword kept low. */
@@ -44,7 +47,7 @@ const KNIGHT: MoveSet = {
   // (A heavy man in plate: a shorter stride, the hips sinking hard on each landing.)
   gait: { cycle: 2.6, lift: 0.3, bob: 0.085, drop: 0.075, lean: 0.18 },
   // Sprinting, the sword sheathed at the left hip and the shield slung on his back, both arms free.
-  stow: { R: [0.17, 0.95, 0.06, 1.05, 0, 0.12], L: SHIELD_BACK },
+  stow: { R: [0.17, 0.95, 0.06, 1.05, 0, 0.12], L: SHIELD_BACK, pump: STOWPUMP },
   shield: true,
   cuts: [
     {
@@ -129,7 +132,7 @@ const SPEAR: MoveSet = {
   carry: { rx: -0.5, rz: -0.3, rf: -1.7, hx: -1.1, lx: -0.65, ly: -0.2, lf: -0.85 },
   sprint: { rx: -0.5, rz: -0.3, rf: -1.7, hx: -1.1, lx: -0.85, ly: -0.1, lz: 0.12, lf: -1.5 },
   // Sprinting, the spear slung across his back over the shield.
-  stow: { R: [-0.1, 1.25, -0.24, 0, 0, 0.5], L: SHIELD_BACK },
+  stow: { R: [-0.1, 1.25, -0.24, 0, 0, 0.5], L: SHIELD_BACK, pump: STOWPUMP },
   cuts: [thrust(0), thrust(0), thrust(1)],
   charge: (_h: Hero, now: number) => ({ ...SPEAR_BACK, rz: -0.25 + Math.sin(now * 30) * 0.02 }),
   heavy: { coil: SPEAR_BACK, strike: { ...SG, rx: -1.3, rf: 0, hx: 0, lean: 0.26, lunge: 0.2, yaw: 0.3 }, trail: false },
