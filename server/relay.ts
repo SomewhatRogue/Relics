@@ -9,6 +9,10 @@ import type { Socket } from 'node:net';
 import server from '../api/room.js';
 
 const PORT = Number(process.env.PORT ?? 8791);
+// The relay logs bare JSON lines. Railway reads such a line as a record and shows only its `message`, which ours
+// don't have, so every line came out blank: put a word in front and the whole line is the message.
+const say = console.log.bind(console);
+console.log = (...a: unknown[]) => (typeof a[0] === 'string' && a[0][0] === '{' ? say('relay ' + a[0]) : say(...a));
 const log = (o: Record<string, unknown>) => console.log(JSON.stringify({ relay: 1, ...o }));
 
 // A restart (a new build going live): cut every socket at once, so each page's reconnect starts now and lands on
