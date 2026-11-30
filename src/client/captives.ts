@@ -33,29 +33,31 @@ export function drawCaged(c: Ctx, x: number, y: number, now: number, near: boole
 }
 
 /** One of the freed at (sx, sy) on screen; `now` is the room's time. */
-export function drawSurvivor(c: Ctx, s: Survivor, sx: number, sy: number, now: number): void {
+/** (`body` false: the 2.5D view's jointed figure is the body, three/survivor3d.ts; this draws only what goes over it.) */
+export function drawSurvivor(c: Ctx, s: Survivor, sx: number, sy: number, now: number, body = true): void {
   const spr = SPRITES.survivor;
   // Not who they seem: it lurches, then tears open (falsedraw.ts).
   if (s.tearAt !== undefined) return s.gone ? undefined : drawFalse(c, s, sx, sy, now);
-  if (s.dead) return drawFallen(c, s, sx, sy, now);
+  if (s.dead) return body ? drawFallen(c, s, sx, sy, now) : undefined;
   const t = now - s.at, home = s.home >= 0 ? now - s.home : -1;
   // Walking home, fading out toward the way in.
   const fade = home < 0 ? 1 : Math.max(0, 1 - home / SURVIVOR.walkOff);
   c.lit.globalAlpha = c.glow.globalAlpha = Math.max(0.15, fade);
-  shadow(c, sx, sy + 2, hs(3));
+  if (body) shadow(c, sx, sy + 2, hs(3));
   // (They're drawn 1.5x with the art pass; the rope, raised hands and sparks in the old pixels through the pen.)
   const p = gobPen(c, sx, sy);
   const up = t < 1.5 && Math.floor(t * 6) % 2 === 0 ? -1 : 0, step = s.moving && Math.floor(now * 7 + s.id) % 2 ? -1 : 0;
   const flash = now - s.hitAt < 0.12 ? 1 : 0;
-  blit(c, spr, sx, sy + 2 + up + step, s.fx < 0, flash);
+  if (body) blit(c, spr, sx, sy + 2 + up + step, s.fx < 0, flash);
   // The Staithe's: netted on the bank (a net over them, weights on its edge), or waiting on the jetty (no thanks yet).
   if (s.netted) return void (drawNetOver(c, sx, sy, now), (c.lit.globalAlpha = c.glow.globalAlpha = 1));
   if (s.stay) return void (c.lit.globalAlpha = c.glow.globalAlpha = 1);
   // On a rope (layout 4): hands bound in front, the rope round the waist; no thanks yet.
   // Being cut loose off THE DROVER's rope (sim/drover.ts): the clock as a ring on the glow layer.
   if (s.led && s.cutT) ring(c, sx, sy, 8, '#ffd27a', s.cutT / DROVER.cut, '#3a3428');
+  if (s.led && !body) return void (c.lit.globalAlpha = c.glow.globalAlpha = 1);
   if (s.led) return void ((p.lit.fillStyle = '#8a7a5a'), p.lit.fillRect(Math.round(sx - 3), Math.round(sy - 5 + step), 7, 1), p.lit.fillRect(Math.round(sx - 1), Math.round(sy - 7 + step), 3, 2), (c.lit.globalAlpha = c.glow.globalAlpha = 1));
-  if (t < 1.2) (p.lit.fillStyle = '#c79c78'), p.lit.fillRect(Math.round(sx - 4), Math.round(sy - 11 + up), 1, 3), p.lit.fillRect(Math.round(sx + 3), Math.round(sy - 11 + up), 1, 3);
+  if (t < 1.2 && body) (p.lit.fillStyle = '#c79c78'), p.lit.fillRect(Math.round(sx - 4), Math.round(sy - 11 + up), 1, 3), p.lit.fillRect(Math.round(sx + 3), Math.round(sy - 11 + up), 1, 3);
   // Smouldering: a few sparks rising off them.
   if (s.burnUntil > now) {
     c.glow.fillStyle = Math.floor(now * 10) % 2 ? '#ffb040' : '#ff6a20';

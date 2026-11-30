@@ -6,6 +6,7 @@
  * the room's ticks as everywhere else. Only draws.
  */
 import { ROUTE1, route1Hero } from './route1';
+import { route1Survivor } from './survivor3d';
 import { giverGone } from '../fxmini';
 import { lurking } from '../../sim/lurk';
 import { lurkFrame } from '../fenlurk';
@@ -150,7 +151,9 @@ export function putCards(f: Figs, room: ArenaRoom, meId: string, others: Hero[],
     if (s.gone) continue;
     const [x, y] = lerp('s:' + s.id, s.x, s.y);
     const [sx, sy, sh] = hopAt('s' + s.id, x, y, bodyLv(map, x, y, s.z) * LEDGE_H, s.x, s.y);
-    f.put('s' + s.id, sx, sh, sy, (c, px, py) => drawSurvivor(c, s, px, py, t), { pool: s.dead ? 0 : 0.2, bias: s.dead ? -0.3 : 0 });
+    // (Jointed in 2.5D, three/survivor3d.ts: the card keeps their thanks, the sparks and the ring.)
+    const j = route1Survivor(s);
+    f.put('s' + s.id, sx, sh, sy, (c, px, py) => drawSurvivor(c, s, px, py, t, !j), { pool: s.dead || j ? 0 : 0.2, bias: s.dead ? -0.3 : 0 });
   }
   // Hangman's Wood: the cage on its chain, Hew's marks, the fire (../wooddraw.ts).
   for (const g of woodFigs(room, t)) f.put('hw' + g.key, g.x, 0, g.y, g.draw, { pool: 0 });

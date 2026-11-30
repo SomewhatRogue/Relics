@@ -93,3 +93,11 @@ Claude Opus 5.5.
 - A test sheet behind `?route1`: `await window.__houndSheet()` (`houndsheet.ts`), every breed in every pose.
 - **Townsfolk a size down** (Kyle, 2026-11-29: "villagers in town are too tall now"): 1.06 (children 0.66), a touch
   under the shortest hero, since the heroes were made a fifth smaller and the townsfolk weren't (`villager3d.ts`).
+
+## 2026-11-29: the freed jointed (Kyle: "survivors look weird now")
+
+- **Survivors on the townsfolk's body** (`three/survivor3d.ts`, `villager3d.ts`): a working look each by id, facing
+  the way they walk; both hands up in thanks when freed, hands bound when led on a rope, a flash when hurt, over and
+  flat where they fell, gone part way through the walk home. Their timings are room times (`t`), not the drawing
+  clock. The card still says their thanks and shows the sparks and the cutting-loose ring (Art's `captives.ts`
+  `drawSurvivor`, a `body` flag: small edit). A false prisoner, the netted, the eaten and the ashed stay cards.

@@ -18,6 +18,8 @@ import { foeLook, makeGoblin, type FoeFig } from './goblins3d';
 import { makeKnight, type KnightFig } from './knight3d';
 import { makeR1, poseR1 } from './route1figs';
 import { makeStrawGob } from './straw3d';
+import { makeSurvivor, poseSurvivor, route1Survivor, survivorLook } from './survivor3d';
+import type { VillagerFig } from './villager3d';
 import { hempenPhase, isHempen } from './hempen3d';
 import { houndKey, houndPlace, makeHoundIn, poseHoundIn } from './houndr1';
 import { makeGob } from './gob3d';
@@ -72,6 +74,7 @@ export class Actors {
   private foes = new Pool<FoeFig>(this.group);
   private folk = new Pool<Figure>(this.group);
   private hounds = new Pool<Figure>(this.group);
+  private villagers = new Pool<VillagerFig>(this.group);
   private teles = new Pool<Held & { root: THREE.Mesh }>(this.group);
   /** Route 1's after-marks: each big blow once (`marked`), where it landed and when. */
   private marked = new WeakSet<object>();
@@ -103,7 +106,7 @@ export class Actors {
 
   update(room: ArenaRoom, meId: string, now: number, lerp: Lerp): void {
     const t = room.time, lift = (z?: number) => (z ?? 0) * LEDGE_H;
-    for (const p of [this.heroes, this.foes, this.folk, this.hounds, this.teles, this.things, this.chests]) p.begin();
+    for (const p of [this.heroes, this.foes, this.folk, this.hounds, this.villagers, this.teles, this.things, this.chests]) p.begin();
     // The figures are flat cards (cards3d.ts) unless ?figs=3d: then these, built from boxes.
     for (const h of room.heroes) if (BOXFIGS || route1Hero(h)) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H, room.map);
     for (const e of room.enemies) {
@@ -148,6 +151,13 @@ export class Actors {
       if (!a) continue;
       const m = this.teles.get('b' + e.id, '', () => ({ root: makeTele() })).root;
       m.visible = shapeTele(m, a, now, 0);
+    }
+    // The freed, jointed as the townsfolk are (survivor3d.ts).
+    if (!BOXFIGS) for (const s of room.survivors ?? []) {
+      if (!route1Survivor(s)) continue;
+      const [x, y] = lerp('s:' + s.id, s.x, s.y), f = this.villagers.get('s' + s.id, survivorLook(s), () => makeSurvivor(s));
+      poseSurvivor(f, s, x, y, t, now, this.stride('s' + s.id, x, y));
+      f.root.position.set(x, f.root.position.y + bodyLv(room.map, x, y, s.z) * LEDGE_H, y);
     }
     if (BOXFIGS) for (const s of room.survivors ?? []) {
       if (s.gone) continue;
@@ -201,7 +211,7 @@ export class Actors {
     }
     // The lit threshold with its arrow out, in front of every way out (../exitmark.ts).
     if (room.exitOpen) exitMats(room.map).forEach((t, i) => this.things.get('exitmat' + i, `${t.w}:${t.d}:${t.out}:${t.dir}`, () => ({ root: makeExitMat(t) })).root.position.set(t.x, 0, t.y));
-    for (const p of [this.heroes, this.foes, this.folk, this.hounds, this.teles, this.things, this.chests]) p.end();
+    for (const p of [this.heroes, this.foes, this.folk, this.hounds, this.villagers, this.teles, this.things, this.chests]) p.end();
   }
 
   private foe(room: ArenaRoom, e: ArenaRoom['enemies'][number], now: number, lerp: Lerp): void {
