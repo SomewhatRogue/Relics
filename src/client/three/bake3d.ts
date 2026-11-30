@@ -8,6 +8,18 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { KV } from './pixmat';
 
+/** A look's colours (looks3d.ts): while set, a part of colour `from` is fused as `to`. */
+let swap: ReadonlyMap<number, number> | null = null;
+/** Build with a look's colour swap in force (looks3d.ts). */
+export function withSwap<T>(m: ReadonlyMap<number, number> | null, make: () => T): T {
+  swap = m;
+  try {
+    return make();
+  } finally {
+    swap = null;
+  }
+}
+
 export function bake(root: THREE.Object3D): void {
   const groups: THREE.Object3D[] = [];
   root.traverse((o) => void (o.children.some(fusable) && groups.push(o)));
@@ -19,7 +31,7 @@ export function bake(root: THREE.Object3D): void {
       const geo = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrix);
       for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
       if (!geo.getAttribute('normal')) geo.computeVertexNormals();
-      const c = (m.material as THREE.MeshLambertMaterial).color, n = geo.getAttribute('position').count, rgb = new Float32Array(n * 3);
+      const c0 = (m.material as THREE.MeshLambertMaterial).color, to = swap?.get(c0.getHex()), c = to === undefined ? c0 : new THREE.Color(to), n = geo.getAttribute('position').count, rgb = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) rgb.set([c.r, c.g, c.b], i * 3);
       geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
       geos.push(geo);

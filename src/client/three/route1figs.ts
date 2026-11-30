@@ -14,6 +14,8 @@ import { makeCleric } from './cleric3d';
 import { poseCleric } from './clericpose3d';
 import { makeRanger, type RangerFig } from './ranger3d';
 import { poseRanger } from './rangerpose3d';
+import { withSwap } from './bake3d';
+import { lookSwap } from './looks3d';
 
 type Pose = (f: KnightFig, h: Hero, now: number, walked: number) => void;
 const BY_CLS: Record<string, { make: (weapon: string) => KnightFig; pose: Pose }> = {
@@ -24,5 +26,6 @@ const BY_CLS: Record<string, { make: (weapon: string) => KnightFig; pose: Pose }
   RANGER: { make: makeRanger, pose: (f, h, now, walked) => poseRanger(f as RangerFig, h, now, walked) },
 };
 
-export const makeR1 = (weapon: string, cls: string) => BY_CLS[cls].make(weapon);
+/** A class's figure in a kit, in one of its three looks (looks3d.ts). */
+export const makeR1 = (weapon: string, cls: string, look = 0) => withSwap(lookSwap(cls, look), () => BY_CLS[cls].make(weapon));
 export const poseR1 = (f: KnightFig, h: Hero, now: number, walked: number) => BY_CLS[f.cls].pose(f, h, now, walked);

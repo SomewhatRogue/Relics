@@ -7,13 +7,17 @@
 import type { HeroClass } from '../shared/tuning';
 import { CLASSES, CLASS_NAME, CLASS_TAG, STATS } from '../shared/classes';
 import { heroPortrait } from './sprites';
+import { ROUTE1 } from './three/route1';
+import { portrait3d } from './three/portrait3d';
 import { HOMEW } from './homewords';
 import { shownTitle, titled } from '../shared/titles';
 import type { Profile } from '../shared/progress';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export const face = (cls: HeroClass, look = 0) => `<img class="face" alt="" src="${heroPortrait(cls, look).toDataURL()}">`;
+/** A look's picture: the jointed figure where the 2.5D figures are (three/portrait3d.ts), else the flat card. */
+const picture = (cls: HeroClass, look: number) => (ROUTE1 && portrait3d(cls, look)) || heroPortrait(cls, look);
+export const face = (cls: HeroClass, look = 0) => `<img class="face" alt="" src="${picture(cls, look).toDataURL()}">`;
 
 export interface CardOpts { cls: HeroClass; look: number; name: string; tryIt: boolean; skipWood: boolean }
 

@@ -219,7 +219,7 @@ export class Actors {
   }
 
   private hero(h: Hero, lerp: Lerp, now: number, up: number): void {
-    const r1 = route1Hero(h), [x, y] = lerp('h:' + h.id, h.x, h.y), f = this.heroes.get('h' + h.id, heroKey(h) + (r1 ? ':r1' : ''), () => xray(r1 ? makeR1(h.weapon, clsOf(h.weapon)) : makeHero(clsOf(h.weapon), h.look ?? 0, h.weapon)));
+    const r1 = route1Hero(h), [x, y] = lerp('h:' + h.id, h.x, h.y), f = this.heroes.get('h' + h.id, heroKey(h) + (r1 ? ':r1' : ''), () => xray(r1 ? makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0) : makeHero(clsOf(h.weapon), h.look ?? 0, h.weapon)));
     const walked = this.stride('h' + h.id, x, y);
     poseHero(f, h, now, walked);
     // (Route 1's knight: the cloak streams back as he moves, and stirs standing.)

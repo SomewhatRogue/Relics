@@ -60,7 +60,7 @@ export class People {
     // Other players about the town, jointed as your own hero is (route1figs.ts).
     if (ROUTE1) for (const h of others) {
       if (!route1Hero(h)) continue;
-      const key = 'o' + h.id, f = this.others.get(key, 'r1' + h.weapon, () => makeR1(h.weapon, clsOf(h.weapon)));
+      const key = 'o' + h.id, f = this.others.get(key, 'r1' + h.weapon + (h.look ?? 0), () => makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0));
       f.root.rotation.y = Math.atan2(h.fx, h.fy);
       poseR1(f as KnightFig, h, now, this.stride(key, h.x, h.y));
       f.root.position.set(h.x, f.root.position.y + bodyLv(room.map, h.x, h.y, levelAt(room.map, h.x, h.y)) * LEDGE_H, h.y);

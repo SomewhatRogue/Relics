@@ -34,3 +34,15 @@ Claude Opus 5.5.
   longer wind-up), `drills.test.ts` (a crit within its damage spread), `mow.test.ts` (behind is measured from where
   the swing began), `potions.test.ts` (settle before the walk), `storm.test.ts` (0.85: the free walk gets the wand's
   haste). The perfparity golden re-recorded for the changed rules (`RECORD_PARITY=1`).
+
+## 2026-11-29: the three looks and the hero cards
+
+- **Each class's three looks on the jointed figures** (`three/looks3d.ts`): the first is the figure as built; the
+  other two swap its colours after the flat looks (the sellsword and blackiron; the trapper and the hill warden; the
+  cutpurse and night; the ember and frost; the friar and the red tabard). The swap is made as the figure is fused
+  (`bake3d.ts` `withSwap`), so it costs nothing in play. Your hero, other players and the heroes round the fire wear it.
+- **The profile cards and the look buttons** draw the jointed figure (`three/portrait3d.ts`): standing at ease in the
+  class's first kit, from the game's camera angle, 27 by 44 as the flat cards were (so their CSS still scales by
+  whole numbers), outlined dark. One small edit in the Hero select chat's `ringcard.ts` (`face`); the flat card
+  stands in with `?route1=0` or no WebGL.
+- Open: the looks are colours only (the sellsword keeps a helm); the knight's raised blade is clipped at the card's top.
