@@ -48,6 +48,7 @@ export function emptyCards(f: Figs, room: ArenaRoom, lerp: Lerp): void {
 // (Test links only (`?route1`): any error shows on screen, top left, with a frame counter beside it, so a freeze on a phone
 // says whether the page stopped drawing or threw.)
 if (R1TEST && typeof window !== 'undefined') {
+  (window as unknown as { __houndSheet: () => Promise<string> }).__houndSheet = () => import('./houndsheet').then((m) => m.houndSheet());
   const box = document.createElement('pre');
   box.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;max-width:100vw;margin:0;padding:4px 6px;font:11px/1.3 monospace;color:#fff;background:rgba(120,0,0,.85);white-space:pre-wrap;pointer-events:none;display:none';
   const tick = document.createElement('div');

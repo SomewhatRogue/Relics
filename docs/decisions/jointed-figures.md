@@ -78,3 +78,16 @@ Claude Opus 5.5.
   rope; the jointed figure has no hoisted pose.
 - Still cards: the Doorkeepers (their barn doors have many states: held square, carried, swung out, lying, two in
   phase 2, the vault) and the Deep's own bosses (the Haulier, the Listener, the Leechman; their chat's drawing files).
+
+## 2026-11-29: the hounds fixed (Kyle: "Fix the hounds")
+
+- **Four breeds, built as the card's** (`hound3dr1.ts`, after `houndshapes.ts`): the wolfhound big and rough (beard,
+  brows, mane, rose ears, a long low hooked tail), the lurcher lean with an arched loin, a long narrow head and a whip
+  tail, the hill hound low and solid with drop ears, a sabre tail and tan points, the collie smallest with a white
+  ruff, feathering, semi-pricked ears and a full brush. Brindle stripes and merle patches; a blaze and socks. Built in
+  their own colours (the colour swap for the hound is gone).
+- **Every pose the card has** (`houndpose3dr1.ts`, choosing in the card's order): lying across you, fled with the tail
+  clamped, the lunge, the bite, the latch; belly up, sat, the play bow, nose down, the leap, a stick in its jaws, the
+  wag (fast and high, or low when told no); its own idles left be (sniff, scratch, shake, lie with the head up now and
+  then), from `houndidle.ts` as the card's.
+- A test sheet behind `?route1`: `await window.__houndSheet()` (`houndsheet.ts`), every breed in every pose.
