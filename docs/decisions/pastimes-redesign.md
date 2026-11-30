@@ -44,3 +44,10 @@ The spec is docs/design/pastimes-redesign.md. Signed Claude Opus 5.5.
 - The cast meter and tension gauge sit over the world on a clear canvas (`fishview3d.ts`); the game's own bars and buttons hide while fishing (`body.fishing-world`).
 - The old flat view still serves the 2D view and `?route1=0`. Rules unchanged, so no sim tests touched.
 - Claude Opus 5.5
+
+## 2026-11-29: the millpond rounder and bigger
+
+- Kyle: "We can adjust the pond to look less square if possible even bigger is ok". The pond in the new town (`shared/layoutplan.ts` `POND_WATER`) is nine rows stepped into an uneven oval, about 8 by 7 tiles where it was a 6 by 6.4 box. It grows east and north, where the park has room; the west bank keeps Old Pennock, the coop and the fishing seat, the north bank the bench, the works stall stays below. The park's three reeds moved out of the new water to its banks.
+- Its banks are rounded off in the 2.5D redraw the way a wild pool's are: water marked `soft` (a new paint-only field on `Water`, shared/arena.ts) turns on `waterfield.ts`'s `soften` and the floor's rounded bank (`three/redrawfloor.ts`), which before ran only on wild grassy maps. The room still wades the rows as boxes.
+- The float in the 2.5D fishing scene goes up to 4.5 tiles out now (was 3.4), to fill the bigger water.
+- Claude Opus 5.5

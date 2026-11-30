@@ -66,7 +66,7 @@ function build(m: GameMap): WaterField | null {
 
 /** Whether this map's banks are earth or turf, drawn rounded under the redraw: a job's ground (a field of
  *  wheat's pond too), not masonry (a stone quay's water keeps its straight edge), not the town. */
-export const softBanks = (m: GameMap) => REDRAW.on && scattered(m) && ['grass', 'dirt', 'mud', 'wheat'].includes(m.theme.floor as string);
+export const softBanks = (m: GameMap) => REDRAW.on && (!!m.water?.some((w) => w.soft) || (scattered(m) && ['grass', 'dirt', 'mud', 'wheat'].includes(m.theme.floor as string)));
 
 /**
  * The redraw's banks (docs/design/forest-redraw.md, "Water"): the room's water is rectangles, and drawn so a pool is

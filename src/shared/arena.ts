@@ -426,7 +426,8 @@ export interface GameMap {
 }
 /** `span`: a gap a laid log crosses (deep water stops you there unless you're on the log). */
 /** `onlyLog`: of a `span` gap, only what is under a laid log is crossed by goblins on their way (the Staithe's log fills its gap). */
-export interface Water { x: number; y: number; w: number; h: number; deep?: boolean; span?: boolean; onlyLog?: boolean }
+/** (`soft`: paint only, the 2.5D redraw rounds this water's banks off as it does a wild pool's: client/waterfield.ts.) */
+export interface Water { x: number; y: number; w: number; h: number; deep?: boolean; span?: boolean; onlyLog?: boolean; soft?: boolean }
 /**
  * The Staithe as laid (shared/staithe.ts): the ring on the bank at the gap, the folk's places on the jetty
  * and the netted's on the bank, the skimmer's post and where it pours, the punt's landings (jetty, far

@@ -10,7 +10,7 @@ import type { PropKind } from './props.js';
 import type { WorldState } from './story.js';
 import { DUCKS, QUIET, ROUNDS, STALL, moveBox, movePoint, overrideOf } from './layoutmove.js';
 
-import { ARRIVE, LEDGES, LH, LW, OWN_ROUNDS, POND, SOIL, planBlocks } from './layoutplan.js';
+import { ARRIVE, LEDGES, LH, LW, OWN_ROUNDS, POND, POND_WATER, SOIL, planBlocks } from './layoutplan.js';
 
 /** What a building is, rather than a thing standing in the street: the plan has its own. */
 const BUILT = new Set<Block['kind']>(['house', 'hall', 'church', 'forge', 'tower', 'wall', 'tavern', 'granary', 'rack']);
@@ -85,7 +85,7 @@ export function layoutTown(w: WorldState, old: GameMap): GameMap {
   });
   return {
     ...old, w: LW, h: LH, rounds, blocks, npcs, marks, life, braziers, ledges: LEDGES, settle: true,
-    soil: SOIL, water: [{ ...POND, deep: true }], hero: ARRIVE,
+    soil: SOIL, water: POND_WATER.map((w) => ({ ...w })), hero: ARRIVE,
     // (The breach in the back wall stays where it is: the back wall is still the north wall.)
   };
 }

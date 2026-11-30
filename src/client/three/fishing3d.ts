@@ -101,7 +101,7 @@ export class FishGear {
     if (!this.group.visible || !s || !tipObj) return;
     tipObj.getWorldPosition(this.tip);
     // How far out the float sits: as far as the cast, coming in as the fish is reeled.
-    const full = FISH.dist + FISH.distFar, out = s.phase === 'reel' ? 0.8 + (s.dist / full) * 2.6 : 0.8 + 2.6 * (FISH.dist + FISH.distFar * s.reach) / full;
+    const full = FISH.dist + FISH.distFar, out = s.phase === 'reel' ? 0.9 + (s.dist / full) * 3.6 : 0.9 + 3.6 * (FISH.dist + FISH.distFar * s.reach) / full;
     const side = Math.sin(s.seed % 7) * 0.4, gx = sx + fx * out - fy * side, gy = sy + fy * out + fx * side;
     let fyh = water + 0.02, fxw = gx, fzw = gy;
     const flying = s.phase === 'fly', waiting = s.phase === 'wait', resting = s.phase === 'ready' || s.phase === 'aim' || s.phase === 'landed' || s.phase === 'lost';

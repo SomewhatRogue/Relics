@@ -91,8 +91,15 @@ const FENCES: [number, number, number, number][] = [
   [13.05, 0.8, 0.3, 12], [13.05, 12.65, 8.9, 0.3], [39.6, 0.8, 0.3, 12],
 ];
 
-/** The millpond, below the Rat Steps (Old Pennock's rods and seat come with the pond's district). */
-export const POND = { x: 26, y: 41.5, w: 6, h: 6.4 };
+/** The millpond, below the Rat Steps (Old Pennock's rods and seat come with the pond's district): the box it fills. */
+export const POND = { x: 25.8, y: 40.9, w: 8.2, h: 7.1 };
+/**
+ * Its water, rows stepped into an uneven oval and drawn with rounded banks (Kyle, 2026-11-29: "less square if possible,
+ * even bigger is ok"). It grows east and north, where the park has room: the west bank keeps Old Pennock, the coop and
+ * the seat you fish from, the north bank the bench, and the works stall stands below. [from x, to x] a row, 0.8 deep.
+ */
+const POND_ROWS: [number, number][] = [[27.2, 31.6], [26.2, 33.1], [26, 33.8], [25.9, 34], [25.9, 34], [26, 33.8], [26.3, 33.3], [26.9, 32.6], [28, 31.4]];
+export const POND_WATER = POND_ROWS.map(([a, b], i) => ({ x: a, y: POND.y + i * 0.8, w: Math.round((b - a) * 10) / 10, h: i === POND_ROWS.length - 1 ? 0.7 : 0.8, deep: true, soft: true }));
 /** The grass of the pond's park, round the water (the water paints over it). */
 export const PARK_GRASS = { x: 22.8, y: 39.3, w: 12.6, h: 9.3 };
 /** The park's trees, bushes and reeds. */
@@ -100,7 +107,7 @@ const PARK: Round[] = [
   { kind: 'tree', x: 23.3, y: 39.9, r: 0.6 }, { kind: 'tree', x: 34.6, y: 40.1, r: 0.6 }, { kind: 'tree', x: 23.1, y: 47.4, r: 0.6 },
   { kind: 'tree', x: 34.9, y: 42.6, r: 0.6 }, { kind: 'bush', x: 35.2, y: 47.4, r: 0.35 }, { kind: 'bush', x: 25.3, y: 39.6, r: 0.35 },
   { kind: 'bush', x: 33.2, y: 39.7, r: 0.35 }, { kind: 'bush', x: 23.4, y: 44.9, r: 0.35 },
-  { kind: 'reed', x: 32.15, y: 42.3, r: 0.2 }, { kind: 'reed', x: 32.2, y: 45.6, r: 0.2 }, { kind: 'reed', x: 30.6, y: 41.35, r: 0.2 },
+  { kind: 'reed', x: 34.35, y: 44.4, r: 0.2 }, { kind: 'reed', x: 33.9, y: 46.3, r: 0.2 }, { kind: 'reed', x: 32.3, y: 40.8, r: 0.2 },
 ];
 
 /** Graves (Kirkhill's yard), trees and bushes of the new town's own. */
