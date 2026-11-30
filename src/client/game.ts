@@ -879,6 +879,8 @@ export class Game {
     // A material taken up on the land is the whole party's: everyone adds one, and it is kept (shared/materials.ts).
     let took = false;
     for (const e of ev) if (e.k === 'mat') (addMat((this.profile.mats ??= {}), e.what, e.n), (took = true));
+    // A fishing rod from a chest, mine: onto the rack at the pond (shared/rods.ts).
+    for (const e of ev) if (e.k === 'rod' && e.id === ME && !(this.profile.rods ??= []).includes(e.rod)) (this.profile.rods.push(e.rod), (took = true));
     if (took) this.keep();
     // Every shelter rested at is found for good: the keeper's road and the gate's offer.
     if (this.run?.job.roam) for (const e of ev) if (e.k === 'rested' && e.id === ME && !(this.profile.shelters ??= []).includes(e.station)) (this.profile.shelters.push(e.station), this.keep());

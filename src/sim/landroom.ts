@@ -8,6 +8,7 @@
  * Tuned for one hero. Each hero past the first makes every goblin tougher and harder hitting, never more of
  * them (TERR.more; Kyle, 2026-11-17); the named ones toughen as any named one does (PARTY.boss).
  */
+import { layBait } from './baitlay';
 import { TERR, territoryPlan } from '../shared/territory';
 import { dreadFor } from './dreadplace';
 import { scaleBosses } from './party';
@@ -45,6 +46,8 @@ export function landRoom(run: Run): ArenaRoom {
   scaleBosses(room.enemies, n);
   // The land's dressings lie where the map says (shared/gatefieldsgather.ts): rolled now, the hard place's laid when its pack is dead.
   layGathers(room, job.seed + run.index);
+  // Bait for the millpond in the wild (sim/baitlay.ts): worms, grubs, minnows where the ground says.
+  layBait(room, job.seed + run.index);
   room.board = {};
   room.dread = { by: dreadFor(job) };
   // Out in the open, a cage can hold a false prisoner (sim/falsecage.ts), as on a job.

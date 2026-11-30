@@ -3,6 +3,8 @@
  * own class (for life), level, gold and kit; the world (the town, the chapter, the council) is shared
  * by all of them. (The shared world moves to the server, api/world.ts, when the group plays online.)
  */
+import { fitRods } from '../shared/rods';
+import { fitMeal } from '../shared/fishmeal';
 import { mapWorn } from '../shared/worn';
 import { fitEdges } from '../shared/edges';
 import { fitBounties } from '../shared/bounties';
@@ -106,6 +108,10 @@ const hero = (old: Partial<Profile>): Profile => {
   fitNoParry(out);
   // The town's pastimes (shared/fishing.ts, shared/range.ts): only once played, and made sound.
   if (p.fishing) out.fishing = fitFishRecord(p.fishing);
+  // The rod rack and a fish kept for the road (shared/rods.ts, fishmeal.ts): known ones only.
+  if (p.rods) out.rods = fitRods(p.rods);
+  if (p.meal) out.meal = fitMeal(p.meal);
+  if (!out.meal) delete out.meal;
   if (p.range) out.range = fitRangeRecord(p.range);
   if (p.arm) out.arm = fitArmRecord(p.arm);
   if (p.knives) out.knives = fitKnifeRecord(p.knives);

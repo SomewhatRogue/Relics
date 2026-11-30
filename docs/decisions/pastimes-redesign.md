@@ -17,3 +17,23 @@ The spec is docs/design/pastimes-redesign.md. Signed Claude Opus 5.5.
   shows it (`client/mealrow.ts`). Lines through the lore keeper and the line editor.
 - The record board stays the town's own Best in Wickhold.
 - Tests: `tests/fishmeal.test.ts`.
+
+## 2026-11-29: slice 0b, rods and bait
+
+- **Kyle:** better rods "a rare or unique loot in the world too with higher chances at higher levels"; picked a rod
+  rack (never in the bag) and "upgrades + bait": rods straight upgrades, bait from the wild deciding the fish.
+- **Rods** (`shared/rods.ts`): plain, ash, yew, the Miller's; each better at all four things (a lean to bigger fish,
+  a line that holds more, a quicker reel, a sooner bite). On the rack (`Profile.rods`), the best fished with. From
+  chests (`sim/rodfind.ts`, called as a chest starts opening in `sim/chests.ts`): each player's own chance, from the
+  chest, the player and the level alone (FNV), so no roll of the room moves; ash from level 1, yew from 5, the
+  Miller's from 10 or any boss's chest; more each level, a boss's chest double. A `rod` event; the client adds it
+  (`client/game.ts`) and says its name over the chest (`fxmagic.ts`).
+- **Bait** (`shared/bait.ts`): WORMS, GRUBS, MINNOWS, three new materials (`shared/materials.ts`, drawn the tile way in
+  `client/tilemats.ts`), laid on every land job's room by `sim/baitlay.ts` (from `sim/landroom.ts`, its own stream of
+  the seed): worms in earth and mud, grubs at the foot of trees, minnows in the shallows, two of each at most. At the
+  pond a picker as you sit down (and when the chosen one runs out); one used a cast. Worms bring roach, rudd, perch
+  and eels; grubs bream, tench and rudd; minnows pike and perch (`rollFish` weights).
+- The line gauge reads against the rod's own breaking point (`fishview.ts`).
+- Names through the lore keeper ("A PLAIN ROD", "BARE HOOK"). Lore notes for the bible from it: the millpond inside
+  the walls, a miller once on its stream (nothing said of him), not Fennick Ford's mill; fishing never touches the Want.
+- Tests: `tests/rodsbait.test.ts`.

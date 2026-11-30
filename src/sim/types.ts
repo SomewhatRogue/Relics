@@ -1063,6 +1063,8 @@ export type FightEvent =
   | { k: 'smoke'; x: number; y: number }
   | { k: 'chest'; x: number; y: number; tier: Tier; state: 'opening' | 'shut' | 'open' }
   | { k: 'chained'; x: number; y: number }
+  /** A fishing rod found in a chest by this player (sim/rodfind.ts): onto the rack on their save. */
+  | { k: 'rod'; id: string; x: number; y: number; rod: import('../shared/rods').RodId }
   | { k: 'spend'; id: string; x: number; y: number; n: number }
   | { k: 'ransom' | 'tooth'; x: number; y: number }
   | { k: 'drop'; x: number; y: number; q: Quality }

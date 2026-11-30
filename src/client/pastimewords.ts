@@ -41,6 +41,10 @@ export const FISHW = {
     thrown: "You let the line go slack and it threw the hook.",
   },
   again: 'CAST AGAIN',
+  /** Bait (shared/bait.ts), chosen as you sit down. */
+  baitTitle: 'BAIT',
+  baitAsk: 'What goes on the hook?',
+  baitNone: 'BARE HOOK',
   /** A fish kept for the road (shared/fishmeal.ts). `gives`: "+8% damage" and the like. */
   keepOffer: (gives: string, jobs: number) => `Keep it for the road: ${gives} for your next ${jobs === 1 ? 'job' : jobs === 2 ? 'two jobs' : 'three jobs'}.`,
   carrying: (kept: string) => `You're already keeping a ${kept.toLowerCase()}. Keep this one and the ${kept.toLowerCase()} goes back in the pond.`,

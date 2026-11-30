@@ -6,6 +6,7 @@
  * fish's shadow under it, and the line's tension on a gauge across the top. Lit by the town's hour, a
  * lantern on the bank and the moon (pastimecanvas.ts).
  */
+import { RODS } from '../shared/rods';
 import { FISH, speciesOf } from '../shared/fishtune';
 import { nibbling, type FishState } from '../shared/fishing';
 import type { Hero } from '../sim/types';
@@ -158,7 +159,8 @@ export class FishView extends PastimeCanvas {
     dot(glow, x0, y, Math.round(w * FISH.loose), 5, '#3a4a62');
     dot(glow, x0 + Math.round(w * FISH.loose), y, Math.round(w * (0.8 - FISH.loose)), 5, '#2a5a32');
     dot(glow, x0 + Math.round(w * 0.8), y, w - Math.round(w * 0.8), 5, '#7a2a24');
-    const at = x0 + Math.round(Math.min(1, s.tension) * (w - 1)), hot = s.tension > 0.8 && Math.floor(now * 8) % 2;
+    // (Read against the rod's own breaking point: a better rod holds more, shared/rods.ts.)
+    const k = s.tension / (FISH.snap + RODS[s.rod ?? 'plain'].strong), at = x0 + Math.round(Math.min(1, k) * (w - 1)), hot = k > 0.8 && Math.floor(now * 8) % 2;
     dot(glow, at - 1, y - 2, 3, 9, hot ? '#ff6a5a' : '#ffffff');
     drawText(glow, FISHW.slack, x0, y + 8, '#9ab0c8');
     drawText(glow, FISHW.snap, x0 + w - textWidth(FISHW.snap) - 1, y + 8, '#ff8a6a');

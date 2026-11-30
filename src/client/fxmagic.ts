@@ -1,4 +1,5 @@
 /** Effects for magic and the new relics: bursts, gusts, lightning, steam, ice, blessings. Cosmetic only. */
+import { ROD_NAME } from './rodwords';
 import { MAT_NAME } from './matwords';
 import { CAMP_GUARD } from '../shared/tuning';
 import { COAL } from './copy';
@@ -139,6 +140,10 @@ export function magicFx(fx: Fx, ev: FightEvent, x: number, y: number): void {
       break;
     case 'mat':
       fx.say(x, y - 26, `+1 ${MAT_NAME[ev.what]}`, '#d8c8a0');
+      break;
+    case 'rod':
+      // A fishing rod out of the chest (shared/rods.ts): said over it, long enough to read.
+      fx.say(x, y - 34, ROD_NAME[ev.rod], '#e8d4a0', 2.4);
       break;
     case 'potion':
       fx.say(x, y - 30, POTIONS[ev.kind].short, POTIONS[ev.kind].col);

@@ -34,6 +34,20 @@ once"): a landed fish can be kept instead of put back. The hunters (pike, perch)
 sets how much (damage +4% to +12%, health +8 to +30, breath +8% to +25%) and how many jobs it lasts (one to three).
 One at a time: keeping another puts the last one back. Built first, on today's fishing (shared/fishmeal.ts).
 
+**Rods and bait** (Kyle, 2026-11-29: better rods "a rare or unique loot in the world too with higher chances at
+higher levels"; rods "straight upgrades and different bait matters, found as materials in the wilderness"; rods on
+a rack, never in the bag):
+- **Rods** are straight upgrades, kept on the rack at the pond (`Profile.rods`), never in the pack or traded; you
+  fish with the best you have. Everyone starts with the plain rod. Better ones come out of chests on jobs, each
+  player's own chance (decided by the room from the chest and the player, the same on every screen): the first
+  upgrade now and then from level 1, the second from level 5, the best (one of a kind) from level 10 or a boss's
+  chest; all likelier the higher the level. A better rod leans to bigger fish, holds a harder pull, reels quicker and
+  brings the bite sooner.
+- **Bait** is three new materials from the wild (the satchel, docs/design/materials.md): worms in turned earth and
+  mud, grubs at the foot of trees, minnows in the shallows, laid on the land's maps by their seed and picked up by
+  walking over them as hide and silk are. At the pond you choose what to put on (one used a cast) or fish bare:
+  worms bring roach, rudd, perch and eels, grubs bream, tench and rudd (and the odd carp), a minnow pike and perch.
+
 **Kept.** No pay. Wickhold's board of the best fish (Best in Wickhold) stays as it is. New: **your catch book** (each
 kind's best, and how many).
 
@@ -66,6 +80,7 @@ hands tip toward one pad or the other; faces strain; the table jumps when someon
 ## Slices
 
 0. A fish for the road, on today's fishing.
+0b. Rods (from chests, on the rack) and bait (from the wild), on today's fishing.
 1. Fishing's scene (the look) on today's rules.
 2. Fishing's new play: signs, aimed casts, playing the fish, snags; then the catch book and the record board.
 3. Arm-wrestling's scene (the look) on today's rules.

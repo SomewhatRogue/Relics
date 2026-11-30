@@ -5,6 +5,9 @@
  * reel. A landed fish shows on a card, goes on your record if it's a best, and back in the pond. PUT THE
  * ROD BACK (or Escape) stands you up again, and the town hears that once too.
  */
+import { bestRod } from '../shared/rods';
+import { BAITS, type BaitId } from '../shared/bait';
+import { MAT_NAME } from './matwords';
 import { mealGives, mealJobs, newMeal } from '../shared/fishmeal';
 import { newFishRecord, newFishing, recordCatch, seedOf, stepFish, type FishPhase, type FishState } from '../shared/fishing';
 import { speciesOf, weighs } from '../shared/fishtune';
@@ -56,11 +59,28 @@ export class FishSit {
     on('keyup', (e) => (e.key === ' ' || e.key === 'Enter') && up(), window, { capture: true });
     on('resize', () => this.view.resize(), window);
     this.raf = requestAnimationFrame(this.frame);
+    this.chooseBait();
+  }
+
+  /** What's on the hook: chosen once and kept, cast after cast, till it runs out (null: nothing). */
+  private bait: BaitId | null = null;
+  /** Holding any bait: what goes on the hook (and again when the one chosen runs out). */
+  private chooseBait(): void {
+    const mats = this.g.profile.mats ?? {}, have = BAITS.filter((b) => (mats[b] ?? 0) > 0);
+    if (!have.length) return void (this.bait = null);
+    this.panel.show(FISHW.baitTitle, `<p>${FISHW.baitAsk}</p>`, [
+      ...have.map((b) => ({ label: `${MAT_NAME[b]} (${mats[b]})`, primary: b === this.bait, act: () => ((this.bait = b), this.panel.hide()) })),
+      { label: FISHW.baitNone, act: () => ((this.bait = null), this.panel.hide()) },
+    ], true);
   }
 
   /** The next cast's seed: the hero and how many casts they've made, saved as it goes (a refresh can't roll it again). */
   private castSeed(): number {
     const pr = this.g.profile, rec = (pr.fishing ??= newFishRecord()), seed = seedOf(pr.id, rec.casts);
+    // The best rod on the rack, and the bait chosen (one used a cast, while there's any): shared/rods.ts, bait.ts.
+    this.s.rod = bestRod(pr.rods);
+    this.s.bait = this.bait && (pr.mats?.[this.bait] ?? 0) > 0 ? this.bait : null;
+    if (this.s.bait) pr.mats![this.s.bait]! -= 1;
     this.castN = rec.casts++;
     this.g.keep();
     return seed;
@@ -80,6 +100,8 @@ export class FishSit {
   /** What a change of phase sounds like and says. */
   private changed(from: FishPhase, now: number): void {
     const s = this.s;
+    // (The bait chosen run out as the cast went: choose again, if there's any other.)
+    if (s.phase === 'fly' && this.bait && !(this.g.profile.mats?.[this.bait] ?? 0)) (this.bait = null), queueMicrotask(() => this.chooseBait());
     if (s.phase === 'fly') sfx.swing();
     else if (s.phase === 'wait' && from === 'fly') sfx.well();
     else if (s.phase === 'bite') (sfx.well(), this.hud.cue(FISHW.strike, now, FISH_WINDOW));

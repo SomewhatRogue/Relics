@@ -7,6 +7,7 @@ export const MAT_NAME: Record<MatId, string> = {
   charcoal: 'CHARCOAL', fatwood: 'FATWOOD', saltpetre: 'SALTPETRE',
   clay: 'COLD CLAY', mint: 'WATER MINT', peat: 'BLACK PEAT',
   struck: 'STRUCK PINE', amber: 'AMBER', thunder: 'THUNDERSTONE',
+  worms: 'WORMS', grubs: 'GRUBS', minnows: 'MINNOWS',
 };
 
 /** A list of materials as words, e.g. "3 HIDE, 1 BROOD SILK"; '' for none. */

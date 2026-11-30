@@ -179,6 +179,8 @@ export interface Profile {
   fishing?: import('./fishing.js').FishRecord;
   /** A fish kept for the road (shared/fishmeal.ts): one at a time, spent a job at a time. */
   meal?: import('./fishmeal.js').Meal;
+  /** The rods on the rack at the pond (shared/rods.ts): found in chests, fished with the best. */
+  rods?: import('./rods.js').RodId[];
   /** The archery range at the hunters' lodge: rounds shot (seeds the next) and the best (shared/range.ts). */
   range?: import('./range.js').RangeRecord;
   /** Down in the Deep: the kit taken down, and the last checkpoint's (shared/deepkit.ts). Gone once out. */

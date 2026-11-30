@@ -4,6 +4,7 @@
  * seams; hungry light is wrong, and goblins near look up. Every player in the room gets their own roll,
  * seen only by them. A chained chest (deep jobs) opens only once the named butcher is dead.
  */
+import { rollRods } from './rodfind';
 import { COINS, POTION_ORDER, TIER_ORDER, WEAPONS, rollAny, rollTier, type Item, type Tier } from '../shared/tuning';
 import type { Rng } from '../shared/rng';
 import { isDead } from './damage';
@@ -12,6 +13,8 @@ import type { Pickup } from './pickups';
 
 /** `boss`: a boss's sure chest, its seed (sim/bosschest.ts), and the relics in it, by hero. */
 export interface Chest { id: number; x: number; y: number; state: 'shut' | 'opening' | 'open'; t: number; by: string; tier: Tier; chained: boolean; rolls: Record<string, Item[]>; boss?: number;
+  /** A fishing rod for a player, rolled as it starts opening (sim/rodfind.ts). */
+  rods?: Record<string, import('../shared/rods').RodId>;
   /** The pack that guards it (a land's nook, its mini boss): shut while any of them stands. */
   guard?: number; relics?: Record<string, import('../shared/relicitems').RelicItem>; sure?: 'hempen' }
 export const CHEST = { open: 1.2, reach: 1.3, leave: 1.8, alert: 6 };
@@ -30,6 +33,8 @@ export function startChest(c: Chest, h: Hero, heroes: Hero[], enemies: Enemy[], 
   if (c.chained && enemies.some((e) => e.name && !isDead(e))) return void ev.push({ k: 'chained', x: c.x, y: c.y });
   // A nook's chest waits for its mini boss's pack (Kyle, 2026-11-25: "mini bosses that drop better loot but you have to find").
   if (c.guard !== undefined && enemies.some((e) => e.pack === c.guard && !isDead(e))) return void ev.push({ k: 'chained', x: c.x, y: c.y });
+  // A fishing rod now and then, each player's own (sim/rodfind.ts).
+  rollRods(c, players(heroes), lv);
   if (c.boss !== undefined) rollBossChest(c, players(heroes), lv);
   else for (const p of players(heroes)) {
     if (c.rolls[p.id]) continue;
@@ -59,6 +64,7 @@ export function stepChests(chests: Chest[], heroes: Hero[], drops: Drop[], picku
     if ((c.t += dt) < CHEST.open) continue;
     c.state = 'open';
     ev.push({ k: 'chest', x: c.x, y: c.y, tier: c.tier, state: 'open' });
+    for (const [id, rod] of Object.entries(c.rods ?? {})) ev.push({ k: 'rod', id, x: c.x, y: c.y, rod });
     for (const [id, items] of Object.entries(c.rolls))
       items.forEach((item, i) => drops.push({ id: dropId++, x: c.x - 0.6 + i * 1.2, y: c.y + 0.9, item, life: 120, owner: id }));
     // A boss's sure chest: each hero's relic, and its pile of gold (nothing left to chance on the room's dice).

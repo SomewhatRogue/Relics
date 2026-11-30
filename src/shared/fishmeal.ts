@@ -35,6 +35,13 @@ export function mealGives(m: HeroMeal): { stat: MealStat; v: number } {
 export const mealJobs = (fish: FishId, oz: number) => (sizeOf(fish, oz) < 0.34 ? 1 : sizeOf(fish, oz) < 0.7 ? 2 : 3);
 export const newMeal = (fish: FishId, oz: number): Meal => ({ fish, oz, left: mealJobs(fish, oz) });
 
+/** A save's kept fish, whatever it says: a known kind, a sound weight, one to three jobs; else none. */
+export function fitMeal(raw: unknown): Meal | undefined {
+  const r = raw as Partial<Meal> | null, h = unpackMeal(r && typeof r === 'object' ? `${r.fish}:${Math.round(Number(r.oz))}` : null);
+  const left = Math.round(Number((r as Meal | null)?.left));
+  return h && left >= 1 && left <= 3 ? { ...h, left } : undefined;
+}
+
 /** On the wire and back: "pike:120". Anything else heard is nothing. */
 export const packMeal = (m: HeroMeal | null | undefined) => (m ? `${m.fish}:${Math.round(m.oz)}` : '');
 export function unpackMeal(s: unknown): HeroMeal | null {

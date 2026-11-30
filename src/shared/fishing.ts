@@ -9,6 +9,8 @@
  * as the cast goes out), so a refresh can't roll the fish again: the next cast is simply the next one.
  * Everything about the fish (kind, size, when it bites, when it runs) is drawn when the cast lands.
  */
+import { RODS, type RodId } from './rods.js';
+import { baitPull, type BaitId } from './bait.js';
 import { Rng } from './rng.js';
 import { FISH, SPECIES, speciesOf, type FishId, type Species } from './fishtune.js';
 
@@ -44,6 +46,9 @@ export interface FishState {
   why: LostWhy | null;
   /** Presses seen so far (a tap is never lost between frames). */
   seen: number;
+  /** The rod in hand (shared/rods.ts) and the bait on this cast (shared/bait.ts), none bare. */
+  rod?: RodId;
+  bait?: BaitId | null;
 }
 /** What the player does: holding the button, and how many presses so far. */
 export interface FishInput { held: boolean; presses: number }
@@ -61,12 +66,14 @@ export function seedOf(id: string, n: number): number {
 }
 
 /** Which fish takes a cast of `reach` (0 by the bank, 1 far out): `a` and `b` are two rolls in [0, 1). */
-export function rollFish(reach: number, a: number, b: number): Hooked {
-  const w = SPECIES.map((s) => s.often * Math.max(0.03, 1 - Math.abs(reach - s.deep) * 1.6) ** 2);
+export function rollFish(reach: number, a: number, b: number, rod: RodId = 'plain', bait: BaitId | null = null): Hooked {
+  // (The bait brings some kinds on and puts others off: shared/bait.ts.)
+  const w = SPECIES.map((s) => s.often * baitPull(bait, s.id) * Math.max(0.03, 1 - Math.abs(reach - s.deep) * 1.6) ** 2);
   let r = a * w.reduce((n, x) => n + x, 0), sp: Species = SPECIES[SPECIES.length - 1];
   for (let i = 0; i < SPECIES.length; i++) if ((r -= w[i]) < 0) { sp = SPECIES[i]; break; }
   // Small ones are common, big ones rare.
-  const k = b ** 1.8, oz = Math.round(sp.min + (sp.max - sp.min) * k);
+  // (A better rod leans to bigger ones: shared/rods.ts.)
+  const k = b ** (1.8 - RODS[rod].size), oz = Math.round(sp.min + (sp.max - sp.min) * k);
   return { sp: sp.id, oz, pull: sp.pull * (0.7 + 0.6 * k), fight: sp.fight };
 }
 
@@ -91,8 +98,9 @@ export function cast(s: FishState, reach: number, seed: number): void {
   s.seed = seed;
   s.rng = r;
   s.reach = Math.max(0, Math.min(1, reach));
-  s.fish = rollFish(s.reach, r.next(), r.next());
-  s.biteAt = r.range(FISH.wait[0], FISH.wait[1]) + FISH.waitFar * s.reach;
+  const rod = RODS[s.rod ?? 'plain'];
+  s.fish = rollFish(s.reach, r.next(), r.next(), s.rod ?? 'plain', s.bait ?? null);
+  s.biteAt = (r.range(FISH.wait[0], FISH.wait[1]) + FISH.waitFar * s.reach) * rod.quick;
   const n = r.int(FISH.nibbles + 1);
   s.nibbles = Array.from({ length: n }, () => r.range(0.8, Math.max(0.9, s.biteAt - 0.6))).sort((a, b) => a - b);
   s.why = null;
@@ -157,8 +165,9 @@ function reel(s: FishState, held: boolean, dt: number): void {
   s.tell = !s.running && s.nextAt - s.fightT < FISH.tell;
   const to = (held ? FISH.hold : FISH.slack) + (s.running ? f.pull * FISH.run : 0), d = to - s.tension;
   s.tension += Math.sign(d) * Math.min(Math.abs(d), FISH.rate * dt);
-  if (s.tension >= FISH.snap) return lose(s, 'snapped');
-  if (held) s.dist -= FISH.reel * (s.running ? FISH.reelRun : 1) * dt;
+  const rod = RODS[s.rod ?? 'plain'];
+  if (s.tension >= FISH.snap + rod.strong) return lose(s, 'snapped');
+  if (held) s.dist -= FISH.reel * rod.reel * (s.running ? FISH.reelRun : 1) * dt;
   else if (s.running) s.dist = Math.min(FISH.dist + FISH.distFar + 4, s.dist + FISH.take * f.pull * dt);
   s.slackT = s.tension < FISH.loose ? s.slackT + dt : 0;
   if (s.slackT >= FISH.throw) return lose(s, 'thrown');

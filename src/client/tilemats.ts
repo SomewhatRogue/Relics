@@ -22,6 +22,10 @@ const PALS: Record<string, Record<string, string>> = {
   // (Black peat and thunderstone: lands still to come; a plain dark lump and a pale stone till they are drawn.)
   peat: { P: '#4a3a2a', p: '#2e2418', d: '#120e0a' },
   thunder: { T: '#9a9eb4', t: '#6a6e88', d: '#363a50', f: '#e8f0ff' },
+  // Bait (shared/bait.ts): worms in a clod of earth, a few pale grubs in rotten wood, minnows in a twist of wet reed.
+  worms: { E: '#6a4a2e', e: '#4a3220', W: '#d08a7a', w: '#a8645a', d: '#24180e' },
+  grubs: { B: '#7a5a3a', b: '#563c24', G: '#f0e6c8', g: '#c8b890', d: '#241a10' },
+  minnows: { R: '#7a8a4a', r: '#56643a', M: '#c8d4dc', m: '#8a9aa8', d: '#1e2418' },
 };
 const ROWS: Record<string, string[]> = {
   hide: ['..HHHHHHHH.', '.HHHHHhhhhd', 'HHcHHHhchhd', 'HHcHHhhchdd', 'HHcHhhhchdd', '.hhcdhhchd.', '..ddddddd..'],
@@ -36,6 +40,9 @@ const ROWS: Record<string, string[]> = {
   amber: ['..AAAA..', '.AffAAa.', 'AfAAAAad', 'AAAAAaad', '.AAaaadd', '..dddd..'],
   peat: ['..PPPP..', '.PPPPpp.', 'PPPPppdd', 'PPpppddd', '.pppdddd', '..dddd..'],
   thunder: ['..TTT...', '.TfTTtt.', 'TTTTttdd', 'TTtttddd', '.ttdddd.', '..dddd..'],
+  worms: ['.W...ww..', 'WwEEEEw..', '.EEWWEee.', 'EEeeWwEed', '.eeeeeedd', '..ddddd..'],
+  grubs: ['..BBBB...', '.BGgBGgb.', 'BBbGgbbbd', 'BGgbbGgbd', '.bbbbbbdd', '..ddddd..'],
+  minnows: ['.R....r..', '.RMMmrr..', 'RMmMMmmrd', '.rMMmmrdd', '..rrrrdd.', '...ddd...'],
 };
 
 const made = new Map<MatId, Sprite>();
