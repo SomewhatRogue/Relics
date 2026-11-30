@@ -1,0 +1,36 @@
+# Game server: decisions
+
+## 2026-11-29: Railway looked into, the relay made to run alone (slice 1 begun)
+
+Kyle connected Railway (no payment set up yet) and asked that the switch be shown to be clean.
+
+**What Railway's pages say (read today):**
+- Sockets: WebSockets pass through and "can stay open indefinitely, even while idle"; no 300 s cut, so no
+  4-minute swaps are needed there.
+- Plans: a new account has a 30-day trial with $5 of use, no card, no sleeping, a choice of region. After it, the
+  Free plan ($1 a month, services sleep after 5 to 10 quiet minutes, Railway picks the region) or Hobby ($5 a month
+  with $5 of use in it, never waived, never rolled over). Use is $20 a vCPU-month, $10 a GB-month of memory, $0.05
+  a GB sent out, billed for what is used.
+- The hard limit: set on the workspace's Usage page; at it "all your workloads will be taken offline". Mail at 75,
+  90 and 100 percent.
+- Regions: California (`us-west2`), Virginia, Amsterdam, Singapore. Vercel's functions and Redis are in San
+  Francisco, so California keeps the trip to Redis short.
+- Every push to `main` would redeploy and cut every socket: the service takes watch paths (`server/**`, `api/room.ts`,
+  `api/_*.ts`, the package files) so only a change to the relay does. For the fight on the server (slice 2 on) this
+  needs more thought: the old build must be let finish its fights (Railway's overlap and draining seconds).
+- This workspace cannot reach Railway's hosts itself (the proxy refuses them): Claude deploys and reads logs through
+  the connector, and tests a live server from inside Railway or by Kyle's phone.
+
+**What was built:** `server/relay.ts`, twenty lines: the same server api/room.ts gives Vercel, listening on PORT,
+cutting its sockets at once on SIGTERM so pages reconnect to the new build. `npm run build:server` makes it one
+file (server/dist/relay.cjs, 0.8 MB, runs with no node_modules beside it); `/health` answers for the host's check.
+With REDIS_URL it would share rooms with Vercel's instances as one more of them; without, rooms live in it alone.
+
+**Tested here:** scripts/party-online.cjs with `RELAY=ws://127.0.0.1:8795/api/room` (pages served from one port,
+every socket to the lone relay on another, as a Vercel page and a Railway relay would be): the two meet in town,
+party, set out, land in one room with the same goblins; 23 joins in the relay's log, none refused.
+
+**Found on the way, not ours:** the party script is red on `main` as it stands, with or without this (7 steps the
+usual way, 6 through the lone relay, the same ones): "Sam walked" (the leader sees him two tiles from where he sees
+himself), block and creep "4 jerks back", room 2. For Kyle's "problems if not host" that matters more than the
+relay does; flagged on the board. Claude Fable 5.2.

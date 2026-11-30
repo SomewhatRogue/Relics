@@ -23,6 +23,8 @@ const json = (res: http.ServerResponse, code: number, body: unknown) => {
  */
 const server = http.createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
+  // (An always-on host asks this before sending players to a new build: server/relay.ts.)
+  if (url.pathname === '/health') return json(res, 200, { ok: true, up: Math.round(process.uptime()), sockets: wss.clients.size });
   if (url.searchParams.has('meter'))
     return void getRelay().then((r) => r.meterView()).then((v) => json(res, 200, v), () => json(res, 503, { error: 'the relay is out of reach' }));
   if (current?.full) return json(res, 503, { full: true, error: "this month's online budget is used up" });

@@ -8,6 +8,8 @@ const http = require('http');
 const path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..'), PORT = Number(process.env.ONLINE_PORT) || 8791;
+// RELAY=ws://host/api/room: every page talks to that relay instead of this server's (an always-on host, server/relay.ts).
+const RELAY = process.env.RELAY ? '&relay=' + encodeURIComponent(process.env.RELAY) : '';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Frames (and ms) on `p`'s page from running `act` in the page until `seen` holds; with what `look` saw each frame. */
 const frames = (p, act, seen, look, ms = 900) => p.page.evaluate(([act, seen, look, ms]) => new Promise((res) => {
@@ -144,7 +146,7 @@ async function guestFeel(kyle, sam, step) {
     const ctx = await browser.newContext(opts);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => report.errors.push(`${name}: ${e}`));
-    await page.goto(`http://127.0.0.1:${PORT}/?pick=lead${process.env.LOOK ? '&look=' + process.env.LOOK : ''}`);
+    await page.goto(`http://127.0.0.1:${PORT}/?pick=lead${process.env.LOOK ? '&look=' + process.env.LOOK : ''}${RELAY}`);
     await page.waitForFunction(() => window.__game);
     await page.evaluate(([cls, name]) => { window.__game.create(cls, name); if (window.__game.mode === 'wood') window.__game.skipWood(); document.getElementById('title').hidden = true; window.__title.open = false; }, [cls, name]);
     return { name, ctx, page };
@@ -256,7 +258,7 @@ async function guestFeel(kyle, sam, step) {
     const reopen = async (p) => {
       const page = await p.ctx.newPage();
       page.on('pageerror', (e) => report.errors.push(`${p.name}: ${e}`));
-      await page.goto(`http://127.0.0.1:${PORT}/?pick=lead${process.env.LOOK ? '&look=' + process.env.LOOK : ''}`);
+      await page.goto(`http://127.0.0.1:${PORT}/?pick=lead${process.env.LOOK ? '&look=' + process.env.LOOK : ''}${RELAY}`);
       await page.waitForFunction(() => window.__game);
       await page.evaluate(() => { document.getElementById('title').hidden = true; window.__title.open = false; });
       return page;
