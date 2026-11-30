@@ -5,6 +5,7 @@
  * reel. A landed fish shows on a card, goes on your record if it's a best, and back in the pond. PUT THE
  * ROD BACK (or Escape) stands you up again, and the town hears that once too.
  */
+import { mealGives, mealJobs, newMeal } from '../shared/fishmeal';
 import { newFishRecord, newFishing, recordCatch, seedOf, stepFish, type FishPhase, type FishState } from '../shared/fishing';
 import { speciesOf, weighs } from '../shared/fishtune';
 import type { Game } from './game';
@@ -111,8 +112,14 @@ export class FishSit {
     this.held = false;
     const note = [r.first ? FISHW.first(sp.name) : '', r.kind ? FISHW.kindBest(sp.name) : '', r.ever && rec.caught > 1 ? FISHW.everBest : ''].filter(Boolean).map(p).join('');
     this.hud.done(true);
-    this.panel.show(sp.name, fishCard(f.sp, f.oz) + p(`<b>${FISHW.landed(sp.name, f.oz)}</b>`) + note + p(FISHW.back),
-      [{ label: FISHW.again, primary: true, act: () => (this.panel.hide(), this.hud.done(false)) }, { label: FISHW.leave, act: () => this.close() }], true);
+    // Keep it for the road (shared/fishmeal.ts), one at a time; or back it goes.
+    const m = mealGives({ fish: f.sp, oz: f.oz }), had = pr.meal ? speciesOf(pr.meal.fish).name : '';
+    const offer = p(FISHW.keepOffer(FISHW.gives(m.stat, m.v), mealJobs(f.sp, f.oz))) + (had ? p(`<small>${FISHW.carrying(had)}</small>`) : '');
+    const again = () => (this.panel.hide(), this.hud.done(false));
+    this.panel.show(sp.name, fishCard(f.sp, f.oz) + p(`<b>${FISHW.landed(sp.name, f.oz)}</b>`) + note + offer, [
+      { label: FISHW.keep, primary: true, act: () => ((pr.meal = newMeal(f.sp, f.oz)), this.g.keep(), this.panel.show(sp.name, p(FISHW.kept), [{ label: FISHW.again, primary: true, act: again }, { label: FISHW.leave, act: () => this.close() }], true)) },
+      { label: FISHW.putBack, act: () => this.panel.show(sp.name, p(FISHW.back), [{ label: FISHW.again, primary: true, act: again }, { label: FISHW.leave, act: () => this.close() }], true) },
+    ], true);
   }
 
   /** Up off the bank, back in town where you sat. */

@@ -3,6 +3,7 @@ import { streakBonus } from '../shared/streak';
 import { HERO, MAGE_PACE, WEAPONS, cutMax, drilled, gearStats, perkFx, type Fx, type GearStats } from '../shared/tuning';
 import type { Hero } from './types';
 import { markSum } from '../shared/deepmarks';
+import { mealGives, packMeal } from '../shared/fishmeal';
 import { withBites } from './bites';
 import { withVowed } from './vowed';
 import { bandOf } from '../shared/corrupt';
@@ -19,7 +20,7 @@ const cache = new WeakMap<Hero, { key: unknown[]; s: Stats }>();
 /** Gear and drills together: power, health, speed and wind from the trainer on top of what's worn. */
 export function statsOf(h: Hero): Stats {
   const w = h.arms?.[h.weapon], rings = h.rings ?? [], c = cache.get(h), d = h.drills;
-  const mk = (h.marks ?? []).join(), wn = WORN_SLOTS.map((s) => h.worn?.[s] ?? null);
+  const mk = (h.marks ?? []).join() + packMeal(h.meal), wn = WORN_SLOTS.map((s) => h.worn?.[s] ?? null);
   if (c && c.key[0] === w && c.key[1] === h.armor && c.key[8] === (h.legs ?? null) && c.key[2] === rings[0] && c.key[3] === rings[1] && c.key[4] === d && c.key[5] === (h.perks ?? []).join() && c.key[7] === (h.streakStep ?? 0) && c.key[6] === mk && c.key[9] === bandOf(h.want) && wn.every((x, i) => c.key[10 + i] === x)) return c.s;
   // Vowed pieces worn beside hungry gear go dim: they give nothing (shared/vowed.ts).
   const dim = dimmed(h), lit = (it: Item | null | undefined) => (dim && isVowed(it) ? null : it ?? null);
@@ -28,6 +29,11 @@ export function statsOf(h: Hero): Stats {
   const s = { ...g, fx, damage: g.damage + drilled(d, 'power'), health: g.health + drilled(d, 'health'), speed: g.speed * (1 + (WEAPONS[h.weapon]?.cls === 'MAGE' ? 0 : drilled(d, 'speed'))), breath: g.breath + drilled(d, 'wind'), crit: g.crit + drilled(d, 'crit') };
   withKnacks(s, fx);
   withMarks(s, h.marks);
+  // A fish kept from the millpond (shared/fishmeal.ts): a harder blow, more health or more breath for the job.
+  if (h.meal) {
+    const m = mealGives(h.meal);
+    s[m.stat] += m.v;
+  }
   // The streak's steps on top (shared/streak.ts): for as long as it lasts.
   const sb = streakBonus(h.streakStep ?? 0);
   Object.assign(s, { damage: s.damage + sb.damage, speed: s.speed * (1 + sb.speed), breath: s.breath + sb.breath, crit: s.crit + sb.crit });

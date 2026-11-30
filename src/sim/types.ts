@@ -66,6 +66,8 @@ export interface Intent {
   deep?: number;
   /** The Deep: this player's curses and blessings for the run (shared/deepmarks.ts), sent standing. */
   marks?: string[];
+  /** A fish kept from the millpond for this job (shared/fishmeal.ts `packMeal`), sent standing. */
+  meal?: string;
   /** Boss loot (sim/lootroll.ts): this player's standing choice on each open roll, by the roll's id. */
   loot?: Record<number, LootPick>;
 }
@@ -352,6 +354,8 @@ export interface Hero extends Body {
   relicItem: string;
   /** The Deep's curses and blessings this hero carries for the run (shared/deepmarks.ts; set from its player's input: sim/deepmarks.ts). */
   marks?: string[];
+  /** The fish its player kept from the millpond, for this job (shared/fishmeal.ts; from their input: sim/deepmarks.ts). */
+  meal?: import('../shared/fishmeal').HeroMeal | null;
   /** The Deep: the floor its player has chosen GO DEEPER on (sim/deepmarks.ts, from their input), shown to the party. */
   deepVote?: number;
   /** Carrying the church's light this job (shared/church.ts LIT). */

@@ -177,6 +177,8 @@ export interface Profile {
   watch?: WatchRecord;
   /** Fishing at the millpond: casts made (seeds the next), fish landed, the biggest of each kind (shared/fishing.ts). Just for fun. */
   fishing?: import('./fishing.js').FishRecord;
+  /** A fish kept for the road (shared/fishmeal.ts): one at a time, spent a job at a time. */
+  meal?: import('./fishmeal.js').Meal;
   /** The archery range at the hunters' lodge: rounds shot (seeds the next) and the best (shared/range.ts). */
   range?: import('./range.js').RangeRecord;
   /** Down in the Deep: the kit taken down, and the last checkpoint's (shared/deepkit.ts). Gone once out. */

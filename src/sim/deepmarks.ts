@@ -5,6 +5,7 @@
  * next floor's room is made (client/game.ts descend: relicBack).
  */
 import { isMark, markSum } from '../shared/deepmarks';
+import { packMeal, unpackMeal } from '../shared/fishmeal';
 import { relicMax } from '../shared/relicitems';
 import { refreshHealth } from './gearstats';
 import type { Hero, Intent } from './types';
@@ -14,6 +15,9 @@ export function syncMarks(heroes: Hero[], intents: Map<string, Intent>): void {
     // The floor its player chose GO DEEPER on, for every screen to show who's chosen what (client/deepui.ts).
     const v = intents.get(h.id)?.deep;
     if (typeof v === 'number' && v !== h.deepVote) h.deepVote = v;
+    // The fish its player kept (shared/fishmeal.ts), sent the same way.
+    const fm = unpackMeal(intents.get(h.id)?.meal);
+    if (packMeal(fm) !== packMeal(h.meal)) (h.meal = fm), refreshHealth(h);
     const m = intents.get(h.id)?.marks;
     if (!Array.isArray(m)) continue;
     const ids = m.filter(isMark);

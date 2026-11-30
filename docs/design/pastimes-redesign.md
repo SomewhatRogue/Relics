@@ -27,8 +27,15 @@ the water; a hooked one breaks the surface and splashes when it runs. Rain, mist
    reach the reeds and it can snag you. A big fish takes several runs.
 5. **Land it.** It comes to the bank; its weight and kind come up, with a word from Pennock about it.
 
-**Kept and new.** No pay, as Kyle said for fishing. New: **your catch book** (each kind's best, and how many), and
-Pennock's **record board** at the pond for the town's heaviest fish of each kind, seen by everyone.
+**A fish for the road** (Kyle, 2026-11-29: "fishing is unpaid but maybe gives you a damage or health or stamina
+bonus depending on the fish, and the amount of buff and duration in missions depends on size. Only one active at
+once"): a landed fish can be kept instead of put back. The hunters (pike, perch) give a harder blow, the big slow fish
+(carp, tench, bream) more health, the quick ones (roach, rudd) and the eel more breath; how big it is for its kind
+sets how much (damage +4% to +12%, health +8 to +30, breath +8% to +25%) and how many jobs it lasts (one to three).
+One at a time: keeping another puts the last one back. Built first, on today's fishing (shared/fishmeal.ts).
+
+**Kept.** No pay. Wickhold's board of the best fish (Best in Wickhold) stays as it is. New: **your catch book** (each
+kind's best, and how many).
 
 ## Arm-wrestling at the Drowned Rat
 
@@ -58,12 +65,12 @@ hands tip toward one pad or the other; faces strain; the table jumps when someon
 
 ## Slices
 
+0. A fish for the road, on today's fishing.
 1. Fishing's scene (the look) on today's rules.
 2. Fishing's new play: signs, aimed casts, playing the fish, snags; then the catch book and the record board.
 3. Arm-wrestling's scene (the look) on today's rules.
 4. Arm-wrestling's new play: the grip, breath, tells, the finish.
 
-## Open for Kyle
+## Kyle's calls
 
-- Fishing pays nothing (your earlier call). Keep it so, or a small sale of the catch to the Rat's kitchen?
-- The record board: town-wide (needs the server, like the Roll of the Brave), or just your own?
+- No pay; a kept fish is a buff for the road instead (above). The town's board is the one already there.

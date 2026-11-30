@@ -4,6 +4,7 @@
  * to go in; taking a job starts a run (room after room until the job is done or you're driven back);
  * the results come home to the hero and the shared world, and the town changes with them.
  */
+import { packMeal, type HeroMeal } from '../shared/fishmeal';
 import { swapWorn, wornList, type Worn } from '../shared/worn';
 import { shownTitle } from '../shared/titles';
 import { deepSkillFor, learnDeepSkill, reachFloor } from '../shared/deepskill';
@@ -851,6 +852,7 @@ export class Game {
   /** `area`: start at this room of the job (the quick-start's ?area=, to look at an instance's later area). */
   /** (`area`, `way`: a test link straight to an instance's area, and which way at a fork: main.ts ?cut=N&area=N&way=N.) */
   startJob(job: Job, party = 1, area = 0, way?: number): void {
+    this.eatMeal();
     this.followers.clear();
     this.mode = 'run';
     this.outside = null;
@@ -1175,8 +1177,23 @@ export class Game {
     this.startRemote(new CoopGuest(h.code, this.profile.id, h.lead, () => this.profile, h.job), true);
   }
 
+  /** The fish kept for this job (shared/fishmeal.ts), sent on the input while it runs. */
+  mealOn: HeroMeal | null = null;
+  /** Setting out: the kept fish goes with you, a job of it spent; none kept, none. */
+  private eatMeal(): void {
+    // (Already out on a job, as when a dropped guest follows again: the same meal, nothing more spent.)
+    if (this.mode === 'run') return;
+    const m = this.profile.meal;
+    this.mealOn = m && m.left > 0 ? { fish: m.fish, oz: m.oz } : null;
+    if (!m) return;
+    m.left -= 1;
+    if (m.left <= 0) delete this.profile.meal;
+    this.keep();
+  }
+
   /** Follow a friend's job (they lead): their room is drawn here as it comes. `told`: say who hosts once known. */
   startRemote(g: CoopGuest, told = false): void {
+    this.eatMeal();
     this.handed = null;
     this.hostSeen = told ? null : g.lead;
     // (One job's socket at a time: a follower before this one, or a job led here, closes.)
@@ -1989,7 +2006,7 @@ export class Game {
 
   /** My input as it goes to the room: with the levels I've grown counted in. */
   own(i: Intent): Intent {
-    return { ...i, levelSeq: this.levelSeq, ...(this.deepVote ? { deep: this.deepVote } : {}), ...(this.profile.deep?.marks ? { marks: this.profile.deep.marks } : {}), ...(Object.keys(this.lootPicks).length ? { loot: this.lootPicks } : {}) };
+    return { ...i, levelSeq: this.levelSeq, ...(this.deepVote ? { deep: this.deepVote } : {}), ...(this.profile.deep?.marks ? { marks: this.profile.deep.marks } : {}), ...(this.mode === 'run' && this.mealOn ? { meal: packMeal(this.mealOn) } : {}), ...(Object.keys(this.lootPicks).length ? { loot: this.lootPicks } : {}) };
   }
 
   /** On a job: a level surely earned (kills and rescues so far) is lit now, in the room, for everyone to see. */
