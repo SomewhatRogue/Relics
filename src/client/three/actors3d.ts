@@ -11,15 +11,17 @@ import type { Hero } from '../../sim/types';
 import { asleep } from '../foes';
 import { LEDGE_H } from './ground';
 import { bodyLv, groundLv, groundTop, isLand, shotLv } from '../../shared/heights';
-import { levelAt } from '../../shared/arena';
+import { ARENA, levelAt } from '../../shared/arena';
 import { clsOf, heroKey, makeHero, type HeroFig } from './heroes3d';
 import { poseHero } from './heropose3d';
 import { foeLook, makeGoblin, type FoeFig } from './goblins3d';
 import { makeKnight, type KnightFig } from './knight3d';
 import { makeR1, poseR1 } from './route1figs';
+import { makeStrawGob } from './straw3d';
 import { houndKey, houndPlace, makeHoundIn, poseHoundIn } from './houndr1';
 import { makeGob } from './gob3d';
-import { ROUTE1, SPIDERS, route1Foe, route1Hero } from './route1';
+import { DUMMIES, ROUTE1, SPIDERS, route1Foe, route1Hero } from './route1';
+import { makeDummyR1, poseDummyR1 } from './dummy3dr1';
 import { makeSpiderR1 } from './spider3dr1';
 import { poseSpiderR1 } from './spiderpose3dr1';
 
@@ -203,10 +205,10 @@ export class Actors {
 
   private foe(room: ArenaRoom, e: ArenaRoom['enemies'][number], now: number, lerp: Lerp): void {
     const lift = (z?: number) => (z ?? 0) * LEDGE_H;
-    const r1 = route1Foe(e), f = this.foes.get('e' + e.id, foeLook(e) + (r1 ? ':r1' : ''), () => r1 ? (SPIDERS.has(e.kind) ? makeSpiderR1(e) : makeGob(e)) : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
+    const r1 = route1Foe(e), straw = r1 && e.kind === 'scrapper' && room.map === ARENA, f = this.foes.get('e' + e.id, foeLook(e) + (r1 ? (straw ? ':straw' : ':r1') : ''), () => r1 ? (SPIDERS.has(e.kind) ? makeSpiderR1(e) : DUMMIES.has(e.kind) ? makeDummyR1(e) : straw ? makeStrawGob(e) : makeGob(e)) : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
     const carrier = room.heroes.find((h) => h.carrying === e.id);
     const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : lerp('e:' + e.id, e.x, e.y);
-    if (!(r1 ? (SPIDERS.has(e.kind) ? poseSpiderR1 : poseGob) : poseFoe)(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
+    if (!(r1 ? (SPIDERS.has(e.kind) ? poseSpiderR1 : DUMMIES.has(e.kind) ? poseDummyR1 : poseGob) : poseFoe)(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
     // A small goblin's tell (route 1, in place of its cone): it flashes pale twice in the last moment of its wind-up.
     if (r1) {
       const a = e.attack, left = a && e.act === 'attack' && quietTell(e) ? a.windup - a.t : -1;

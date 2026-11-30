@@ -27,8 +27,9 @@ const KNIFE = new Set([undefined, 'lunger', 'looter']);
  * three and the Cleric's three (route1figs.ts builds and poses each). */
 const KITS = new Set(['sword', 'daggers', 'rapier', 'wand', 'staff', 'spellblade', 'mace', 'censer', 'flail', 'longbow', 'shortbow', 'crossbow', 'greatsword', 'spear', 'poisoner']);
 export const route1Hero = (h: Hero) => ROUTE1 && KITS.has(h.weapon) && h.act !== 'down' && h.act !== 'carry';
-/** Every scrapper route 1 has gear for (gob3d.ts GOB_VARIANTS), not the named, and the butcher. */
-export const route1Foe = (e: Enemy) => ROUTE1 && (e.kind === 'butcher' || SPIDERS.has(e.kind) || (e.kind === 'scrapper' && GOB_VARIANTS.has(e.variant))) && !e.boss && !e.corpse && !(e.act === 'dead' && (e.death !== '' || e.eaten || e.ashed));
+/** Every scrapper route 1 has gear for (gob3d.ts GOB_VARIANTS), named ones too, the butcher, spiders and the practice dummies (dummy3dr1.ts); not the bosses. */
+export const DUMMIES = new Set(['dummy', 'swingDummy']);
+export const route1Foe = (e: Enemy) => ROUTE1 && (e.kind === 'butcher' || SPIDERS.has(e.kind) || DUMMIES.has(e.kind) || (e.kind === 'scrapper' && GOB_VARIANTS.has(e.variant))) && !e.boss && !e.corpse && !(e.act === 'dead' && (e.death !== '' || e.eaten || e.ashed));
 
 /** Empty the cards of the figures drawn as models. After cards3d's putCards. */
 export function emptyCards(f: Figs, room: ArenaRoom, lerp: Lerp): void {

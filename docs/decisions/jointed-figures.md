@@ -54,3 +54,12 @@ Claude Opus 5.5.
   it plays when it's playing (`idlehound.ts` `houndAt`, the card's own spot), at its level; a fifth smaller with the
   heroes. Your hero's in `actors3d.ts`, other players' in `people3d.ts`. Its card in Art's `cards3d.ts` keeps only the
   name over it. Breeds differ by colour only; no sit pose yet (a sitting hound stands).
+
+## 2026-11-29: the practice dummies and the straw men
+
+- **The dummies jointed** (`three/dummy3dr1.ts`): a post on crossed planks, a bound sack, a crossbar with straw, a
+  sack head; the swinging one with a red band, painted eyes and its padded arm. Posed by `foepose3d.ts` as the box
+  dummy was, rocked and squashed for a moment under a blow as the card was. In `route1Foe` (`DUMMIES`).
+- **The yard's straw men** (`three/straw3d.ts`): in the practice yard the jointed goblin is made straw and sacking,
+  eyes painted, not glowing (they had come out as real goblins once scrappers were jointed). They still die as goblins
+  do, not into a heap of straw (the card's `drawStrawHeap`): open.
