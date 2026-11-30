@@ -48,8 +48,9 @@ export class Lights {
     this.group.add(this.amb, this.sky, this.sky.target);
     // The heroes are drawn on layer 1 and smoke and telegraphs last on layer 2 (view3d.ts): the lights shine
     // there too, and the moon casts the heroes' shadows.
-    this.group.traverse((o) => (o.layers.enable(1), o.layers.enable(2)));
-    this.sky.shadow.camera.layers.enable(1);
+    // (Layers 3 and 4: the jointed heroes and the foes seen through trees, three/xray3d.ts.)
+    this.group.traverse((o) => [1, 2, 3, 4].forEach((n) => o.layers.enable(n)));
+    [1, 3, 4].forEach((n) => this.sky.shadow.camera.layers.enable(n));
     if (shadow) {
       this.sky.castShadow = true;
       this.sky.shadow.mapSize.set(shadow, shadow);

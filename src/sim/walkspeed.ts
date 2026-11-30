@@ -7,7 +7,7 @@
  * An oil slick works on the stick before it gets here (sim/oil.ts slipIntent), the same on both sides.
  */
 import { mapHaste, wadeAt } from '../shared/arena';
-import { HERO, SLIDE, STEALTH, STREAM, VANISH, WEAPONS, guardOf } from '../shared/tuning';
+import { HERO, STOW, STEALTH, STREAM, VANISH, WEAPONS, guardOf } from '../shared/tuning';
 import { brandySpeed } from './brandy';
 import { quickMult } from './charge';
 import { statsOf } from './gearstats';
@@ -15,6 +15,14 @@ import type { Hero, Intent } from './types';
 
 /** The guard is up this tick: block held, breath left, not winded, and a kit that holds a block. */
 export const guardUp = (h: Hero, inp: Intent) => inp.block && h.stamina > 0 && !h.winded && guardOf(WEAPONS[h.weapon]) === 'full';
+
+/**
+ * How much of full pace a push of the stick gives (Kyle, 2026-11-29: "pace by stick push"): under STEALTH.slow the
+ * creep (stealth reads that too); past it a walk rising to full pace, reached at PACE.full of a push so a thumb at the
+ * rim (or a key, always 1) runs flat out.
+ */
+export const PACE = { from: 0.6, full: 0.92 };
+export const pushed = (m: number) => (m < STEALTH.slow ? STEALTH.creep : m >= PACE.full ? 1 : PACE.from + ((1 - PACE.from) * (m - STEALTH.slow)) / (PACE.full - STEALTH.slow));
 
 /**
  * Tiles a second on this stick, `k` the act's own pace (1 walking; the kit's blockSpeed with the guard
@@ -26,8 +34,8 @@ export function walkSpeed(h: Hero, inp: Intent, now: number, k = 1): number {
   // (A storm stream at its full build slows you: shared/spellbook.ts STREAM.topWalk.)
   const heavy = h.stream && h.stream.step >= STREAM.steps.length ? STREAM.topWalk : 1;
   // (A wand put away at a sprint, a little quicker: shared/weapons.ts stowHaste.)
-  const stowed = WEAPONS[h.weapon].stowHaste && k === 1 && (h.sprintT ?? 0) >= SLIDE.after ? WEAPONS[h.weapon].stowHaste! : 1;
-  return stowed * HERO.speed * WEAPONS[h.weapon].speed * statsOf(h).speed * k * heavy * (m >= STEALTH.slow ? 1 : STEALTH.creep) * wadeAt(h.x, h.y) * mapHaste() * brandySpeed(h, now) * quickMult(h, now) * ((h.vanishUntil ?? -9) > now ? VANISH.pace : 1);
+  const stowed = WEAPONS[h.weapon].stowHaste && k === 1 && (h.sprintT ?? 0) >= STOW.sprint ? WEAPONS[h.weapon].stowHaste! : 1;
+  return stowed * HERO.speed * WEAPONS[h.weapon].speed * statsOf(h).speed * k * heavy * pushed(m) * wadeAt(h.x, h.y) * mapHaste() * brandySpeed(h, now) * quickMult(h, now) * ((h.vanishUntil ?? -9) > now ? VANISH.pace : 1);
 }
 
 /** The walking pace of what the hero is doing now (`null`: this act doesn't walk on the stick). */

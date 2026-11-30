@@ -594,4 +594,7 @@ export const CAMP_GUARD = { every: 1.4, harm: 40, share: 0.34, speed: 16 };
  * `grace` s of it, and the first blow slides `reach` tiles further in (its windup at least `windup`), reaches `range`
  * more, and holds `pause` s longer on the far side.
  */
+/** Weapons put away (drawing, and the wand's haste: sim/walkspeed.ts): after this long at a sprint, or standing still
+ *  this long (Kyle, 2026-11-29: "you put it away too soon"). */
+export const STOW = { sprint: 2, still: 5 };
 export const SLIDE = { push: 0.9, after: 0.45, grace: 0.15, reach: 1.6, range: 0.25, windup: 0.22, pause: 0.55 };

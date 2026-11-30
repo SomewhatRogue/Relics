@@ -71,7 +71,8 @@ function blend<T extends object>(a: T, b: Partial<T>, k: number): T {
 export function runPose(guard: Pose, dist: number, speed: number, back: boolean, carry: Partial<Pose>, gait: Partial<Gait> = {}, style?: RunStyle): Pose {
   // (Jog to sprint by the kit's own top pace when it's given: a slow kit at full stick still sprints.)
   const lo = style?.full ? style.full * 0.5 : JOG_V, hi = style?.full ? style.full * 0.92 : SPRINT_V;
-  const running = speed > RUN_FROM, s = Math.min(1, Math.max(0, (speed - lo) / (hi - lo)));
+  // (Walking below about two thirds of the kit's full pace, Kyle 2026-11-29 "pace by stick push": a light push walks.)
+  const running = speed > (style?.full ? style.full * 0.66 : RUN_FROM), s = Math.min(1, Math.max(0, (speed - lo) / (hi - lo)));
   const sprint = { ...SPRINT, ...style?.gait }, k = Math.min(1, speed / RUN_FROM);
   let g: Gait = !running ? WALK : Object.keys(gait).length ? { ...RUN, ...gait } : style ? blend(JOG, sprint, s) : RUN;
   // (Every run's stride lengthened, Kyle 2026-11-29: "the legs move too fast ... the ground covered doesn't match,

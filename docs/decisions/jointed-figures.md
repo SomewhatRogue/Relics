@@ -147,3 +147,19 @@ Claude Opus 5.5.
   back"): standing, walking and running, the hand at the chest and the flat on the right shoulder, point up and back
   (`knightpose3d.ts` `SHOULDER`, fitted by hand position and blade line); never slung on the back. Its cuts still wind
   up from Vom Tag.
+
+## 2026-11-29: pace by push, footfalls, weapons away later, seen through trees
+
+- **Pace by stick push** (Kyle's pick; `sim/walkspeed.ts` `pushed`, `PACE`): under STEALTH.slow the creep as before
+  (stealth unchanged); past it a walk at 0.6 of full pace rising to full at 0.92 of a push, so a thumb at the rim and
+  every key still run flat out. The jointed figures walk below two thirds of their kit's full pace (`knightrun3d.ts`).
+  Seeded-fight hashes re-recorded (`RECORD_PARITY=1`). Full suite green.
+- **Footfalls** (`client/stepfx.ts`, called from `three/view3d.ts` in 2.5D): a puff each step by what's underfoot
+  (stone dust, earth, grass, mud, straw, boards, a splash in the shallows) and by pace (none walking on stone, a little
+  at a jog, more at a sprint, a spray as a slide starts). Steps by ground covered.
+- **Weapons put away later** (Kyle: "you put it away too soon"): after 2 s at a sprint or 5 s standing at ease
+  (`STOW` in tuning.ts; `rigpose3d.ts`). The wand's haste waits for the same 2 s (`walkspeed.ts`).
+- **Seen through trees** (`three/xray3d.ts`): jointed heroes on a layer of their own, always drawn as the cards were, a
+  dithered silhouette where anything nearer covers them; foes behind a tree likewise, in red (`behindtree.ts`). The
+  lights shine on the two new layers (`lights3d.ts`, the performance sweep's: one line). In `view3d.ts` after the
+  cards' own pass.

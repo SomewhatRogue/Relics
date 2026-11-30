@@ -18,6 +18,8 @@ import { foeLook, makeGoblin, type FoeFig } from './goblins3d';
 import { makeKnight, type KnightFig } from './knight3d';
 import { clothKey, makeR1, poseR1 } from './route1figs';
 import { makeStrawGob } from './straw3d';
+import { FOE_LAYER, HERO_LAYER, onLayer } from './xray3d';
+import { behindTree } from './behindtree';
 import { dress, wornKey, wornOf } from './armour3d';
 import { makeSurvivor, poseSurvivor, route1Survivor, survivorLook } from './survivor3d';
 import type { VillagerFig } from './villager3d';
@@ -221,6 +223,8 @@ export class Actors {
     const carrier = room.heroes.find((h) => h.carrying === e.id);
     const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : lerp('e:' + e.id, e.x, e.y);
     if (!(r1 ? (SPIDERS.has(e.kind) ? poseSpiderR1 : DUMMIES.has(e.kind) ? poseDummyR1 : poseGob) : poseFoe)(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
+    // (Seen through a tree in front of it, as its card was: xray3d.ts.)
+    if (r1) onLayer(f, e.act !== 'dead' && behindTree(room.map, x, y) ? FOE_LAYER : 0);
     // A small goblin's tell (route 1, in place of its cone): it flashes pale twice in the last moment of its wind-up.
     if (r1) {
       const a = e.attack, left = a && e.act === 'attack' && quietTell(e) ? a.windup - a.t : -1;
@@ -234,7 +238,7 @@ export class Actors {
   }
 
   private hero(h: Hero, lerp: Lerp, now: number, up: number, map: ArenaRoom['map']): void {
-    const r1 = route1Hero(h), [x, y] = lerp('h:' + h.id, h.x, h.y), f = this.heroes.get('h' + h.id, heroKey(h) + (r1 ? ':r1' + wornKey(wornOf(h)) + clothKey(h.clothLook) : ''), () => xray(r1 ? dress(makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0, h.clothLook) as KnightFig, wornOf(h)) : makeHero(clsOf(h.weapon), h.look ?? 0, h.weapon)));
+    const r1 = route1Hero(h), [x, y] = lerp('h:' + h.id, h.x, h.y), f = this.heroes.get('h' + h.id, heroKey(h) + (r1 ? ':r1' + wornKey(wornOf(h)) + clothKey(h.clothLook) : ''), () => (r1 ? onLayer(dress(makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0, h.clothLook) as KnightFig, wornOf(h)), HERO_LAYER) : xray(makeHero(clsOf(h.weapon), h.look ?? 0, h.weapon))));
     const walked = this.stride('h' + h.id, x, y);
     poseHero(f, h, now, walked);
     // (Route 1's knight: the cloak streams back as he moves, and stirs standing.)

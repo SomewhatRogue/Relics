@@ -37,6 +37,8 @@ import { putCards } from './cards3d';
 import { CHARS, Chars } from './chars3d';
 import { SPRITES, Sprites } from './sprite3d';
 import { ROUTE1, emptyCards } from './route1';
+import { footfalls } from '../stepfx';
+import { drawSeeThrough } from './xray3d';
 import { Overlay, type Marks } from './overlay3d';
 import { People } from './people3d';
 import { Grim3D } from './grim3d';
@@ -287,6 +289,8 @@ export class View3D {
     this.fires.draw(fires, now);
     this.hazards.update(room, now);
     this.actors.update(room, meId, now, lerp);
+    // Footfalls: puffs of whatever's underfoot, by pace (../stepfx.ts).
+    if (ROUTE1) footfalls(fx, room, others.length ? [...room.heroes, ...others] : room.heroes);
     this.people.update(room, map, others, now);
     const P = (x: number, y: number, z: number) => this.view.px(x, y, z);
     if (!BOXFIGS) {
@@ -321,6 +325,8 @@ export class View3D {
       this.scene.overrideMaterial = null;
       this.figs.xray(false);
       gl.render(this.scene, cam);
+      // The jointed figures the same way, each on its own layer (xray3d.ts).
+      if (ROUTE1 && !BOXFIGS) drawSeeThrough(gl, this.scene, cam);
       calls += gl.info.render.calls * 2;
       tris += gl.info.render.triangles * 2;
       // Last, smoke and steam, then the telegraphs over them (hazards3d.ts): depth-tested against everything,

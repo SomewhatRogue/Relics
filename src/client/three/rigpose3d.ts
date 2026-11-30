@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import type { Hero } from '../../sim/types';
-import { HERO, SLIDE, WEAPONS } from '../../shared/tuning';
+import { HERO, SLIDE, STOW, WEAPONS } from '../../shared/tuning';
 import { currentSwing } from '../../sim/hero';
 import type { KnightFig } from './knight3d';
 import { runPose, type Gait } from './knightrun3d';
@@ -129,9 +129,9 @@ function easy(set: MoveSet): Pose {
 /** A sprinter's empty arms: elbows near square, pumping from the shoulder (the stowed run's). */
 const SPRINTER: Partial<Pose> = { rx: -0.25, rz: -0.1, rf: -1.5, hx: 0, lx: -0.25, lz: 0.1, lf: -1.5, ox: 0 };
 /** Sprinting this long at full pace puts the weapons away; the put-away and the draw take this long (s). */
-const STOW_AFTER = 0.25, STOW_TIME = 0.3, DRAW_TIME = 0.14;
+const STOW_TIME = 0.3, DRAW_TIME = 0.14;
 
-type Stow = { stowT?: number; stowAt?: number; drawAt?: number; stowed?: boolean; stowR?: THREE.Object3D; stowL?: THREE.Object3D };
+type Stow = { stowT?: number; stillT?: number; stowAt?: number; drawAt?: number; stowed?: boolean; stowR?: THREE.Object3D; stowL?: THREE.Object3D };
 
 /**
  * Weapons away while he sprints, and kept away (Kyle, 2026-11-29: "it can stay away until you attack next") until he
@@ -144,15 +144,20 @@ function stowing(f: KnightFig, h: Hero, now: number, v: number, set: MoveSet): b
   const u = f.root.userData as Stow;
   // (A sprint is near the kit's own top pace: the Mage's wand and the greatsword are slower than the rest.)
   const sprinting = !!set.stow && h.moving && h.act === 'idle' && !h.blocking && v > 0.8 * fullPace(f, h);
+  // Put away after a while at a sprint, or standing at ease a while (STOW in tuning.ts; Kyle 2026-11-29).
+  const still = !!set.stow && !h.moving && h.act === 'idle' && !h.blocking;
   if (sprinting && !u.stowed && u.stowAt === undefined) (u.stowT ??= now);
   else if (!sprinting) u.stowT = undefined;
-  if (u.stowT !== undefined && now - u.stowT >= STOW_AFTER && u.stowAt === undefined && !u.stowed) u.stowAt = now;
+  if (still && !u.stowed && u.stowAt === undefined) (u.stillT ??= now);
+  else if (!still) u.stillT = undefined;
+  const due = (u.stowT !== undefined && now - u.stowT >= STOW.sprint) || (u.stillT !== undefined && now - u.stillT >= STOW.still);
+  if (due && u.stowAt === undefined && !u.stowed) u.stowAt = now;
   if (u.stowAt !== undefined && now - u.stowAt >= STOW_TIME / 2) (u.stowed = true);
   if (u.stowAt !== undefined && now - u.stowAt >= STOW_TIME) u.stowAt = undefined;
   // Fighting draws it at once.
   if ((h.act !== 'idle' && h.act !== 'carry') || h.blocking) {
     if (u.stowed || u.stowAt !== undefined) u.drawAt = now;
-    Object.assign(u, { stowed: false, stowAt: undefined, stowT: undefined });
+    Object.assign(u, { stowed: false, stowAt: undefined, stowT: undefined, stillT: undefined });
   }
   const place = (hand: THREE.Object3D, at: number[] | undefined, key: 'stowR' | 'stowL') => {
     if (!at) return;
