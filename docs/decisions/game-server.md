@@ -30,7 +30,9 @@ With REDIS_URL it would share rooms with Vercel's instances as one more of them;
 every socket to the lone relay on another, as a Vercel page and a Railway relay would be): the two meet in town,
 party, set out, land in one room with the same goblins; 23 joins in the relay's log, none refused.
 
-**Found on the way, not ours:** the party script is red on `main` as it stands, with or without this (7 steps the
-usual way, 6 through the lone relay, the same ones): "Sam walked" (the leader sees him two tiles from where he sees
-himself), block and creep "4 jerks back", room 2. For Kyle's "problems if not host" that matters more than the
-relay does; flagged on the board. Claude Fable 5.2.
+**Found on the way, not ours:** the party script is red in this workspace as `main` stands, with or without
+this (7 steps the usual way, 6 through the lone relay, the same ones: "Sam walked", block and creep "jerks back",
+the stab's timing, room 2), and just as red at d12ccb93 from before the weekend's walking changes (8 steps). Its
+own measured lag reads 410 to 470 ms against the 150 set, so the likeliest cause is this workspace running two
+browsers slowly, not the game. Not chased here; it means the script can't judge feel from this workspace, only
+whether players meet. Claude Fable 5.2.
