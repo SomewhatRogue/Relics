@@ -13,6 +13,7 @@ import { bake } from './bake3d';
 import { blob, collect, middle, pivot, stars } from './rig';
 import type { HeroFig } from './heroes3d';
 import { lump, slab, spike, tube } from './roundparts';
+import { bareHead } from './heads3d';
 
 const PLATE = M(0x2a2a34), EDGE = M(0x5a5d70), DARK = M(0x121016), CRIMSON = M(0xa81c22), CRIM_D = M(0x6a1218);
 const GOLD = M(0xe0ae3e), LEATHER = M(0x3e2a1c), WOOD = M(0x5a3e22), STEEL = M(0xd4d8e0), STEEL_D = M(0x7a808c), MAIL = M(0x3a3c46), SLIT = G(0x050407);
@@ -39,7 +40,8 @@ export interface KnightFig extends HeroFig {
 /** Hip, shoulder and neck heights (the model is about 1.95 tall). */
 const HIP = 0.86, SH = 1.42, NECK = 1.56;
 
-export function makeKnight(weapon = 'sword'): KnightFig {
+/** `look`: 0 the knight, 1 the sellsword (bare-headed, cropped black hair, a beard), 2 blackiron (long pale hair, a scar). */
+export function makeKnight(weapon = 'sword', look = 0): KnightFig {
   const great = weapon === 'greatsword', spear = weapon === 'spear';
   const root = new THREE.Group(), [mid, body] = middle(root, 0.62);
   blob(root, 0.32);
@@ -91,14 +93,18 @@ export function makeKnight(weapon = 'sword'): KnightFig {
   strip(-0.07, 0.075, 1.05, 0.04), strip(0.07, 0.075, 1.0, -0.04);
   // The great helm: a small flat-topped barrel, a black eye slit and breaths, a gold cross band, the red plume.
   const head = pivot(body, 0, NECK, 0);
-  tube(head, 0.125, 0.13, 0.24, PLATE, 0, 0.12, 0);
-  tube(head, 0.12, 0.125, 0.03, EDGE, 0, 0.245, 0);
-  lump(head, [0.1, 0.016, 0.02], SLIT, 0, 0.15, 0.12).castShadow = false;
-  for (const x of [-0.04, 0.04]) lump(head, [0.008, 0.008, 0.01], SLIT, x, 0.06, 0.125).castShadow = false;
-  tube(head, 0.016, 0.016, 0.22, GOLD, 0, 0.12, 0.12);
-  spike(head, 0.04, 0.22, CRIMSON, 0, 0.36, -0.03, -0.35);
-  spike(head, 0.035, 0.22, CRIMSON, 0, 0.33, -0.1, -0.9);
-  spike(head, 0.03, 0.2, CRIM_D, 0, 0.29, -0.16, -1.35);
+  if (look === 1) bareHead(head, { skin: 0xa87a58, hair: 0x2a201c, cut: 'crop', beard: 'full' });
+  else if (look === 2) bareHead(head, { skin: 0xc8a088, hair: 0xb8b098, cut: 'long', scar: true });
+  else {
+    tube(head, 0.125, 0.13, 0.24, PLATE, 0, 0.12, 0);
+    tube(head, 0.12, 0.125, 0.03, EDGE, 0, 0.245, 0);
+    lump(head, [0.1, 0.016, 0.02], SLIT, 0, 0.15, 0.12).castShadow = false;
+    for (const x of [-0.04, 0.04]) lump(head, [0.008, 0.008, 0.01], SLIT, x, 0.06, 0.125).castShadow = false;
+    tube(head, 0.016, 0.016, 0.22, GOLD, 0, 0.12, 0.12);
+    spike(head, 0.04, 0.22, CRIMSON, 0, 0.36, -0.03, -0.35);
+    spike(head, 0.035, 0.22, CRIMSON, 0, 0.33, -0.1, -0.9);
+    spike(head, 0.03, 0.2, CRIM_D, 0, 0.29, -0.16, -1.35);
+  }
   // Arms: thin plate with a cop at the elbow and big dark gauntlets; the sword in the right, the shield on the left.
   const arm = (x: number): [THREE.Group, THREE.Group] => {
     const A = pivot(body, x, SH - 0.04, 0);

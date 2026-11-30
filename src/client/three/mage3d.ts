@@ -20,7 +20,8 @@ const GLOW = G(0xb48cff), DARK = G(0x0a0810);
 
 const HIP = 0.86, SH = 1.42, NECK = 1.56;
 
-export function makeMage(weapon: string): KnightFig {
+/** `look`: 0 violet with a long grey beard, 1 the ember (a short black beard), 2 frost (no beard, long white hair). */
+export function makeMage(weapon: string, look = 0): KnightFig {
   const root = new THREE.Group(), [mid, body] = middle(root, 0.62);
   blob(root, 0.26);
   // Legs hidden in the robe (Kyle: no legs on the Mage); only the soft boots show under the hem as he steps.
@@ -51,8 +52,9 @@ export function makeMage(weapon: string): KnightFig {
   const head = pivot(body, 0, NECK, 0);
   lump(head, [0.085, 0.1, 0.09], SKIN, 0, 0.1, 0.02);
   lump(head, [0.07, 0.02, 0.02], DARK, 0, 0.12, 0.1).castShadow = false;
-  spike(head, 0.11, 0.52, BEARD, 0, -0.21, 0.1, Math.PI + 0.12, 0, 5);
-  lump(head, [0.07, 0.025, 0.03], BEARD, 0, 0.05, 0.1);
+  if (look !== 2) (spike(head, 0.11, look === 1 ? 0.28 : 0.52, BEARD, 0, look === 1 ? -0.09 : -0.21, 0.1, Math.PI + 0.12, 0, 5), lump(head, [0.07, 0.025, 0.03], BEARD, 0, 0.05, 0.1));
+  // Frost: long white hair from under the brim, down the back.
+  else for (const x of [-0.06, 0, 0.06]) spike(head, 0.05, 0.42, BEARD, x, 0.0, -0.08, Math.PI + 0.2, 0, 4);
   tube(head, 0.3, 0.3, 0.025, ROBE_D, 0, 0.2, 0, 1);
   tube(head, 0.115, 0.12, 0.05, GOLD, 0, 0.24, 0);
   spike(head, 0.12, 0.38, ROBE, 0, 0.45, -0.02, -0.12, 0, 6);

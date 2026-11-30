@@ -13,7 +13,7 @@ import type { KnightFig } from './knight3d';
 /** The card in render pixels: the flat cards' 27 by 44, so the cards' CSS still scales it by whole numbers; about the figure's size in play. */
 const W = 27, H = 44;
 /** World height the card shows: a raised blade or staff and the Mage's hat, with a little air. */
-const SPAN = 3.1;
+const SPAN = 3.4;
 const TILT = (36.87 * Math.PI) / 180;
 const LINE = [12, 10, 14];
 

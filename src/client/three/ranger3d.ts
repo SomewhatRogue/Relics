@@ -26,7 +26,8 @@ export interface RangerFig extends KnightFig {
   bow: string; string: THREE.Line; nockTop: THREE.Object3D; nockBottom: THREE.Object3D; arrow: THREE.Object3D; bolt?: THREE.Object3D;
 }
 
-export function makeRanger(weapon: string): RangerFig {
+/** `look`: 0 the green hood, 1 the trapper (a fur edge to the hood, a black beard), 2 the hill warden. */
+export function makeRanger(weapon: string, look = 0): RangerFig {
   const root = new THREE.Group(), [mid, body] = middle(root, 0.62);
   blob(root, 0.28);
   // Legs: dark leggings, soft boots to mid-shin; the tunic's skirt covers the thighs.
@@ -66,6 +67,8 @@ export function makeRanger(weapon: string): RangerFig {
   lump(head, [0.15, 0.16, 0.15], HOOD, 0, 0.13, -0.035);
   spike(head, 0.06, 0.1, HOOD, 0, 0.28, 0.03, 0.5);
   spike(head, 0.05, 0.2, HOOD_D, 0, 0.12, -0.17, -1.9);
+  // The trapper: the hood's fur edge round the face, a black beard.
+  if (look === 1) (tube(head, 0.13, 0.13, 0.05, M(0x6a5c48), 0, 0.12, 0.07, 1, Math.PI / 2), spike(head, 0.07, 0.17, M(0x1a1416), 0, 0.02, 0.08, Math.PI + 0.3, 0, 5));
   // Arms: green sleeves, a leather bracer on the bow arm, gloves.
   const arm = (x: number, bracer: boolean): [THREE.Group, THREE.Group] => {
     const A = pivot(body, x, SH - 0.04, 0);

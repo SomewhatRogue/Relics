@@ -23,7 +23,8 @@ const VOID = G(0x060508), EYE = G(0xc8b8ec);
 
 const HIP = 0.86, SH = 1.4, NECK = 1.54;
 
-export function makeRogue(weapon: string): KnightFig {
+/** `look`: 0 the shade, 1 the cutpurse, 2 night (a pale bone mask in the hood). */
+export function makeRogue(weapon: string, look = 0): KnightFig {
   const root = new THREE.Group(), [mid, body] = middle(root, 0.62);
   blob(root, 0.28);
   // Legs: violet-black leather, the shins wrapped in bands, soft boots; hung from the hips with a knee each.
@@ -67,6 +68,11 @@ export function makeRogue(weapon: string): KnightFig {
   spike(head, 0.07, 0.12, HOOD, 0, 0.27, 0.06, 0.6);
   spike(head, 0.05, 0.2, HOOD_D, 0, 0.12, -0.17, -1.9);
   for (const x of [-0.045, 0.045]) lump(head, [0.024, 0.014, 0.012], EYE, x, 0.12, 0.155).castShadow = false;
+  // Night: a bone mask over the face in the hood's dark, the eyes dark holes in it.
+  if (look === 2) {
+    lump(head, [0.085, 0.1, 0.035], M(0xc8c0ac), 0, 0.1, 0.15);
+    for (const x of [-0.038, 0.038]) lump(head, [0.02, 0.014, 0.01], VOID, x, 0.12, 0.183).castShadow = false;
+  }
   // Arms: leather sleeves, a pale bracer, dark gloves; elbows and wrists.
   const arm = (x: number): [THREE.Group, THREE.Group] => {
     const A = pivot(body, x, SH - 0.04, 0);

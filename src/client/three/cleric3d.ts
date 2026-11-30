@@ -11,6 +11,7 @@ import { K as M } from './pixmat';
 import { bake } from './bake3d';
 import { blob, collect, middle, pivot, stars } from './rig';
 import { lump, slab, spike, tube } from './roundparts';
+import { bareHead } from './heads3d';
 import type { KnightFig } from './knight3d';
 
 const MAIL = M(0x4a5060), MAIL_D = M(0x30343e), CLOTH = M(0xc8c2b0), CLOTH_D = M(0x8e887a), GOLD = M(0xc8962e), LEATHER = M(0x3e2818);
@@ -27,7 +28,8 @@ function chain(parent: THREE.Object3D, n: number, len: number): THREE.Group {
   return c;
 }
 
-export function makeCleric(weapon: string): KnightFig {
+/** `look`: 0 the mail coif, 1 the friar (tonsured, his cowl down), 2 a red cap over cropped hair. */
+export function makeCleric(weapon: string, look = 0): KnightFig {
   const root = new THREE.Group(), [mid, body] = middle(root, 0.62);
   blob(root, 0.28);
   // Mail legs, leather boots; the tabard's front split so it moves with each leg.
@@ -62,10 +64,15 @@ export function makeCleric(weapon: string): KnightFig {
   for (const [x, len, rz] of [[-0.08, 0.86, 0.04], [0.08, 0.82, -0.04]] as const) slab(cape, [[-0.09, 0], [0.09, 0], [0.11, -len], [0.02, -len + 0.06], [-0.11, -len + 0.03]], 0.016, CLOAK, x, 0, -0.02).rotation.z = rz;
   // The head: a mail coif round an open face, eyes in shadow.
   const head = pivot(body, 0, NECK, 0);
-  lump(head, [0.12, 0.14, 0.125], MAIL, 0, 0.1, -0.01);
-  tube(head, 0.11, 0.15, 0.1, MAIL_D, 0, -0.04, 0);
-  lump(head, [0.07, 0.08, 0.04], SKIN, 0, 0.08, 0.095);
-  lump(head, [0.055, 0.014, 0.02], DARK, 0, 0.11, 0.13).castShadow = false;
+  // (The cowl and the cap are the tabard's cloth, so the look's colour swap makes them the habit's brown, the cap's red.)
+  if (look === 1) (bareHead(head, { skin: 0xb08868, hair: 0x4a3424, cut: 'tonsure' }), lump(head, [0.16, 0.09, 0.11], CLOTH, 0, -0.05, -0.08));
+  else if (look === 2) bareHead(head, { skin: 0xb08868, hair: 0x4a3020, cut: 'crop', cap: CLOTH });
+  else {
+    lump(head, [0.12, 0.14, 0.125], MAIL, 0, 0.1, -0.01);
+    tube(head, 0.11, 0.15, 0.1, MAIL_D, 0, -0.04, 0);
+    lump(head, [0.07, 0.08, 0.04], SKIN, 0, 0.08, 0.095);
+    lump(head, [0.055, 0.014, 0.02], DARK, 0, 0.11, 0.13).castShadow = false;
+  }
   // Arms: mail sleeves, leather gauntlets.
   const arm = (x: number): [THREE.Group, THREE.Group] => {
     const A = pivot(body, x, SH - 0.04, 0);

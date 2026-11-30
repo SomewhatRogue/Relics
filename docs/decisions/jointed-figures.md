@@ -101,3 +101,12 @@ Claude Opus 5.5.
   flat where they fell, gone part way through the walk home. Their timings are room times (`t`), not the drawing
   clock. The card still says their thanks and shows the sparks and the cutting-loose ring (Art's `captives.ts`
   `drawSurvivor`, a `body` flag: small edit). A false prisoner, the netted, the eaten and the ashed stay cards.
+
+## 2026-11-29: the looks' own shapes (Kyle: "lets fix heroe looks")
+
+- **Heads by look** (`three/heads3d.ts` `bareHead`, a look passed through `makeR1` to each figure): the sellsword
+  bare-headed with cropped black hair and a beard, blackiron with long pale hair and a scar; the trapper's hood with a
+  fur edge and a black beard; night in a bone mask; the ember's beard short and black, frost beardless with long
+  white hair; the friar tonsured with his cowl down, the third Cleric in a red cap over cropped hair (cowl and cap are
+  the tabard's cloth, so the colour swap turns them). The colour swaps (`looks3d.ts`) stay for the bodies.
+- The hero cards show a little more height (`SPAN` 3.4), so the knight's raised blade is no longer clipped.

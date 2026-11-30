@@ -18,7 +18,7 @@ import { withSwap } from './bake3d';
 import { lookSwap } from './looks3d';
 
 type Pose = (f: KnightFig, h: Hero, now: number, walked: number) => void;
-const BY_CLS: Record<string, { make: (weapon: string) => KnightFig; pose: Pose }> = {
+const BY_CLS: Record<string, { make: (weapon: string, look: number) => KnightFig; pose: Pose }> = {
   WARRIOR: { make: makeKnight, pose: poseKnight },
   ROGUE: { make: makeRogue, pose: poseRogue },
   MAGE: { make: makeMage, pose: poseMage },
@@ -27,5 +27,5 @@ const BY_CLS: Record<string, { make: (weapon: string) => KnightFig; pose: Pose }
 };
 
 /** A class's figure in a kit, in one of its three looks (looks3d.ts). */
-export const makeR1 = (weapon: string, cls: string, look = 0) => withSwap(lookSwap(cls, look), () => BY_CLS[cls].make(weapon));
+export const makeR1 = (weapon: string, cls: string, look = 0) => withSwap(lookSwap(cls, look), () => BY_CLS[cls].make(weapon, look));
 export const poseR1 = (f: KnightFig, h: Hero, now: number, walked: number) => BY_CLS[f.cls].pose(f, h, now, walked);
