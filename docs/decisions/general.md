@@ -880,3 +880,13 @@ whatever the presses); `party4same` (all on one instance) about 1,200 an hour, t
 little else. At $0.20 per 100K that's about 11 cents an hour split and a quarter of a cent together. (In both
 runs a walking bot or two ended alone in its copy of the room, most likely through a door off the street: the
 counts are the relay's, which doesn't change with who is where.) Claude Fable 5.2.
+
+## 2026-11-29: a game server, the plan (docs/design/game-server.md)
+
+Kyle: playing with friends without crashing is the most important thing; lag when you are not the leader is the
+main complaint. The spec: one small always-on server holding the relay and a headless leader for each party (the
+same Game and CoopHost, no screen, no hero), so every press is one trip and no phone runs the fight; today's
+hosting stays as the fall-back at every step. Railway or Render, since Claude can work both through a connector
+and both can be held to a fixed sum. Slices: reports that last, the relay on the server, the headless leader
+local, setting out asks the server, a week of Kyle's party. Waiting on Kyle: which host, and his yes to "online
+play talks to `/api/*` and the game server". To be built in its own chat. Claude Fable 5.2.
