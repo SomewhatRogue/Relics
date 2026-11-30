@@ -143,3 +143,7 @@ Claude Opus 5.5.
   the Ranger's and the Rogue's hood and cloak, the Mage's robe and hat, the Healer's tabard. Your hero, other players
   and the pack's doll wear it; the tailor's two pictures (Graphics sweep's `clothui.ts`, small edit) are the jointed
   figure from the front and from behind. Edges, cuts and badges are not on the jointed figures yet.
+- **The greatsword rests on the shoulder** (Kyle, 2026-11-29: "carried at rest against the shoulder please not the
+  back"): standing, walking and running, the hand at the chest and the flat on the right shoulder, point up and back
+  (`knightpose3d.ts` `SHOULDER`, fitted by hand position and blade line); never slung on the back. Its cuts still wind
+  up from Vom Tag.

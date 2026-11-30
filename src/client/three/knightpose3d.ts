@@ -70,7 +70,8 @@ const KNIGHT: MoveSet = {
 /**
  * The greatsword, cut the longsword's way (Meyer's square; Liechtenauer's Zornhau): every blow a full arc. Arm angles
  * for each key fitted so the blade points where the manuals put it (tools: /tmp solve, by hand position and blade line).
- *  - Guard, Vom Tag at the shoulder (Zornhut): both hands by the right shoulder, the blade hanging back behind him.
+ *  - At rest the blade on the shoulder (REST); each cut winds up from Vom Tag (Zornhut): both hands by the right
+ *    shoulder, the blade hanging back behind him.
  *  - 1, Zornhau: from behind the shoulder up over the head, down through the goblin on the diagonal, and on to finish
  *    low on the left (Wechsel), past the left foot, on a passing step of the right foot.
  *  - 2, Unterhau from the left: from there back up across the body, rising, to finish high on the right (Ochs), on a
@@ -83,13 +84,15 @@ const WECHSEL = arms(-0.48, 0, 0.73, 0, 1.0), RISE = arms(-0.75, -0.21, 0.74, -0
 const RAISED = arms(-3.0, 0.03, 0.41, 0, -1.5), DOWN_MID = arms(-2.37, 0.68, -0.05, 0, -0.53), ALBER = arms(-0.9, 0.47, 0, 0, 0.03);
 const GG = P({ ...ZORNHUT, yaw: -0.45, lean: 0.06, crouch: 0.07, legF: 0.26, legB: -0.24, wide: 0.09, turn: 0.6 });
 const OVER: Pose = { ...GG, ...RAISED, yaw: -0.15, crouch: 0.1, lean: -0.08, lunge: -0.05 };
+/** At rest (Kyle, 2026-11-29: "carried at rest against the shoulder please not the back"): the hand at the chest, the
+ *  flat of the blade on the right shoulder, the point up and back. Walking and running too; never slung on the back. */
+const SHOULDER = arms(0.41, 0.04, 0.34, -1.79, -2.52);
+const REST = P({ ...SHOULDER, yaw: -0.2, lean: 0.03, crouch: 0.03, legF: 0.12, legB: -0.1, wide: 0.06, turn: 0.3 });
 const GREAT: MoveSet = {
-  guard: GG, block: { ...GG, rx: -1.4, ry: 0.5, rf: -1.4, hx: 1.3, crouch: 0.12 },
+  guard: REST, block: { ...GG, rx: -1.4, ry: 0.5, rf: -1.4, hx: 1.3, crouch: 0.12 },
   gait: { cycle: 2.5, lift: 0.28, bob: 0.09, drop: 0.08, lean: 0.17 },
-  carry: { ...ZORNHUT },
-  sprint: { ...ZORNHUT }, pump: [0.08, 0.6],
-  // Sprinting, the greatsword slung across his back, hilt over the right shoulder.
-  stow: { R: [-0.14, 1.4, -0.21, 0, 0, 0.5] },
+  carry: { ...SHOULDER },
+  sprint: { ...SHOULDER }, pump: [0.05, 0.6],
   cuts: [
     {
       coil: { ...GG, yaw: -0.8, hips: -0.35, lean: -0.06, lunge: -0.08, crouch: 0.1 },
