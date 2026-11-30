@@ -8,6 +8,7 @@
  * This file is the catalogue and the watch; idlepose.ts poses the body, idledraw.ts draws what's in
  * hand, idlehound.ts moves the hound.
  */
+import { FISH3D } from './three/fishing3d';
 import { Rng } from '../shared/rng';
 import { CLASS_KITS, WEAPONS, type HeroClass, type WeaponId } from '../shared/tuning';
 import { collide, currentMap, useMap, type GameMap } from '../shared/arena';
@@ -152,6 +153,8 @@ const busy = (h: Hero, w: Watch) =>
 export function idleFrame(h: Hero, now: number): IdleFrame | null {
   const shown = SHOW.get(h.id);
   if (shown) return shown;
+  // (Not while they fish: sat still on the bank isn't standing idle, and a stick thrown for the hound lands in the pond.)
+  if (FISH3D.on && FISH3D.who === h.id) return null;
   const w = watch(h, now);
   if (w.at !== now) step(w, h, now);
   if (!w.play) return null;

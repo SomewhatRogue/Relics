@@ -120,6 +120,11 @@ export class Views {
     return this.on3d ? this.v3!.heroScreen() : this.scene.heroScreen();
   }
 
+  /** A CSS pixel back to the floor (tiles), in 2.5D only (aiming a cast: fishmode.ts). */
+  toFloor(cx: number, cy: number, up = 0): [number, number] | null {
+    return this.on3d ? this.v3!.toFloor(cx, cy, up) : null;
+  }
+
   /** How many tiles further up the screen a spot is drawn for each level it stands above another (for the mouse's aim: shared/heights.ts aimOnGround). */
   get levelShift(): number {
     return this.on3d ? this.v3!.levelShift : LIFT / PX;

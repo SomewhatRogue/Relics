@@ -1,7 +1,7 @@
 /**
  * Fishing over the town in 2.5D (three/fishing3d.ts draws the hero, the rod, the line, the float and the fish in the
  * world): this is only what goes over it, in the painted view's own pixels and words (fishview.ts): the cast meter
- * up the right while you aim (NEAR at the foot, FAR at the top) and the line's tension across the top while you play
+ * up the right while you aim (its top, marked gold, lands the cast true on the aim: fishwater.ts) and the line's tension across the top while you play
  * a fish (slack, the safe green, SNAP), read against the rod's breaking point. Clear everywhere else.
  */
 import { FISH } from '../shared/fishtune';
@@ -38,8 +38,8 @@ export class FishView3D {
       const x = W - 14, y0 = Math.round(H * 0.7), h = Math.round(H * 0.4), m = s.meter;
       dot(g, x - 1, y0 - h - 1, 5, h + 2, '#15171b');
       dot(g, x, y0 - Math.round(m * h), 3, Math.round(m * h), m > 0.8 ? '#ffd27a' : '#e8e0d0');
-      drawText(g, FISHW.far, x - 2 - Math.max(0, textWidth(FISHW.far) - 6), y0 - h - 8, '#bdb6a8');
-      drawText(g, FISHW.near, x - 2 - Math.max(0, textWidth(FISHW.near) - 6), y0 + 3, '#bdb6a8');
+      // (Aimed at the pond, the meter is how true it lands, not how far: the top of the swing, gold, lands it on the mark.)
+      dot(g, x - 2, y0 - h - 1, 1, Math.round(h * 0.2) + 1, '#ffd27a');
     }
     if (s.phase === 'reel') {
       const x0 = 14, w = W - 28, y = 30;

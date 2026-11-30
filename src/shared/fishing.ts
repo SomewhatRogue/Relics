@@ -49,7 +49,14 @@ export interface FishState {
   /** The rod in hand (shared/rods.ts) and the bait on this cast (shared/bait.ts), none bare. */
   rod?: RodId;
   bait?: BaitId | null;
+  /** By a sign, or in the weeds (this cast). */
+  at?: CastAt;
 }
+/**
+ * Where a cast landed, beyond how far out (docs/design/pastimes-redesign.md, slice 2): by a sign of something feeding
+ * there (`sign`: which kind; it's much likelier, and bites sooner), or in the weeds along the reeds (rudd and tench).
+ */
+export interface CastAt { sign?: FishId | null; weeds?: boolean }
 /** What the player does: holding the button, and how many presses so far. */
 export interface FishInput { held: boolean; presses: number }
 
@@ -66,9 +73,9 @@ export function seedOf(id: string, n: number): number {
 }
 
 /** Which fish takes a cast of `reach` (0 by the bank, 1 far out): `a` and `b` are two rolls in [0, 1). */
-export function rollFish(reach: number, a: number, b: number, rod: RodId = 'plain', bait: BaitId | null = null): Hooked {
-  // (The bait brings some kinds on and puts others off: shared/bait.ts.)
-  const w = SPECIES.map((s) => s.often * baitPull(bait, s.id) * Math.max(0.03, 1 - Math.abs(reach - s.deep) * 1.6) ** 2);
+export function rollFish(reach: number, a: number, b: number, rod: RodId = 'plain', bait: BaitId | null = null, at: CastAt = {}): Hooked {
+  // (The bait brings some kinds on and puts others off: shared/bait.ts. A sign brings its own kind; the weeds hold rudd and tench.)
+  const w = SPECIES.map((s) => s.often * baitPull(bait, s.id) * castPull(at, s.id) * depthFit(reach, s));
   let r = a * w.reduce((n, x) => n + x, 0), sp: Species = SPECIES[SPECIES.length - 1];
   for (let i = 0; i < SPECIES.length; i++) if ((r -= w[i]) < 0) { sp = SPECIES[i]; break; }
   // Small ones are common, big ones rare.
@@ -76,6 +83,12 @@ export function rollFish(reach: number, a: number, b: number, rod: RodId = 'plai
   const k = b ** (1.8 - RODS[rod].size), oz = Math.round(sp.min + (sp.max - sp.min) * k);
   return { sp: sp.id, oz, pull: sp.pull * (0.7 + 0.6 * k), fight: sp.fight };
 }
+
+/** How well a kind likes water this far out (0 by the bank, 1 the deepest). */
+export const depthFit = (reach: number, s: Species): number => Math.max(0.03, 1 - Math.abs(reach - s.deep) * 1.6) ** 2;
+
+/** How much likelier a kind is where the cast landed (a sign of it, the weeds). */
+export const castPull = (at: CastAt, sp: FishId): number => (at.sign === sp ? FISH.sign : 1) * (at.weeds && (sp === 'rudd' || sp === 'tench') ? FISH.weeds : 1);
 
 /** The meter at `t` seconds held: up and back down, over and over. */
 export const meterAt = (t: number) => {
@@ -93,22 +106,28 @@ const lose = (s: FishState, why: LostWhy): void => void ((s.why = why), go(s, 'l
  * The cast goes out: `seed` is this cast's own (seedOf the hero and their cast count). Everything about
  * the fish is drawn now.
  */
-export function cast(s: FishState, reach: number, seed: number): void {
+export function cast(s: FishState, reach: number, seed: number, at: CastAt = {}): void {
   const r = new Rng(seed);
   s.seed = seed;
   s.rng = r;
   s.reach = Math.max(0, Math.min(1, reach));
   const rod = RODS[s.rod ?? 'plain'];
-  s.fish = rollFish(s.reach, r.next(), r.next(), s.rod ?? 'plain', s.bait ?? null);
-  s.biteAt = (r.range(FISH.wait[0], FISH.wait[1]) + FISH.waitFar * s.reach) * rod.quick;
+  s.at = at;
+  s.fish = rollFish(s.reach, r.next(), r.next(), s.rod ?? 'plain', s.bait ?? null, at);
+  s.biteAt = (r.range(FISH.wait[0], FISH.wait[1]) + FISH.waitFar * s.reach) * rod.quick * (at.sign ? FISH.soon : 1);
   const n = r.int(FISH.nibbles + 1);
   s.nibbles = Array.from({ length: n }, () => r.range(0.8, Math.max(0.9, s.biteAt - 0.6))).sort((a, b) => a - b);
   s.why = null;
   go(s, 'fly');
 }
 
-/** Hold to aim, let go to cast; `castSeed` is asked for the seed only when the cast actually goes. */
-export function stepFish(s: FishState, inp: FishInput, dt: number, castSeed: () => number): void {
+/**
+ * Hold to aim, let go to cast; `castSeed` is asked for the seed only when the cast actually goes, given the meter as it
+ * was let go. It may say where the cast landed too (an aimed cast at the pond in 2.5D: client/fishwater.ts): how far out
+ * that is, and whether by a sign or in the weeds. Else the meter is how far out.
+ */
+export type CastGo = number | { seed: number; reach: number; at?: CastAt };
+export function stepFish(s: FishState, inp: FishInput, dt: number, castSeed: (meter: number) => CastGo): void {
   const pressed = inp.presses > s.seen;
   s.seen = inp.presses;
   s.t += dt;
@@ -121,7 +140,10 @@ export function stepFish(s: FishState, inp: FishInput, dt: number, castSeed: () 
       return;
     case 'aim':
       // Let go: it goes as far as the meter showed when you let go.
-      if (!inp.held) return cast(s, s.meter, castSeed());
+      if (!inp.held) {
+        const c = castSeed(s.meter);
+        return typeof c === 'number' ? cast(s, s.meter, c) : cast(s, c.reach, c.seed, c.at);
+      }
       s.meter = meterAt(s.t);
       return;
     case 'fly':

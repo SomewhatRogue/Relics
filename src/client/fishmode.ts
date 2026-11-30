@@ -6,12 +6,13 @@
  * ROD BACK (or Escape) stands you up again, and the town hears that once too.
  */
 import { FishView3D } from './fishview3d';
-import { FISH3D, fishIn3d } from './three/fishing3d';
+import { FISH3D, fishFloor, fishIn3d } from './three/fishing3d';
+import { PondWater } from './fishwater';
 import { bestRod } from '../shared/rods';
 import { BAITS, type BaitId } from '../shared/bait';
 import { MAT_NAME } from './matwords';
 import { mealGives, mealJobs, newMeal } from '../shared/fishmeal';
-import { newFishRecord, newFishing, recordCatch, seedOf, stepFish, type FishPhase, type FishState } from '../shared/fishing';
+import { newFishRecord, newFishing, recordCatch, seedOf, stepFish, type CastGo, type FishPhase, type FishState } from '../shared/fishing';
 import { speciesOf, weighs } from '../shared/fishtune';
 import type { Game } from './game';
 import type { Panel } from './panels';
@@ -37,6 +38,8 @@ export class FishSit {
   private caught = 0;
   private touch = matchMedia('(pointer: coarse)').matches;
   private off: (() => void)[] = [];
+  /** The pond read, in 2.5D (fishwater.ts): you aim at it and it says what's where. */
+  private pond: PondWater | null = null;
 
   constructor(private g: Game, private panel: Panel) {
     g.enterPastime('fish');
@@ -45,14 +48,16 @@ export class FishSit {
     this.view = world ? new FishView3D() : new FishView(g.hero);
     this.hud = new PastimeHud(this.view.out, [FISHW.caught, FISHW.biggest], FISHW.leave, () => this.close());
     if (world) (this.hud.el.classList.add('world'), document.body.classList.add('fishing-world'), Object.assign(FISH3D, { on: true, s: this.s, who: g.hero.id }));
+    if (world) this.readPond();
     this.view.resize();
     const on = <K extends keyof WindowEventMap>(t: K, f: (e: WindowEventMap[K]) => void, el: EventTarget = this.hud.el, o: AddEventListenerOptions = { passive: false }) => {
       el.addEventListener(t, f as EventListener, o);
       this.off.push(() => el.removeEventListener(t, f as EventListener, o));
     };
-    const down = (e: Event) => ((this.held = true), this.presses++, e.preventDefault());
+    const down = (e: Event) => (this.point(e), (this.held = true), this.presses++, e.preventDefault());
     const up = () => (this.held = false);
     on('pointerdown', down);
+    on('pointermove', (e) => (!this.touch || this.held) && this.point(e));
     on('pointerup', up, window);
     on('pointercancel', up, window);
     on('keydown', (e) => {
@@ -79,8 +84,32 @@ export class FishSit {
     ], true);
   }
 
+  /**
+   * The pond read for aiming (fishwater.ts): its water by the seat, its signs from a seed of the hero's own, and the camera
+   * on a spot between the seat and the middle of the water, so all of it is in view.
+   */
+  private readPond(): void {
+    const pr = this.g.profile, seat: [number, number] = [this.g.hero.x, this.g.hero.y];
+    const p = new PondWater(this.g.room.map, seat, seedOf(pr.id + ':signs', pr.fishing?.casts ?? 0));
+    if (!p.water.length) return;
+    let ax = 0, ay = 0, n = 0;
+    for (const w of p.water) (ax += (w.x + w.w / 2) * w.w * w.h), (ay += (w.y + w.h / 2) * w.w * w.h), (n += w.w * w.h);
+    const mid: [number, number] = [ax / n, ay / n];
+    this.pond = p;
+    Object.assign(FISH3D, { pond: p, aim: p.aim(...mid), land: null, look: [seat[0] + (mid[0] - seat[0]) * 0.6, seat[1] + (mid[1] - seat[1]) * 0.6] });
+  }
+
+  /** The finger or the mouse over the water: that's where the next cast goes (on the line out from the seat). */
+  private point(e: Event): void {
+    if (!this.pond || !('clientX' in e)) return;
+    const s = this.s.phase;
+    if (s !== 'ready' && s !== 'aim' && s !== 'landed' && s !== 'lost') return;
+    const f = fishFloor((e as PointerEvent).clientX, (e as PointerEvent).clientY), at = f && this.pond.aim(f[0], f[1]);
+    if (at) FISH3D.aim = at;
+  }
+
   /** The next cast's seed: the hero and how many casts they've made, saved as it goes (a refresh can't roll it again). */
-  private castSeed(): number {
+  private castSeed(meter: number): CastGo {
     const pr = this.g.profile, rec = (pr.fishing ??= newFishRecord()), seed = seedOf(pr.id, rec.casts);
     // The best rod on the rack, and the bait chosen (one used a cast, while there's any): shared/rods.ts, bait.ts.
     this.s.rod = bestRod(pr.rods);
@@ -88,13 +117,19 @@ export class FishSit {
     if (this.s.bait) pr.mats![this.s.bait]! -= 1;
     this.castN = rec.casts++;
     this.g.keep();
-    return seed;
+    // Aimed at the pond: it lands at the aim, or off it the earlier it was let go; what's there says what bites.
+    const p = this.pond, aim = FISH3D.aim;
+    if (!p || !aim) return seed;
+    const land = p.land(aim, meter, seed), read = p.read(land[0], land[1], performance.now() / 1000);
+    FISH3D.land = land;
+    return { seed, reach: read.reach, at: read.at };
   }
 
   private frame = (t: number) => {
     const dt = Math.max(0, Math.min(0.1, (t - this.last) / 1000)), now = t / 1000;
     this.last = t;
-    if (!this.panel.open) stepFish(this.s, { held: this.held, presses: this.presses }, dt, () => this.castSeed());
+    this.pond?.step(now);
+    if (!this.panel.open) stepFish(this.s, { held: this.held, presses: this.presses }, dt, (m) => this.castSeed(m));
     if (this.s.phase !== this.was) this.changed(this.was, now);
     this.was = this.s.phase;
     this.cues(now);
@@ -124,7 +159,7 @@ export class FishSit {
       else if (!say && this.hud.cueText) this.hud.clearCue();
     }
     this.hud.tick(now);
-    this.hud.hint(s.phase === 'ready' || s.phase === 'aim' || s.phase === 'landed' || s.phase === 'lost' ? (this.touch ? FISHW.hintCast.touch : FISHW.hintCast.mouse) : s.phase === 'reel' ? FISHW.hintReel : s.phase === 'wait' ? FISHW.hintWait : '');
+    this.hud.hint(s.phase === 'ready' || s.phase === 'aim' || s.phase === 'landed' || s.phase === 'lost' ? (this.pond ? FISHW.hintAim : FISHW.hintCast)[this.touch ? 'touch' : 'mouse'] : s.phase === 'reel' ? FISHW.hintReel : s.phase === 'wait' ? FISHW.hintWait : '');
   }
 
   /** On the bank: the card, your record, and back in it goes. */
@@ -133,7 +168,7 @@ export class FishSit {
     const r = recordCatch(rec, f.sp, f.oz);
     this.g.keep();
     // Onto the town's board (Best in Wickhold), only if it's bigger than this hero's fish already up there.
-    if (f.oz > (this.g.world.fish?.find((l) => l.id === pr.id)?.n ?? 0)) this.g.give({ fish: { n: this.castN, reach: s.reach } });
+    if (f.oz > (this.g.world.fish?.find((l) => l.id === pr.id)?.n ?? 0)) this.g.give({ fish: { n: this.castN, reach: s.reach, ...(s.rod && s.rod !== 'plain' ? { rod: s.rod } : {}), ...(s.bait ? { bait: s.bait } : {}), ...(s.at?.sign || s.at?.weeds ? { at: s.at } : {}) } });
     this.caught++;
     r.ever && rec.caught > 1 ? sfx.fanfare() : sfx.loot();
     this.held = false;
@@ -152,7 +187,7 @@ export class FishSit {
   /** Up off the bank, back in town where you sat. */
   close(): void {
     cancelAnimationFrame(this.raf);
-    Object.assign(FISH3D, { on: false, s: null });
+    Object.assign(FISH3D, { on: false, s: null, pond: null, aim: null, land: null, look: null });
     document.body.classList.remove('fishing-world');
     for (const f of this.off) f();
     this.hud.remove();

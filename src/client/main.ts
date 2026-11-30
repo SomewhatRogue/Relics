@@ -1,6 +1,6 @@
 /** Relic: Wickhold, the Training Yard and runs. The rooms run here in the browser (solo is a party of one). */
 import { ROUTE1 } from './three/route1';
-import { FISH3D, setFishIn3d } from './three/fishing3d';
+import { FISH3D, setFishFloor, setFishIn3d } from './three/fishing3d';
 import { mealRow } from './mealrow';
 import { staminaMax } from '../sim/gearstats';
 import { matsText } from './matwords';
@@ -233,6 +233,8 @@ const expedUi = new ExpedUi();
 /** The pixel scene, or the 3D view on a job when the VIEW switch says so (three/views.ts). */
 const views = new Views(scene);
 setFishIn3d(() => ROUTE1 && views.is3d);
+// (Aiming a cast at the millpond: a tap or the mouse to the water's surface, fishwater.ts.)
+setFishFloor((cx, cy) => views.toFloor(cx, cy, -0.06));
 const fx = new Fx();
 const ways = new WayWatch();
 const panel = new Panel();
@@ -652,13 +654,13 @@ function tick(t: number): void {
   if (!document.hidden) noteFrame(t - last);
   last = t;
   // With a panel up, the hero stands still (and no press is spent).
-  const live = input.read();
+  let live = input.read();
   // Any input stops your hero's idle at once (idles.ts): the stick, the aim, any press.
   if (touchedIdle(live)) pokeIdle(ME), stopPet(ME, performance.now() / 1000);
   // The mouse over a hound shows its name (houndname.ts).
   pointAt(!input.touch && (live.ax || live.ay) && game.hero ? [game.hero.x + live.ax, game.hero.y + live.ay] : null);
   if (panel.open || title.open || chat.typing || pack.open || away() || loading.up) still ??= { ...live, mx: 0, my: 0, attack: false, block: false };
-  else still = null;
+  else if (still) input.drop(still), (still = null), (live = input.read());
   // With the pack open the hero stands still too, but what you change in it still goes to the room.
   // (So does what you buy at a shelter's keeper, her panel up: shelterui.ts.)
   if (still && ((pack.open && !panel.open) || (panel.open && shelterUp()))) still = { ...still, gearOp: live.gearOp, gearArg: live.gearArg, gearSeq: live.gearSeq };

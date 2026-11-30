@@ -35,12 +35,15 @@ export const speciesOf = (id: FishId): Species => SPECIES.find((s) => s.id === i
  *   `run`: added while it runs (times its pull); `snap`: the line goes; `loose`: below this, slack;
  *   `throw`: slack this long and it throws the hook; `take`: metres a second it takes while you let it run.
  * - `rest`, `runFor`: how long between runs and how long a run lasts; `tell`: the warning before a run.
+ * - Reading the water (shared/fishing.ts `CastAt`): a cast by a sign makes that kind `sign` times likelier and the bite
+ *   come in `soon` of the time; one in the weeds makes rudd and tench `weeds` times likelier.
  */
 export const FISH = {
   swing: 1.4, fly: 0.6, wait: [2.5, 7] as const, waitFar: 4, nibbles: 3, nibble: 0.35, window: 1.0,
   dist: 4, distFar: 14, reel: 2.2, reelRun: 0.3,
   rate: 1.1, hold: 0.5, slack: 0.08, run: 0.65, snap: 1, loose: 0.2, throw: 2.2, take: 1.2,
   rest: [1.2, 3] as const, runFor: [0.6, 1.6] as const, tell: 0.45,
+  sign: 5, soon: 0.6, weeds: 2.5,
 } as const;
 
 /** A weight in ounces as it's said: "11 oz", "3 lb", "2 lb 5 oz". */

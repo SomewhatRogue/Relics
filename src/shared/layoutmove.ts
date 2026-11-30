@@ -22,8 +22,10 @@ export const DISTRICTS: District[] = [
   { name: 'garden', from: { x: 11, y: 17.5, w: 9.5, h: 8.5 }, d: [-9, -13.6] },
   // The town works down by the Drowned Rat, off to the side (Kyle, 2026-11-15: less of the square taken up): the
   // works stall, Judd and his sweeper, their brazier; and their cart beside them.
-  { name: 'works', from: { x: 29.2, y: 11.5, w: 5.8, h: 4.9 }, d: [-4, 36.6] },
-  { name: 'workscart', from: { x: 34.5, y: 20.5, w: 3, h: 2.2 }, d: [-4.1, 29] },
+  // (The works stall, its cart and Judd's crew east of the millpond, off its south bank: Kyle, 2026-11-29, "the works
+  // below it blocks the pond, move the works to the right a lot more".)
+  { name: 'works', from: { x: 29.2, y: 11.5, w: 5.8, h: 4.9 }, d: [5, 36.6] },
+  { name: 'workscart', from: { x: 34.5, y: 20.5, w: 3, h: 2.2 }, d: [4.9, 29] },
   // (The job board flush against the square's north edge, so no one stands behind it.)
   { name: 'square', from: { x: 19.5, y: 11, w: 22.5, h: 17 }, d: [1.5, 5.9] },
   { name: 'pond', from: { x: 47, y: 28.5, w: 7, h: 9.5 }, d: [-23.6, 11.1] },
@@ -89,7 +91,9 @@ export const ROUNDS: Record<string, { path: [number, number][]; stops?: number[]
   'WATCHMAN HOB': { path: [[10.6, 21.6], [22.6, 21.6]] },
   'WATCHMAN PIKE': { path: [[14.8, 37.6], [54, 37.6]] },
   'ORLA OF THE WATCH': { path: [[43, 21.6], [54, 21.6], [46.75, 21.6], [46.75, 4], [46.75, 21.6]] },
-  'A WASHERWOMAN': { path: [[32.8, 44.5], [36, 46], [38, 50.2], [47.95, 50.5], [50.2, 50.15], [38, 50.6], [36, 46.4]], stops: [4, 0, 0, 8, 5, 0, 0] },
+  // (From the millpond's east bank, as it grew, and round north of the works stall to the lines: 2026-11-29.)
+  // (Down the lane between the rescued families' homes and the stall.)
+  'A WASHERWOMAN': { path: [[34.6, 45.4], [36.6, 47.4], [39.4, 48.85], [45, 48.95], [47.95, 50.5], [50.2, 50.15], [45, 49], [39.4, 48.85]], stops: [4, 0, 0, 0, 8, 5, 0, 0] },
   'A DIGGER': { path: [[54.3, 21.2], [53, 22.6], [51.6, 21.4]], stops: [7, 0, 3] },
   'OLD MERREN': { path: [[58.6, 27]] },
   // Before the quarter is cleared: on the street side of the rubble (shared/town.ts MERREN_WAITS), the same spot in the new town.

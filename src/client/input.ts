@@ -10,6 +10,9 @@ import { swung } from './swing';
 import { DEEP_SKILL } from '../shared/deepskill';
 import { NO_INTENT, type Intent } from '../sim/types';
 import { unlockAudio } from './sfx';
+
+/** The presses that act in a fight (see `drop`). */
+const FIGHT_PRESSES = ['attackSeq', 'blockSeq', 'rollSeq', 'relicSeq', 'relicPickSeq', 'grabSeq', 'potionSeq', 'beltSeq', 'reloadSeq', 'deepSeq', 'elementSeq', 'signSeq'];
 import { PotionPress } from './potionpress';
 
 export class Input {
@@ -215,6 +218,17 @@ export class Input {
   }
 
   /** The current intent, read once a frame. */
+  /**
+   * Forget the fight's presses made while the hero was held still (a panel, a pastime): back to what the room last saw, so
+   * nothing fires on the way out. (Kyle, 2026-11-29: clicking to cast at the millpond threw his javelin after.) Gear,
+   * taking and opening still go through.
+   */
+  drop(seen: Intent): void {
+    const i = this.intent as unknown as Record<string, number>, s = seen as unknown as Record<string, number>;
+    for (const k of FIGHT_PRESSES) if (typeof s[k] === 'number') i[k] = s[k];
+    this.potion.cancel();
+  }
+
   read(): Intent {
     const k = this.keys;
     let mx = (k.has('d') || k.has('arrowright') ? 1 : 0) - (k.has('a') || k.has('arrowleft') ? 1 : 0);

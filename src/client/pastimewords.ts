@@ -16,6 +16,8 @@ export const FISHW = {
   take: 'TAKE A ROD',
   /** At the water. */
   hintCast: { touch: 'HOLD TO SWING THE CAST, LET GO TO CAST', mouse: 'HOLD THE MOUSE OR SPACE TO SWING THE CAST, LET GO TO CAST' },
+  // (At the pond in 2.5D, where you aim the cast: fishwater.ts.)
+  hintAim: { touch: 'TOUCH AND HOLD THE WATER WHERE YOU WANT TO CAST, LET GO AT THE TOP OF THE SWING', mouse: 'POINT AT THE WATER AND HOLD THE MOUSE OR SPACE, LET GO AT THE TOP OF THE SWING' },
   hintWait: 'WATCH THE FLOAT. STRIKE WHEN IT GOES RIGHT UNDER',
   hintReel: 'HOLD TO REEL IN. LET GO WHEN IT RUNS',
   strike: 'STRIKE NOW',

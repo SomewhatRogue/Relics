@@ -11,14 +11,23 @@ import { nibbling, type FishState } from '../../shared/fishing';
 import { K } from './pixmat';
 import { lump, tube } from './roundparts';
 import type { KnightFig } from './knight3d';
+import type { PondWater } from '../fishwater';
 
 /** Whether fishing is drawn in the town in 2.5D (main.ts says: the jointed figures on and the 2.5D view showing). */
 let use3d = () => false;
 export const fishIn3d = () => use3d();
 export const setFishIn3d = (f: () => boolean) => void (use3d = f);
+/** A CSS pixel to the water's surface (tiles): main.ts gives the 2.5D view's own (three/views.ts `toFloor`). */
+let floorOf: (cx: number, cy: number) => [number, number] | null = () => null;
+export const fishFloor = (cx: number, cy: number) => floorOf(cx, cy);
+export const setFishFloor = (f: typeof floorOf) => void (floorOf = f);
 
-/** On while you fish in 2.5D: the rules' state and whose hero holds the rod. */
-export const FISH3D: { on: boolean; s: FishState | null; who: string } = { on: false, s: null, who: '' };
+/**
+ * On while you fish in 2.5D: the rules' state and whose hero holds the rod; the pond read (client/fishwater.ts), where
+ * you're aiming, where the cast landed, and the spot the camera frames (fishmode.ts sets them).
+ */
+export const FISH3D: { on: boolean; s: FishState | null; who: string; pond: PondWater | null; aim: [number, number] | null; land: [number, number] | null; look: [number, number] | null } =
+  { on: false, s: null, who: '', pond: null, aim: null, land: null, look: null };
 
 const ROD = K(0x5a3e22), ROD_D = K(0x3a2818), CORK = K(0x9a7a4a), FLOAT_R = K(0xc8402a), FLOAT_W = K(0xe8e0d0), SHADE = new THREE.MeshBasicMaterial({ color: 0x0a1418, transparent: true, opacity: 0.55, depthWrite: false });
 const LINE = new THREE.LineBasicMaterial({ color: 0xd8d0c0 });
@@ -101,8 +110,10 @@ export class FishGear {
     if (!this.group.visible || !s || !tipObj) return;
     tipObj.getWorldPosition(this.tip);
     // How far out the float sits: as far as the cast, coming in as the fish is reeled.
+    // (Aimed at the pond: where it landed, drawn in toward the seat as the fish is reeled.)
     const full = FISH.dist + FISH.distFar, out = s.phase === 'reel' ? 0.9 + (s.dist / full) * 3.6 : 0.9 + 3.6 * (FISH.dist + FISH.distFar * s.reach) / full;
-    const side = Math.sin(s.seed % 7) * 0.4, gx = sx + fx * out - fy * side, gy = sy + fy * out + fx * side;
+    const side = Math.sin(s.seed % 7) * 0.4, land = FISH3D.land, k = s.phase === 'reel' ? Math.min(1, s.dist / (FISH.dist + FISH.distFar * s.reach)) : 1;
+    const gx = land ? sx + (land[0] - sx) * k : sx + fx * out - fy * side, gy = land ? sy + (land[1] - sy) * k : sy + fy * out + fx * side;
     let fyh = water + 0.02, fxw = gx, fzw = gy;
     const flying = s.phase === 'fly', waiting = s.phase === 'wait', resting = s.phase === 'ready' || s.phase === 'aim' || s.phase === 'landed' || s.phase === 'lost';
     if (flying) {
