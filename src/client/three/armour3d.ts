@@ -9,7 +9,6 @@
  * veins glow. Every pivot's pieces fuse into one draw (bake3d.ts). Drawing only.
  */
 import * as THREE from 'three';
-import type { Hero } from '../../sim/types';
 import { feetLook, handsLook, headLook, legsLook, packArmour, packRing, ringLook, wornLook, type ArmourLook, type RingLook } from '../../shared/gearlook';
 import { tintNum, glowingVeins, VEIN_GLOW } from '../weaponlook';
 import { TIERS } from '../../shared/gear';
@@ -20,7 +19,7 @@ import { lump, spike, tube } from './roundparts';
 import type { KnightFig } from './knight3d';
 
 export interface Worn { a: ArmourLook | null; l: ArmourLook | null; h: ArmourLook | null; g: ArmourLook | null; f: ArmourLook | null; r: RingLook | null }
-export const wornOf = (h: Hero): Worn => ({ a: wornLook(h), l: legsLook(h), h: headLook(h), g: handsLook(h), f: feetLook(h), r: ringLook(h) });
+export const wornOf = (h: Parameters<typeof wornLook>[0]): Worn => ({ a: wornLook(h), l: legsLook(h), h: headLook(h), g: handsLook(h), f: feetLook(h), r: ringLook(h) });
 /** One key for the pool: a change of any piece rebuilds the figure. */
 export const wornKey = (w: Worn) => [w.a, w.l, w.h, w.g, w.f].map(packArmour).join('.') + '.' + packRing(w.r);
 

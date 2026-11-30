@@ -16,7 +16,7 @@ import { clsOf, heroKey, makeHero, type HeroFig } from './heroes3d';
 import { poseHero } from './heropose3d';
 import { foeLook, makeGoblin, type FoeFig } from './goblins3d';
 import { makeKnight, type KnightFig } from './knight3d';
-import { makeR1, poseR1 } from './route1figs';
+import { clothKey, makeR1, poseR1 } from './route1figs';
 import { makeStrawGob } from './straw3d';
 import { dress, wornKey, wornOf } from './armour3d';
 import { makeSurvivor, poseSurvivor, route1Survivor, survivorLook } from './survivor3d';
@@ -234,7 +234,7 @@ export class Actors {
   }
 
   private hero(h: Hero, lerp: Lerp, now: number, up: number, map: ArenaRoom['map']): void {
-    const r1 = route1Hero(h), [x, y] = lerp('h:' + h.id, h.x, h.y), f = this.heroes.get('h' + h.id, heroKey(h) + (r1 ? ':r1' + wornKey(wornOf(h)) : ''), () => xray(r1 ? dress(makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0) as KnightFig, wornOf(h)) : makeHero(clsOf(h.weapon), h.look ?? 0, h.weapon)));
+    const r1 = route1Hero(h), [x, y] = lerp('h:' + h.id, h.x, h.y), f = this.heroes.get('h' + h.id, heroKey(h) + (r1 ? ':r1' + wornKey(wornOf(h)) + clothKey(h.clothLook) : ''), () => xray(r1 ? dress(makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0, h.clothLook) as KnightFig, wornOf(h)) : makeHero(clsOf(h.weapon), h.look ?? 0, h.weapon)));
     const walked = this.stride('h' + h.id, x, y);
     poseHero(f, h, now, walked);
     // (Route 1's knight: the cloak streams back as he moves, and stirs standing.)

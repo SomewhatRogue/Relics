@@ -8,7 +8,8 @@ import * as THREE from 'three';
 import { CLASS_KITS, WEAPONS, type HeroClass } from '../../shared/tuning';
 import { dress, wornKey, wornOf } from './armour3d';
 import { newHero } from '../../sim/hero';
-import { makeR1, poseR1 } from './route1figs';
+import { clothKey, makeR1, poseR1 } from './route1figs';
+import type { ClothLook } from '../../shared/clothlook';
 import type { KnightFig } from './knight3d';
 
 /** The card in render pixels: the flat cards' 27 by 44, so the cards' CSS still scales it by whole numbers; about the figure's size in play. */
@@ -38,14 +39,15 @@ export const portrait3d = (cls: HeroClass, look = 0) => shot(`${cls}${look}`, ()
 
 /**
  * A hero as they stand, in their own kit and look and dressed in what they wear (armour3d.ts), `w` by `h` with the
- * feet `foot` rows up from the bottom, at the cards' scale per pixel of height (the pack's paper doll, the statues).
+ * feet `foot` rows up from the bottom, at the cards' scale per pixel of height (the pack's paper doll, the statues,
+ * the tailor's), turned `turn` from facing you.
  */
-export function figure3d(h: { weapon: string; look?: number } & Parameters<typeof wornOf>[0], w: number, high: number, foot = 2.5, worn = true): HTMLCanvasElement | null {
+export function figure3d(h: { weapon: string; look?: number; clothLook?: ClothLook } & Parameters<typeof wornOf>[0], w: number, high: number, foot = 2.5, worn = true, turn = 0.45): HTMLCanvasElement | null {
   const cls = WEAPONS[h.weapon as keyof typeof WEAPONS].cls as HeroClass, look = h.look ?? 0, wn = worn ? wornOf(h) : null;
-  return shot(`${cls}${look}:${h.weapon}:${wn ? wornKey(wn) : ''}`, () => {
-    const f = makeR1(h.weapon, cls, look) as KnightFig;
+  return shot(`${cls}${look}:${h.weapon}:${wn ? wornKey(wn) : ''}${clothKey(h.clothLook)}:${turn}`, () => {
+    const f = makeR1(h.weapon, cls, look, h.clothLook) as KnightFig;
     return { f: wn ? dress(f, wn) : f, weapon: h.weapon, look };
-  }, w, high, 0.45, () => ({ span: (SPAN * high) / H, foot, y: 0 }));
+  }, w, high, turn, () => ({ span: (SPAN * high) / H, foot, y: 0 }));
 }
 
 const fig = (cls: HeroClass, look: number) => ({ f: makeR1(CLASS_KITS[cls][0], cls, look) as KnightFig, weapon: CLASS_KITS[cls][0], look });

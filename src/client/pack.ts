@@ -47,7 +47,7 @@ const figure = (cls: Parameters<typeof heroLook>[0], look: number) => figs.get(c
 const dressed = (h: Hero) => {
   const c = ROUTE1 ? figure3d(h, 30, 46) : null;
   if (!c) return null;
-  const k = 'd:' + h.weapon + (h.look ?? 0) + wornKey(wornOf(h));
+  const k = 'd:' + h.weapon + (h.look ?? 0) + wornKey(wornOf(h)) + (h.clothLook?.dye ?? '');
   return figs.get(k) ?? (figs.set(k, c.toDataURL()), figs.get(k)!);
 };
 

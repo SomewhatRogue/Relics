@@ -9,6 +9,9 @@ import { STAT_NAME } from '../shared/progress';
 import type { Game } from './game';
 import type { Panel } from './panels';
 import { heroArt } from './heroart';
+import { ROUTE1 } from './three/route1';
+import { figure3d } from './three/portrait3d';
+import { CLASS_KITS } from '../shared/tuning';
 import { CLOTHW } from './clothwords';
 import { DYE } from './clothlife';
 import { badgeIcon } from './badgeart';
@@ -58,7 +61,9 @@ function note(g: Game, pick: ClothLook): string {
 function paint(root: HTMLElement, g: Game, pick: ClothLook): void {
   const pr = g.profile, hero = { clothLook: { ...pick }, shieldLook: pr.shield };
   root.querySelectorAll<HTMLImageElement>('.cl-prev').forEach((im, i) => {
-    im.src = heroArt({ cls: pr.cls, look: pr.look ?? 0, hero: { ...hero, fx: i ? 0.1 : 0.2, fy: i ? -1 : 1 } }, 44, 48);
+    // (The jointed figure where the 2.5D figures are jointed, three/portrait3d.ts: facing you, then from behind.)
+    const j = ROUTE1 ? figure3d({ weapon: CLASS_KITS[pr.cls][0], look: pr.look ?? 0, clothLook: { ...pick } }, 44, 48, 2.5, false, i ? Math.PI + 0.3 : 0.3) : null;
+    im.src = j ? j.toDataURL() : heroArt({ cls: pr.cls, look: pr.look ?? 0, hero: { ...hero, fx: i ? 0.1 : 0.2, fy: i ? -1 : 1 } }, 44, 48);
   });
 }
 

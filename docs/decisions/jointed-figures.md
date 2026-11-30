@@ -135,3 +135,11 @@ Claude Opus 5.5.
   turned to stone from the jointed figure the same way they were from the flat one (small edits, Art's files).
 - Still flat, on purpose for now: the fishing, archery and night-watch views (painted scenes of their own), and the
   tailor's cloth preview (the jointed figures don't wear the chosen cloth yet: next).
+
+## 2026-11-29: the tailor's dye on the jointed figures
+
+- The dye (`clothlife.ts` `DYE`) rides the colour swap over the look's (`looks3d.ts` `dressedSwap`): the Warrior's
+  cape (given its own two colours, a step off DARK and CRIM_D, so his tabard, plume and shield keep their crimson),
+  the Ranger's and the Rogue's hood and cloak, the Mage's robe and hat, the Healer's tabard. Your hero, other players
+  and the pack's doll wear it; the tailor's two pictures (Graphics sweep's `clothui.ts`, small edit) are the jointed
+  figure from the front and from behind. Edges, cuts and badges are not on the jointed figures yet.

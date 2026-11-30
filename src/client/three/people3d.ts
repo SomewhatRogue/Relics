@@ -19,7 +19,7 @@ import { flash, part, type Figure } from './rig';
 import { poseNpc } from './work3d';
 import { BOXFIGS } from './look';
 import { ROUTE1, route1Hero } from './route1';
-import { makeR1, poseR1 } from './route1figs';
+import { clothKey, makeR1, poseR1 } from './route1figs';
 import { houndKey, houndPlace, makeHoundIn, poseHoundIn } from './houndr1';
 import { dress, wornKey, wornOf } from './armour3d';
 import { TownHounds } from './townhounds3d';
@@ -66,7 +66,7 @@ export class People {
     // Other players about the town, jointed as your own hero is (route1figs.ts).
     if (ROUTE1) for (const h of others) {
       if (!route1Hero(h)) continue;
-      const key = 'o' + h.id, f = this.others.get(key, 'r1' + h.weapon + (h.look ?? 0) + wornKey(wornOf(h)), () => dress(makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0) as KnightFig, wornOf(h)));
+      const key = 'o' + h.id, f = this.others.get(key, 'r1' + h.weapon + (h.look ?? 0) + wornKey(wornOf(h)) + clothKey(h.clothLook), () => dress(makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0, h.clothLook) as KnightFig, wornOf(h)));
       f.root.rotation.y = Math.atan2(h.fx, h.fy);
       poseR1(f as KnightFig, h, now, this.stride(key, h.x, h.y));
       f.root.position.set(h.x, f.root.position.y + bodyLv(room.map, h.x, h.y, levelAt(room.map, h.x, h.y)) * LEDGE_H, h.y);

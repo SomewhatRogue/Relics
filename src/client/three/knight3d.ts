@@ -15,6 +15,9 @@ import type { HeroFig } from './heroes3d';
 import { lump, slab, spike, tube } from './roundparts';
 import { bareHead } from './heads3d';
 
+/** The cape's own cloth and lining (a step off DARK and CRIM_D: the tailor's dye swaps these alone, looks3d.ts). */
+export const CAPE_HEX = 0x121017, CAPE_L_HEX = 0x6a1219;
+const CAPE = M(CAPE_HEX), CAPE_L = M(CAPE_L_HEX);
 const PLATE = M(0x2a2a34), EDGE = M(0x5a5d70), DARK = M(0x121016), CRIMSON = M(0xa81c22), CRIM_D = M(0x6a1218);
 const GOLD = M(0xe0ae3e), LEATHER = M(0x3e2a1c), WOOD = M(0x5a3e22), STEEL = M(0xd4d8e0), STEEL_D = M(0x7a808c), MAIL = M(0x3a3c46), SLIT = G(0x050407);
 
@@ -87,8 +90,8 @@ export function makeKnight(weapon = 'sword', look = 0): KnightFig {
   const cape = pivot(body, 0, SH + 0.02, -0.13);
   const strip = (x: number, w: number, len: number, rz: number) => {
     const pts: [number, number][] = [[-w, 0], [w, 0], [w * 1.2, -len], [w * 0.3, -len + 0.08], [-w * 0.4, -len - 0.05], [-w * 1.2, -len + 0.05]];
-    slab(cape, pts, 0.016, DARK, x, 0, -0.02).rotation.z = rz;
-    slab(cape, pts.map(([a, b]) => [a * 0.88, b * 0.96] as [number, number]), 0.016, CRIM_D, x, 0, -0.004).rotation.z = rz;
+    slab(cape, pts, 0.016, CAPE, x, 0, -0.02).rotation.z = rz;
+    slab(cape, pts.map(([a, b]) => [a * 0.88, b * 0.96] as [number, number]), 0.016, CAPE_L, x, 0, -0.004).rotation.z = rz;
   };
   strip(-0.07, 0.075, 1.05, 0.04), strip(0.07, 0.075, 1.0, -0.04);
   // The great helm: a small flat-topped barrel, a black eye slit and breaths, a gold cross band, the red plume.

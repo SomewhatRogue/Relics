@@ -8,9 +8,9 @@ type Swaps = Record<number, number>;
 const LOOKS: Record<string, [Swaps, Swaps]> = {
   WARRIOR: [
     // The sellsword: dented grey steel over old leather, a brown rag of a cape, dull brass.
-    { 0x2a2a34: 0x4e5258, 0x5a5d70: 0x7e828a, 0x3a3c46: 0x46494e, 0xa81c22: 0x4a3626, 0x6a1218: 0x2a2018, 0xe0ae3e: 0xb8923a },
+    { 0x2a2a34: 0x4e5258, 0x5a5d70: 0x7e828a, 0x3a3c46: 0x46494e, 0xa81c22: 0x4a3626, 0x6a1218: 0x2a2018, 0x6a1219: 0x2a2018, 0xe0ae3e: 0xb8923a },
     // Blackiron: blacker plate, dull brass, a cape the colour of old blood.
-    { 0x2a2a34: 0x141418, 0x5a5d70: 0x34363e, 0x3a3c46: 0x1e1e24, 0xa81c22: 0x4a1012, 0x6a1218: 0x26080a, 0xe0ae3e: 0x8a6a2a },
+    { 0x2a2a34: 0x141418, 0x5a5d70: 0x34363e, 0x3a3c46: 0x1e1e24, 0xa81c22: 0x4a1012, 0x6a1218: 0x26080a, 0x6a1219: 0x26080a, 0xe0ae3e: 0x8a6a2a },
   ],
   RANGER: [
     // A trapper: a brown hood, deep brown skin, a black beard, red fletching.
@@ -46,4 +46,26 @@ export function lookSwap(cls: string, look = 0): ReadonlyMap<number, number> | n
   const k = cls + look;
   if (!maps.has(k)) maps.set(k, new Map(Object.entries(s).map(([a, b]) => [Number(a), b])));
   return maps.get(k)!;
+}
+
+/**
+ * The tailor's dye (shared/clothlook.ts, clothlife.ts DYE: the cloth and its shadow) on a class's cloth: the
+ * Warrior's cape (its lining the cloth darker), the Ranger's and the Rogue's hood and cloak, the Mage's robe and hat,
+ * the Healer's tabard. Over the look's own swap. Edges, cuts and badges aren't on the jointed figures yet.
+ */
+const CLOTH: Record<string, [number, number]> = {
+  WARRIOR: [0x121017, 0x6a1219], RANGER: [0x1a3428, 0x10221c], ROGUE: [0x1e1c26, 0x14121a], MAGE: [0x2e2248, 0x1c1530], HEALER: [0xc8c2b0, 0x8e887a],
+};
+const hexN = (c: string) => parseInt(c.slice(1), 16);
+const dimN = (n: number, k: number) => (Math.round(((n >> 16) & 255) * k) << 16) | (Math.round(((n >> 8) & 255) * k) << 8) | Math.round((n & 255) * k);
+
+/** The look's swap with the cloth's dye over it (null: nothing to swap). */
+export function dressedSwap(cls: string, look: number, dye: [string, string] | null): ReadonlyMap<number, number> | null {
+  const base = lookSwap(cls, look), c = CLOTH[cls];
+  if (!dye || !c) return base;
+  const m = new Map(base ?? []);
+  // (The cape: its outside the cloth, its lining the cloth darker, as clothlife.ts lines it.)
+  if (cls === 'WARRIOR') m.set(c[0], hexN(dye[1])), m.set(c[1], dimN(hexN(dye[0]), 0.85));
+  else m.set(c[0], hexN(dye[0])), m.set(c[1], hexN(dye[1]));
+  return m;
 }
