@@ -68,6 +68,6 @@ export function makeHoundR1(): Figure {
   Object.assign(root.userData, { fore, hind, tail, ears, knees });
   bake(root);
   const st = stars(root, 1.0);
-  root.scale.setScalar(1.7);
+  root.scale.setScalar(1.36); // (A fifth smaller with the heroes, 2026-11-29.)
   return collect({ root, mid, body, legs, aR: tail, aL: hind, head, stars: st });
 }

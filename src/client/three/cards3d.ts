@@ -28,6 +28,9 @@ import { RACK } from '../../shared/practice';
 import { waiting } from '../../sim/practice';
 import { dogDraw, farmDog } from '../farmdog';
 import { drawHound } from '../hound';
+import { drawText, textWidth } from '../pixfont';
+/** How far over a jointed hound's feet its name sits, in card pixels. */
+const R1_TAG = 25;
 import { companion, houndAt, lodgeHoundAt } from '../idlehound';
 import { LODGE_HOUND, MAEVE_HOUND, isLodgeMap } from '../petting';
 import { runnerHounds } from '../runnerecho';
@@ -66,7 +69,9 @@ function hound(f: Figs, h: Hero, d: Hound, ax: number, ay: number, hx: number, h
   const o = { ...(a ? { mood: a.mood, fx: a.fx, down: a.down } : {}), look: h.houndLook, name: houndTag(h, d, x, y, me, !!a), seed: seedOf(h.id) };
   // (At the level it stands on: the town's stone levels as the land's slopes. Kyle, 2026-11-18: "my dog is
   // clipping through the ground in town". Without a level, bodyLv keeps it on the floor off the land.)
-  f.put('d' + h.id, x, map ? bodyLv(map, x, y, levelAt(map, x, y)) * LEDGE_H : 0, y, (c, px, py) => drawHound(c, d, px, py, o), { pool: d.state === 'fled' && d.t > 2 ? 0 : 0.28 });
+  // (A jointed hero's hound is jointed too, three/houndr1.ts: its card keeps only the name over it.)
+  const r1 = route1Hero(h), draw = r1 ? (c: Parameters<typeof drawHound>[0], px: number, py: number) => o.name && drawText(c.glow, o.name, Math.round(px - textWidth(o.name) / 2), py - R1_TAG, '#e8d4a0') : (c: Parameters<typeof drawHound>[0], px: number, py: number) => drawHound(c, d, px, py, o);
+  f.put('d' + h.id, x, map ? bodyLv(map, x, y, levelAt(map, x, y)) * LEDGE_H : 0, y, draw, { pool: r1 || (d.state === 'fled' && d.t > 2) ? 0 : 0.28 });
 }
 
 /** Every figure this frame, onto its card. */

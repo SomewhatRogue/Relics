@@ -17,6 +17,7 @@ import { poseHero } from './heropose3d';
 import { foeLook, makeGoblin, type FoeFig } from './goblins3d';
 import { makeKnight, type KnightFig } from './knight3d';
 import { makeR1, poseR1 } from './route1figs';
+import { houndKey, houndPlace, makeHoundIn, poseHoundIn } from './houndr1';
 import { makeGob } from './gob3d';
 import { ROUTE1, SPIDERS, route1Foe, route1Hero } from './route1';
 import { makeSpiderR1 } from './spider3dr1';
@@ -101,7 +102,7 @@ export class Actors {
     const t = room.time, lift = (z?: number) => (z ?? 0) * LEDGE_H;
     for (const p of [this.heroes, this.foes, this.folk, this.hounds, this.teles, this.things, this.chests]) p.begin();
     // The figures are flat cards (cards3d.ts) unless ?figs=3d: then these, built from boxes.
-    for (const h of room.heroes) if (BOXFIGS || route1Hero(h)) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H);
+    for (const h of room.heroes) if (BOXFIGS || route1Hero(h)) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H, room.map);
     for (const e of room.enemies) {
       if (BOXFIGS || route1Foe(e)) this.foe(room, e, now, lerp);
       // (Route 1: a small goblin's blow has no floor cone; the goblin flashes just before it lands instead: foe().)
@@ -218,7 +219,7 @@ export class Actors {
     if (asleep(room.map, e)) (f.mid.rotation.z = Math.PI / 2), (f.mid.position.y = 0.15);
   }
 
-  private hero(h: Hero, lerp: Lerp, now: number, up: number): void {
+  private hero(h: Hero, lerp: Lerp, now: number, up: number, map: ArenaRoom['map']): void {
     const r1 = route1Hero(h), [x, y] = lerp('h:' + h.id, h.x, h.y), f = this.heroes.get('h' + h.id, heroKey(h) + (r1 ? ':r1' : ''), () => xray(r1 ? makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0) : makeHero(clsOf(h.weapon), h.look ?? 0, h.weapon)));
     const walked = this.stride('h' + h.id, x, y);
     poseHero(f, h, now, walked);
@@ -228,7 +229,11 @@ export class Actors {
     // (It hangs from the shoulders but falls straight down whatever the lean, not tilted out with the body like a board.)
     if (cape) cape.rotation.x = (h.moving ? 0.45 + Math.sin(now * 11) * 0.08 : 0.06 + Math.sin(now * 1.7) * 0.03) - f.mid.rotation.x;
     f.root.position.set(x, f.root.position.y + up, y);
-    if (h.hound) {
+    if (h.hound && r1) {
+      // (Jointed, in its coat, where it plays: houndr1.ts.)
+      const d = h.hound, [dx, dy] = lerp('d:' + h.id, d.x, d.y), p = houndPlace(h, d, dx, dy, x, y, now), g = this.hounds.get('d' + h.id, 'r1' + houndKey(h.houndLook), () => makeHoundIn(h.houndLook));
+      poseHoundIn(g, p, this.stride('d' + h.id, p.x, p.y), now, bodyLv(map, p.x, p.y, levelAt(map, p.x, p.y)) * LEDGE_H);
+    } else if (h.hound) {
       const d = h.hound, [dx, dy] = lerp('d:' + h.id, d.x, d.y), g = this.hounds.get('d' + h.id, '', makeHound);
       poseHound(g, d, this.stride('d' + h.id, dx, dy));
       g.root.position.set(dx, 0, dy);

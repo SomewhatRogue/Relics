@@ -46,3 +46,11 @@ Claude Opus 5.5.
   whole numbers), outlined dark. One small edit in the Hero select chat's `ringcard.ts` (`face`); the flat card
   stands in with `?route1=0` or no WebGL.
 - Open: the looks are colours only (the sellsword keeps a helm); the knight's raised blade is clipped at the card's top.
+
+## 2026-11-29: the hound jointed
+
+- A jointed hero's hound is jointed too (`three/houndr1.ts`): in the coat its Ranger chose with Maeve (the card
+  palettes, `houndcoats.ts`, taken down to 0.62 so the pixel shading's lit side doesn't wash a pale coat white), where
+  it plays when it's playing (`idlehound.ts` `houndAt`, the card's own spot), at its level; a fifth smaller with the
+  heroes. Your hero's in `actors3d.ts`, other players' in `people3d.ts`. Its card in Art's `cards3d.ts` keeps only the
+  name over it. Breeds differ by colour only; no sit pose yet (a sitting hound stands).

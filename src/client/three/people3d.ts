@@ -15,11 +15,13 @@ import { poseHero } from './heropose3d';
 import { GHOST, M } from './mats';
 import { makeNpc, type NpcFig } from './npcs3d';
 import { Pool } from './pool3d';
-import { flash, part } from './rig';
+import { flash, part, type Figure } from './rig';
 import { poseNpc } from './work3d';
 import { BOXFIGS } from './look';
 import { ROUTE1, route1Hero } from './route1';
 import { makeR1, poseR1 } from './route1figs';
+import { houndKey, houndPlace, makeHoundIn, poseHoundIn } from './houndr1';
+import { companion } from '../idlehound';
 import type { KnightFig } from './knight3d';
 import { makeVillager, poseVillager } from './villager3d';
 import { makeRack, showRack, type RackFig } from './rack3d';
@@ -29,6 +31,7 @@ export class People {
   readonly group = new THREE.Group();
   private npcs = new Pool<NpcFig>(this.group);
   private others = new Pool<HeroFig>(this.group);
+  private hounds = new Pool<Figure>(this.group);
   private decoys = new Pool<HeroFig>(this.group);
   private walked = new Map<string, [number, number, number]>();
   /** The yard's cage, someone in it swaying (the flat scene's cage). */
@@ -46,7 +49,7 @@ export class People {
   }
 
   update(room: ArenaRoom, map: GameMap, others: Hero[], now: number): void {
-    for (const p of [this.npcs, this.others, this.decoys]) p.begin();
+    for (const p of [this.npcs, this.others, this.decoys, this.hounds]) p.begin();
     // Flat cards stand for all of these (cards3d.ts) unless ?figs=3d.
     if (BOXFIGS) this.boxes(room, map, others, now);
     // (Route 1's test: the townsfolk as jointed figures, villager3d.ts; their cards go blank, cards3d.ts.)
@@ -64,8 +67,13 @@ export class People {
       f.root.rotation.y = Math.atan2(h.fx, h.fy);
       poseR1(f as KnightFig, h, now, this.stride(key, h.x, h.y));
       f.root.position.set(h.x, f.root.position.y + bodyLv(room.map, h.x, h.y, levelAt(room.map, h.x, h.y)) * LEDGE_H, h.y);
+      // Their Ranger's hound at heel, as this screen walks it (idlehound.ts), jointed too (houndr1.ts).
+      const d = companion(h, now);
+      if (!d) continue;
+      const p = houndPlace(h, d, d.x, d.y, h.x, h.y, now), g = this.hounds.get('d' + h.id, 'r1' + houndKey(h.houndLook), () => makeHoundIn(h.houndLook));
+      poseHoundIn(g, p, this.stride('d' + h.id, p.x, p.y), now, bodyLv(room.map, p.x, p.y, levelAt(room.map, p.x, p.y)) * LEDGE_H);
     }
-    for (const p of [this.npcs, this.others, this.decoys]) p.end();
+    for (const p of [this.npcs, this.others, this.decoys, this.hounds]) p.end();
     if (map === ARENA && !this.cage) this.group.add((this.cage = cage()));
     if (map !== ARENA && this.cage) this.group.remove(this.cage), (this.cage = null);
     if (this.cage) this.cage.children[0].position.x = Math.floor(now * 0.7) % 4 === 0 ? 0.06 : 0;
