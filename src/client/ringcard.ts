@@ -8,7 +8,7 @@ import type { HeroClass } from '../shared/tuning';
 import { CLASSES, CLASS_NAME, CLASS_TAG, STATS } from '../shared/classes';
 import { heroPortrait } from './sprites';
 import { ROUTE1 } from './three/route1';
-import { portrait3d } from './three/portrait3d';
+import { bust3d, portrait3d } from './three/portrait3d';
 import { HOMEW } from './homewords';
 import { shownTitle, titled } from '../shared/titles';
 import type { Profile } from '../shared/progress';
@@ -18,6 +18,12 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 /** A look's picture: the jointed figure where the 2.5D figures are (three/portrait3d.ts), else the flat card. */
 const picture = (cls: HeroClass, look: number) => (ROUTE1 && portrait3d(cls, look)) || heroPortrait(cls, look);
 export const face = (cls: HeroClass, look = 0) => `<img class="face" alt="" src="${picture(cls, look).toDataURL()}">`;
+/** Closer in, the head and shoulders, where the 2.5D figures are jointed (three/portrait3d.ts bust3d): the title's saved
+ *  heroes (Kyle, 2026-11-30: "the more zoomed in face view"). Else the whole figure. */
+export const bust = (cls: HeroClass, look = 0) => {
+  const b = ROUTE1 && bust3d(cls, look);
+  return b ? `<img class="face bust" alt="" src="${b.toDataURL()}">` : face(cls, look);
+};
 
 export interface CardOpts { cls: HeroClass; look: number; name: string; tryIt: boolean; skipWood: boolean }
 

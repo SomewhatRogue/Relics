@@ -169,3 +169,9 @@ Claude Opus 5.5.
 - Kyle: "weird colors and shadows on characters who are just standing around in town ... it makes them look busy". Two causes. Standing townsfolk swivelled the whole time on a slow wave (work3d.ts, from the box figures), so the pixel shading's bands crawled over their coats; now they hold a heading and turn now and then, quickly (`villager3d.ts` `lookAbout`). And the room's light was stepped face by face, so a torch to one side lit some faces a step over their neighbours; now the lights see one normal straight up for every figure and the face's own normal picks only the three fixed shades (`pixmat.ts` `LIGHT_ONCE`, all jointed figures). Torches and the moon still brighten and warm a figure by where it stands.
 - "Guards walking around aren't holding their weapons correctly": the spear hung off the body for the box figures while the jointed arm swung away from it. Now it's in the right hand, upright, the arm held a little forward and steady as he walks (`villager3d.ts` `guardSpear`).
 - Claude Opus 5.5
+
+## 2026-11-30: villagers' faces; the title's saved heroes close up
+
+- "Villagers don't really seem to have faces": their eyes were under a pixel across at the size they're seen. Now bigger eyes, a brow over them in the hair's colour, a nose, a mouth (`villager3d.ts`). At a laptop's zoom a head is about five pixels, so it's a few dark pixels; it reads better on the phone.
+- "On the main character select screen, when you pick a character you already made, the more zoomed in face view": the title's saved heroes show the jointed hero's head and shoulders (`portrait3d.ts` bust3d, four pixels a pixel) in place of the whole figure (`ringcard.ts` `bust`, `title.ts`, one rule in `style.css`). The new-name card keeps the whole figure.
+- Claude Opus 5.5

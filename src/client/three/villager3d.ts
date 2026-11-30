@@ -62,7 +62,12 @@ export function makeVillager(look: string): VillagerFig {
   // The head: the face, dark eyes, hair over the top and back, a beard, a helm or Vell's hat.
   const head = pivot(body, 0, 1.52, 0);
   lump(head, [0.12, 0.135, 0.115], skin, 0, 0.1, 0);
-  for (const s of [1, -1]) lump(head, [0.02, 0.018, 0.01], EYES, s * 0.045, 0.12, 0.11).castShadow = false;
+  // (A face that reads at the pixel size they're seen at, Kyle 2026-11-30: "villagers don't really seem to have faces":
+  //  the old eyes were under a pixel across. Eyes, a brow over them, a nose, a mouth.)
+  for (const s of [1, -1]) lump(head, [0.028, 0.026, 0.014], EYES, s * 0.046, 0.115, 0.104).castShadow = false;
+  lump(head, [0.085, 0.014, 0.02], hair, 0, 0.152, 0.1).castShadow = false;
+  lump(head, [0.02, 0.032, 0.024], skin, 0, 0.085, 0.112);
+  lump(head, [0.03, 0.009, 0.012], EYES, 0, 0.045, 0.1).castShadow = false;
   lump(head, [0.13, 0.08, 0.125], hair, 0, 0.18, -0.01, 0, 0, true);
   lump(head, [0.12, 0.1, 0.06], hair, 0, 0.12, -0.08);
   if (beard) spike(head, 0.075, 0.2, C(colOf(beard)), 0, -0.02, 0.06, Math.PI + 0.2, 0, 5);

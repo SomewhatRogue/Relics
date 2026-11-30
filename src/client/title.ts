@@ -12,7 +12,7 @@ import { CHAPTER_1 } from '../shared/story';
 import { CLASS_ORDER, type HeroClass } from '../shared/tuning';
 import { CLASS_NAME } from '../shared/classes';
 import { HeroRing, liftBlack } from './heroring';
-import { face, ownCard, ringCard } from './ringcard';
+import { bust, face, ownCard, ringCard } from './ringcard';
 import { COPY, RECOVER } from './copy';
 import { RECOVERY, type Recovery } from './recovery';
 import { RecoveryPanel } from './recoveryui';
@@ -102,7 +102,7 @@ export class Title {
       `<p class="lede">${COPY.homeLede}</p><div class="slots">` +
       // Each hero: a big look at them, who they are on one line, PLAY under it, and the rest behind the dots
       // (Kyle, 2026-11-08: "hard to see your character and no one knows what wood is or retire means").
-      hs.map((h, i) => `<div class="slot"><div class="stop">${face(h.cls, h.look)}<div class="who"><b>${esc(h.name)}</b>` +
+      hs.map((h, i) => `<div class="slot"><div class="stop">${bust(h.cls, h.look)}<div class="who"><b>${esc(h.name)}</b>` +
         `<span>${HOMEW.line(CLASS_NAME[h.cls], h.level, h.gold)}</span></div></div>` +
         `<div class="sgo"><button data-play="${i}" class="primary">PLAY</button><button data-more="${i}" class="ghost more${this.more === i ? ' on' : ''}" aria-label="${HOMEW.more}"><i></i><i></i><i></i></button></div>` +
         (this.more === i ? `<div class="sopts">${h.prologue ? `<button data-wood="${i}" class="ghost">${HOMEW.wood}</button>` : ''}` +
