@@ -67,8 +67,12 @@ export class People {
     if (ROUTE1) for (const h of others) {
       if (!route1Hero(h)) continue;
       const key = 'o' + h.id, f = this.others.get(key, 'r1' + h.weapon + (h.look ?? 0) + wornKey(wornOf(h)) + clothKey(h.clothLook), () => dress(makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0, h.clothLook) as KnightFig, wornOf(h)));
-      f.root.rotation.y = Math.atan2(h.fx, h.fy);
-      poseR1(f as KnightFig, h, now, this.stride(key, h.x, h.y));
+      // (Posed as your own hero is, actors3d.ts: poseHero first, which stands the figure back on the ground each frame.
+      // Without it the ground's height was added again every frame, and other players flew up off the screen on any
+      // raised ground, Kyle 2026-12-01: "I can see their names but not their feet ... they fly up on the screen".)
+      const walked = this.stride(key, h.x, h.y);
+      poseHero(f, h, now, walked);
+      poseR1(f as KnightFig, h, now, walked);
       f.root.position.set(h.x, f.root.position.y + bodyLv(room.map, h.x, h.y, levelAt(room.map, h.x, h.y)) * LEDGE_H, h.y);
       // Their Ranger's hound at heel, as this screen walks it (idlehound.ts), jointed too (houndr1.ts).
       const d = companion(h, now);
