@@ -8,6 +8,7 @@
  */
 import { unsolved } from './tubs';
 import { inArea, type GameMap, type Stretch } from '../shared/arena';
+import { gathered } from '../shared/gather';
 import { isDead } from './damage';
 import { players } from './party';
 import type { ArenaRoom } from './room';
@@ -49,7 +50,8 @@ export function stepStretches(run: Run, room: ArenaRoom, ev: FightEvent[]): void
   // (This runs once a frame, not once a tick, so a haul goes by the room's own clock since it was last here.)
   const dt = s.haul && b ? Math.min(0.25, Math.max(0, room.time - (hauled.get(b) ?? room.time))) : 0;
   if (s.haul && b) hauled.set(b, room.time);
-  if (!ps.length || !ps.every((h) => inArea(s.at!, h.x, h.y))) {
+  // (Someone at it and everyone near it, not everyone in it: shared/gather.ts, Kyle 2026-12-01.)
+  if (!gathered(s.at!, ps)) {
     // (A hauled gate let go of swings back.)
     if (s.haul && b?.open) b.open = Math.max(0, b.open - (dt / s.haul) * HAUL.back);
     return;

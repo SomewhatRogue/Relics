@@ -5,6 +5,7 @@
  * friend's page alike, from the run and the room they have.
  */
 import { inArea } from '../shared/arena';
+import { nearArea } from '../shared/gather';
 import { CHECK_WORDS } from '../shared/opencutwords';
 import { INSTANCE } from '../shared/tuning';
 import { players } from '../sim/party';
@@ -39,7 +40,8 @@ export class CheckNotes {
     if (there && !this.there && e) {
       const up = players(room.heroes).filter((x) => x.act !== 'down');
       // (Not when everyone is already there: a hauled gate takes a moment to come open, and nobody is waited for.)
-      const here = up.filter((x) => inArea(e, x.x, x.y)).length;
+      // (Near enough counts as there: shared/gather.ts.)
+      const here = up.filter((x) => nearArea(e, x.x, x.y)).length;
       if (here < up.length) say = CHECK_WORDS.waiting(here, up.length);
     }
     this.there = there;

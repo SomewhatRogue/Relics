@@ -214,3 +214,8 @@ Claude Opus 5.5.
 ## 2026-12-01: a way out of the tutorial
 
 - "Add a button in the tutorial where you can leave the tutorial": SKIP TUTORIAL, top right under the corner's buttons and over Hew's cards (which cover the screen), only in the wood (`lesson.ts`, `lessoncard.css`). The first press asks ("SKIP IT? TAP AGAIN" / "CLICK AGAIN", for 3.5 s), the second goes to town with what the wood would have given (`game.skipWood`, as a second hero's choice does: the javelin and the rest). Short labels in plain words, not sent through the writing checks. Claude Opus 5.5
+
+## 2026-12-01: a party moves on together when near the way, not all in it
+
+- "It's a pain in a group to move into the next screen, everyone has to be touching the wall; it should be in a range around any exit or entrance": the way on (`game.ts` `together`, the room's exit and the roads at a fork) and an instance stretch's gate (`sim/stretches.ts`) now go when someone has walked into the way and everyone else up is within 3.5 tiles of it (`shared/gather.ts` `gathered`, `GATHER`); the "waiting at the gate" count (checknotes.ts) counts those near. Houses' doors stay each player's own. tests/gather.test.ts; the full suite passed but for tests/rarity.test.ts, which passes alone with and without this change (a flaky one under load).
+- Claude Opus 5.5

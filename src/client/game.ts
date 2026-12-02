@@ -4,6 +4,7 @@
  * to go in; taking a job starts a run (room after room until the job is done or you're driven back);
  * the results come home to the hero and the shared world, and the town changes with them.
  */
+import { gathered } from '../shared/gather';
 import { packMeal, type HeroMeal } from '../shared/fishmeal';
 import { swapWorn, wornList, type Worn } from '../shared/worn';
 import { shownTitle } from '../shared/titles';
@@ -1367,7 +1368,8 @@ export class Game {
   together(a: Area | null): boolean {
     if (this.mode === 'run' && this.rooms.indoors().some((x) => x.act !== 'down' && !this.coop?.away(x.id))) return false;
     const ps = this.room.heroes.filter((x) => x.id !== 'squire' && x.act !== 'down' && !this.coop?.away(x.id));
-    return !!a && ps.length > 0 && ps.every((x) => inArea(a, x.x, x.y));
+    // (Someone in it and everyone near it, not everyone in it: shared/gather.ts.)
+    return !!a && gathered(a, ps);
   }
 
   /** In front of a Wickhold building's door. */
