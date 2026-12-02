@@ -9,6 +9,7 @@ import { CLASSES, CLASS_NAME, CLASS_TAG, STATS } from '../shared/classes';
 import { heroPortrait } from './sprites';
 import { ROUTE1 } from './three/route1';
 import { bust3d, portrait3d } from './three/portrait3d';
+import { styledPortrait } from './heroportrait';
 import { HOMEW } from './homewords';
 import { shownTitle, titled } from '../shared/titles';
 import type { Profile } from '../shared/progress';
@@ -21,7 +22,8 @@ export const face = (cls: HeroClass, look = 0) => `<img class="face" alt="" src=
 /** Closer in, the head and shoulders, where the 2.5D figures are jointed (three/portrait3d.ts bust3d): the title's saved
  *  heroes (Kyle, 2026-11-30: "the more zoomed in face view"). Else the whole figure. */
 export const bust = (cls: HeroClass, look = 0) => {
-  const b = ROUTE1 && bust3d(cls, look);
+  // (Styled, Kyle 2026-12-01: "stylized and much cooler, not just zoomed in": heroportrait.ts.)
+  const b = ROUTE1 && (styledPortrait(cls, look) ?? bust3d(cls, look));
   return b ? `<img class="face bust" alt="" src="${b.toDataURL()}">` : face(cls, look);
 };
 

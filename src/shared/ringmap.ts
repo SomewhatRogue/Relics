@@ -38,6 +38,9 @@ export function ringPines(): [number, number, number][] {
   for (let i = 0; i < 70; i++) {
     const a = hash(i, 3) * Math.PI * 2, r = 1.25 + hash(i, 5) * 1.6, x = Math.cos(a) * 7.5 * r, y = Math.sin(a) * 4.1 * r;
     if (roadDist(x, y) < 2.1 || Math.abs(x) > 16.5 || y < -12.5 || y > 22) continue;
+    // (None in front of the ring, below it on screen: their tops stood up over the heroes, the Cleric in one, Kyle
+    // 2026-12-01: "remove some of the lower trees, the cleric is in a tree".)
+    if (y > 1 && Math.abs(x) < 12.5) continue;
     out.push([x, y, 0.8 + hash(i, 9) * 0.5]);
   }
   return out;

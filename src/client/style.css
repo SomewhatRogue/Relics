@@ -60,7 +60,7 @@ body[data-mode='town'] .tb.attack, body[data-mode='town'] .tb.block, body[data-m
 #title .slot .stop { display: flex; align-items: center; gap: 12px; min-width: 0; }
 #title .slot .stop .face { width: 81px; height: 132px; }
 /* (The jointed hero's head and shoulders, four pixels a pixel: ringcard.ts bust.) */
-#title .slot .stop .face.bust { width: 84px; height: 72px; image-rendering: pixelated; align-self: center; }
+#title .slot .stop .face.bust { width: 96px; height: 96px; image-rendering: pixelated; align-self: center; }
 #title .slot .sgo { display: flex; gap: 8px; }
 #title .slot .sgo .primary { flex: 1; }
 #title .slot .more { flex: none; width: 52px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0; }

@@ -55,6 +55,12 @@ const fig = (cls: HeroClass, look: number) => ({ f: makeR1(CLASS_KITS[cls][0], c
 /** Head and shoulders for the unit frame (unitframe.ts, 21 by 18): framed on the figure's own head, turned a little. */
 export const bust3d = (cls: HeroClass, look = 0) => shot(`${cls}${look}`, () => fig(cls, look), 21, 18, 0.3, (head) => ({ span: 0.78, foot: 0, y: head - 0.12 }));
 
+/**
+ * Closer and bigger, for the styled portrait (client/heroportrait.ts paints the light, the backdrop and the frame round
+ * it): 40 pixels square, head, shoulders and the top of the chest, turned a little into three-quarters.
+ */
+export const bustBig = (cls: HeroClass, look = 0) => shot(`${cls}${look}`, () => fig(cls, look), 40, 40, 0.38, (head) => ({ span: 1.5, foot: 0, y: head - 0.3 }));
+
 /** `foot`: rows from the bottom to the feet (0: framed on `y` instead). */
 type Frame = (headY: number) => { span: number; foot: number; y: number };
 

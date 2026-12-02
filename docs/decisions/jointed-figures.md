@@ -200,3 +200,9 @@ Claude Opus 5.5.
 
 - "I want the rogue dash to look more like a vanish / reappear, ghosting in between; don't have them look like they're ice skating": the streaks are gone. A puff of smoke where he goes, the figure itself gone from 12% to 86% of the dash, three smoky afterimages of him strung along the way (the figure itself drawn again at those points in a smoke-dark see-through, `dashfx3d.ts` `drawAfterimages`, after the see-through pass in view3d.ts), and a puff where he comes back; the afterimages fade over 0.3 s. Timed by his own dodge (actT / actDur). The low driving pose stays for the moment he goes and the moment he's back.
 - Not seen in play here (a dash doesn't fire in town). Claude Opus 5.5
+
+## 2026-12-01: the fire ring's front pines gone; styled portraits
+
+- "Character picker for new character, remove some of the lower trees, the cleric is in a tree": no pines in front of the ring (below it on screen, within 12.5 tiles either side of the fire); their tops stood up over the heroes (`shared/ringmap.ts` `ringPines`, both views).
+- "I want the character portraits to look stylized and much cooler, not just zoomed in versions of them": `client/heroportrait.ts` paints a 48 pixel portrait round a bigger head-and-shoulders shot (`portrait3d.ts` bustBig, 40 square, turned 0.38): a glow of the class's colour behind the head in stepped rings dithered at their edges (Bayer 4 by 4), the class's sign faint in it (shield, arrow, crescent, sun, star), a one-pixel rim of the class's light on the figure's top and right edges as if lit from behind, the corners sunk in stepped shadow, and an iron frame lit from the upper left with rivets and a line of the class's colour. In 2D on purpose: the figures' lighting is taken once a figure now, so a 3D rim light would only tint the whole figure. On the title's saved heroes, 96 pixels. The in-game unit frame keeps the small bust for now.
+- Claude Opus 5.5
