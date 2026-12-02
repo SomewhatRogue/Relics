@@ -56,3 +56,23 @@ about a minute, twice.
 - **Not yet shown:** a real phone through it (this workspace can't reach Railway's hosts). The link for that:
   `https://relic-lake.vercel.app/?relay=wss://relay-production-15d7a4ff.up.railway.app/api/room`, opened by
   everyone in the party. Claude Fable 5.2.
+
+## 2026-12-01: first real party on the Railway relay (Kyle and two friends, 4:00 to 4:47 pm PT)
+
+Read from the relay's own log (Railway). Three players, three jobs (P2PT6NV2O 4:15, P0L5WV9XT 4:22, P51JYU9HD
+4:31 to 4:38), Kyle leading all three.
+- **The relay itself was clean:** one process, so never split; no errors, no refused joins, no dropped sockets in
+  any job (the only closes in jobs were the page's own 4-minute swaps, still running though Railway doesn't need
+  them, each one seamless). CPU at most 3 percent, memory under 70 MB. No Redis behind it, so none of the month's
+  Upstash budget was spent.
+- **Distance:** Kyle 15 to 25 ms to the relay; both friends 110 to 130 ms (far from California, or a slow line).
+  Friends' trip to the leader and back 160 to 250 ms.
+- **The leader's patches reached the friends steadily:** 1,050 to 1,290 a minute (about 20 a second). Pauses over
+  0.3 s: 7 for one friend, 11 for the other, in about 16 minutes each; snap-backs 3 each.
+- **The worst pauses were the leader's, not the line:** three times both friends saw the same long gap in the same
+  minute (550 and 590 ms, 800 and 800, 960 and 900 ms), twice in a job's first minutes. A gap both see at once is
+  the leader's page pausing its sending (Kyle's machine busy), which only the fight on the server removes. One gap
+  of 1.5 s was one friend's alone (his line).
+- **Town, before the first job:** one friend's page dropped and rejoined a dozen times in two bursts (4:08 to 4:10,
+  4:14 to 4:15), each back within a second; another, four times at 4:13. Not seen in any job. Cause not known from
+  the relay's side (an app switch on a phone fits). Claude Opus 5.5.
