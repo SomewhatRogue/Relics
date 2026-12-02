@@ -5,3 +5,9 @@
 #lesson .card.teach .how { font-size: var(--fs); line-height: 1.4; color: #f0e6cc; }
 #lesson .card.teach .who { margin-top: 6px; font-size: 12px; }
 #lesson .card.teach .line { font-size: var(--fs-text); line-height: 1.45; color: #b8b2c4; }
+
+/* The way out of the wood (lesson.ts): under the corner's buttons, over Hew's cards (#lesson, z 9). */
+#woodskip { position: fixed; z-index: 12; top: calc(66px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right));
+  padding: 6px 10px; font: inherit; font-size: var(--fs-text); letter-spacing: 0.06em; color: #ddd5c4; background: #16141c;
+  border: 2px solid #5a606b; border-radius: 0; cursor: pointer; }
+#woodskip[hidden] { display: none; }

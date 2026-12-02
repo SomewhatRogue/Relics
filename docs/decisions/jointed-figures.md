@@ -210,3 +210,7 @@ Claude Opus 5.5.
 ## 2026-12-01: other players flew up off the screen in town (fixed)
 
 - Kyle, online in town: "we can't see each other, I can see their names but not their feet ... they fly up on the screen". Other players (people3d.ts) were posed with poseR1 only, then the ground's height added to their current height; nothing stood them back on the ground each frame (your own hero gets poseHero first, which does: rig.ts `rest`), so on any raised ground they rose a step a frame. Since jointed figures went on by default (7df69b2, 2026-11-29). Now posed as your own hero is, poseHero then poseR1. Claude Opus 5.5
+
+## 2026-12-01: a way out of the tutorial
+
+- "Add a button in the tutorial where you can leave the tutorial": SKIP TUTORIAL, top right under the corner's buttons and over Hew's cards (which cover the screen), only in the wood (`lesson.ts`, `lessoncard.css`). The first press asks ("SKIP IT? TAP AGAIN" / "CLICK AGAIN", for 3.5 s), the second goes to town with what the wood would have given (`game.skipWood`, as a second hero's choice does: the javelin and the rest). Short labels in plain words, not sent through the writing checks. Claude Opus 5.5

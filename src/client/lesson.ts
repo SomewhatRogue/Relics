@@ -34,6 +34,9 @@ export class LessonView {
   private el = document.createElement('div');
   private fade = document.createElement('div');
   private key = '';
+  /** A way out of the wood to town (Kyle, 2026-12-01: "a button in the tutorial where you can leave the tutorial"): asked once. */
+  private skip = Object.assign(document.createElement('button'), { id: 'woodskip', type: 'button', textContent: 'SKIP TUTORIAL', hidden: true });
+  private sure = 0;
 
   constructor(private g: Game, private touch: boolean) {
     this.el.id = 'lesson';
@@ -50,6 +53,15 @@ export class LessonView {
     g.typing = () => typing(this.el);
     g.finishTyping = () => finish(this.el);
     this.el.addEventListener('click', go);
+    // The first press asks, the second (within a few seconds) takes you to town with what the wood would have given.
+    // (Its own spot under the corner's buttons, over Hew's cards: they cover the screen and the corner.)
+    document.body.append(this.skip);
+    this.skip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (performance.now() - this.sure < 3500) return void ((this.sure = 0), (this.skip.hidden = true), g.skipWood());
+      this.sure = performance.now();
+      this.skip.textContent = touch ? 'SKIP IT? TAP AGAIN' : 'SKIP IT? CLICK AGAIN';
+    });
     this.el.addEventListener('touchend', go, { passive: false });
   }
 
@@ -62,6 +74,8 @@ export class LessonView {
   update(): void {
     // (Only in the wood: a hero who skipped it may still carry a wood that never woke.)
     const w = this.g.mode === 'wood' ? this.g.wood : null, hold = w?.hold ?? null;
+    this.skip.hidden = !w;
+    if (this.sure && performance.now() - this.sure > 3500) (this.sure = 0), (this.skip.textContent = 'SKIP TUTORIAL');
     // The fade in, while you lie there.
     this.fade.style.opacity = w && w.wake >= 0 && w.wake < 2.5 ? String(1 - w.wake / 2.5) : '0';
     document.body.classList.toggle('waking', !!w && w.wake >= 0);
