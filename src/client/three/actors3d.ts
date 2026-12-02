@@ -208,7 +208,11 @@ export class Actors {
     // was loosed at: shared/heights.ts shotLv. It was all drawn at level 0, under a hero stood on a height.)
     const gl = (x: number, y: number) => groundLv(room.map, x, y) * LEDGE_H;
     for (const c of room.coals) this.things.get('o' + c.id, '', () => ({ root: makeCoal() })).root.position.set(c.x, gl(c.x, c.y) + Math.sin(now * 6 + c.id) * 0.02, c.y);
-    for (const b of room.bolts) placeBolt(this.things.get('b' + b.id, boltLook(b), () => ({ root: makeBolt(b) })).root, b, shotLv(room.map, b) * LEDGE_H);
+    for (const b of room.bolts) {
+      // (A hero's arrow drawn to be followed: shots3d.ts makeBolt `ours`.)
+      const ours = (b.kind === 'arrow' || b.kind === 'bolt') && room.heroes.some((h) => h.id === b.owner);
+      placeBolt(this.things.get('b' + b.id, boltLook(b) + (ours ? ':ours' : ''), () => ({ root: makeBolt(b, ours) })).root, b, shotLv(room.map, b) * LEDGE_H);
+    }
     for (const j of room.javelins) placeJavelin(this.things.get('j' + j.id, '', () => ({ root: makeJavelin() })).root, j, gl(j.x, j.y));
     // (A wind-up bow's reach is dotted on the overlay, as in the flat view: found3d.ts.)
     room.zones.forEach((z, i) => z.kind !== 'sentry' && z.kind !== 'firewall' && z.kind !== 'stormring' && z.kind !== 'caltrops' && z.kind !== 'blinkburst' && z.kind !== 'taunt' && z.kind !== 'skystrike' && z.kind !== 'trap' && this.things.get('z' + i, String(z.r), () => ({ root: makeRing(z.r, 0xffd27a, true, 0.12) })).root.position.set(z.x, gl(z.x, z.y) + 0.04, z.y));

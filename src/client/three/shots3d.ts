@@ -17,12 +17,25 @@ const steel = M(0xd8dce4), shaft = M(0x6b4a2b);
 /** A bolt's look, as a key (rebuilt when it changes: an orb landing as a well). */
 export const boltLook = (b: Bolt) => b.kind + ':' + b.el + ':' + (b.kind === 'lodestone' ? b.state : '') + (b.potion ?? '') + (b.burst ? ':big' + ballSize(b.burst).toFixed(2) : '');
 
-export function makeBolt(b: Bolt): THREE.Group {
+/**
+ * `ours`: a hero's arrow or bolt, drawn to be followed (Kyle, 2026-12-01: "Ranger wants to be able to SEE their OWN
+ * arrow flying out, too dark / fast currently"): a pale glowing shaft a size up, a bright point, and a streak of light
+ * behind it fading back. A goblin's stays a dark shaft, so you can tell which is which.
+ */
+export function makeBolt(b: Bolt, ours = false): THREE.Group {
   const root = new THREE.Group(), g = pivot(root, 0, 0, 0), el = G(hex(EL_COL[b.el]), 0);
   g.name = 'dir';
   switch (b.kind) {
     case 'arrow':
     case 'bolt':
+      if (ours) {
+        const len = b.kind === 'bolt' ? 0.5 : 0.75;
+        part(g, 0.06, 0.06, len, G(0xf0e2c0, 0.35), 0, 0, 0), part(g, 0.1, 0.1, 0.12, G(0xffffff), 0, 0, len / 2 + 0.04);
+        part(g, 0.13, 0.03, 0.12, G(0xffd27a, 0.3), 0, 0, -len / 2 + 0.04);
+        // The streak behind, two lengths fading back.
+        part(g, 0.04, 0.04, 0.9, G(0xfff0c8, 0.55), 0, 0, -len / 2 - 0.45), part(g, 0.025, 0.025, 1.0, G(0xe8d8b0, 0.8), 0, 0, -len / 2 - 1.35);
+        break;
+      }
       part(g, 0.035, 0.035, b.kind === 'bolt' ? 0.4 : 0.6, shaft, 0, 0, 0);
       part(g, 0.06, 0.06, 0.08, steel, 0, 0, b.kind === 'bolt' ? 0.22 : 0.32);
       part(g, 0.1, 0.02, 0.1, M(0xd8d0bc), 0, 0, -0.26);

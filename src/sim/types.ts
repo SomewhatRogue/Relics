@@ -68,6 +68,10 @@ export interface Intent {
   marks?: string[];
   /** A fish kept from the millpond for this job (shared/fishmeal.ts `packMeal`), sent standing. */
   meal?: string;
+  /** An aimed dodge (on a phone, dragged from the dodge button: client/touch.ts): which way, for the next press. A
+   *  Ranger's jump goes that way, still facing the threat (Kyle, 2026-12-01), not only back. */
+  rdx?: number;
+  rdy?: number;
   /** Boss loot (sim/lootroll.ts): this player's standing choice on each open roll, by the roll's id. */
   loot?: Record<number, LootPick>;
 }

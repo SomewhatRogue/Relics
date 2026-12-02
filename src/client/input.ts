@@ -41,7 +41,7 @@ export class Input {
       if (e.repeat || (e.target as HTMLElement).closest?.('input')) return;
       const k = e.key.toLowerCase();
       this.keys.add(k);
-      if (k === ' ') this.intent.rollSeq++, e.preventDefault();
+      if (k === ' ') (this.intent.rdx = this.intent.rdy = 0), this.intent.rollSeq++, e.preventDefault();
       if (k === 'j') (this.intent.attackSeq++), (this.attackHeld.key = true);
       if (k === 'e') this.use(0);
       if (k === 'r') this.use(1);
@@ -152,7 +152,7 @@ export class Input {
     pb.addEventListener('touchstart', (e) => (e.preventDefault(), pb.classList.add('down'), this.potion.down()), { passive: false });
     pb.addEventListener('touchend', (e) => (e.preventDefault(), pb.classList.remove('down'), this.potion.up()), { passive: false });
     pb.addEventListener('touchcancel', () => (pb.classList.remove('down'), this.potion.cancel()));
-    btn('.roll', () => this.intent.rollSeq++);
+    this.aimRoll(ui.querySelector('.roll') as HTMLElement);
     btn('.reload', () => this.reload(false), () => (this.reloadHeld.touch = false));
     btn('.element', () => this.element());
     btn('.sign', () => this.sign());
@@ -229,6 +229,53 @@ export class Input {
     this.potion.cancel();
   }
 
+  /** Where a chosen foe is from the hero (tiles), on a phone (main.ts, targetlock.ts), or null. */
+  lockAim: () => [number, number] | null = () => null;
+
+  /** Whether the dodge in hand can be aimed by a drag (a Ranger's jump: main.ts says, by the weapon). */
+  aimable: () => boolean = () => false;
+
+  /**
+   * The dodge button. Most dodges go on the press. An aimable one (a Ranger's jump, Kyle 2026-12-01: "when you click
+   * on dodge you should be able to drag a direction and jump in that direction") goes on the release: a tap jumps back
+   * as ever, a drag jumps the way dragged (sim/hero.ts rollDir), an arrow on the button showing which way meanwhile.
+   */
+  private aimRoll(el: HTMLElement): void {
+    const arrow = Object.assign(document.createElement('i'), { className: 'rollaim' });
+    arrow.style.cssText = 'position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;display:none;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:16px solid #ffe7a8;filter:drop-shadow(0 0 2px #000);';
+    el.style.position ||= 'relative';
+    el.append(arrow);
+    let id: number | null = null, x0 = 0, y0 = 0, dx = 0, dy = 0;
+    const far = () => Math.hypot(dx, dy) > 18;
+    el.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      el.classList.add('down');
+      if (!this.aimable()) return void ((this.intent.rdx = this.intent.rdy = 0), this.intent.rollSeq++, this.pressed());
+      const t = e.changedTouches[0];
+      (id = t.identifier), (x0 = t.clientX), (y0 = t.clientY), (dx = dy = 0);
+    }, { passive: false });
+    addEventListener('touchmove', (e) => {
+      for (const t of Array.from(e.changedTouches)) if (t.identifier === id) {
+        (dx = t.clientX - x0), (dy = t.clientY - y0);
+        arrow.style.display = far() ? 'block' : 'none';
+        arrow.style.transform = `translate(-50%, -50%) rotate(${Math.atan2(dx, -dy)}rad) translateY(-26px)`;
+      }
+    }, { passive: true });
+    el.addEventListener('touchend', (e) => (e.preventDefault(), id === null && el.classList.remove('down')), { passive: false });
+    const end = (e: TouchEvent) => {
+      for (const t of Array.from(e.changedTouches)) if (t.identifier === id) {
+        el.classList.remove('down');
+        // (On screen, right is east and down is south, in both views.)
+        const l = Math.hypot(dx, dy) || 1;
+        if (e.type === 'touchend') (this.intent.rdx = far() ? dx / l : 0), (this.intent.rdy = far() ? dy / l : 0), this.intent.rollSeq++;
+        (id = null), (arrow.style.display = 'none');
+        this.pressed();
+      }
+    };
+    addEventListener('touchend', end);
+    addEventListener('touchcancel', end);
+  }
+
   read(): Intent {
     const k = this.keys;
     let mx = (k.has('d') || k.has('arrowright') ? 1 : 0) - (k.has('a') || k.has('arrowleft') ? 1 : 0);
@@ -250,6 +297,9 @@ export class Input {
     // Aim in tiles: the direction to the mouse, and how far (a lobbed flask lands there). The 3D view's
     // floor is foreshortened, so it gives its own pixels per tile down the screen.
     if (!this.touch && this.mouse && hs) (i.ax = (this.mouse[0] - hs[0]) / hs[2]), (i.ay = (this.mouse[1] - hs[1]) / (hs[3] ?? hs[2]));
+    // On a phone, a chosen foe (targetlock.ts): the aim goes to it.
+    const lock = this.touch ? this.lockAim() : null;
+    if (lock) [i.ax, i.ay] = lock;
     if (this.onGround && (i.ax || i.ay)) [i.ax, i.ay] = this.onGround(i.ax, i.ay);
     return { ...i };
   }

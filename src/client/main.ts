@@ -1,4 +1,5 @@
 /** Relic: Wickhold, the Training Yard and runs. The rooms run here in the browser (solo is a party of one). */
+import { LOCK, lockedFoe, pickTarget } from './targetlock';
 import { ROUTE1 } from './three/route1';
 import { FISH3D, setFishFloor, setFishIn3d } from './three/fishing3d';
 import { creelEat, creelRow, mealRow } from './mealrow';
@@ -244,6 +245,31 @@ const trades = new Trades(game, panel);
 panel.onHide = () => void townVoice.close(voiceClock());
 // (The mouse's aim is read on the hero's own level, then put on the ground the pointer is over: shared/heights.ts.)
 const input = new Input(() => views.heroScreen(), (ax, ay) => (game.hero && game.room ? aimOnGround(game.room.map, game.hero, ax, ay, views.levelShift) : [ax, ay]));
+// (A Ranger's jump is aimed by a drag from the dodge button on a phone: input.ts aimRoll.)
+input.aimable = () => !!game.hero && WEAPONS[game.hero.weapon]?.dodge.kind === 'backstep';
+// A Mage on a phone taps a foe to choose it, and the spells go at it (targetlock.ts); tap it again or open ground to let go.
+const mageHere = () => game.mode === 'run' && !!game.hero && WEAPONS[game.hero.weapon]?.cls === 'MAGE' && !panel.open && !title.open;
+input.lockAim = () => {
+  const h = game.hero, e = mageHere() && h ? lockedFoe(game.room.enemies, h) : null;
+  if (!mageHere()) LOCK.id = null;
+  return e && h ? [e.x - h.x, e.y - h.y] : null;
+};
+{
+  const taps = new Map<number, { x: number; y: number; t: number }>();
+  addEventListener('touchstart', (e) => {
+    for (const t of Array.from(e.changedTouches)) if ((t.target as HTMLElement).tagName === 'CANVAS' || (t.target as HTMLElement).classList?.contains('stick-zone')) taps.set(t.identifier, { x: t.clientX, y: t.clientY, t: performance.now() });
+  }, { passive: true });
+  addEventListener('touchend', (e) => {
+    for (const t of Array.from(e.changedTouches)) {
+      const a = taps.get(t.identifier);
+      taps.delete(t.identifier);
+      if (!a || !mageHere() || performance.now() - a.t > 280 || Math.hypot(t.clientX - a.x, t.clientY - a.y) > 12) continue;
+      const me = game.hero!, hs = views.heroScreen();
+      const at = views.toFloor(t.clientX, t.clientY) ?? (hs ? [me.x + (t.clientX - hs[0]) / hs[2], me.y + (t.clientY - hs[1]) / (hs[3] ?? hs[2])] as [number, number] : null);
+      if (at) pickTarget(game.room.enemies, at[0], at[1]);
+    }
+  }, { passive: true });
+}
 shelterLink.gear = (op, arg) => input.gear(op, arg);
 const lobby = new Lobby(game, panel, input.touch, () => pack.toggle(false));
 const $ = (s: string) => document.querySelector(s) as HTMLElement;

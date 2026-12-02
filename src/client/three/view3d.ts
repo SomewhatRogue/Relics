@@ -27,6 +27,7 @@ import { Fires } from './fire3d';
 import { burningAt } from '../../shared/blaze';
 import { buildGround, LEDGE_H, type Ground } from './ground';
 import { bodyLv } from '../../shared/heights';
+import { levelAt } from '../../shared/arena';
 import { disposeInside, insideKit } from './insidekit';
 import { townInside } from './insidedress';
 import { lampsNow } from './lamps3d';
@@ -41,6 +42,7 @@ import { footfalls } from '../stepfx';
 import { drawSeeThrough } from './xray3d';
 import { FISH3D, FishGear, fishFacing } from './fishing3d';
 import { PondSigns } from './pondsigns3d';
+import { LockMark } from './lockmark3d';
 import { PEACE } from './rigpose3d';
 import { Overlay, type Marks } from './overlay3d';
 import { People } from './people3d';
@@ -116,6 +118,7 @@ export class View3D {
   /** Fishing in 2.5D (fishing3d.ts): the line, float and fish; the camera a whole step closer while it's on. */
   private fishGear = new FishGear();
   private pondSigns = new PondSigns();
+  private lockMark = new LockMark();
   private closer = false;
   /** In town (the new look zooms closer there: streetkit.ts `streetScale`). */
   private town = false;
@@ -141,7 +144,7 @@ export class View3D {
     game?.after(this.canvas, ...(this.sprites ? [this.sprites.canvas] : []), this.overlay.canvas, this.loot.host);
     this.overlay.canvas.style.display = 'none';
     this.postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post));
-    this.scene.add(this.fishGear.group, this.pondSigns.group, this.actors.wands.group, this.actors.dashes.group);
+    this.scene.add(this.fishGear.group, this.pondSigns.group, this.actors.wands.group, this.actors.dashes.group, this.lockMark.group);
     this.scene.add(this.lights.group, this.fires.group, this.actors.group, this.buildings.group, this.people.group, this.grim.group, this.witch.group, this.beacon.group, this.figs.group, this.hazards.group);
     if (this.sky) this.scene.add(this.sky.group);
     if (this.chars) this.scene.add(this.chars.group);
@@ -320,6 +323,8 @@ export class View3D {
     const fface = fisher ? fishFacing(fisher.x, fisher.y, fisher.fx, fisher.fy) : [1, 0];
     this.fishGear.update(fisher ? this.actors.fishTip : null, fisher?.x ?? 0, fisher?.y ?? 0, fface[0], fface[1], -0.06, now);
     this.pondSigns.update(-0.06);
+    // (A Mage's chosen foe, ringed: targetlock.ts.)
+    this.lockMark.update(room.enemies, (e) => bodyLv(room.map, e.x, e.y, levelAt(room.map, e.x, e.y)) * LEDGE_H, now);
     this.actors.wands.step(now);
     this.actors.dashes.step(now);
     this.people.update(room, map, others, now);

@@ -494,8 +494,10 @@ export function canRoll(h: Hero, now: number): boolean {
 export function rollDir(h: Hero, inp: Intent): [number, number] {
   const kind = WEAPONS[h.weapon].dodge.kind;
   let x = inp.mx, y = inp.my;
-  // A backstep always hops away from where you face, and you keep facing the threat.
-  if (kind === 'backstep') (x = -h.fx), (y = -h.fy);
+  // A backstep hops away from where you face, and you keep facing the threat; aimed (dragged from the dodge
+  // button on a phone), it hops that way instead, still facing (Kyle, 2026-12-01: "drag a direction and jump that way").
+  const aimed = Math.hypot(inp.rdx ?? 0, inp.rdy ?? 0) > 0.3;
+  if (kind === 'backstep') aimed ? ((x = inp.rdx!), (y = inp.rdy!)) : ((x = -h.fx), (y = -h.fy));
   if (Math.hypot(x, y) < 0.1) (x = h.fx), (y = h.fy);
   const l = Math.hypot(x, y) || 1;
   return [x / l, y / l];
