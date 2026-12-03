@@ -1,4 +1,5 @@
 /** What each person in Wickhold says and offers, the spots in the open, and the end-of-run results. */
+import { setOutNow } from './setout';
 import { openTailor } from './clothui';
 import { FAMILIES, PATIENTS } from '../shared/interiors';
 import { openTrainer } from './trainerui';
@@ -199,12 +200,17 @@ export function openSpot(id: SpotId, g: Game, panel: Panel, arg = 0, key = ''): 
     const gateText = 'Oak and iron, and the hungry on the other side of it. ';
     if (!canGoOut(pr.level)) return panel.show('THE NORTH GATE', p(gateText + ERRANDW.gateShut));
     const bo = { posted: true, day: w.day };
-    panel.show('THE NORTH GATE', p(gateText + 'The guard will let you out into the north fields, and back in again. Jobs are on the board in the square.') + bountyHtml(pr, bo), [
-      { label: 'GO OUT', primary: true, act: () => (panel.hide(), pt?.quit(), g.startJob(out)) },
+    // In a party of two or more its leader takes everyone out (the set-out beat, as the Deep's grate does: squareui.ts);
+    // a member waits on them. GO OUT used to quit the party and go alone (Kyle, 2026-12-01: "I couldn't bring friends
+    // with me out the gate").
+    const party = (pt?.current()?.members.length ?? 0) > 1, lead = !party || !!pt?.leading;
+    const go = () => (party ? (pt!.retarget(out), panel.hide(), setOutNow(g, panel)) : (panel.hide(), pt?.quit(), g.startJob(out)));
+    panel.show('THE NORTH GATE', p(gateText + 'The guard will let you out into the north fields, and back in again. Jobs are on the board in the square.') + (lead ? '' : p(`<small>${BOARDW.gateWait}</small>`)) + bountyHtml(pr, bo), [
+      ...(lead ? [{ label: party ? BOARDW.outTogether : 'GO OUT', primary: true, act: go }] : []),
       // A shelter found by resting there: straight out to it, alone (a gathered party goes out the plain way).
       // (The fen's and the high wood's too, each walked on into off the one before's far end: shared/landlinks.ts.)
       ...[out, landJob('fenroam', w.day), landJob('highwood', w.day)].flatMap((j) => (territoryPlan(j).map.stations ?? []).filter((s) => pr.shelters?.includes(s.name)).map((s) => ({ label: SHELTERW.outTo(s.name), act: () => (panel.hide(), pt?.quit(), g.startJob({ ...j, at: s.name })) }))),
-      ...(pt ? [{ label: BOARDW.gather, act: () => (pt.gather(out), panel.hide(), postedToast()) }] : []),
+      ...(pt && !party ? [{ label: BOARDW.gather, act: () => (pt.gather(out), panel.hide(), postedToast()) }] : []),
       ...bountyButtons(pr, bo, again, () => g.keep()),
     ]);
   }

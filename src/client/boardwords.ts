@@ -19,6 +19,9 @@ export const BOARDW = {
   alone: 'GO ALONE',
   take: 'TAKE THE JOB',
   gather: 'GATHER A PARTY',
+  /** At the North Gate in a party (townui.ts): its leader takes everyone out; a member waits on them. */
+  outTogether: 'GO OUT TOGETHER',
+  gateWait: 'Your party goes out when its leader does.',
   back: 'BACK',
   jobs: 'JOBS',
   done: 'DONE LATELY',
