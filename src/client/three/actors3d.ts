@@ -34,6 +34,10 @@ import { isKeeper3d, keeperLook, makeKeeper } from './doorkeep3d';
 import { poseKeeper } from './doorkeeppose3d';
 import { isHaulier, makeHaulier } from './haulier3d';
 import { poseHaulier } from './haulierpose3d';
+import { isListener, makeListener } from './listener3d';
+import { poseListener } from './listenerpose3d';
+import { isLeechman, makeLeechman } from './leechman3d';
+import { poseLeechman } from './leechmanpose3d';
 import { makeLogCarry, poseLogCarry } from './logcarry3d';
 import { BEASTS, DUMMIES, ROUTE1, SPIDERS, route1Foe, route1Hero } from './route1';
 import { makeDummyR1, poseDummyR1 } from './dummy3dr1';
@@ -238,10 +242,10 @@ export class Actors {
 
   private foe(room: ArenaRoom, e: ArenaRoom['enemies'][number], now: number, lerp: Lerp): void {
     const lift = (z?: number) => (z ?? 0) * LEDGE_H;
-    const r1 = route1Foe(e), straw = r1 && e.kind === 'scrapper' && room.map === ARENA && !BEASTS.has(e.variant ?? ''), f = this.foes.get('e' + e.id, foeLook(e) + (r1 ? (straw ? ':straw' : ':r1') + (isHempen(e) ? ':p' + hempenPhase(e) : '') + (isKeeper3d(e) ? ':' + keeperLook(e) : '') : ''), () => r1 ? (isKeeper3d(e) ? makeKeeper(e) : isHaulier(e) ? makeHaulier(e) : SPIDERS.has(e.kind) ? makeSpiderR1(e) : DUMMIES.has(e.kind) ? makeDummyR1(e) : e.variant === 'wolf' ? makeWolf(e) : e.variant === 'log' ? makeLogCarry(e) : straw ? makeStrawGob(e) : makeGob(e)) : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
+    const r1 = route1Foe(e), straw = r1 && e.kind === 'scrapper' && room.map === ARENA && !BEASTS.has(e.variant ?? ''), f = this.foes.get('e' + e.id, foeLook(e) + (r1 ? (straw ? ':straw' : ':r1') + (isHempen(e) ? ':p' + hempenPhase(e) : '') + (isKeeper3d(e) ? ':' + keeperLook(e) : '') : ''), () => r1 ? (isKeeper3d(e) ? makeKeeper(e) : isHaulier(e) ? makeHaulier(e) : isListener(e) ? makeListener(e) : isLeechman(e) ? makeLeechman(e) : SPIDERS.has(e.kind) ? makeSpiderR1(e) : DUMMIES.has(e.kind) ? makeDummyR1(e) : e.variant === 'wolf' ? makeWolf(e) : e.variant === 'log' ? makeLogCarry(e) : straw ? makeStrawGob(e) : makeGob(e)) : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
     const carrier = room.heroes.find((h) => h.carrying === e.id);
     const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : lerp('e:' + e.id, e.x, e.y);
-    if (!(r1 ? (isKeeper3d(e) ? poseKeeper : isHaulier(e) ? poseHaulier : SPIDERS.has(e.kind) ? poseSpiderR1 : DUMMIES.has(e.kind) ? poseDummyR1 : e.variant === 'wolf' ? poseWolf : e.variant === 'log' ? poseLogCarry : poseGob) : poseFoe)(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
+    if (!(r1 ? (isKeeper3d(e) ? poseKeeper : isHaulier(e) ? poseHaulier : isListener(e) ? poseListener : isLeechman(e) ? poseLeechman : SPIDERS.has(e.kind) ? poseSpiderR1 : DUMMIES.has(e.kind) ? poseDummyR1 : e.variant === 'wolf' ? poseWolf : e.variant === 'log' ? poseLogCarry : poseGob) : poseFoe)(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
     // (Seen through a tree in front of it, as its card was: xray3d.ts.)
     if (r1) onLayer(f, e.act !== 'dead' && behindTree(room.map, x, y) ? FOE_LAYER : 0);
     // A small goblin's tell (route 1, in place of its cone): it flashes pale twice in the last moment of its wind-up.

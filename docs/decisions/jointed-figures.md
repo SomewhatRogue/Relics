@@ -251,3 +251,11 @@ Claude Opus 5.5.
 - The Haulier (`three/haulier3d.ts`, `haulierpose3d.ts`, `haulgear3d.ts`): short legs, a deep chest, riveted rusty plate, a smelter's cap with a smouldering stack, lime eyes, tusks, an ore pick, a belt chain; bare and scarred in phase two with its shed plates on the floor. Posed from the flat view's own `haulPose`, so every move's timing matches it; the drag's whirled ball-and-chain drawn. Run through 90 s of a floor-five fight in a test, no errors (not kept). The crank's chain, the hurled cart and the dig's dust aren't drawn.
 - Both via Sonnet builders, reviewed and wired here (`route1.ts` JOINTED_BOSSES, actors3d.ts). Next: the Listener and the Leechman.
 - Claude Opus 5.5
+
+## 2026-12-03: the Listener and the Leechman jointed: every enemy is now
+
+- The Listener (`three/listener3d.ts`, `listenerpose3d.ts`): hunched, a pale belly under a back hump, arms to the knees with bone claws, short bowed legs, a rag at the waist and across the chest, a root nose, a jaw on its own pivot, white pupil-less eyes that spark on flare, torn-sail ears on their own pivots; the rock between its hands when it carries one. Posed from the flat view's `listenPose`, so rock, drop, rise, sweep and charge match it; the drop sinks it into a growing hole. The sweep's streak and the dust puffs are the flat view's and aren't drawn.
+- The Leechman (`three/leechman3d.ts`, `leechmanpose3d.ts`, `leechgear3d.ts`, `leechfx3d.ts`): a hunched fen goblin in black leather waders, straps, a gold buckle, long arms with bracers and bone claws, a long jaw, lime eyes, a coil of line and a hook at the hip, leeches hanging off him (more on his back in phase two). Posed from the flat view's `leechPose`: the line whirled, cast and hauled, leeches plucked and flung, the peat slab heaved, the wade-in blow, flounder and climb-out; the cord, hook, slab and flung leeches drawn, a foam ring where he wades.
+- tests/deepbosspose.test.ts runs the Haulier, the Listener and the Leechman each through two minutes of their floor's fight, phase two and death; no errors. Both via Sonnet builders, wired here. Not seen on screen here; their arm angles were worked out from the cards and may want a flip.
+- Every enemy kind is now jointed in 2.5D but the rare deaths that keep their own cards (eaten, ashed, burst).
+- Claude Opus 5.5
