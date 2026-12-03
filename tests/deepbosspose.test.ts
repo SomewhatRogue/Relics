@@ -3,7 +3,7 @@ import { deepFloor } from '../src/shared/deep';
 import { TICK } from '../src/shared/tuning';
 import { newRun, runRoom } from '../src/sim/run';
 import { NO_INTENT, type Enemy } from '../src/sim/types';
-import type { FoeFig } from '../src/client/three/foepose3d';
+import type { FoeFig } from '../src/client/three/goblins3d';
 import { makeHaulier } from '../src/client/three/haulier3d';
 import { poseHaulier } from '../src/client/three/haulierpose3d';
 import { makeListener } from '../src/client/three/listener3d';
