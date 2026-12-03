@@ -244,3 +244,10 @@ Claude Opus 5.5.
 - The log carriers (`three/logcarry3d.ts`): two jointed goblins two apart under one barked trunk, rope at the grips, iron-shod front; walking in step, the log lowered and leaning in for the charge, pounding along, the log back up after; dead, they topple as one.
 - Both via a Sonnet builder, reviewed; `route1.ts` BEASTS, hooks in actors3d.ts. Not seen in play here. Next: the five bosses (the Doorkeepers, the Haulier, the Listener, the Leechman).
 - Claude Opus 5.5
+
+## 2026-12-03: the Doorkeepers and the Haulier jointed
+
+- The Doorkeepers (Latch and Hasp: `three/doorkeep3d.ts`, `doorkeeppose3d.ts`, `doorkeepmoves3d.ts`): the butcher's frame grown to 2.1 by 1.15, green hide, a heavy gut, a pale apron, a fanged skull with ember eyes, each with its barn door (Latch's barred with a ring, Hasp's with a hasp plate and gold lock); burning red eyes and heat off the shoulders in phase two. The wall holds its door square, the mover carries it edge on; every blow (jab, sweep, bash, charge, lock, spin, vault, quake) posed from wind-up to recovery; the door down and dead laid on the floor. The vault arcs up in place (the leap's flight across isn't drawn yet). Seen in the barn (`?hero=WARRIOR&barn=arena`): both jointed with their doors, no errors. tests/keeperpose.test.ts runs both through two minutes of fight, phase two and death.
+- The Haulier (`three/haulier3d.ts`, `haulierpose3d.ts`, `haulgear3d.ts`): short legs, a deep chest, riveted rusty plate, a smelter's cap with a smouldering stack, lime eyes, tusks, an ore pick, a belt chain; bare and scarred in phase two with its shed plates on the floor. Posed from the flat view's own `haulPose`, so every move's timing matches it; the drag's whirled ball-and-chain drawn. Run through 90 s of a floor-five fight in a test, no errors (not kept). The crank's chain, the hurled cart and the dig's dust aren't drawn.
+- Both via Sonnet builders, reviewed and wired here (`route1.ts` JOINTED_BOSSES, actors3d.ts). Next: the Listener and the Leechman.
+- Claude Opus 5.5

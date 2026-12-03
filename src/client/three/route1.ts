@@ -32,7 +32,9 @@ export const route1Hero = (h: Hero) => ROUTE1 && KITS.has(h.weapon) && h.act !==
 export const DUMMIES = new Set(['dummy', 'swingDummy']);
 /** The scrappers that are not goblins but have their own jointed figure: the wolf (wolf3d.ts) and the log-carriers (logcarry3d.ts). */
 export const BEASTS = new Set(['wolf', 'log']);
-export const route1Foe = (e: Enemy) => ROUTE1 && (e.kind === 'butcher' || SPIDERS.has(e.kind) || DUMMIES.has(e.kind) || (e.kind === 'scrapper' && (GOB_VARIANTS.has(e.variant) || BEASTS.has(e.variant ?? '')))) && (!e.boss || e.boss.who === 'hempen') && !e.corpse && !(e.act === 'dead' && (e.death !== '' || e.eaten || e.ashed));
+/** Bosses with jointed bodies of their own (doorkeep3d.ts, haulier3d.ts), beside the Hempen Man. */
+const JOINTED_BOSSES = new Set(['latch', 'hasp', 'haulier']);
+export const route1Foe = (e: Enemy) => ROUTE1 && (JOINTED_BOSSES.has(e.boss?.who ?? '') || ((e.kind === 'butcher' || SPIDERS.has(e.kind) || DUMMIES.has(e.kind) || (e.kind === 'scrapper' && (GOB_VARIANTS.has(e.variant) || BEASTS.has(e.variant ?? '')))) && (!e.boss || e.boss.who === 'hempen'))) && !e.corpse && !(e.act === 'dead' && (e.death !== '' || e.eaten || e.ashed));
 
 /** Empty the cards of the figures drawn as models. After cards3d's putCards. */
 export function emptyCards(f: Figs, room: ArenaRoom, lerp: Lerp): void {
