@@ -122,7 +122,6 @@ import { Scene } from './scene';
 import { Views } from './three/views';
 import { options } from './options';
 import { camButton } from './camwide';
-import { angleButton } from './tilelook';
 import { setMusic, setMuted } from './sfx';
 import { Music } from './music';
 import { heroVoices, primeSpot, townVoice, voiceClock } from './voiceplay';
@@ -954,10 +953,8 @@ try {
 tipsOn(tipsWanted);
 $('#tips').addEventListener('click', () => tipsOn(!document.body.classList.contains('tips')));
 options();
-// CAMERA: CLOSE or WIDE, the wider camera to try (camwide.ts).
+// CAMERA: WIDE or WIDER (camwide.ts). (The angle is locked to LOW, tilelook.ts.)
 camButton();
-// ANGLE: how low the camera looks across the map (tilelook.ts).
-angleButton();
 ironUi();
 if (input.touch) document.body.classList.add('touch');
 

@@ -259,3 +259,11 @@ Claude Opus 5.5.
 - tests/deepbosspose.test.ts runs the Haulier, the Listener and the Leechman each through two minutes of their floor's fight, phase two and death; no errors. Both via Sonnet builders, wired here. Not seen on screen here; their arm angles were worked out from the cards and may want a flip.
 - Every enemy kind is now jointed in 2.5D but the rare deaths that keep their own cards (eaten, ashed, burst).
 - Claude Opus 5.5
+
+## 2026-12-03: the angle locked to LOW, MOTION locked on
+
+Kyle: "lets lock screen into the 'low' angle and get rid of the option. Keep wide and wider as choices though. Also lets lock in Motion."
+- `tilelook.ts`: the angle is LOW unless the address says otherwise (`?pitch=high` for comparing); the ANGLE button and `relic.angle` are gone (the saved key is cleared). Node's tests keep HIGH.
+- MOTION: the button is out of `index.html` and `ironui.ts` always clears `data-still` and the saved `relic.motion` (small edits in the UI chat's files, its row done and open for tweaks); `tests/ironui.test.ts` removed with `motionWanted`.
+- CAMERA: WIDE / WIDER stays.
+Signed: Claude Opus 5.5.

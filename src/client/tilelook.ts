@@ -40,15 +40,13 @@ export const TILES = { on: tilesRaw === null || on(tilesRaw), even: typeof locat
 // (On by default in a page only: Node's tests build today's 3D, which `?redraw=0` still shows.)
 export const REDRAW = { on: redrawRaw === null ? typeof location !== 'undefined' : on(redrawRaw) };
 /**
- * The camera's angle, a player's choice (Kyle, 2026-11-23: "give me the ability to toggle it in game"): HIGH, the
- * redraw's own; LOW, about 24 degrees; LOWEST, about 17 (30 and 24 at first: Kyle saw "almost no difference" in
- * town, so the steps are bolder). Each is an angle where a floor tile is a whole number of render pixels deep (12, 8,
- * 6 of its 20 across), so the ground is drawn at that size (tilekit.ts KZ) and stays crisp; a wall's height rounds
- * to the nearest pixel (16, 18, 19). Lower looks further across the map and stands the trees
- * and walls taller against the ground. The ANGLE button in the options box steps through them; it saves and reloads
- * (the angle is drawn into the floor, the fronts and every card). `?pitch=low` or `?pitch=30` in the address wins.
+ * The camera's angle. It was a player's choice (Kyle, 2026-11-23: "give me the ability to toggle it in game"): HIGH, the
+ * redraw's own; LOW, about 24 degrees; LOWEST, about 17. Each is an angle where a floor tile is a whole number of render
+ * pixels deep (12, 8, 6 of its 20 across), so the ground is drawn at that size (tilekit.ts KZ) and stays crisp; a wall's
+ * height rounds to the nearest pixel (16, 18, 19). Locked to LOW (Kyle, 2026-12-03: "lock screen into the low angle and
+ * get rid of the option"): the ANGLE button and its saved setting are gone. `?pitch=high` or `?pitch=30` in the address
+ * still wins, for comparing. Node's tests keep HIGH, the angle their numbers were taken at.
  */
-const ANGLE_KEY = 'relic.angle';
 export type Angle = 'high' | 'low' | 'lowest';
 const ANGLES: Record<Angle, number> = { high: PITCH_REDRAW, low: (Math.asin(0.4) * 180) / Math.PI, lowest: (Math.asin(0.3) * 180) / Math.PI };
 const isAngle = (v: string | null): v is Angle => v === 'high' || v === 'low' || v === 'lowest';
@@ -57,41 +55,16 @@ function startAngle(): { name: Angle | null; deg: number } {
   const u = new URLSearchParams(location.search).get('pitch'), n = parseFloat(u ?? '');
   if (isAngle(u)) return { name: u, deg: ANGLES[u] };
   if (n >= 15 && n <= 60) return { name: null, deg: n };
-  try {
-    const sv = localStorage.getItem(ANGLE_KEY);
-    if (isAngle(sv)) return { name: sv, deg: ANGLES[sv] };
-  } catch {
-    /* nothing remembered */
-  }
-  return { name: 'high', deg: PITCH_REDRAW };
+  return { name: 'low', deg: ANGLES.low };
+}
+// (The setting the ANGLE button used to save: cleared, so nothing stale is left on a device.)
+try {
+  if (typeof localStorage !== 'undefined') localStorage.removeItem('relic.angle');
+} catch {
+  /* no storage */
 }
 const angle = startAngle();
 /** Which angle the camera is at (null: one given by number in the address). */
 export const ANGLE = angle.name;
 /** The 2.5D camera's pitch in degrees. */
 export const PITCH_DEG = REDRAW.on ? angle.deg : PITCH_TODAY;
-
-/** The ANGLE button, under CAMERA in the options box: HIGH, LOW, LOWEST, round again. Saves and reloads. */
-export function angleButton(): void {
-  const box = document.getElementById('options');
-  if (!box || !REDRAW.on) return;
-  const b = document.createElement('button'), order: Angle[] = ['high', 'low', 'lowest'];
-  b.id = 'anglebtn';
-  b.textContent = `ANGLE: ${(ANGLE ?? 'high').toUpperCase()}`;
-  b.setAttribute('aria-label', 'How low the camera looks across the map');
-  b.classList.toggle('on', ANGLE !== 'high');
-  b.addEventListener('click', () => {
-    try {
-      localStorage.setItem(ANGLE_KEY, order[(order.indexOf(ANGLE ?? 'high') + 1) % order.length]);
-    } catch {
-      /* this session only */
-    }
-    // The address may be holding an angle: take it off so the saved one counts.
-    const u = new URL(location.href);
-    u.searchParams.delete('pitch');
-    location.replace(u.toString());
-  });
-  const after = document.getElementById('camerabtn') ?? document.getElementById('viewbtn');
-  if (after) after.after(b);
-  else box.prepend(b);
-}
