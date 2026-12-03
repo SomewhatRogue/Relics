@@ -18,6 +18,7 @@ import type { Enemy } from '../../sim/types';
 import { lump, slab, spike, tube } from './roundparts';
 import { banner, cleaver, club, hexStaff, knife, pick, pole, spear, torch } from './gobgear3d';
 import { extras } from './gobextra3d';
+import { KITS2, gear2, weapon2 } from './gobkits2_3d';
 import { hempenKit, hook, isHempen } from './hempen3d';
 import { MEATY_DRAW, MEATY_SORTS, meatySort } from '../../shared/meaty';
 
@@ -30,7 +31,7 @@ const VOID = G(0x050404), EYE = G(0xff3a20), WOOD = M(0x3e2a1a), IRON = M(0x4a4e
  * The goblins route 1 draws (route1.ts route1Foe): every scrapper but the special armoured and meaty sorts and the
  * named, and the butcher. Each the same skeletal body with its own gear and size (as goblins3d.ts gives the box ones).
  */
-export const GOB_VARIANTS = new Set([undefined, 'lunger', 'looter', 'heavy', 'stoker', 'shield', 'hexer', 'drummer', 'thief', 'banner', 'torch', 'netter', 'sapper', 'oiler', 'ironhide', ...MEATY_SORTS]);
+export const GOB_VARIANTS = new Set([undefined, 'lunger', 'looter', 'heavy', 'stoker', 'shield', 'hexer', 'drummer', 'thief', 'banner', 'torch', 'netter', 'sapper', 'oiler', 'ironhide', ...KITS2, ...MEATY_SORTS]);
 
 export function makeGob(e: Enemy): FoeFig {
   // (A brute is jacked, the butcher most; the meaty sorts after him: gobextra3d.ts dresses them.)
@@ -89,7 +90,7 @@ export function makeGob(e: Enemy): FoeFig {
     ear.rotation.y = s * 0.15;
     // (Out on the face, in front of the skull, so the sockets and the glow read from the front.)
     lump(head, [0.07, 0.05, 0.04], VOID, s * 0.08, 0.1, 0.16).castShadow = false;
-    lump(head, [0.045, 0.03, 0.03], EYE, s * 0.085, 0.1, 0.19).castShadow = false;
+    if (v !== 'blind') lump(head, [0.045, 0.03, 0.03], EYE, s * 0.085, 0.1, 0.19).castShadow = false;
   }
   if (!hempen) {
     lump(head, [0.11, 0.03, 0.04], VOID, 0, -0.06, 0.16).castShadow = false;
@@ -137,8 +138,9 @@ export function makeGob(e: Enemy): FoeFig {
   if (v === 'hexer') slab(head, [[-0.12, 0.08], [0.12, 0.08], [0.1, -0.06], [0, -0.12], [-0.1, -0.06]], 0.02, FANG, 0, 0.1, 0.17);
   if (e.bow) lump(head, [0.18, 0.12, 0.17], RAG, 0, 0.17, -0.02, 0, 0, true);
   // The weapon (gobgear3d.ts): the butcher's cleaver, a heavy's club, the poles and staffs, else a knife.
-  const kit = meaty || v === 'ironhide' ? null : hempen ? hook : butcher ? cleaver : v === 'heavy' ? club : v === 'stoker' ? pole : v === 'lunger' ? spear : v === 'hexer' ? hexStaff : v === 'banner' ? banner : v === 'torch' ? torch : v === 'sapper' ? pick : v === 'drummer' || e.bow ? null : knife;
+  const kit = meaty || v === 'ironhide' ? null : hempen ? hook : butcher ? cleaver : v === 'heavy' ? club : v === 'stoker' ? pole : v === 'lunger' ? spear : v === 'hexer' ? hexStaff : v === 'banner' ? banner : v === 'torch' ? torch : v === 'sapper' ? pick : weapon2(v) ?? (v === 'drummer' || e.bow ? null : knife);
   if (kit) kit(wpn);
+  gear2(v, tor, head, off, body);
   // The meaty sorts' gear, the ironhide's plate, a named one's trophies, an elite's mark (gobextra3d.ts).
   if (hempen) hempenKit(e, tor, head, body);
   else extras(e, tor, head, wpn, off, body);
