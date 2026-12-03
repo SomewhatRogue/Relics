@@ -237,3 +237,10 @@ Claude Opus 5.5.
 
 - "I couldn't bring friends with me out the gate the other time I tried, but they weren't level 3 yet, so maybe that's part of it": not the level. The gate's GO OUT quit your party and went alone; a party had to be gathered again from scratch. Now, in a party of two or more, its leader gets GO OUT TOGETHER, which turns the party's job to the north fields and sets out with everyone (`retarget` and `setOutNow`, as the Deep's grate does); a member sees that the party goes out when its leader does. Alone, GO OUT and GATHER A PARTY as before. The level 3 rule asks only whoever is at the gate, so a leader can take lower friends out. The two new short lines didn't go through the writing checks.
 - Claude Opus 5.5
+
+## 2026-12-03: the wolf and the log carriers jointed
+
+- The wolf (`three/wolf3d.ts`) on the hounds' rig (`hound3dr1.ts` split into `makeHoundR1` and an exported `buildHound(..., dress)`, hounds unchanged): longer legs, a long snout, a narrow deep chest, a thick low tail and a ruff; grey with a dark saddle and pale belly, amber eyes. A trot circling, the gallop running in or scattering, and its pounce: a sinking, quivering crouch, the stretched-out dart, a braced landing.
+- The log carriers (`three/logcarry3d.ts`): two jointed goblins two apart under one barked trunk, rope at the grips, iron-shod front; walking in step, the log lowered and leaning in for the charge, pounding along, the log back up after; dead, they topple as one.
+- Both via a Sonnet builder, reviewed; `route1.ts` BEASTS, hooks in actors3d.ts. Not seen in play here. Next: the five bosses (the Doorkeepers, the Haulier, the Listener, the Leechman).
+- Claude Opus 5.5

@@ -11,7 +11,7 @@
  */
 import * as THREE from 'three';
 import type { BreedId, HoundLook } from '../../shared/houndlook';
-import { PATTERN, hasBlaze, hasSocks, palOf } from '../houndcoats';
+import { PATTERN, hasBlaze, hasSocks, palOf, type Pal } from '../houndcoats';
 import { K as M } from './pixmat';
 import { G } from './mats';
 import { bake } from './bake3d';
@@ -45,10 +45,17 @@ const dim = (s: string, k = DIM) => {
 const UPPER = 0.23, LOWER = 0.2;
 
 export function makeHoundR1(look?: HoundLook): Figure {
-  const breed = look?.breed ?? 'wolfhound', b = buildOf(breed), pal = palOf(breed, look?.coat ?? 0), pat = PATTERN[breed]?.[look?.coat ?? 0];
+  const breed = look?.breed ?? 'wolfhound', pat = PATTERN[breed]?.[look?.coat ?? 0];
+  return buildHound(breed, buildOf(breed), palOf(breed, look?.coat ?? 0), pat, hasBlaze(look?.mark ?? 'none'), hasSocks(look?.mark ?? 'none'));
+}
+
+/** What a caller may add to the hound's pivots before it is fused (the wolf's eyes and pale belly: wolf3d.ts). */
+export type HoundDress = (p: { root: THREE.Group; fore: THREE.Group; hind: THREE.Group; head: THREE.Group; tail: THREE.Group }) => void;
+
+/** The jointed hound body for any build and palette (a wolf passes its own: wolf3d.ts); `dress` adds to it before it is fused. */
+export function buildHound(breed: BreedId, b: Build, pal: Pal, pat: 'brindle' | 'merle' | undefined, blaze: boolean, socks: boolean, dress?: HoundDress): Figure {
   const FUR = M(dim(pal.B)), FUR_D = M(dim(pal.D)), FUR_L = M(dim(pal.L)), PT = M(dim(pal.P, breed === 'collie' ? WHITE_DIM : DIM)), ROUGH = M(dim(pal.R)), STRIPE = M(dim(pal.S));
   const NOSE = M(dim(pal.N, 1)), WHITE = M(dim(pal.W, WHITE_DIM));
-  const blaze = hasBlaze(look?.mark ?? 'none'), socks = hasSocks(look?.mark ?? 'none');
   // The spine's height follows the leg; everything above it is the same dog.
   const up = (UPPER + LOWER) * b.leg, back = up + 0.07, L = b.body;
   const root = new THREE.Group(), [mid, body] = middle(root, back - 0.04);
@@ -124,6 +131,7 @@ export function makeHoundR1(look?: HoundLook): Figure {
   spike(tail, 0.03 * t.thick, 0.1, t.bush ? PT : FUR_L, 0, Math.sin(t.hook) * 0.03, -t.len, -HALF + t.hook, 0, 4);
   if (t.bush) for (const z of [0.12, 0.22]) lump(tail, [0.05, 0.05, 0.07], FUR, 0, 0, -z);
   Object.assign(root.userData, { fore, hind, tail, ears, knees, stick, build: b });
+  dress?.({ root, fore, hind, head, tail });
   bake(root);
   const st = stars(root, 0.6 + up);
   root.scale.setScalar(1.36 * b.size); // (A fifth smaller with the heroes, 2026-11-29; a collie smaller still.)

@@ -30,7 +30,9 @@ const KITS = new Set(['sword', 'daggers', 'rapier', 'wand', 'staff', 'spellblade
 export const route1Hero = (h: Hero) => ROUTE1 && KITS.has(h.weapon) && h.act !== 'down' && h.act !== 'carry' && !h.hoisted;
 /** Every scrapper route 1 has gear for (gob3d.ts GOB_VARIANTS), named ones too, the butcher, spiders and the practice dummies (dummy3dr1.ts), and of the bosses the Hempen Man (hempen3d.ts). */
 export const DUMMIES = new Set(['dummy', 'swingDummy']);
-export const route1Foe = (e: Enemy) => ROUTE1 && (e.kind === 'butcher' || SPIDERS.has(e.kind) || DUMMIES.has(e.kind) || (e.kind === 'scrapper' && GOB_VARIANTS.has(e.variant))) && (!e.boss || e.boss.who === 'hempen') && !e.corpse && !(e.act === 'dead' && (e.death !== '' || e.eaten || e.ashed));
+/** The scrappers that are not goblins but have their own jointed figure: the wolf (wolf3d.ts) and the log-carriers (logcarry3d.ts). */
+export const BEASTS = new Set(['wolf', 'log']);
+export const route1Foe = (e: Enemy) => ROUTE1 && (e.kind === 'butcher' || SPIDERS.has(e.kind) || DUMMIES.has(e.kind) || (e.kind === 'scrapper' && (GOB_VARIANTS.has(e.variant) || BEASTS.has(e.variant ?? '')))) && (!e.boss || e.boss.who === 'hempen') && !e.corpse && !(e.act === 'dead' && (e.death !== '' || e.eaten || e.ashed));
 
 /** Empty the cards of the figures drawn as models. After cards3d's putCards. */
 export function emptyCards(f: Figs, room: ArenaRoom, lerp: Lerp): void {
