@@ -267,3 +267,14 @@ Kyle: "lets lock screen into the 'low' angle and get rid of the option. Keep wid
 - MOTION: the button is out of `index.html` and `ironui.ts` always clears `data-still` and the saved `relic.motion` (small edits in the UI chat's files, its row done and open for tweaks); `tests/ironui.test.ts` removed with `motionWanted`.
 - CAMERA: WIDE / WIDER stays.
 Signed: Claude Opus 5.5.
+
+## 2026-12-06: calmer arms on the run, a bent-arm jog, WALK IN TOWN
+
+Kyle: "I like the mage but the rogue's arms pump too much ... make a run and a sprint better looking and again allow an easier walk around town if people want."
+- The cause: in town every kit's weapons are away, and the stowed run fell back to a sprinter's arms pumping 0.7 radians unless the kit said otherwise (the Mage, Warrior and Cleric did; the Rogue and Ranger didn't). Now 0.36 (`rigpose3d.ts` STOWED_PUMP), and the sprinter's swing centred further back so a forward hand stops at the chest.
+- The Rogue's own armed runs: pump 0.75 / 0.7 down to 0.4 / 0.38, the same centring.
+- With the weapons away, the jog carries bent arms at the waist (JOGGER) instead of straight hanging ones; kits with their own stowed arms (the Mage's float) are untouched.
+- Walking, an arm swings at most 0.22 from the shoulder whatever the kit's run pumps (`knightrun3d.ts` WALK_SWING).
+- WALK IN TOWN (`client/townwalk.ts`, the options box, remembered): in Wickhold a full push is eased to just past the creep's edge, so the room's own pace rule gives a walk (about 63% of full) and friends see it walk. Client only, no sim change.
+- `scripts/anim-sheet.cjs`: PEACE=1 shows the town run (a `__peace` hook in view3d.ts), and walk and run rows added.
+Signed: Claude Opus 5.5.

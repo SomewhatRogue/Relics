@@ -69,7 +69,7 @@ const ROWS = KITROWS[KIT] ? KITROWS[KIT]() : [
 ];
 // Every kit's jog (a half push: about a creep's pace) and sprint (full pace), one cycle each (knightrun3d.ts JOG, SPRINT).
 ROWS.push(['slide west', -1, 0, [0.05, 0.14, 0.22, 0.3, 0.45, 0.7, 0.95].map((actT, i) => ({ t: `slide ${i + 1}`, act: 'attack', combo: 0, slide: true, actT }))]);
-ROWS.push(['jog west', -1, 0, cycle(6, 2.0 * 1.16, 2.1)], ['sprint west', -1, 0, cycle(6, 2.8 * 1.16, 4.2)]);
+ROWS.push(['walk west', -1, 0, cycle(6, 1.2, 1.5)], ['jog west', -1, 0, cycle(6, 2.0 * 1.16, 2.1)], ['run west', -1, 0, cycle(6, 2.4 * 1.3, 3.2)], ['sprint west', -1, 0, cycle(6, 2.8 * 1.16, 4.2)]);
 const ONLY = process.env.ONLY;
 if (ONLY) ROWS.splice(0, ROWS.length, ...ROWS.filter((r) => r[0].includes(ONLY)));
 (async () => {
@@ -85,6 +85,8 @@ if (ONLY) ROWS.splice(0, ROWS.length, ...ROWS.filter((r) => r[0].includes(ONLY))
   await page.addStyleTag({ content: '#caption { display: none !important; }' });
   await page.evaluate((k) => (window.__kit = k), KIT);
   await page.evaluate((c) => (window.__camlock = c), !!process.env.CAMLOCK);
+  // (Weapons away, as in town: PEACE=1.)
+  await page.evaluate((p) => (window.__peace = p), !!process.env.PEACE);
   await page.evaluate(async (WOOD) => {
     const g = window.__game, wait = (ms) => new Promise((r) => setTimeout(r, ms));
     if (g.profile.errands) g.profile.errands.told = true;

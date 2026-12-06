@@ -11,7 +11,8 @@
  *  - Short sword and blowpipe (shared/kits.ts: three cuts; held, a poisoned dart): the sword low in the right, the
  *    pipe held down along the left forearm. Cuts: a forehand, a backhand, a rising cut. Held: the pipe to the mouth
  *    under the wrap and both hands on it, squared up, the sword held down behind; let go, the dart puffs out.
- * Running: lower and leaning more than the knight, knives back, a quicker stride.
+ * Running: lower and leaning more than the knight, knives back, a quicker stride; the arms tight to the body, not flung
+ * out ahead (Kyle, 2026-12-06: "the rogue's arms pump too much").
  */
 import type { Hero } from '../../sim/types';
 import type { KnightFig } from './knight3d';
@@ -32,7 +33,7 @@ const DAGGERS: MoveSet = {
   // Jogging, both blades low and a little back; sprinting, a sprinter's arms (elbows near square, hip to chin) with
   // both blades turned back along the forearms.
   carry: { rx: 0.35, rz: -0.15, rf: -0.4, hx: 0.6, lx: 0.35, lz: 0.15, lf: -0.4, ox: 0 },
-  sprint: { rx: -0.25, rz: -0.1, rf: -1.5, hx: 2.7, lx: -0.25, lz: 0.1, lf: -1.5, ox: 0 }, pump: [0.75, 0.75],
+  sprint: { rx: -0.12, rz: -0.1, rf: -1.5, hx: 2.7, lx: -0.12, lz: 0.1, lf: -1.5, ox: 0 }, pump: [0.4, 0.4],
   // Sprinting, a dagger sheathed at each hip.
   stow: { R: [-0.16, 0.96, 0.03, 0.9, 0, -0.15], L: [0.16, 0.96, 0.03, 4.04, 0, 0.15] },
   gait: GAIT,
@@ -57,7 +58,7 @@ const SICKLE: MoveSet = {
   block: { ...SK, rx: -1.2, rf: -1.4, lx: -1.25, lf: -1.4, crouch: 0.14 },
   // Jogging, the sickle low, the coil held at the chest; sprinting, both arms pumping, the sickle turned back.
   carry: { rx: 0.3, rz: -0.15, rf: -0.4, hx: 0.3, lx: -0.5, lf: -1.4 },
-  sprint: { rx: -0.25, rz: -0.1, rf: -1.5, hx: 2.6, lx: -0.25, lf: -1.5 }, pump: [0.7, 0.7],
+  sprint: { rx: -0.12, rz: -0.1, rf: -1.5, hx: 2.6, lx: -0.12, lf: -1.5 }, pump: [0.38, 0.38],
   // Sprinting, the sickle tucked in his belt at the right hip, the chain's coil still in the left fist.
   stow: { R: [-0.16, 0.96, 0.05, 0.6, 0, -0.2] },
   gait: GAIT,
@@ -84,7 +85,7 @@ const BLOW: Pose = { ...PG, yaw: -0.1, crouch: 0.12, lean: 0.06, rx: 0.2, rz: -0
 const POISON: MoveSet = {
   guard: PG, block: { ...PG, rx: -1.3, ry: 0.4, rf: -1.3, hx: 1.2, crouch: 0.14 },
   carry: { rx: 0.35, rz: -0.15, rf: -0.4, hx: 0.6, lx: 0.2, lz: 0.12, lf: -0.5 },
-  sprint: { rx: -0.25, rz: -0.1, rf: -1.5, hx: 2.6, lx: -0.25, lz: 0.1, lf: -1.5 }, pump: [0.7, 0.7],
+  sprint: { rx: -0.12, rz: -0.1, rf: -1.5, hx: 2.6, lx: -0.12, lz: 0.1, lf: -1.5 }, pump: [0.38, 0.38],
   // Sprinting, the sword sheathed at the left hip, the pipe pushed through the belt at the right.
   stow: { R: [0.16, 0.96, 0.05, 1.05, 0, 0.12], L: [-0.16, 0.98, 0.06, 0.4, 0, -0.1] },
   gait: GAIT,

@@ -1,4 +1,5 @@
 /** Relic: Wickhold, the Training Yard and runs. The rooms run here in the browser (solo is a party of one). */
+import { TOWNWALK, townWalkButton } from './townwalk';
 import { LOCK, lockedFoe, pickTarget } from './targetlock';
 import { ROUTE1 } from './three/route1';
 import { FISH3D, setFishFloor, setFishIn3d } from './three/fishing3d';
@@ -679,6 +680,7 @@ function tick(t: number): void {
   if (!document.hidden) noteFrame(t - last);
   last = t;
   // With a panel up, the hero stands still (and no press is spent).
+  TOWNWALK.here = game.mode === 'town';
   let live = input.read();
   // Any input stops your hero's idle at once (idles.ts): the stick, the aim, any press.
   if (touchedIdle(live)) pokeIdle(ME), stopPet(ME, performance.now() / 1000);
@@ -955,6 +957,8 @@ $('#tips').addEventListener('click', () => tipsOn(!document.body.classList.conta
 options();
 // CAMERA: WIDE or WIDER (camwide.ts). (The angle is locked to LOW, tilelook.ts.)
 camButton();
+// IN TOWN: RUN or WALK (townwalk.ts).
+townWalkButton();
 ironUi();
 if (input.touch) document.body.classList.add('touch');
 

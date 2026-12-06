@@ -435,7 +435,7 @@ export class View3D {
     const town = map.name === 'WICKHOLD' || townInside(map);
     if (STREET && town !== this.town) (this.town = town), this.resize();
     // (Weapons away in town: rigpose3d.ts PEACE.)
-    PEACE.on = map.name === 'WICKHOLD';
+    PEACE.on = map.name === 'WICKHOLD' || !!(globalThis as { __peace?: boolean }).__peace;
     if (this.ground) this.scene.remove(this.ground.group), this.ground.dispose();
     if (this.inside) this.scene.remove(this.inside), disposeInside(this.inside), (this.inside = null);
     this.buildings.clear();

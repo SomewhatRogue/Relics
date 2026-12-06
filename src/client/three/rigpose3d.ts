@@ -133,8 +133,21 @@ function easy(set: MoveSet): Pose {
   return { ...g, ...R, ...(set.stow?.L ? L : {}), yaw: g.yaw * 0.4, crouch: 0.02, lean: 0.03 };
 }
 
-/** A sprinter's empty arms: elbows near square, pumping from the shoulder (the stowed run's). */
-const SPRINTER: Partial<Pose> = { rx: -0.25, rz: -0.1, rf: -1.5, hx: 0, lx: -0.25, lz: 0.1, lf: -1.5, ox: 0 };
+/**
+ * A sprinter's empty arms: elbows near square, pumping from the shoulder (the stowed run's). The swing centred a little
+ * behind the body, so a forward hand comes up to the chest and no further (Kyle, 2026-12-06: "arms pump too much").
+ */
+const SPRINTER: Partial<Pose> = { rx: -0.12, rz: -0.1, rf: -1.5, hx: 0, lx: -0.12, lz: 0.1, lf: -1.5, ox: 0 };
+/** A jogger's empty arms: elbows bent a little past square, hands carried low at the waist, not hanging straight. */
+const JOGGER: Partial<Pose> = { rx: 0.05, rz: -0.08, rf: -1.15, hx: 0, lx: 0.05, lz: 0.08, lf: -1.15, ox: 0 };
+/** How hard empty arms pump when a kit doesn't say (was 0.7: the Rogue's and Ranger's arms flailed). */
+const STOWED_PUMP: [number, number] = [0.36, 0.36];
+/** The jog's arms with the weapons away: the jogger's, the left only when it is empty too (not a shield or a coil). */
+function jogArms(set: MoveSet): Partial<Pose> {
+  if (set.stow?.sprint) return {};
+  const { lx, lz, lf, ...right } = JOGGER;
+  return set.stow?.L ? right : JOGGER;
+}
 /** Sprinting this long at full pace puts the weapons away; the put-away and the draw take this long (s). */
 const STOW_TIME = 0.3, DRAW_TIME = 0.14;
 
@@ -330,8 +343,8 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
     // (Weapons away and standing, or walking: the hands empty, hanging easy at his sides.)
     const g = h.blocking ? set.block : stowed && !(f.root.userData as Stow).stowAt ? easy(set) : set.guard;
     const full = fullPace(f, h);
-    const style = stowed ? { sprint: set.stow?.sprint ?? SPRINTER, pump: set.stow?.pump ?? ([0.7, 0.7] as [number, number]), gait: set.gait, jog: set.jog, full } : { sprint: set.sprint ?? set.carry, pump: set.pump ?? ([0.15, 0.35] as [number, number]), gait: set.gait, jog: set.jog, full };
-    return out(h.moving ? runPose(g, walked / scale, v, back, h.blocking || stowed ? {} : set.carry, {}, h.blocking ? undefined : style) : g);
+    const style = stowed ? { sprint: set.stow?.sprint ?? SPRINTER, pump: set.stow?.pump ?? STOWED_PUMP, gait: set.gait, jog: set.jog, full } : { sprint: set.sprint ?? set.carry, pump: set.pump ?? ([0.15, 0.35] as [number, number]), gait: set.gait, jog: set.jog, full };
+    return out(h.moving ? runPose(g, walked / scale, v, back, h.blocking ? {} : stowed ? jogArms(set) : set.carry, {}, h.blocking ? undefined : style) : g);
   }
   if (h.act !== 'attack') return;
   const s = currentSwing(h), T = step(h.actT), w = s.windup, a = s.active;

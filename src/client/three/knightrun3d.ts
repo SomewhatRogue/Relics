@@ -22,6 +22,8 @@ export interface Gait { cycle: number; down: number; lift: number; bob: number; 
 // down on a nearly straight leg, a long float between; the knee bends most on the leg swinging through.)
 const WALK = { cycle: 1.2, down: 0.6, lift: 0.07, bob: 0.012, lean: 0.05, drop: 0.025 };
 const RUN = { cycle: 2.1, down: 0.28, lift: 0.17, bob: 0.03, lean: 0.12, drop: 0.02 };
+/** The most a walking arm swings from the shoulder (radians each way). */
+const WALK_SWING = 0.22;
 /** Above this ground speed (the model's units a second) it's a run. */
 const RUN_FROM = 1.7;
 
@@ -92,7 +94,9 @@ export function runPose(guard: Pose, dist: number, speed: number, back: boolean,
   // The arms pump from the shoulder against the opposite leg, the elbow held near a right angle: forward, the hand
   // comes up toward the chin; back, it passes the hip and the elbow opens a little, a beat late (sprint coaching:
   // "hip to lip"; Animation Mentor: the shoulder leads, the elbow and wrist follow).
-  const [pr, pl] = style?.pump ?? [0.08, 0.28], drive = k * (0.55 + 0.45 * s);
+  // (Walking, a gentle swing from the shoulder whatever the kit's run pumps: a stroll, not a march. Kyle 2026-12-06.)
+  const [pr0, pl0] = style?.pump ?? [0.08, 0.28], pr = running ? pr0 : Math.min(pr0, WALK_SWING), pl = running ? pl0 : Math.min(pl0, WALK_SWING);
+  const drive = k * (0.55 + 0.45 * s);
   // The lean comes from the ankles, not a bend at the waist: the whole body tips ahead of the feet (the feet a little
   // further behind the hips), the chest only a little more. Weight: the hips sink as each foot takes the load.
   const ankle = g.lean * k;
