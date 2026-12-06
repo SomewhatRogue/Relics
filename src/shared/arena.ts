@@ -72,6 +72,8 @@ export interface Round extends Circle {
   hero?: import('./statue.js').StatueHero;
   /** A stump a felled tree left (sim/felling.ts): walked over, never in the way (Kyle, 2026-11-29). */
   low?: boolean;
+  /** Paint only: a tree south of where people walk, drawn as just its crown's top so it hides nobody (Kyle, 2026-12-06). */
+  top?: boolean;
 }
 /**
  * A stretch of an instance's one map (docs/design/open-cut-map.md): the named ones `keep` to kill before its gate

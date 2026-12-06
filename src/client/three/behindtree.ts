@@ -20,7 +20,8 @@ function treesOf(m: GameMap): Tree[] {
   if (!t) {
     t = [];
     for (const r of [...m.rounds, ...scatterOf(m).stand]) {
-      const c = KINDS.has(r.kind) ? roundCut(r) : null;
+      // (A `top` tree is drawn as just its crown's top: it hides nobody.)
+      const c = KINDS.has(r.kind) && !r.top ? roundCut(r) : null;
       // (Half its width less a leaf's worth; its height on the ground less the bare trunk, about 10 pixels.)
       if (c && c.h >= 34) t.push({ x: r.x, y: r.y, half: c.w / KX / 2 - 0.15, back: (c.h - 10) / KZ });
     }

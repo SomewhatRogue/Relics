@@ -5,6 +5,8 @@
  * wide enough for a body), with a second row behind it, and the wood going on past that, thinner,
  * out to the map's edge. Where a scene is played out past the trees (shared/woodscenes.ts) the edge
  * in front of it is brambles, rocks and stumps you can see over, and the wood round it is left open.
+ * Trees in front of the way (south of it, on screen below it) are marked `top`: the 2.5D view draws only their
+ * crowns' tops, so the wood still closes the bottom of the screen without hiding who's in the clearing.
  * Pure: the room collides against it and both views draw it.
  */
 import type { Round, RoundKind } from './arena.js';
@@ -23,8 +25,15 @@ const LOW: RoundKind[] = ['bush', 'bush', 'rock', 'bush', 'bush', 'rock'];
 /** The edge tree's reach: two neighbours a tile apart overlap, and corner to corner leave under a body's width. */
 export const EDGE_R = 0.6;
 
+/** How far (tiles) a full tree's picture reaches back up the screen over the ground behind it: a pine's is about 7. */
+const REACH = 7;
+
 export function thicket(open: Rect[], w: number, h: number, scenes: Vignette[]): Round[] {
   const walk = (i: number, j: number) => open.some((r) => inside(r, i + 0.5, j + 0.5));
+  // A tall one with ground you walk straight north of it, near enough for its crown to cover: only its top is drawn
+  // (Kyle, 2026-12-06: "too many tight trees too high on the bottom so it blocks a lot of the view").
+  const below = (i: number, j: number) => Array.from({ length: REACH }, (_, n) => walk(i, j - 1 - n)).some(Boolean);
+  const tall = (r: Round) => (r.kind === 'pine' || r.kind === 'tree' || r.kind === 'deadtree') && below(Math.floor(r.x), Math.floor(r.y)) ? { ...r, top: true } : r;
   const out: Round[] = [];
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     if (walk(i, j)) continue;
@@ -45,7 +54,7 @@ export function thicket(open: Rect[], w: number, h: number, scenes: Vignette[]):
     if (k > (d === 2 ? 0.85 : d === 3 ? 0.55 : 0.32)) continue;
     out.push({ x: x + (hash(i, j, 1) - 0.5) * 0.6, y: y + (hash(i, j, 2) - 0.5) * 0.6, r: 0.5, kind: hash(i, j, 3) < 0.12 ? 'bush' : TALL[Math.floor(hash(i, j, 4) * 5)] });
   }
-  return out;
+  return out.map(tall);
 }
 
 /** Round a scene, and along the way it goes: left open so it can be seen. */

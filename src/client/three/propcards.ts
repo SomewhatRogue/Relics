@@ -87,6 +87,8 @@ export class CardSheet {
     if (r.kind === 'stump') return this.add(stumpCut(r.r), r.x, r.y + Math.max(0.2, r.r), up);
     const c = roundCut(r);
     if (!c) return;
+    // A tree in front of where people walk: only its crown's top, stood a little further down the screen (Round.top).
+    if (r.top) return this.add(topCut(c), r.x, r.y + TOP.dz, up, SWAY[r.kind] ?? 0);
     const dz = (c.h - c.ay) / PX;
     this.add({ ...c, ay: c.h }, r.x, r.y + dz, up, SWAY[r.kind] ?? 0);
   }
@@ -127,6 +129,23 @@ export class CardSheet {
     if (sw.some((v) => v > 0)) swayCards(mat, this.push);
     return new THREE.Mesh(g, mat);
   }
+}
+
+/** A `top` tree: its picture's top this many render pixels (about two tiles of ground), its foot this much nearer the camera. */
+const TOP = { px: 26, dz: 0.4 };
+const TOPS = new WeakMap<Cut, Cut>();
+/** The top of a picture, standing on its cut edge (cut once per picture, shared). */
+function topCut(c: Cut): Cut {
+  let t = TOPS.get(c);
+  if (!t) {
+    const h = Math.min(c.h, TOP.px), crop = (s: HTMLCanvasElement) => {
+      const o = Object.assign(document.createElement('canvas'), { width: c.w, height: h });
+      o.getContext('2d')!.drawImage(s, 0, 0, c.w, h, 0, 0, c.w, h);
+      return o;
+    };
+    TOPS.set(c, (t = { lit: crop(c.lit), glow: crop(c.glow), w: c.w, h, ax: c.ax, ay: h }));
+  }
+  return t;
 }
 
 /** A round thing as the flat view paints it, anchored at its middle (where drawRound is told it stands). */

@@ -890,3 +890,17 @@ hosting stays as the fall-back at every step. Railway or Render, since Claude ca
 and both can be held to a fixed sum. Slices: reports that last, the relay on the server, the headless leader
 local, setting out asks the server, a week of Kyle's party. Waiting on Kyle: which host, and his yes to "online
 play talks to `/api/*` and the game server". To be built in its own chat. Claude Fable 5.2.
+
+## 2026-12-06: the tutorial wood's bottom trees show only their tops
+
+Kyle: "Tutorial still has too many tight trees too high on the bottom so it blocks a lot of the view... just show the
+tops of trees, shouldn't block the playable sightlines when possible." A full tree's picture reaches about seven
+tiles up the screen, so the wood's trees south of each clearing hid its lower half. Now:
+- `Round.top` (shared/arena.ts, paint only): drawn in 2.5D as just the top 26 pixels of its picture (about two tiles),
+  standing 0.4 tile nearer the camera (three/propcards.ts `topCut`); it no longer counts as hiding a body
+  (three/behindtree.ts). The room still collides with it as before.
+- shared/woodedge.ts marks every tall edge tree that has walkable ground straight north of it within seven tiles;
+  the backs and sides of the clearings keep their full trees.
+- Three loose trees low in the clearings (field, path, stream) taken out of shared/wood.ts.
+Checked on a phone in 2.5D (scripts/woodlook.cjs): the field and the path read clear to their bottom edges, the
+wood closing the screen as a row of treetops. The flat view is unchanged (its trees are small). Claude Opus 5.5.

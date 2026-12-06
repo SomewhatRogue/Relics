@@ -42,8 +42,9 @@ export const areaAt = (x: number, y: number) => AREAS.findIndex((r) => inside(r,
 /** The wood (shared/woodedge.ts): solid either side of the way through, the scenes past it left open. */
 function trees(): Round[] {
   const open = [...AREAS, ...GATES.map((g) => g.open)];
-  // A few trees standing inside the areas (never on the paths in the middle).
-  const loose: [number, number][] = [[5, 28], [14, 37], [27, 36], [37, 30], [26, 14], [38, 22], [47, 26], [60, 17], [46, 4], [60, 9], [8, 4], [20, 6], [33, 3]];
+  // A few trees standing inside the areas (never on the paths in the middle, nor low in an area where a crown would
+  // stand up over the rest of it: Kyle, 2026-12-06).
+  const loose: [number, number][] = [[5, 28], [37, 30], [26, 14], [38, 22], [60, 17], [46, 4], [60, 9], [8, 4], [20, 6], [33, 3]];
   return [...thicket(open, WOOD.w, WOOD.h, VIGNETTES), ...loose.map(([x, y]) => ({ x, y, r: 0.5, kind: 'pine' as const })), ...VIGNETTE_ROUNDS];
 }
 
