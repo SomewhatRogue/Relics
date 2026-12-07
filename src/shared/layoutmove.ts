@@ -66,8 +66,15 @@ export const OVERRIDES: { kind: string; at: [number, number]; to: [number, numbe
   { kind: 'tree', at: [10, 38], to: null }, { kind: 'tree', at: [13, 5], to: null }, { kind: 'bush', at: [19, 37], to: [18.6, 38.9] },
   { kind: 'smoke', at: [45, 0.2], to: [30, 0.2] },
   { kind: 'hurdle', at: [31.5, 2.925], to: [41.5, 5.2] },
-  { kind: 'barrel', at: [21.7, 32.6], to: [22.7, 53.4] }, { kind: 'barrels', at: [21.7, 32.6], to: [22.7, 53.4] },
-  { kind: 'barrel', at: [12.3, 32.6], to: [23.6, 52.4] }, { kind: 'crate', at: [12.3, 33.7], to: [24.1, 53.5] },
+  // (The Rat's barrels and crate by the works stall, out of the lane's turn to its door: Kyle, 2026-12-07, "easier to
+  // go down from the town into the Drowned Rat".)
+  { kind: 'barrel', at: [21.7, 32.6], to: [33.2, 50.6] }, { kind: 'barrels', at: [21.7, 32.6], to: [33.9, 50.4] },
+  { kind: 'barrel', at: [12.3, 32.6], to: [33.5, 51.3] }, { kind: 'crate', at: [12.3, 33.7], to: [34.4, 51.1] },
+  // (The way down from the Rat Steps to the Rat kept open, the same day: the tree by its east wall out, the hen coop
+  // into the yard behind it.)
+  { kind: 'tree', at: [22.6, 30.4], to: null }, { kind: 'coop', at: [48.4, 32.1], to: [19.8, 41.4] },
+  // (The lodge's targets either side of its door, not one in front of it: the same day.)
+  { kind: 'target', at: [43, 20], to: [44.3, 30.8] }, { kind: 'target', at: [46, 20.6], to: null }, { kind: 'target', at: [49, 20], to: [49.3, 30.8] },
   { kind: 'handcart', at: [11.6, 35.6], to: [13.9, 56.4] },
   // The square kept open (Kyle, 2026-11-15: never hidden behind anything in it): no trees in its middle, the market
   // stalls side by side against the hall and the house on its north edge, the gallows against the tower.

@@ -357,3 +357,11 @@ Kyle: "rogue dash in town looks like he's ice skating still."
 Signed: Claude Opus 5.5.
 - The special deaths (2026-12-07): `three/remains3d.ts` draws what's left in 3D, eaten (a dark stain with bones), burned to ash (a grey heap, embers winking out), a spider nest gone (a bigger heap); their cards draw nothing in route 1. A goblin pinned by a javelin stays jointed (`route1Foe` keeps all but a carried corpse): `foepose3d.ts` hangs it limp up off the ground against the wall, head dropped. Checked: the four staged on a paused job.
 - The town's animals (2026-12-07): `three/townbeasts3d.ts`, small blocky 3D figures in place of their cards (`townbeasts.ts` Beast `is` says what each is doing): hens and the cock (pecking, wings going when scattered), the duck and ducklings (low in the water swimming), the cat on its crates (tail flicking, head turning to you), pigeons (wings beating as they clatter up). Sized to the flat ones. Doorstep clutter, laundry, signs, the statue and the tally board stay tile-way cards (the art rule for props); moths, bats, leaves and the like stay as their few pixels. Checked: the hens and the cock by the chapel. Full suite passes.
+
+## 2026-12-07: the way down to the Drowned Rat opened; the lodge's targets either side of its door
+
+Kyle: "redo some of the targets in front of the hunters lodge as well as repositioning some trees and barrels so it's easier to go down from the town and into the drowned rat bar."
+- The way down is the Rat Steps, the gap between the Rat and the millpond, then along the Rat's front to its door. That gap held three trees, two bushes and the hen coop (you walked it as a ghost behind them), and the Rat's barrels and crate stood in the lane's turn to its door. Now: one tree left there (at the steps), the bushes out, the tree by the Rat's east wall out (`layoutmove.ts` OVERRIDES, ground.ts's [22.6, 30.4]), the coop in the yard behind the Rat, the barrels and crate by the works stall (`layoutplan.ts` PARK, `layoutmove.ts`).
+- The lodge's targets: two, either side of its door (44.3 and 49.3), not three with one in front of it.
+- Checked: in town, the hero in the gap in full view; the lodge front. Town and pond tests pass.
+Signed: Claude Opus 5.5.

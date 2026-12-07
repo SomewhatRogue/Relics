@@ -104,9 +104,10 @@ export const POND_WATER = POND_ROWS.map(([a, b], i) => ({ x: a, y: POND.y + i * 
 export const PARK_GRASS = { x: 22.8, y: 39.3, w: 12.6, h: 9.3 };
 /** The park's trees, bushes and reeds. */
 const PARK: Round[] = [
-  { kind: 'tree', x: 23.3, y: 39.9, r: 0.6 }, { kind: 'tree', x: 34.6, y: 40.1, r: 0.6 }, { kind: 'tree', x: 23.1, y: 47.4, r: 0.6 },
-  { kind: 'tree', x: 34.9, y: 42.6, r: 0.6 }, { kind: 'bush', x: 35.2, y: 47.4, r: 0.35 }, { kind: 'bush', x: 25.3, y: 39.6, r: 0.35 },
-  { kind: 'bush', x: 33.2, y: 39.7, r: 0.35 }, { kind: 'bush', x: 23.4, y: 44.9, r: 0.35 },
+  // (The west side kept clear for the way down to the Drowned Rat, Kyle 2026-12-07: one tree there, at the steps.)
+  { kind: 'tree', x: 23.3, y: 39.9, r: 0.6 }, { kind: 'tree', x: 34.6, y: 40.1, r: 0.6 },
+  { kind: 'tree', x: 34.9, y: 42.6, r: 0.6 }, { kind: 'bush', x: 35.2, y: 47.4, r: 0.35 },
+  { kind: 'bush', x: 33.2, y: 39.7, r: 0.35 },
   { kind: 'reed', x: 34.35, y: 44.4, r: 0.2 }, { kind: 'reed', x: 33.9, y: 46.3, r: 0.2 }, { kind: 'reed', x: 32.3, y: 40.8, r: 0.2 },
 ];
 
