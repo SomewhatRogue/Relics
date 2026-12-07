@@ -318,3 +318,9 @@ Kyle: "Having some goblins do death animations like clutch at an arm or drag the
 - `three/dying3d.ts`, picked by the goblin's id (so a party sees the same): cut down, a quarter drop to their knees clutching the stump with the other hand, rocking, and go over at 1.5 s; another quarter go down on their face and drag themselves on their arms, three pulls, about half a tile. Run through: a quarter crawl. Cut in two: a quarter drag the top half, face down, back toward the legs. Goblins only (no bosses, no wolves or spiders).
 - Drawing only: the room's corpse stays where it fell.
 Signed: Claude Opus 5.5.
+
+## 2026-12-06: the dodge button was off the screen on phones (fixed)
+
+Kyle: "Did we remove the rogue's dash? Where is it."
+- My Ranger drag-to-aim change (2026-12-01, `input.ts` aimRoll) set the dodge button's inline position to `relative` to anchor its arrow, overriding the absolute placement in `cluster.css`: every class's dodge button on a touch screen sat off the top-left of the screen since then. The keyboard's SPACE still worked. The line is gone; the button is already positioned, so the arrow anchors to it. Checked: the button back at the bottom right of the stick, a tap dashes.
+Signed: Claude Opus 5.5.

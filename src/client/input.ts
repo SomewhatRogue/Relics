@@ -244,7 +244,8 @@ export class Input {
   private aimRoll(el: HTMLElement): void {
     const arrow = Object.assign(document.createElement('i'), { className: 'rollaim' });
     arrow.style.cssText = 'position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;display:none;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:16px solid #ffe7a8;filter:drop-shadow(0 0 2px #000);';
-    el.style.position ||= 'relative';
+    // (The button is already placed absolutely by its own styles, cluster.css, which anchors the arrow; setting a position
+    // here once threw every class's dodge button off the screen.)
     el.append(arrow);
     let id: number | null = null, x0 = 0, y0 = 0, dx = 0, dy = 0;
     const far = () => Math.hypot(dx, dy) > 18;
