@@ -295,3 +295,12 @@ Kyle: "Splattered still seems more pixelated ... Maybe also don't always show th
 - Burst (a mace, a flail, a big overkill): `death3d.ts` now takes the goblin itself apart, the weapons, both arms, the head, the trunk and each leg flying their own way and skidding where they land; the gore's flat flesh and bone bits are marked `chunk` and skipped in 3D (`overlay3d.ts`), the blood kept.
 - The words over a death (`gore.ts`): BEHEADED and CUT IN TWO half the time; CUT DOWN, SPLATTERED, BURNED and SLAIN a quarter. Cosmetic chance.
 Signed: Claude Opus 5.5.
+
+## 2026-12-06: wolves, spiders and the log carriers die in 3D; cut down is a lost limb
+
+Kyle: "continue to others"; then: dead goblins in the tutorial "look like they're standing up with a red line ... should be actually separated, like missing limbs or cut in half".
+- `death3d.ts` now covers every enemy that runs through `poseFoe`: wolves roll onto the side (a cut in two throws the front half out sideways), spiders flip onto their backs with the legs curling, the log carriers topple sideways with their log (a cut takes the front one). Bursts take every part, a wolf's back half too. `route1.ts` keeps them jointed in death; wolf3d, spiderpose3dr1 and logcarry3d step aside once dead.
+- Cut down (`opened`) no longer draws a red slash: the sword arm flies off with the weapon still in the fist (a wolf's foreleg, a spider's front pair) and the body goes down on its face.
+- The tutorial's corpses laid out with the map (actDur 1e9, their clock never runs) were frozen at the first instant of their death, standing with the slash: they now show as their death ends.
+- Bosses and the nest still use the flat death drawings.
+Signed: Claude Opus 5.5.

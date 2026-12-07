@@ -15,6 +15,8 @@ const ease = (k: number) => 1 - (1 - clamp(k)) ** 2;
 
 export function poseSpiderR1(f: FoeFig, e: Enemy, t: number, now: number, walked: number): boolean {
   if (!poseFoe(f, e, t, now, walked)) return false;
+  // (Dead: death3d.ts has it, through poseFoe.)
+  if (e.act === 'dead') return true;
   const u = f.root.userData as { spiderLegs?: SpiderLeg[]; baseScale?: number };
   const legs = u.spiderLegs ?? [], base = u.baseScale ?? 1;
   if (e.kind === 'nest') {
@@ -25,7 +27,7 @@ export function poseSpiderR1(f: FoeFig, e: Enemy, t: number, now: number, walked
   }
   f.root.scale.setScalar(base);
   f.tor.rotation.set(0, 0, 0);
-  if (e.act === 'dead' || e.act === 'stunned' || e.act === 'pinned' || (e.air ?? 0) > 0) {
+  if (e.act === 'stunned' || e.act === 'pinned' || (e.air ?? 0) > 0) {
     for (const L of legs) (L.hip.rotation.x = L.hip.rotation.x * 0, L.knee.rotation.x = -0.5);
     return true;
   }

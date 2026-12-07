@@ -49,6 +49,8 @@ const ease = (k: number) => 1 - (1 - clamp(k)) ** 2;
 
 export function poseWolf(f: FoeFig, e: Enemy, t: number, now: number, walked: number): boolean {
   if (!poseFoe(f, e, t, now, walked)) return false;
+  // (Dead: death3d.ts has it, through poseFoe.)
+  if (e.act === 'dead') return true;
   const u = f.root.userData as Parts, g = (u.gait ??= { ph: 0, lastW: walked, lastT: now, speed: 0 });
   // The speed it is going, smoothed (as the hound's gait reads it), and the phase by distance walked so feet keep to the floor.
   const dw = walked - g.lastW, dt = now - g.lastT, ok = dt > 0 && dt < 0.5 && Math.abs(dw) < 4;
@@ -59,8 +61,8 @@ export function poseWolf(f: FoeFig, e: Enemy, t: number, now: number, walked: nu
   for (const k of u.knees) k.rotation.set(0, 0, 0);
   for (const r of u.ears) r.rotation.set(0, 0, 0);
   u.tail.rotation.set(WOLF.tail.rest, 0, Math.sin(now * 2 + e.id) * 0.1);
-  if (e.act === 'dead' || e.act === 'stunned' || e.act === 'pinned' || (e.air ?? 0) > 0 || Math.hypot(e.kvx, e.kvy) > 6) {
-    if (e.act === 'stunned' || e.act === 'dead') limp(f, u);
+  if (e.act === 'stunned' || e.act === 'pinned' || (e.air ?? 0) > 0 || Math.hypot(e.kvx, e.kvy) > 6) {
+    if (e.act === 'stunned') limp(f, u);
     return true;
   }
   const a = e.attack, scattered = (e.scatterUntil ?? -9) > t;

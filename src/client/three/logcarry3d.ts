@@ -63,10 +63,12 @@ const ease = (k: number) => 1 - (1 - clamp(k)) ** 2;
 
 export function poseLogCarry(f: FoeFig, e: Enemy, t: number, now: number, walked: number): boolean {
   if (!poseFoe(f, e, t, now, walked)) return false;
+  // (Dead: death3d.ts has it, through poseFoe.)
+  if (e.act === 'dead') return true;
   const c = (f.root.userData as { carry: Carry }).carry;
   let lean = LEAN, grip = HOLD, bob = 0, stride = 0, p = 0;
   const a = e.attack, charging = a && e.act === 'attack' && a.kind === 'charge';
-  const down = e.act === 'dead' || e.act === 'stunned' || e.act === 'pinned' || (e.air ?? 0) > 0 || Math.hypot(e.kvx, e.kvy) > 6;
+  const down = e.act === 'stunned' || e.act === 'pinned' || (e.air ?? 0) > 0 || Math.hypot(e.kvx, e.kvy) > 6;
   if (down) stride = 0;
   else if (charging) {
     const wind = clamp(a.t / a.windup), done = clamp((a.t - a.windup - a.active) / Math.max(0.05, a.recover));
