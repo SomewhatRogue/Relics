@@ -26,6 +26,8 @@ export function poseLeechman(f: FoeFig, e: Enemy, t: number, now: number, walked
   const b = e.boss;
   if (!b) return true;
   const u = f.root.userData as LeechParts, p = leechPose(e, t, now), dead = e.act === 'dead', m = LEECH.map, lv = m ? wetAt(m, e.x, e.y) : 0;
+  // (Dead: poseFoe has laid it out as the blow killed it, death3d.ts; the eyes out, the leeches shrinking off.)
+  if (dead) return dress(u, e, p, b.phase === 2, dead, now, lv), (f.stars.visible = false), u.clusters.forEach((c) => c.scale.setScalar(clamp(1 - e.actT / Math.max(0.1, e.actDur), 0.15))), true;
   // Back to standing: poseFoe laid out a goblin's limbs; the Leechman's own joints are all set here.
   f.mid.rotation.set(0, 0, 0), f.mid.position.set(0, HIP, 0), f.tor.rotation.set(REST, 0, 0), f.head.rotation.set(0, 0, 0);
   for (const g of [...f.legs, f.aR, f.aL, f.wpn, f.off, ...u.shins, ...u.elbows, u.jaw]) g.rotation.set(0, 0, 0);

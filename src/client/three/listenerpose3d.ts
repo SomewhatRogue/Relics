@@ -27,6 +27,8 @@ export function poseListener(f: FoeFig, e: Enemy, t: number, now: number, walked
   if (!e.boss) return true;
   const u = f.root.userData as ListenParts, p = listenPose(e, t, now), dead = e.act === 'dead';
   if (p.sink >= 1 && !dead) return false;
+  // (Dead: poseFoe has laid it out as the blow killed it, death3d.ts; the eyes out, no pit.)
+  if (dead) return face(u, p, dead, now, e.id), (u.pit.visible = false), (u.rock.visible = false), (f.stars.visible = false), true;
   // Back to standing: poseFoe laid out a goblin's limbs; the Listener's own joints are all set here.
   f.mid.rotation.set(0, 0, 0), f.mid.position.set(0, HIP, 0), f.tor.rotation.set(REST, 0, 0), f.head.rotation.set(0, 0, 0);
   f.head.position.set(0, HEAD_Y, HEAD_Z);

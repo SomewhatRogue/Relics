@@ -9,6 +9,7 @@
  *  - Stunned: stars, swaying, head hung, the door lowered open. Dead: down on its side, the door dropped beside it,
  *    sinking away. A burst, shatter or drown death returns false (nothing to show).
  */
+import { deathPose } from './death3d';
 import type { Enemy } from '../../sim/types';
 import { DOORKEEPERS } from '../../shared/tuning';
 import { doorShut } from '../../sim/doorwall';
@@ -106,23 +107,23 @@ function strapsShow(f: KeeperFig, cut: number): void {
   [0, 1].forEach((k) => ((f.floorIron[k].visible = cut <= k), (f.floorBare[k].visible = cut > k)));
 }
 
-/** Down on its side, the door dropped beside it, sinking into the floor as the body fades. */
+/**
+ * Dead: as the blow killed it (death3d.ts: in two, the head off, an arm off, burst, or down on its face), the eyes and
+ * heat out. With no blow to show (died by other means): down on its side, the door dropped beside it, sinking away.
+ */
 function dead(f: KeeperFig, e: Enemy): boolean {
-  if (e.death === 'burst' || e.death === 'shatter' || e.death === 'drown') return false;
+  f.calm.visible = f.mad.visible = f.heat.visible = false;
+  if (e.death === 'shatter' || e.death === 'drown') return false;
+  if (e.death !== '') return rest(f), deathPose(f, e);
   const left = e.actDur - e.actT;
   if (left <= 0) return false;
   f.mid.rotation.z = Math.PI / 2;
   f.mid.position.y = 0.16;
-  f.head.visible = e.death !== 'behead';
-  f.calm.visible = false;
-  f.mad.visible = false;
-  f.heat.visible = false;
   f.aL.rotation.set(0, 0, 0.5);
   f.aR.rotation.set(0.3, 0, -0.3);
   f.floor.visible = true;
   f.floor.position.set(-0.75, 0.05, 0.3);
   f.floor.rotation.set(-Math.PI / 2, -0.4, 0);
   if (left < 0.8) f.root.position.y = -0.5 * (1 - left / 0.8);
-  flash(f, e.death === 'burn', CHAR);
   return true;
 }

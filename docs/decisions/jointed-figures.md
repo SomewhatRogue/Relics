@@ -304,3 +304,10 @@ Kyle: "continue to others"; then: dead goblins in the tutorial "look like they'r
 - The tutorial's corpses laid out with the map (actDur 1e9, their clock never runs) were frozen at the first instant of their death, standing with the slash: they now show as their death ends.
 - Bosses and the nest still use the flat death drawings.
 Signed: Claude Opus 5.5.
+
+## 2026-12-06: the bosses die in 3D too
+
+- Bosses killed by a blow get the same cut roll as goblins; they were drawn as flat cards. Now the Doorkeepers, the Haulier, the Listener, the Leechman and the Hempen Man play `death3d.ts`: cut in two, the head off, an arm off, burst, or face down. The Haulier, Listener and Leechman step aside once dead (keeping their own dark eyes and the Leechman's leeches shrinking off); the Doorkeepers call it from their own dead pose, their old side-lying pose kept for a death with no blow.
+- Checked: the Doorkeepers staged cut in two and beheaded in their barn; the Deep bosses' pose tests run each through a fight to its death. Full suite passes.
+- Only the spider nest still draws a flat death.
+Signed: Claude Opus 5.5.

@@ -26,6 +26,8 @@ export function poseHaulier(f: FoeFig, e: Enemy, t: number, now: number, walked:
   if (!b) return true;
   const u = f.root.userData as HaulParts, p = haulPose(e, t, now), bare = !!b.bare, mad = b.phase === 2 || bare, dead = e.act === 'dead';
   dress(u, e, b.phase, bare, mad, dead, p, now);
+  // (Dead: poseFoe has laid it out as the blow killed it, death3d.ts; only the dark eyes and shut mouth here.)
+  if (dead) return (u.mouth.visible = false), (f.stars.visible = false), true;
   // Back to standing: poseFoe laid out a goblin's arms and legs; the Haulier's own joints are all set here.
   f.mid.rotation.set(0, 0, 0), f.mid.position.set(0, HIP, 0), f.tor.rotation.set(REST, 0, 0), f.head.rotation.set(0, 0, 0);
   for (const g of [...f.legs, f.aR, f.aL, f.wpn, f.off, ...u.shins, ...u.elbows, u.jaw]) g.rotation.set(0, 0, 0);
