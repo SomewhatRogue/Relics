@@ -9,6 +9,7 @@
  * The killing blow's way (../deathways.ts) turns the body to face it, so what comes off goes away from the blade.
  * - burst (a mace, a flail, a big overkill): the figure itself flies apart, head, arms, legs, the trunk and the
  *   weapon each its own way, the blood over it from the gore (its flat flesh bits are skipped in 3D: overlay3d.ts).
+ * Some goblins take a moment, clutching the stump or dragging themselves a little way (dying3d.ts).
  * Not every body falls on its face: a wolf rolls onto its side, a spider flips onto its back with its legs curling,
  * the log carriers topple sideways with their log (a cut there takes the front one).
  * Every death drops the weapon to clatter beside it. Parts come off by moving to the root (kept in place), and go
@@ -20,11 +21,12 @@ import type { FoeFig } from './goblins3d';
 import { deathWay } from '../deathways';
 import { CHAR } from './mats';
 import { flash } from './rig';
+import { clutch, crawl, dyingOf, halfCrawl, type Dying } from './dying3d';
 
 interface Cut { part: THREE.Object3D; parent: THREE.Object3D; p: THREE.Vector3; q: THREE.Quaternion; p0: THREE.Vector3; r0: THREE.Euler }
 /** A piece flying free of a burst: which way (root space, away from the blow is -z), how far, how high, how long, its spin. */
 interface Bit { c: Cut; dx: number; dz: number; far: number; up: number; dur: number; sx: number; sz: number }
-interface Death { yaw: number; spin: number; head?: Cut; top?: Cut; arms: Cut[]; bits: Bit[]; lost: Bit[] }
+interface Death { yaw: number; spin: number; head?: Cut; top?: Cut; arms: Cut[]; bits: Bit[]; lost: Bit[]; dying?: Dying }
 /** How the body goes down: a goblin on its face, a wolf or the log carriers on the side, a spider on its back. */
 type Fall = 'face' | 'side' | 'back';
 const fallOf = (e: Enemy): Fall => (e.kind === 'spider' || e.kind === 'brood' ? 'back' : e.variant === 'wolf' || e.variant === 'log' ? 'side' : 'face');
@@ -62,6 +64,7 @@ export function deathPose(f: FoeFig, e: Enemy): boolean {
     f.root.rotation.y = way ? Math.atan2(-way[0], -way[1]) : Math.atan2(e.fx, e.fy);
     d = { yaw: f.root.rotation.y, spin: e.id % 2 ? 1 : -1, arms: [], bits: [], lost: [] };
     const fall = fallOf(e);
+    d.dying = dyingOf(e, fall === 'face');
     if (e.death === 'opened') lop(f, d, fall);
     if (e.death === 'burst') burst(f, d);
     else if (e.death === 'halve') d.top = off(f, f.tor);
@@ -78,8 +81,11 @@ export function deathPose(f: FoeFig, e: Enemy): boolean {
     for (const c of d.arms) dropped(c, u, d.spin);
     (fall === 'side' ? roll : flip)(f, u, d.bits.length ? 0 : 0.1, d.spin);
   } else if (d.bits.length) (f.mid.position.y = (f.mid.userData.y as number) - 0.3), (f.mid.rotation.z = d.spin * 0.4);
-  else if (d.top) halfOver(d.top, u, d.spin), fold(f, u);
+  else if (d.top) (d.dying ? halfCrawl(d.top.part, d.top.p0, d.top.r0, f, u, d.spin) : halfOver(d.top, u, d.spin)), fold(f, u);
   else if (d.head) headOff(d.head, u, d.spin), crumple(f, u, 0.35);
+  // (Some take a moment: clutching the stump, or dragging themselves a little way: dying3d.ts.)
+  else if (d.dying === 'clutch') clutch(f, u);
+  else if (d.dying === 'crawl') crawl(f, u);
   else crumple(f, u, e.death === 'burn' ? 0.25 : 0.05);
   if (fall === 'face') for (const c of d.arms) dropped(c, u, d.spin);
   // (What flies free last, so the body's own pose never moves a piece already off it.)

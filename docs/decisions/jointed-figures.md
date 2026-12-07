@@ -311,3 +311,10 @@ Signed: Claude Opus 5.5.
 - Checked: the Doorkeepers staged cut in two and beheaded in their barn; the Deep bosses' pose tests run each through a fight to its death. Full suite passes.
 - Only the spider nest still draws a flat death.
 Signed: Claude Opus 5.5.
+
+## 2026-12-06: some goblins take a moment to die
+
+Kyle: "Having some goblins do death animations like clutch at an arm or drag themselves a little ways could be good too."
+- `three/dying3d.ts`, picked by the goblin's id (so a party sees the same): cut down, a quarter drop to their knees clutching the stump with the other hand, rocking, and go over at 1.5 s; another quarter go down on their face and drag themselves on their arms, three pulls, about half a tile. Run through: a quarter crawl. Cut in two: a quarter drag the top half, face down, back toward the legs. Goblins only (no bosses, no wolves or spiders).
+- Drawing only: the room's corpse stays where it fell.
+Signed: Claude Opus 5.5.
