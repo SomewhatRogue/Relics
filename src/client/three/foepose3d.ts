@@ -88,7 +88,14 @@ function dead(f: FoeFig, e: Enemy): boolean {
   f.mid.rotation.z = Math.PI / 2;
   f.mid.position.y = 0.12;
   f.head.visible = e.death !== 'behead';
-  if (e.corpse) f.mid.rotation.x = 0.3;
+  // Pinned to a wall by a javelin: hanging up off the ground against it, limp, the head dropped.
+  if (e.corpse === 'pinned') {
+    f.mid.rotation.set(0.1, 0, (e.id % 2 ? 1 : -1) * 0.18);
+    f.mid.position.y = (f.mid.userData.y as number) + 0.15;
+    f.head.rotation.x = 0.7;
+    f.aR.rotation.set(0.2, 0, -0.25), f.aL.rotation.set(0.2, 0, 0.25);
+    f.legs.forEach((L, i) => (L.rotation.x = i ? -0.05 : 0.15));
+  } else if (e.corpse) f.mid.rotation.x = 0.3;
   if (left < 0.8) f.root.position.y = -0.5 * (1 - left / 0.8);
   flash(f, e.death === 'burn', CHAR);
   return true;
