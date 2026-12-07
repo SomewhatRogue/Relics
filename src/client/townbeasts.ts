@@ -13,7 +13,9 @@ import { blocked } from './ratspots';
 import { groundLv } from '../shared/heights';
 
 /** One animal: where (tiles), how high (tiles), which way it faces, and how to draw it at its feet on screen. */
-export interface Beast { key: string; x: number; y: number; up: number; draw: (c: Ctx, px: number, py: number) => void }
+/** `is`: what it is and is doing, for 2.5D's 3D animals (three/townbeasts3d.ts) in place of its card. */
+export interface BeastIs { kind: 'hen' | 'cock' | 'duck' | 'duckling' | 'cat' | 'pigeon'; fx: number; peck?: boolean; flap?: boolean; wet?: boolean; fly?: boolean; look?: number; seed?: number }
+export interface Beast { key: string; x: number; y: number; up: number; draw: (c: Ctx, px: number, py: number) => void; is?: BeastIs }
 type At = { x: number; y: number };
 
 /** A repeatable 0..1 from two numbers. */
@@ -126,16 +128,17 @@ export function lifeFigs(m: GameMap, now: number, heroes: At[]): Beast[] {
       const w = wander(l, i, now, 4.5), { h, d } = near(heroes, w.x, w.y), scare = h && d < 1.4 ? (1.4 - d) / 1.4 : 0;
       const [x, y] = keepOn(m, l, w.x + (h && scare ? ((w.x - h.x) / (d || 1)) * scare * 1.6 : 0), w.y + (h && scare ? ((w.y - h.y) / (d || 1)) * scare * 1.2 : 0));
       const fx = scare && h ? (x >= h.x ? 1 : -1) : w.fx;
-      out.push({ key: `l${li}h${i}`, x, y, up: 0, draw: (c, px, py) => hen(c, px, py, fx, !scare && w.pecking, scare > 0.2 && Math.floor(now * 10) % 2 === 0, i === 0) });
+      const peck = !scare && w.pecking, flap = scare > 0.2 && Math.floor(now * 10) % 2 === 0;
+      out.push({ key: `l${li}h${i}`, x, y, up: 0, draw: (c, px, py) => hen(c, px, py, fx, peck, flap, i === 0), is: { kind: i === 0 ? 'cock' : 'hen', fx, peck, flap } });
     }
     if (l.kind === 'ducks' && l.path) for (let i = 0; i < (l.n ?? 4); i++) {
       // The mother first, the ducklings after her; a little stop and start in the walk.
       const d = now * 0.32 + Math.sin(now * 0.7) * 0.4 - (i ? 0.55 + i * 0.32 : 0), p = along(l.path, d), wet = onWater(m, p.x, p.y);
-      out.push({ key: `l${li}d${i}`, x: p.x, y: p.y, up: 0, draw: (c, px, py) => duck(c, px, py, p.fx, i > 0, wet, Math.floor(now * 6 + i) % 2) });
+      out.push({ key: `l${li}d${i}`, x: p.x, y: p.y, up: 0, draw: (c, px, py) => duck(c, px, py, p.fx, i > 0, wet, Math.floor(now * 6 + i) % 2), is: { kind: i ? 'duckling' : 'duck', fx: p.fx, wet } });
     }
     if (l.kind === 'cat') {
       const { h, d } = near(heroes, l.x, l.y), look = h && d < 4 ? Math.sign(h.x - l.x) : 0;
-      out.push({ key: `l${li}c`, x: l.x, y: l.y, up: l.up ?? 0, draw: (c, px, py) => cat(c, px, py, now, l.seed ?? 0, (l.seed ?? 0) % 2 === 0, look) });
+      out.push({ key: `l${li}c`, x: l.x, y: l.y, up: l.up ?? 0, draw: (c, px, py) => cat(c, px, py, now, l.seed ?? 0, (l.seed ?? 0) % 2 === 0, look), is: { kind: 'cat', fx: (l.seed ?? 0) % 2 === 0 ? 1 : -1, look, seed: l.seed ?? 0 } });
     }
     if (l.kind === 'pigeons') {
       // Close by, the whole lot clatter up and circle off; they drop back once you've gone.
@@ -143,7 +146,7 @@ export function lifeFigs(m: GameMap, now: number, heroes: At[]): Beast[] {
       for (let i = 0; i < (l.n ?? 5); i++) {
         const w = wander(l, i, now, 2.6), a = now * 1.6 + i * 0.9, fly = Math.round(up * (18 + (i % 3) * 5));
         const [x, y] = up ? [w.x + Math.cos(a) * up * 1.4, w.y + Math.sin(a) * up * 0.8] : keepOn(m, l, w.x, w.y), fx = up ? (Math.sin(a) > 0 ? -1 : 1) : w.fx;
-        out.push({ key: `l${li}p${i}`, x, y, up: fly / 16, draw: (c, px, py) => pigeon(c, px, py, fx, !up && w.pecking, fly, now) });
+        out.push({ key: `l${li}p${i}`, x, y, up: fly / 16, draw: (c, px, py) => pigeon(c, px, py, fx, !up && w.pecking, fly, now), is: { kind: 'pigeon', fx, peck: !up && w.pecking, fly: up > 0 } });
       }
     }
   });

@@ -4,6 +4,7 @@
  * whole number with nearest-pixel sampling; the flat layer of words and marks goes over it at the same
  * size. Only draws; the room decides everything. Built the first time it's wanted (main.ts).
  */
+import { TownBeasts3d } from './townbeasts3d';
 import { Remains } from './remains3d';
 import { Captives } from './captives3d';
 import { VigGobs } from './vig3d';
@@ -128,6 +129,8 @@ export class View3D {
   private captives = new Captives();
   /** Eaten, burned to ash, a nest gone: what's left (remains3d.ts). */
   private remains = new Remains();
+  /** The town's hens, ducks, cat and pigeons (townbeasts3d.ts). */
+  private beasts = new TownBeasts3d();
   private closer = false;
   /** In town (the new look zooms closer there: streetkit.ts `streetScale`). */
   private town = false;
@@ -153,7 +156,7 @@ export class View3D {
     game?.after(this.canvas, ...(this.sprites ? [this.sprites.canvas] : []), this.overlay.canvas, this.loot.host);
     this.overlay.canvas.style.display = 'none';
     this.postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post));
-    this.scene.add(this.fishGear.group, this.pondSigns.group, this.actors.wands.group, this.actors.dashes.group, this.lockMark.group, this.vigGobs.group, this.captives.group, this.remains.group);
+    this.scene.add(this.fishGear.group, this.pondSigns.group, this.actors.wands.group, this.actors.dashes.group, this.lockMark.group, this.vigGobs.group, this.captives.group, this.remains.group, this.beasts.group);
     this.scene.add(this.lights.group, this.fires.group, this.actors.group, this.buildings.group, this.people.group, this.grim.group, this.witch.group, this.beacon.group, this.figs.group, this.hazards.group);
     if (this.sky) this.scene.add(this.sky.group);
     if (this.chars) this.scene.add(this.chars.group);
@@ -342,7 +345,7 @@ export class View3D {
       this.figs.begin(this.view.ppu, P, this.view.W, this.view.H, now, room.time);
       putCards(this.figs, room, meId, others, lerp);
       this.vigGobs.update(room.time, now);
-      if (ROUTE1) this.captives.update(room, now), this.remains.update(room, now);
+      if (ROUTE1) this.captives.update(room, now), this.remains.update(room, now), this.beasts.update((x, y) => bodyLv(room.map, x, y, levelAt(room.map, x, y)) * LEDGE_H, now);
       this.chars?.put(this.figs, room, meId, others, lerp, now);
       this.sprites?.put(this.figs, room, lerp, now);
       if (ROUTE1) emptyCards(this.figs, room, lerp);

@@ -7,6 +7,7 @@
  */
 import { ROUTE1, route1Foe, route1Hero } from './route1';
 import { VIG_FOES } from './vig3d';
+import { BEASTS3D } from './townbeasts3d';
 import { remainsOf } from './remains3d';
 import { route1Survivor } from './survivor3d';
 import { giverGone } from '../fxmini';
@@ -187,7 +188,10 @@ export function putCards(f: Figs, room: ArenaRoom, meId: string, others: Hero[],
   // (The lived-in look by doors and between houses: townfronts.ts, the living world's L3.)
   for (const b of frontFigs(map, f.now)) f.put('tf' + b.key, b.x, b.up + bodyLv(map, b.x, b.y, levelAt(map, b.x, b.y)) * LEDGE_H, b.y, b.draw, { pool: 0 });
   for (const b of ambientFigs(map, f.now, others.length ? [...room.heroes, ...others] : room.heroes)) f.put('am' + b.key, b.x, b.up + bodyLv(map, b.x, b.y, levelAt(map, b.x, b.y)) * LEDGE_H, b.y, b.draw, { pool: 0 });
-  if (map.life) for (const b of lifeFigs(map, f.now, others.length ? [...room.heroes, ...others] : room.heroes)) f.put('lf' + b.key, b.x, b.up + bodyLv(map, b.x, b.y, levelAt(map, b.x, b.y)) * LEDGE_H, b.y, b.draw, { pool: 0 });
+  // (In route 1 the animals are small 3D figures: townbeasts3d.ts.)
+  BEASTS3D.length = 0;
+  if (map.life) for (const b of lifeFigs(map, f.now, others.length ? [...room.heroes, ...others] : room.heroes)) if (ROUTE1 && b.is) BEASTS3D.push({ key: b.key, x: b.x, y: b.y, up: b.up, is: b.is });
+  else f.put('lf' + b.key, b.x, b.up + bodyLv(map, b.x, b.y, levelAt(map, b.x, b.y)) * LEDGE_H, b.y, b.draw, { pool: 0 });
   watched(me);
   (map.npcs ?? []).forEach((n, i) => {
     // (A mini quest's giver who has gone home: ../fxmini.ts.)
