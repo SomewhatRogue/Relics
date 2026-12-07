@@ -161,7 +161,8 @@ export function putCards(f: Figs, room: ArenaRoom, meId: string, others: Hero[],
   // The scenes past the wood's trees (../vignettes.ts).
   for (const g of vignetteFigs(map, t, me)) f.put('w' + g.key, g.x, 0, g.y, g.draw, { pool: g.floor ? 0 : 0.28, bias: g.floor ? -0.3 : 0 });
   // The yard's straw men waiting on their rack (its poles: rack3d.ts), and the watch with their ropes.
-  if (map === ARENA) {
+  // (Jointed in 2.5D's route 1: people3d.ts `yard`.)
+  if (map === ARENA && !ROUTE1) {
     for (const m of rackMen(waiting(room))) f.put('rk' + m.i, m.x, m.hung ? HUNG3 : 0, m.y, (c, px, py) => drawWaiting(c.lit, px, py, false, m.i, t), { pool: 0 });
     RACK.watch.forEach((w, i) => f.put('rw' + i, w.x, 0, w.y, (c, px, py) => drawWatch(c, px, py, i, px + (i ? -14 : 14), py - 24, t), { pool: 0.3 }));
   }

@@ -338,3 +338,9 @@ Kyle: "Maybe we rethink the entire layout of this area to better fit it on mobil
 - `pack.css` (under 700 wide): the relics row fills the column under the bag; the piece's card is pinned to the bottom of the pack (sticky), showing the moment a piece is tapped, with its own close (`pack.ts` `data-unpick`); in town (nothing can hit you) the pack runs the screen's height. On a job the cap stays, the card still pinned in view.
 - Checked on a phone-sized screen in town: open, then the armour tapped: the whole pack and its card in view, no scrolling.
 Signed: Claude Opus 5.5.
+
+## 2026-12-07: the training yard's rack, jointed
+
+Kyle: "I noticed the old sprites still in the training yard area." Then: go through what's left systematically.
+- `people3d.ts` `yard`: the straw men waiting on the rack as the straw goblin the practice fights use (straw3d.ts), stood at its front or hung from the bar (HUNG3) and swaying; the two of the watch as the town's guards (villager3d.ts), a rope from each to the bar's near end. Their flat cards (`cards3d.ts`) only without route 1.
+Signed: Claude Opus 5.5.

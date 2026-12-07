@@ -26,7 +26,13 @@ import { TownHounds } from './townhounds3d';
 import { companion } from '../idlehound';
 import type { KnightFig } from './knight3d';
 import { makeVillager, poseVillager } from './villager3d';
-import { makeRack, showRack, type RackFig } from './rack3d';
+import { HUNG3, makeRack, showRack, type RackFig } from './rack3d';
+import { makeStrawGob } from './straw3d';
+import { rackMen } from '../rackdraw';
+import { RACK } from '../../shared/practice';
+import type { Enemy } from '../../sim/types';
+import type { Npc } from '../../shared/arena';
+import { rest } from './rig';
 import { waiting } from '../../sim/practice';
 
 export class People {
@@ -41,6 +47,8 @@ export class People {
   private cage: THREE.Group | null = null;
   /** The yard's straw-man rack and Pell's board (rack3d.ts). */
   private rack: RackFig | null = null;
+  /** The watch's two ropes from their hands to the rack's bar. */
+  private watchRopes: THREE.Group | null = null;
 
   private stride(key: string, x: number, y: number): number {
     const w = this.walked.get(key);
@@ -82,6 +90,7 @@ export class People {
     }
     // Maeve's hound at the lodge, her runner, Tollan's farm dog: jointed too (townhounds3d.ts).
     if (ROUTE1) this.dogs.update(room.map, others.length ? [...room.heroes, ...others] : room.heroes, room.enemies.some((e) => !!e.name && e.act !== 'dead'), now);
+    if (ROUTE1 && !BOXFIGS) this.yard(room, map, now);
     for (const p of [this.npcs, this.others, this.decoys, this.hounds]) p.end();
     if (map === ARENA && !this.cage) this.group.add((this.cage = cage()));
     if (map !== ARENA && this.cage) this.group.remove(this.cage), (this.cage = null);
@@ -89,6 +98,37 @@ export class People {
     if (map === ARENA && !this.rack) this.group.add((this.rack = makeRack()).root);
     if (map !== ARENA && this.rack) this.group.remove(this.rack.root), (this.rack = null);
     if (this.rack) showRack(this.rack, waiting(room));
+  }
+
+  /**
+   * The yard's straw men waiting on the rack and the two of the watch holding its ropes, jointed (Kyle, 2026-12-07:
+   * "the old sprites still in the training yard"): the straw goblin the practice fights use (straw3d.ts), stood at
+   * the rack or hung from its bar, swaying; the watch as the town's guards (villager3d.ts), a rope from each to the bar.
+   */
+  private yard(room: ArenaRoom, map: GameMap, now: number): void {
+    if (map !== ARENA) {
+      if (this.watchRopes) this.group.remove(this.watchRopes), (this.watchRopes = null);
+      return;
+    }
+    const front = RACK.y + RACK.h - 0.05;
+    for (const m of rackMen(waiting(room))) {
+      const f = this.npcs.get('rk' + m.i, 'straw', () => makeStrawGob({ id: 7000 + m.i, kind: 'scrapper', fx: 0, fy: 1 } as unknown as Enemy) as unknown as NpcFig);
+      rest(f);
+      const sway = m.hung ? Math.sin(now * 1.1 + m.i * 1.3) * 0.06 : 0;
+      f.root.rotation.set(0, 0, sway);
+      f.root.position.set(m.x, m.hung ? HUNG3 : 0, front + 0.05);
+      // Hung: the legs dangling, the arms slack, the head dropped; stood: propped, a little slumped.
+      for (const L of f.legs) L.rotation.x = m.hung ? 0.12 : 0;
+      f.aR.rotation.z = -0.08, f.aL.rotation.z = 0.08;
+      f.head.rotation.x = m.hung ? 0.5 : 0.25;
+      f.mid.rotation.x = m.hung ? 0 : 0.12;
+    }
+    RACK.watch.forEach((w, i) => {
+      const f = this.npcs.get('rw' + i, 'r1guard', () => makeVillager('guard'));
+      poseVillager(f as ReturnType<typeof makeVillager>, { name: 'THE WATCH', x: w.x, y: w.y, look: 'guard', mute: true } as unknown as Npc, i ? -1 : 1, -0.4, w.x, now, 0);
+      f.root.position.set(w.x, f.root.position.y, w.y);
+    });
+    if (!this.watchRopes) this.group.add((this.watchRopes = watchRopes(front)));
   }
 
   private boxes(room: ArenaRoom, map: GameMap, others: Hero[], now: number): void {
@@ -135,5 +175,19 @@ function cage(): THREE.Group {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
     part(g, 0.58, 0.05, 0.05, rail, Math.cos(a) * 0.68, y, Math.sin(a) * 0.68, 0, -a + Math.PI / 2);
   }
+  return g;
+}
+
+/** The watch's ropes: from each one's hands up to the rack's bar at its near end, sagging a little. */
+function watchRopes(front: number): THREE.Group {
+  const g = new THREE.Group(), mat = new THREE.LineBasicMaterial({ color: 0xa08a5a });
+  RACK.watch.forEach((w, i) => {
+    const hx = w.x + (i ? -0.25 : 0.25), hy = 0.85, hz = w.y + 0.05, bx = i ? RACK.x + RACK.w - 0.25 : RACK.x + 0.25, by = 1.9, bz = front;
+    const pts = Array.from({ length: 13 }, (_, k) => {
+      const t = k / 12;
+      return new THREE.Vector3(hx + (bx - hx) * t, hy + (by - hy) * t - Math.sin(t * Math.PI) * 0.18, hz + (bz - hz) * t);
+    });
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
+  });
   return g;
 }
