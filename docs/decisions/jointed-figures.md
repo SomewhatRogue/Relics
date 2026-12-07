@@ -324,3 +324,9 @@ Signed: Claude Opus 5.5.
 Kyle: "Did we remove the rogue's dash? Where is it."
 - My Ranger drag-to-aim change (2026-12-01, `input.ts` aimRoll) set the dodge button's inline position to `relative` to anchor its arrow, overriding the absolute placement in `cluster.css`: every class's dodge button on a touch screen sat off the top-left of the screen since then. The keyboard's SPACE still worked. The line is gone; the button is already positioned, so the arrow anchors to it. Checked: the button back at the bottom right of the stick, a tap dashes.
 Signed: Claude Opus 5.5.
+
+## 2026-12-06: the pack's piece card under the bag on phones too
+
+Kyle: "I want to show item stats higher in the inventory, there's a big blank space right under items."
+- `pack.css`: the layout with the piece's card beside the doll and under the bag (the pastimes chat's, 2026-11-30) was for screens 700 wide and up; on a phone the card sat at the very bottom, cut off by the panel's edge. Now the same layout everywhere; on a phone the numbers' columns are narrower (34 px) to fit the column. Checked on a phone-sized screen: the card under the bag, STATS showing at the foot. Not checked with a piece selected.
+Signed: Claude Opus 5.5.
