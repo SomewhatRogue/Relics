@@ -3,6 +3,7 @@
  * hounds, telegraphs, props, chests, drops, shots, javelins, rings on the floor and the way out.
  * Positions are eased between the room's ticks the way the 2D scene eases them (room.prev, alpha).
  */
+import { GRAB } from '../../shared/tuning';
 import { FISH3D, fishFacing, poseFisher, unFish } from './fishing3d';
 import { WandTrails } from './wandtrail3d';
 import { DashFx } from './dashfx3d';
@@ -256,6 +257,7 @@ export class Actors {
     f.root.position.x = x;
     f.root.position.z = y;
     f.root.position.y += carrier ? 1.25 + lift(carrier.z) : bodyLv(room.map, x, y, e.z) * LEDGE_H;
+    if (carrier && r1) held(f as FoeFig, carrier, now);
     if (carrier) (f.mid.rotation.z = Math.PI / 2), (f.legs[0].rotation.x = Math.sin(now * 14) * 0.6);
     if (asleep(room.map, e)) (f.mid.rotation.z = Math.PI / 2), (f.mid.position.y = 0.15);
   }
@@ -285,4 +287,22 @@ export class Actors {
       g.root.position.set(dx, 0, dy);
     }
   }
+}
+
+/**
+ * A goblin held overhead (sim/grab.ts): across the hero's raised arms, face up, kicking and clawing at the air; in the
+ * slam it goes up a little higher, then over and down in front of them (Kyle, 2026-12-07: still the old flat card).
+ */
+function held(f: FoeFig, h: Hero, now: number): void {
+  const slam = h.act === 'slam' ? Math.min(1, h.actT / GRAB.slamWindup) : 0, up = Math.sin(Math.min(1, slam * 1.6) * Math.PI) * 0.25, down = slam > 0.6 ? (slam - 0.6) / 0.4 : 0;
+  f.root.rotation.set(0, Math.atan2(h.fx, h.fy) + Math.PI / 2, 0);
+  f.mid.rotation.set(0, 0, Math.PI / 2 - down * 0.6);
+  f.root.position.y += up - down * 1.1;
+  f.root.position.x += h.fx * down * 0.7;
+  f.root.position.z += h.fy * down * 0.7;
+  const kick = Math.sin(now * 16) * (1 - down);
+  f.legs[0].rotation.x = 0.6 * kick;
+  if (f.legs[1]) f.legs[1].rotation.x = -0.6 * kick;
+  f.aR.rotation.x = -1.2 + 0.5 * Math.sin(now * 13 + 1);
+  f.aL.rotation.x = -1.2 + 0.5 * Math.sin(now * 11);
 }

@@ -5,7 +5,7 @@
  * nests, someone caged waving through the bars and calling out, the freed, the map's people (Wickhold's folk, Hew, the dead), and the scenes past the wood's trees. Positions eased between
  * the room's ticks as everywhere else. Only draws.
  */
-import { ROUTE1, route1Hero } from './route1';
+import { ROUTE1, route1Foe, route1Hero } from './route1';
 import { VIG_FOES } from './vig3d';
 import { route1Survivor } from './survivor3d';
 import { giverGone } from '../fxmini';
@@ -128,7 +128,9 @@ export function putCards(f: Figs, room: ArenaRoom, meId: string, others: Hero[],
     if (carrier) {
       // Held overhead by a hero: drawn with them, just in front.
       const [hx, hy] = lerp('h:' + carrier.id, carrier.x, carrier.y), slam = carrier.act === 'slam' ? Math.min(1, carrier.actT / GRAB.slamWindup) : 0;
-      f.put('e' + e.id, hx, lift(carrier.z), hy, (c, px, py) => (drawHeld(c, e, px, py, carrier.fx, carrier.fy, slam), drawStatus(c, e, px, py - 20, t)), { bias: 0.05 });
+      // (Jointed overhead in route 1, actors3d.ts `held`: the card keeps only what's on them.)
+      const r1 = ROUTE1 && route1Hero(carrier) && route1Foe(e);
+      f.put('e' + e.id, hx, lift(carrier.z), hy, (c, px, py) => (r1 || drawHeld(c, e, px, py, carrier.fx, carrier.fy, slam), drawStatus(c, e, px, py - 20, t)), { bias: 0.05 });
       continue;
     }
     const pz = pulledAt(room, e), [x, y] = pz ?? lerp('e:' + e.id, e.x, e.y), dead = e.act === 'dead', big = e.kind === 'butcher' || e.kind === 'brood';

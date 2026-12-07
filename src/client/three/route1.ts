@@ -27,7 +27,8 @@ const KNIFE = new Set([undefined, 'lunger', 'looter']);
  * three and the Cleric's three (route1figs.ts builds and poses each). */
 const KITS = new Set(['sword', 'daggers', 'rapier', 'wand', 'staff', 'spellblade', 'mace', 'censer', 'flail', 'longbow', 'shortbow', 'crossbow', 'greatsword', 'spear', 'poisoner']);
 /** (Hoisted by the ankle, sim/snares.ts, the card draws them, upside down on its rope.) */
-export const route1Hero = (h: Hero) => ROUTE1 && KITS.has(h.weapon) && h.act !== 'down' && h.act !== 'carry' && !h.hoisted;
+// (Carrying a goblin overhead too, Kyle 2026-12-07: the goblin is jointed across their arms, actors3d.ts `held`.)
+export const route1Hero = (h: Hero) => ROUTE1 && KITS.has(h.weapon) && h.act !== 'down' && !h.hoisted;
 /** Every scrapper route 1 has gear for (gob3d.ts GOB_VARIANTS), named ones too, the butcher, spiders and the practice dummies (dummy3dr1.ts), and of the bosses the Hempen Man (hempen3d.ts). */
 export const DUMMIES = new Set(['dummy', 'swingDummy']);
 /** The scrappers that are not goblins but have their own jointed figure: the wolf (wolf3d.ts) and the log-carriers (logcarry3d.ts). */
