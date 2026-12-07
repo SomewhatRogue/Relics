@@ -365,3 +365,10 @@ Kyle: "redo some of the targets in front of the hunters lodge as well as reposit
 - The lodge's targets: two, either side of its door (44.3 and 49.3), not three with one in front of it.
 - Checked: in town, the hero in the gap in full view; the lodge front. Town and pond tests pass.
 Signed: Claude Opus 5.5.
+
+## 2026-12-07: guards' spears in their fists; the Warrior's town run calmer
+
+- Kyle: "some guards are walking around town with their weapons not in their hands". The spear's foot was hung 0.8 down the arm from the hand, and the arm reaches forward, so the upright haft stood about 0.35 out in front of the fist (measured in Node: hand to haft). Now the foot hangs straight down the haft from the grip (`villager3d.ts` guardSpear, `GRIP`), and the spear counters the arm's own angle exactly, so it stays upright through the fist.
+- Kyle: the Warrior "still sort of bounces around town ... I want it cleaner". His heavy gait (bob 0.11, drop 0.09, sway 0.13, made for the fight's firm landings) ran in town too. In town (`PEACE.on`) every running gait is capped (`knightrun3d.ts` TOWN_CALM: bob 0.03, drop 0.035, sway 0.05, lift 0.22), so the heavy kits glide and the light ones barely change. Out on a job he lands as hard as before.
+
+Claude Opus 5.5

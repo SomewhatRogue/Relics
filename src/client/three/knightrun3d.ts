@@ -49,7 +49,7 @@ function foot(p: number, g: Gait): [number, number] {
  * held differently"): `sprint` its arms at full pace (`carry` is the jog's), `pump` how hard each arm drives against
  * the legs [right, left] (a free hand pumps; a hand steadying a shield or a staff hardly moves), `gait` its own sprint.
  */
-export interface RunStyle { sprint: Partial<Pose>; pump: [number, number]; gait?: Partial<Gait>; full?: number; /** The kit's own jog, over the common one. */ jog?: Partial<Gait> }
+export interface RunStyle { sprint: Partial<Pose>; pump: [number, number]; gait?: Partial<Gait>; full?: number; /** The kit's own jog, over the common one. */ jog?: Partial<Gait>; /** In town: the bounce and the hip roll kept small (TOWN_CALM). */ calm?: boolean }
 
 /** A jog (half a push of the stick, a creep's pace) and a sprint (full pace and more), the gait blended between. */
 const JOG: Gait = { cycle: 2.0, down: 0.34, lift: 0.22, bob: 0.045, lean: 0.11, drop: 0.04 };
@@ -57,6 +57,9 @@ const SPRINT: Gait = { cycle: 2.8, down: 0.26, lift: 0.36, bob: 0.06, lean: 0.22
 const JOG_V = 1.8, SPRINT_V = 3.4;
 /** Every run's stride against the gaits above: cycle length, the share of it on the ground, lift and float. */
 const STRIDE = { cycle: 1.38, down: 0.82, lift: 1.15, bob: 1.25 };
+/** In town the heavy kits' bounce capped (Kyle, 2026-12-07: the Warrior "bounces around town ... I want it cleaner"):
+ *  the hips' rise and fall, how low they ride, the side to side roll and the knee lift, all at most these. */
+const TOWN_CALM = { bob: 0.03, drop: 0.035, sway: 0.05, lift: 0.22 };
 /** Above this (the model's units a second) it's a sprint: weapons go away (rigpose3d.ts stowing). */
 export const SPRINT_FROM = SPRINT_V * 0.85;
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -81,6 +84,7 @@ export function runPose(guard: Pose, dist: number, speed: number, back: boolean,
   // should be more solid": about a third fewer steps for the same ground, a shorter share of each on the ground so the
   // planted foot's reach stays inside the leg, and more float and a heavier landing between.)
   if (running && !Object.keys(gait).length) g = { ...g, cycle: g.cycle * STRIDE.cycle, down: g.down * STRIDE.down, lift: g.lift * STRIDE.lift, bob: g.bob * STRIDE.bob };
+  if (running && style?.calm) g = { ...g, bob: Math.min(g.bob, TOWN_CALM.bob), drop: Math.min(g.drop, TOWN_CALM.drop), sway: Math.min(g.sway ?? 0.07, TOWN_CALM.sway), lift: Math.min(g.lift, TOWN_CALM.lift) };
   let p = (dist / g.cycle) % 1;
   if (back) p = 1 - p;
   const [zL, lL] = foot(p, g), [zR, lR] = foot((p + 0.5) % 1, g);

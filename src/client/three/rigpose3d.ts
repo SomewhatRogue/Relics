@@ -343,7 +343,7 @@ export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set:
     // (Weapons away and standing, or walking: the hands empty, hanging easy at his sides.)
     const g = h.blocking ? set.block : stowed && !(f.root.userData as Stow).stowAt ? easy(set) : set.guard;
     const full = fullPace(f, h);
-    const style = stowed ? { sprint: set.stow?.sprint ?? SPRINTER, pump: set.stow?.pump ?? STOWED_PUMP, gait: set.gait, jog: set.jog, full } : { sprint: set.sprint ?? set.carry, pump: set.pump ?? ([0.15, 0.35] as [number, number]), gait: set.gait, jog: set.jog, full };
+    const style = stowed ? { sprint: set.stow?.sprint ?? SPRINTER, pump: set.stow?.pump ?? STOWED_PUMP, gait: set.gait, jog: set.jog, full, calm: PEACE.on } : { sprint: set.sprint ?? set.carry, pump: set.pump ?? ([0.15, 0.35] as [number, number]), gait: set.gait, jog: set.jog, full, calm: PEACE.on };
     return out(h.moving ? runPose(g, walked / scale, v, back, h.blocking ? {} : stowed ? jogArms(set) : set.carry, {}, h.blocking ? undefined : style) : g);
   }
   if (h.act !== 'attack') return;

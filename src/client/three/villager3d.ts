@@ -121,12 +121,19 @@ function lookAbout(now: number, seed: number): number {
  * aren't holding their weapons correctly"): work3d.ts hung it off the body for the box figures, so the jointed arm swung
  * away from it. Moved into the hand once, then the arm held a little forward and the spear kept straight up.
  */
+/** How far up the haft the guard holds his spear. */
+const GRIP = 0.8;
+
 function guardSpear(f: VillagerFig, now: number, seed: number): void {
   const spear = (f.root.userData.kit as { spear?: THREE.Group } | undefined)?.spear;
   if (!spear) return;
-  if (spear.parent !== f.tool) (f.tool.add(spear), spear.position.set(0, -0.8, 0.03));
+  if (spear.parent !== f.tool) f.tool.add(spear);
   f.aR.rotation.set(-0.42 + Math.sin(now * 1.3 + seed) * 0.03, 0, -0.08);
-  spear.rotation.set(0.42, 0, 0.08);
+  spear.rotation.set(-f.aR.rotation.x, 0, -f.aR.rotation.z);
+  // Gripped 0.8 up the haft: its foot hung straight down the haft from the hand, not down the arm (Kyle, 2026-12-07:
+  // "guards walking around town with their weapons not in their hands"; down the forward-reaching arm, the upright
+  // haft stood a step out in front of the fist).
+  spear.position.set(0, -GRIP, 0).applyEuler(spear.rotation).z += 0.03;
 }
 
 function poseLimbs(f: VillagerFig, n: Npc, fx: number, fy: number, x: number, now: number, walked: number): void {
