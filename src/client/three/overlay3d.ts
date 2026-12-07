@@ -62,8 +62,8 @@ export class Overlay {
     // The 2D effects: a world pixel is a spot on the floor (its height baked into its y, as in 2D).
     const at = (px: number, py: number, h = 0) => P((px - OX) / PX, h, (py - OY) / PX);
     for (const gb of fx.gore.gibs) {
-      // (A head off: the jointed goblin's own head flies in 3D, death3d.ts.)
-      if (gb.head && ROUTE1) continue;
+      // (A head off, or a body burst: the jointed goblin's own pieces fly in 3D, death3d.ts.)
+      if ((gb.head || gb.chunk) && ROUTE1) continue;
       const [x, y] = at(gb.x, gb.y, gb.z / PX), s = Math.max(1, Math.round(gb.size * k));
       g.fillStyle = gb.col;
       g.fillRect(Math.round(x - s / 2), Math.round(y - s / 2), s, s);

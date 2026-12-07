@@ -37,11 +37,11 @@ const JOINTED_BOSSES = new Set(['latch', 'hasp', 'haulier', 'listener', 'leechma
 export const route1Foe = (e: Enemy) => ROUTE1 && (JOINTED_BOSSES.has(e.boss?.who ?? '') || ((e.kind === 'butcher' || SPIDERS.has(e.kind) || DUMMIES.has(e.kind) || (e.kind === 'scrapper' && (GOB_VARIANTS.has(e.variant) || BEASTS.has(e.variant ?? '')))) && (!e.boss || e.boss.who === 'hempen'))) && !e.corpse && !(e.act === 'dead' && (e.eaten || e.ashed || (e.death !== '' && !goblinDeath(e))));
 
 /**
- * A goblin's death the jointed figure plays itself (death3d.ts: in two, beheaded, cut open, run through, burned).
- * Bosses, wolves, spiders and the log carriers keep the flat death drawings for now; burst, shattered and drowned
- * leave nothing but the gore.
+ * A goblin's death the jointed figure plays itself (death3d.ts: in two, beheaded, cut open, run through, burned,
+ * burst into its pieces). Bosses, wolves, spiders and the log carriers keep the flat death drawings for now; shattered
+ * and drowned leave nothing but the gore.
  */
-const goblinDeath = (e: Enemy) => !e.boss && !SPIDERS.has(e.kind) && !DUMMIES.has(e.kind) && !BEASTS.has(e.variant ?? '') && (e.death === 'halve' || e.death === 'behead' || e.death === 'opened' || e.death === 'fall' || e.death === 'burn');
+const goblinDeath = (e: Enemy) => !e.boss && !SPIDERS.has(e.kind) && !DUMMIES.has(e.kind) && !BEASTS.has(e.variant ?? '') && (e.death === 'halve' || e.death === 'behead' || e.death === 'opened' || e.death === 'fall' || e.death === 'burn' || e.death === 'burst');
 
 /** Empty the cards of the figures drawn as models. After cards3d's putCards. */
 export function emptyCards(f: Figs, room: ArenaRoom, lerp: Lerp): void {

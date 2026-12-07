@@ -8,7 +8,11 @@ import type { Fx } from './fx';
 import { DEEP, DRY } from './waterfield';
 import { OX, OY, PX } from './world';
 
-interface Gib { x: number; y: number; z: number; vx: number; vy: number; vz: number; col: string; size: number; head: boolean; big: boolean; bounced: boolean; gone?: boolean }
+/** `chunk`: a bit of the body, not blood (the 2.5D view's goblins burst into their own pieces instead: three/death3d.ts). */
+interface Gib { x: number; y: number; z: number; vx: number; vy: number; vz: number; col: string; size: number; head: boolean; big: boolean; bounced: boolean; gone?: boolean; chunk?: boolean }
+
+/** A death's word over it (BEHEADED, CUT DOWN...) only now and then (Kyle, 2026-12-06: "don't always show the words"). */
+const now = (p: number) => Math.random() < p;
 
 const SKIN = ['#5b6b2a', '#4a5a22', '#3a4a1f'], BLOOD = ['#7a1d1d', '#5a1414', '#9a2a2a'], BONE = '#e8e0c8';
 
@@ -66,7 +70,7 @@ export class Gore {
       for (let i = 0; i < 34; i++) {
         this.gibs.push({ x: x + (Math.random() - 0.5) * 2, y, z: neck, vx: (Math.random() - 0.5) * 30 + dx * 15, vy: (Math.random() - 0.5) * 16, vz: 40 + Math.random() * 90, col: BLOOD[i % 3], size: 1, head: false, big: false, bounced: true });
       }
-      fx.say(x, y - neck - 22, 'BEHEADED', '#ff6a5a');
+      if (now(0.5)) fx.say(x, y - neck - 22, 'BEHEADED', '#ff6a5a');
       fx.shake = Math.max(fx.shake, 4);
     } else if (ev.how === 'halve') {
       // In two at the waist: the top half goes over, and the cut empties itself onto the floor.
@@ -74,32 +78,34 @@ export class Gore {
       for (let i = 0; i < 40; i++) this.gibs.push({ x: x + (Math.random() - 0.5) * 4, y, z: waist, vx: (Math.random() - 0.5) * 50 + dx * 30, vy: (Math.random() - 0.5) * 20, vz: 20 + Math.random() * 70, col: BLOOD[i % 3], size: i % 5 ? 1 : 2, head: false, big: false, bounced: true });
       this.fling(x, y, waist, 6, ['#6a7a3a', '#4a5a2a'], 50, 60, 1, dx, dy);
       for (let i = 0; i < 26; i++) fx.decal(x + dx * i * 0.5 + (Math.random() - 0.5) * 6, y + dy * i * 0.3 + (Math.random() - 0.5) * 3, BLOOD[i % 3]);
-      fx.say(x, y - neck - 22, 'CUT IN TWO', '#ff6a5a');
+      if (now(0.5)) fx.say(x, y - neck - 22, 'CUT IN TWO', '#ff6a5a');
       fx.shake = Math.max(fx.shake, 5);
     } else if (ev.how === 'opened') {
       // Cut down: a slash across the chest, a spray along the swing, and down.
       for (let i = 0; i < 22; i++) this.gibs.push({ x, y, z: neck * 0.7, vx: dx * (40 + Math.random() * 60) + (Math.random() - 0.5) * 20, vy: dy * 30 + (Math.random() - 0.5) * 14, vz: 30 + Math.random() * 50, col: BLOOD[i % 3], size: 1, head: false, big: false, bounced: true });
       fx.burst(x, y - neck * 0.7, 10, BLOOD, 70, false, 180, true);
-      fx.say(x, y - neck - 22, 'CUT DOWN', '#ff6a5a');
+      if (now(0.25)) fx.say(x, y - neck - 22, 'CUT DOWN', '#ff6a5a');
       fx.shake = Math.max(fx.shake, 3);
     } else if (ev.how === 'burst') {
+      const from = this.gibs.length;
       this.fling(x, y, neck * 0.6, big ? 22 : 14, [...SKIN, ...BLOOD], big ? 90 : 75, 110, 2, dx, dy);
       this.fling(x, y, neck * 0.6, 5, [BONE], 70, 120, 1, dx, dy);
+      for (let i = from; i < this.gibs.length; i++) if (!BLOOD.includes(this.gibs[i].col)) this.gibs[i].chunk = true;
       for (let i = 0; i < (big ? 70 : 45); i++) {
         const a = Math.random() * Math.PI * 2, r = Math.random() * (big ? 16 : 10);
         fx.decal(x + Math.cos(a) * r + dx * r * 0.6, y + Math.sin(a) * r * 0.5 + dy * r * 0.4, BLOOD[i % 3]);
       }
       fx.burst(x, y - neck * 0.6, 30, BLOOD, 110, false, 200, true);
-      fx.say(x, y - neck - 22, 'SPLATTERED', '#ff6a5a');
+      if (now(0.25)) fx.say(x, y - neck - 22, 'SPLATTERED', '#ff6a5a');
       fx.shake = Math.max(fx.shake, 6);
     } else if (ev.how === 'burn') {
       fx.burst(x, y - 8, 22, ['#1a1614', '#2a2420', '#ff9a3c'], 40, true);
-      fx.say(x, y - neck - 20, 'BURNED', '#ff9a3c');
+      if (now(0.25)) fx.say(x, y - neck - 20, 'BURNED', '#ff9a3c');
     } else if (ev.how === 'shatter') {
       fx.burst(x, y - 8, 12, BLOOD, 60, false, 200, true);
     } else {
       fx.burst(x, y - 10, 26, [...BLOOD, '#3a4a1f'], 80, false, 160, true);
-      fx.say(x, y - 34, 'SLAIN', '#ffe070');
+      if (now(0.25)) fx.say(x, y - 34, 'SLAIN', '#ffe070');
       fx.shake = Math.max(fx.shake, 4);
     }
   }

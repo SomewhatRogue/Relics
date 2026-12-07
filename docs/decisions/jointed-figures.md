@@ -288,3 +288,10 @@ Kyle: "I do like enemies being chopped in half or executed etc, should have that
 - Bosses, wolves, spiders and log carriers keep their flat death drawings for now.
 - Checked: four deaths staged in a paused wood, frame by frame; a respawn stands up whole. Full suite passes.
 Signed: Claude Opus 5.5.
+
+## 2026-12-06: the splatter in 3D, and the death words now and then
+
+Kyle: "Splattered still seems more pixelated ... Maybe also don't always show the splattered or cut down words."
+- Burst (a mace, a flail, a big overkill): `death3d.ts` now takes the goblin itself apart, the weapons, both arms, the head, the trunk and each leg flying their own way and skidding where they land; the gore's flat flesh and bone bits are marked `chunk` and skipped in 3D (`overlay3d.ts`), the blood kept.
+- The words over a death (`gore.ts`): BEHEADED and CUT IN TWO half the time; CUT DOWN, SPLATTERED, BURNED and SLAIN a quarter. Cosmetic chance.
+Signed: Claude Opus 5.5.
