@@ -88,6 +88,19 @@ export class People {
       const p = houndPlace(h, d, d.x, d.y, h.x, h.y, now), g = this.hounds.get('d' + h.id, 'r1' + houndKey(h.houndLook), () => makeHoundIn(h.houndLook));
       poseHoundIn(g, p, this.stride('d' + h.id, p.x, p.y), now, bodyLv(room.map, p.x, p.y, levelAt(room.map, p.x, p.y)) * LEDGE_H);
     }
+    // A Mage's blink image where they stood: their own jointed figure, stood still, in the violet see-through ghost,
+    // flickering and thinning in its last half second (Kyle, 2026-12-07: still the old flat sprite).
+    if (ROUTE1) for (const h of room.heroes) {
+      if (!(h.decoyUntil > room.time) || !route1Hero(h)) continue;
+      const key = 'v' + h.id, f = this.decoys.get(key, 'r1' + h.weapon + (h.look ?? 0) + wornKey(wornOf(h)) + clothKey(h.clothLook), () => dress(makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0, h.clothLook) as KnightFig, wornOf(h)));
+      const still = { ...h, act: 'idle' as const, actT: 0, moving: false, blocking: false, x: h.decoyX, y: h.decoyY };
+      poseHero(f, still, now, 0);
+      poseR1(f as KnightFig, still, now, 0);
+      flash(f, true, GHOST);
+      f.root.position.set(h.decoyX, f.root.position.y + bodyLv(room.map, h.decoyX, h.decoyY, levelAt(room.map, h.decoyX, h.decoyY)) * LEDGE_H, h.decoyY);
+      const left = h.decoyUntil - room.time;
+      f.root.visible = Math.sin(room.time * 18) > -0.5 && (left > 0.5 || Math.floor(now * 20) % 2 === 0);
+    }
     // Maeve's hound at the lodge, her runner, Tollan's farm dog: jointed too (townhounds3d.ts).
     if (ROUTE1) this.dogs.update(room.map, others.length ? [...room.heroes, ...others] : room.heroes, room.enemies.some((e) => !!e.name && e.act !== 'dead'), now);
     if (ROUTE1 && !BOXFIGS) this.yard(room, map, now);

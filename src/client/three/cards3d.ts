@@ -94,7 +94,8 @@ export function putCards(f: Figs, room: ArenaRoom, meId: string, others: Hero[],
       hound(f, h, d, dx, dy, x, y, me, map);
     }
     // A Mage's blink image, flickering where they stood until it goes.
-    if (h.decoyUntil > t) f.put('v' + h.id, h.decoyX, 0, h.decoyY, (c, px, py) => {
+    // (Jointed heroes leave a jointed ghost instead: people3d.ts.)
+    if (h.decoyUntil > t && !route1Hero(h)) f.put('v' + h.id, h.decoyX, 0, h.decoyY, (c, px, py) => {
       const a = (0.35 + Math.sin(t * 18) * 0.12) * Math.min(1, (h.decoyUntil - t) / 0.5);
       c.lit.globalAlpha = c.glow.globalAlpha = a;
       drawHero(c, { ...h, act: 'idle', actT: 0 }, px, py, false, t);

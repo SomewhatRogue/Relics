@@ -344,3 +344,4 @@ Signed: Claude Opus 5.5.
 Kyle: "I noticed the old sprites still in the training yard area." Then: go through what's left systematically.
 - `people3d.ts` `yard`: the straw men waiting on the rack as the straw goblin the practice fights use (straw3d.ts), stood at its front or hung from the bar (HUNG3) and swaying; the two of the watch as the town's guards (villager3d.ts), a rope from each to the bar's near end. Their flat cards (`cards3d.ts`) only without route 1.
 Signed: Claude Opus 5.5.
+- The Mage's blink image (2026-12-07): in route 1 it was the old flat sprite (`cards3d.ts`). Now `people3d.ts` stands the hero's own jointed figure where they blinked from, idle, in the violet dithered GHOST, flickering and thinning in its last half second, as the box view's did. Checked: staged on a paused job, the ghost beside the Mage.
