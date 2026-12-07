@@ -23,10 +23,12 @@ const HUNCH = 0.4;
 
 export function poseGob(f: FoeFig, e: Enemy, t: number, now: number, walked: number): boolean {
   if (!poseFoe(f, e, t, now, walked)) return false;
+  // (Dead: death3d.ts has it all, the top half or the head off and all.)
+  if (e.act === 'dead') return true;
   f.tor.rotation.x = HUNCH;
   f.head.rotation.x = 0;
   const turning = turn(f, e, now);
-  if (e.act === 'dead' || e.act === 'stunned' || e.act === 'pinned' || (e.air ?? 0) > 0 || Math.hypot(e.kvx, e.kvy) > 6) return true;
+  if (e.act === 'stunned' || e.act === 'pinned' || (e.air ?? 0) > 0 || Math.hypot(e.kvx, e.kvy) > 6) return true;
   if (e.moving && e.act === 'chase') run(f, e, t, walked);
   else if (turning && e.act !== 'attack') shuffle(f);
   const a = e.attack;

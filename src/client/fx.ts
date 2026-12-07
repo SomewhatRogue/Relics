@@ -2,6 +2,7 @@
  * Effects that only decorate: sparks, blood (that stays on the floor), floating calls ("BLOCK"),
  * rings, screen shake and short flashes of light. Cosmetic, so Math.random is fine here.
  */
+import { noteDeath } from './deathways';
 import { HOP } from './three/hop';
 import { startClimb } from './climbanim';
 import { sfx } from './sfx';
@@ -350,6 +351,7 @@ export class Fx {
         break;
       case 'death': {
         this.gore.death(ev, x, y);
+        noteDeath(ev.x, ev.y, ev.dx, ev.dy);
         // Several cut down together: each one more shakes harder and sprays more (SPLAT, splatting a bunch).
         const t = performance.now();
         this.bunch = t - this.bunchAt < 160 ? this.bunch + 1 : 1;

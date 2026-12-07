@@ -8,17 +8,20 @@ import type { FoeFig } from './goblins3d';
 import { CHAR, FLASH, ICE } from './mats';
 import { flash, rest, walk } from './rig';
 import { boardOut } from '../../sim/board';
+import { deathPose, revive } from './death3d';
 
 const ease = (k: number) => 1 - (1 - Math.min(1, Math.max(0, k))) ** 2;
 
 /** `t` the room's time (hits are stamped in it), `now` the wall clock. Returns false when nothing should show. */
 export function poseFoe(f: FoeFig, e: Enemy, t: number, now: number, walked: number): boolean {
+  if (e.act !== 'dead') revive(f);
   rest(f);
   f.tor.rotation.z = 0;
   f.root.rotation.y = Math.atan2(e.fx, e.fy);
   f.root.position.y = 0;
   f.head.visible = true;
-  if (e.act === 'dead') return dead(f, e);
+  // (Pinned to a wall by a javelin: hanging there. Otherwise the death the room rolled: death3d.ts.)
+  if (e.act === 'dead') return e.corpse ? dead(f, e) : deathPose(f, e);
   const spider = e.kind === 'spider' || e.kind === 'brood';
   if (e.moving && e.act === 'chase') {
     walk(f, walked * (f.big ? 3 : 5.5), 1);

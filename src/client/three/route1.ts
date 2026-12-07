@@ -34,7 +34,14 @@ export const DUMMIES = new Set(['dummy', 'swingDummy']);
 export const BEASTS = new Set(['wolf', 'log']);
 /** Bosses with jointed bodies of their own (doorkeep3d.ts, haulier3d.ts, listener3d.ts, leechman3d.ts), beside the Hempen Man. */
 const JOINTED_BOSSES = new Set(['latch', 'hasp', 'haulier', 'listener', 'leechman']);
-export const route1Foe = (e: Enemy) => ROUTE1 && (JOINTED_BOSSES.has(e.boss?.who ?? '') || ((e.kind === 'butcher' || SPIDERS.has(e.kind) || DUMMIES.has(e.kind) || (e.kind === 'scrapper' && (GOB_VARIANTS.has(e.variant) || BEASTS.has(e.variant ?? '')))) && (!e.boss || e.boss.who === 'hempen'))) && !e.corpse && !(e.act === 'dead' && (e.death !== '' || e.eaten || e.ashed));
+export const route1Foe = (e: Enemy) => ROUTE1 && (JOINTED_BOSSES.has(e.boss?.who ?? '') || ((e.kind === 'butcher' || SPIDERS.has(e.kind) || DUMMIES.has(e.kind) || (e.kind === 'scrapper' && (GOB_VARIANTS.has(e.variant) || BEASTS.has(e.variant ?? '')))) && (!e.boss || e.boss.who === 'hempen'))) && !e.corpse && !(e.act === 'dead' && (e.eaten || e.ashed || (e.death !== '' && !goblinDeath(e))));
+
+/**
+ * A goblin's death the jointed figure plays itself (death3d.ts: in two, beheaded, cut open, run through, burned).
+ * Bosses, wolves, spiders and the log carriers keep the flat death drawings for now; burst, shattered and drowned
+ * leave nothing but the gore.
+ */
+const goblinDeath = (e: Enemy) => !e.boss && !SPIDERS.has(e.kind) && !DUMMIES.has(e.kind) && !BEASTS.has(e.variant ?? '') && (e.death === 'halve' || e.death === 'behead' || e.death === 'opened' || e.death === 'fall' || e.death === 'burn');
 
 /** Empty the cards of the figures drawn as models. After cards3d's putCards. */
 export function emptyCards(f: Figs, room: ArenaRoom, lerp: Lerp): void {

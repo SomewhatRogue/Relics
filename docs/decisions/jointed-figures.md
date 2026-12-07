@@ -278,3 +278,13 @@ Kyle: "I like the mage but the rogue's arms pump too much ... make a run and a s
 - WALK IN TOWN (`client/townwalk.ts`, the options box, remembered): in Wickhold a full push is eased to just past the creep's edge, so the room's own pace rule gives a walk (about 63% of full) and friends see it walk. Client only, no sim change.
 - `scripts/anim-sheet.cjs`: PEACE=1 shows the town run (a `__peace` hook in view3d.ts), and walk and run rows added.
 Signed: Claude Opus 5.5.
+
+## 2026-12-06: goblins die as 3D figures, by how they were killed
+
+Kyle: "I do like enemies being chopped in half or executed etc, should have that for all enemies."
+- The cause: `route1.ts` sent any foe that died a named death (in two, beheaded, cut open...) back to its flat card, so the 2.5D view showed the flat drawings.
+- Now a goblin (every gob3d kind and variant, straw ones too) stays jointed: `three/death3d.ts` plays the death the room rolled. In two: the top half comes off and goes over backward, the legs stand a beat and fold. Beheaded: the figure's own head arcs off and rolls, the body kneels and falls on its face (the flat head gib is skipped in 3D, `overlay3d.ts`). Cut open: a red slash, a reel, over backward. Run through or burned: knees, then face down. Every death drops the weapon with a clatter.
+- The body turns to face the killing blow (`client/deathways.ts` keeps each death event's direction a few seconds, matched by place); without one, it falls away from where it faced. Parts come off onto the root and go back on `revive` (the training room).
+- Bosses, wolves, spiders and log carriers keep their flat death drawings for now.
+- Checked: four deaths staged in a paused wood, frame by frame; a respawn stands up whole. Full suite passes.
+Signed: Claude Opus 5.5.
