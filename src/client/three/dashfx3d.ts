@@ -51,7 +51,8 @@ export class DashFx {
       if (d.key !== h.lastRollAt) (d.key = h.lastRollAt), d.from.set(x, up, y), this.puff(d.from, now);
       d.to.set(x, up, y);
       d.on = true;
-      const k = h.actDur > 0 ? h.actT / h.actDur : 0;
+      // (A dodge has no actDur: it lasts the kit's dodge.time, sim/hero.ts. Read as 0, he never vanished: he slid.)
+      const dur = h.actDur > 0 ? h.actDur : WEAPONS[h.weapon].dodge.time, k = dur > 0 ? h.actT / dur : 0;
       root.visible = k < GONE[0] || k > GONE[1];
     } else if (d.on) (d.on = false), (d.endAt = now), this.puff(d.to, now), (root.visible = true);
   }

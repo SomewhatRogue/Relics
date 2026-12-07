@@ -20,7 +20,10 @@ export function poseHero(f: HeroFig, h: Hero, now: number, walked: number): void
   // (The spear is out on its chain: the hand is empty till it's back, sim/spearchain.ts.)
   f.held.visible = !h.chainOut;
   f.root.rotation.y = Math.atan2(h.fx, h.fy);
-  const k = h.actDur > 0 ? Math.min(1, h.actT / h.actDur) : 0, w = WEAPONS[h.weapon], cls = f.cls, side = h.combo % 2 ? -1 : 1;
+  // (A dodge has no actDur: it lasts its kit's dodge.time, sim/hero.ts. Without this every roll, hop and dash stood
+  // frozen at its first instant: Kyle 2026-12-07, "the rogue dash in town looks like he's ice skating".)
+  const dur = h.actDur > 0 ? h.actDur : h.act === 'roll' ? WEAPONS[h.weapon].dodge.time : 0;
+  const k = dur > 0 ? Math.min(1, h.actT / dur) : 0, w = WEAPONS[h.weapon], cls = f.cls, side = h.combo % 2 ? -1 : 1;
   const bow = cls === 'RANGER', caster = cls === 'MAGE';
   // At rest: arms a little forward, a breath.
   f.aR.rotation.x = -0.25;
