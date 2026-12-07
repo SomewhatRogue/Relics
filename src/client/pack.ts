@@ -73,6 +73,8 @@ export class PackView {
       if (!b) return;
       e.preventDefault();
       if (b.dataset.close !== undefined) return this.toggle(false);
+      // (The card's own close, on a phone: put the piece down.)
+      if (b.dataset.unpick !== undefined) return this.pick(null);
       if (b.dataset.tree !== undefined) return this.toggle(false), this.tree.open();
       // A fish from the creel (client/mealrow.ts), eaten.
       if (b.dataset.eat !== undefined) return this.tree.eat?.(Number(b.dataset.eat));
@@ -194,7 +196,10 @@ export class PackView {
         (town ? '' : `<div class="tile drop" data-dst="drop"><i>${COPY.drop}</i></div>`) + (isFull && !town ? `<div class="note warn">${PACKW.fullJob}</div>` : '') + '</div>' +
         relicRow(h, this.sel, fresh);
     }
-    if (keys[1] !== this.keys[1]) detail.innerHTML = this.detail(h);
+    if (keys[1] !== this.keys[1]) {
+      const card = this.detail(h);
+      detail.innerHTML = card && this.sel ? `<button data-unpick class="unpick" aria-label="Close">&times;</button>` + card : card;
+    }
     if (keys[2] !== this.keys[2]) {
       const open = (foot.querySelector('details') as HTMLDetailsElement | null)?.open ?? false;
       foot.innerHTML = (WEAPONS[h.weapon].cls === 'HEALER' ? `<h3>${COAL.name} <i>${h.glow} / ${LANTERN.max}</i></h3><div class="none">${COAL.line}</div>` : '') +

@@ -330,3 +330,11 @@ Signed: Claude Opus 5.5.
 Kyle: "I want to show item stats higher in the inventory, there's a big blank space right under items."
 - `pack.css`: the layout with the piece's card beside the doll and under the bag (the pastimes chat's, 2026-11-30) was for screens 700 wide and up; on a phone the card sat at the very bottom, cut off by the panel's edge. Now the same layout everywhere; on a phone the numbers' columns are narrower (34 px) to fit the column. Checked on a phone-sized screen: the card under the bag, STATS showing at the foot. Not checked with a piece selected.
 Signed: Claude Opus 5.5.
+
+## 2026-12-07: the pack laid out for a phone
+
+Kyle: "Maybe we rethink the entire layout of this area to better fit it on mobile? I just hate clicking on it and having to scroll down, it's tedious."
+- The scroll came from the touch pack's height cap (the screen less 330 px, to keep the controls clear mid-fight), about 510 px on a phone.
+- `pack.css` (under 700 wide): the relics row fills the column under the bag; the piece's card is pinned to the bottom of the pack (sticky), showing the moment a piece is tapped, with its own close (`pack.ts` `data-unpick`); in town (nothing can hit you) the pack runs the screen's height. On a job the cap stays, the card still pinned in view.
+- Checked on a phone-sized screen in town: open, then the armour tapped: the whole pack and its card in view, no scrolling.
+Signed: Claude Opus 5.5.
