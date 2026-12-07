@@ -74,6 +74,10 @@ export function poseHero(f: HeroFig, h: Hero, now: number, walked: number): void
       // The Rogue's dash: low and driving, the arms swept back, the back leg still pushing off, as he goes and as he
       // comes back (between, he's gone: dashfx3d.ts, a vanish and a reappearing with afterimages between).
       else if (kind === 'dash') (f.mid.rotation.x = 0.95), (f.mid.position.y -= 0.12), (f.legs[0].rotation.x = 0.55), (f.legs[1].rotation.x = -1.05), (f.aR.rotation.x = 1.25), (f.aL.rotation.x = 1.15);
+      // A Ranger's hop away keeps facing the threat; aimed forward or to the side (dragged from the button), it's a roll
+      // that way instead, turned to it, so it never looks like a jump backwards going forwards (Kyle, 2026-12-07).
+      else if (kind === 'backstep' && h.rollDx * h.fx + h.rollDy * h.fy > -0.4)
+        (f.root.rotation.y = Math.atan2(h.rollDx, h.rollDy)), (f.mid.rotation.x = k * Math.PI * 2), (f.mid.position.y -= Math.sin(k * Math.PI) * 0.2), (f.legs[0].rotation.x = f.legs[1].rotation.x = -1.2);
       else if (kind === 'backstep') (f.mid.rotation.x = -0.35), (f.mid.position.y += Math.sin(k * Math.PI) * 0.3);
       else (f.mid.rotation.x = k * Math.PI * 2), (f.mid.position.y -= Math.sin(k * Math.PI) * 0.2), (f.legs[0].rotation.x = f.legs[1].rotation.x = -1.2);
       break;
