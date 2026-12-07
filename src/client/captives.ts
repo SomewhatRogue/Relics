@@ -23,10 +23,11 @@ export const THANKS = ['Lantern keep you.', 'Thank you. Thank you.', "I can walk
 export const CRY = 'Ah!';
 
 /** At a cage: an arm waving through the bars, and their call when you're close. */
-export function drawCaged(c: Ctx, x: number, y: number, now: number, near: boolean, k: number): void {
+/** (`arm` false: 2.5D's jointed captive waves its own, three/captives3d.ts; only the call here.) */
+export function drawCaged(c: Ctx, x: number, y: number, now: number, near: boolean, k: number, arm = true): void {
   // An arm out through the bars, waving.
   c.lit.fillStyle = '#c79c78';
-  c.lit.fillRect(Math.round(x + 7), Math.round(y - 8 - (Math.floor(now * 4 + k) % 2)), 3, 1);
+  if (arm) c.lit.fillRect(Math.round(x + 7), Math.round(y - 8 - (Math.floor(now * 4 + k) % 2)), 3, 1);
   if (!near || (now + k) % 4 > 2.6) return;
   const s = BEG[Math.floor((now + k) / 4) % BEG.length];
   drawText(c.glow, s, Math.round(x - textWidth(s) / 2), Math.round(y - 36), '#f0e0b0');

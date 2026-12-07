@@ -145,11 +145,12 @@ export function putCards(f: Figs, room: ArenaRoom, meId: string, others: Hero[],
   // A body being hauled, where they've got it to (../scenedraw.ts).
   // A chalker's tally board in the CRIES room (../chalkdraw.ts).
   for (const e of room.enemies) if (e.task?.k === 'tally') { const k = e.task; f.put('tb' + e.id, k.x, 0, k.y, (c, px, py) => drawTally(c, k.n, px, py), { pool: 0 }); }
-  for (const e of room.enemies) if (e.haul) f.put('b' + e.id, e.haul.x, 0, e.haul.y, (c, px, py) => drawHauled(c, e, px, py), { pool: 0, bias: -0.3 });
+  // (Jointed in route 1: captives3d.ts.)
+  for (const e of room.enemies) if (e.haul && !ROUTE1) f.put('b' + e.id, e.haul.x, 0, e.haul.y, (c, px, py) => drawHauled(c, e, px, py), { pool: 0, bias: -0.3 });
   // Someone caged: an arm waving out through the bars, and their call when you're close (scene.ts).
   for (const p of room.props) if (p.kind === 'cage' && !p.broken && !p.lifted) {
     const near = !!me && Math.hypot(me.x - p.x, me.y - p.y) < 7;
-    f.put('c' + p.id, p.x + propShake(p, t)[0], bodyLv(map, p.x, p.y, levelAt(map, p.x, p.y)) * LEDGE_H, p.y + 0.05, (c, px, py) => drawCaged(c, px, py, t, near, p.id), { pool: 0 });
+    f.put('c' + p.id, p.x + propShake(p, t)[0], bodyLv(map, p.x, p.y, levelAt(map, p.x, p.y)) * LEDGE_H, p.y + 0.05, (c, px, py) => drawCaged(c, px, py, t, near, p.id, !ROUTE1), { pool: 0 });
   }
   // The freed (the dead lie under everyone; the gone are gone).
   for (const s of room.survivors ?? []) {
@@ -161,7 +162,8 @@ export function putCards(f: Figs, room: ArenaRoom, meId: string, others: Hero[],
     f.put('s' + s.id, sx, sh, sy, (c, px, py) => drawSurvivor(c, s, px, py, t, !j), { pool: s.dead || j ? 0 : 0.2, bias: s.dead ? -0.3 : 0 });
   }
   // Hangman's Wood: the cage on its chain, Hew's marks, the fire (../wooddraw.ts).
-  for (const g of woodFigs(room, t)) f.put('hw' + g.key, g.x, 0, g.y, g.draw, { pool: 0 });
+  // (Hew's cage jointed in route 1: captives3d.ts.)
+  for (const g of woodFigs(room, t)) if (!(ROUTE1 && g.key === 'cage')) f.put('hw' + g.key, g.x, 0, g.y, g.draw, { pool: 0 });
   // The scenes past the wood's trees (../vignettes.ts).
   // (Their goblins, in route 1, as jointed goblins instead: vig3d.ts.)
   VIG_FOES.length = 0;
