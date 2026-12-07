@@ -6,6 +6,7 @@
  * the room's ticks as everywhere else. Only draws.
  */
 import { ROUTE1, route1Hero } from './route1';
+import { VIG_FOES } from './vig3d';
 import { route1Survivor } from './survivor3d';
 import { giverGone } from '../fxmini';
 import { lurking } from '../../sim/lurk';
@@ -160,7 +161,12 @@ export function putCards(f: Figs, room: ArenaRoom, meId: string, others: Hero[],
   // Hangman's Wood: the cage on its chain, Hew's marks, the fire (../wooddraw.ts).
   for (const g of woodFigs(room, t)) f.put('hw' + g.key, g.x, 0, g.y, g.draw, { pool: 0 });
   // The scenes past the wood's trees (../vignettes.ts).
-  for (const g of vignetteFigs(map, t, me)) f.put('w' + g.key, g.x, 0, g.y, g.draw, { pool: g.floor ? 0 : 0.28, bias: g.floor ? -0.3 : 0 });
+  // (Their goblins, in route 1, as jointed goblins instead: vig3d.ts.)
+  VIG_FOES.length = 0;
+  for (const g of vignetteFigs(map, t, me)) {
+    if (ROUTE1 && g.foe) VIG_FOES.push({ key: 'w' + g.key, x: g.x, y: g.y, foe: g.foe, hit: g.hit });
+    else f.put('w' + g.key, g.x, 0, g.y, g.draw, { pool: g.floor ? 0 : 0.28, bias: g.floor ? -0.3 : 0 });
+  }
   // The yard's straw men waiting on their rack (its poles: rack3d.ts), and the watch with their ropes.
   // (Jointed in 2.5D's route 1: people3d.ts `yard`.)
   if (map === ARENA && !ROUTE1) {

@@ -5,7 +5,8 @@ import type { Vignette } from '../shared/woodscenes';
 import type { Ctx } from './draw';
 import { drawEnemy } from './foes';
 
-export interface VigFig { key: string; x: number; y: number; floor?: boolean; draw: (c: Ctx, px: number, py: number) => void }
+/** `foe`, `hit`: a goblin, for 2.5D's jointed figures to play (three/vig3d.ts) instead of drawing its card. */
+export interface VigFig { key: string; x: number; y: number; floor?: boolean; draw: (c: Ctx, px: number, py: number) => void; foe?: Enemy; hit?: number }
 /** What a scene adds this frame: `s` is when it started playing (undefined: you've not come near yet). */
 export type Script = (out: VigFig[], v: Vignette, t: number, s: number | undefined, i: number) => void;
 
@@ -22,7 +23,7 @@ export function stab(k: number, fx: number, fy: number): Partial<Enemy> {
 }
 /** A goblin figure; `hit`: seconds since it was struck (white, snapped back), as foes.ts reads it. */
 export function put(out: VigFig[], key: string, x: number, y: number, e: Enemy, hit?: number): void {
-  out.push({ key, x, y, draw: (c, px, py) => {
+  out.push({ key, x, y, foe: e, hit, draw: (c, px, py) => {
     if (hit !== undefined && hit >= 0 && hit < 0.3) e.hitAt = (c.t ?? c.now) - hit;
     drawEnemy(c, e, px, py);
   } });
