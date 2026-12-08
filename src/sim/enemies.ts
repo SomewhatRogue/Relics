@@ -6,7 +6,7 @@ import { lure, seenFrom } from './lantern';
 import { visible } from './flasks';
 import { HUNGRY_FX, wears } from './hungry';
 import { collide, currentMap, wadeAt } from '../shared/arena';
-import { FRIENDLY, DECOY, ALERT, ARCHER, HEIGHT, BUTCHER, BROOD, NEST, SPIDER, DRUMMER, HEXER, FROST, KNOCK, NET, SCRAPPER, SWING_DUMMY, TRAIT, BANNER, LOGS, NETTER, type EnemyAttackSpec, type EnemySpec, VARIANTS, STEALTH, CLASS_DODGES, WEAPONS, HORN, HOBBLE, STILL, MEAL, ICE, WOOD_EASE, SURVIVOR, THROWN } from '../shared/tuning';
+import { FRIENDLY, DECOY, ALERT, ARCHER, HEIGHT, BUTCHER, BROOD, NEST, SPIDER, DRUMMER, HEXER, FROST, KNOCK, NET, SCRAPPER, SWING_DUMMY, TRAIT, BANNER, LOGS, NETTER, type EnemyAttackSpec, type EnemySpec, VARIANTS, STEALTH, CLASS_DODGES, WEAPONS, HOBBLE, STILL, MEAL, ICE, WOOD_EASE, SURVIVOR, THROWN } from '../shared/tuning';
 import type { Rng } from '../shared/rng';
 import { hexFriendly, isBackline, stepBackline } from './backline';
 import { shove, slide } from './bodies';
@@ -88,9 +88,6 @@ function nearest(e: Enemy, heroes: Hero[], now: number): Hero | null {
   // Taunted: it comes for the Warrior who roared, while it lasts (sim/taunt.ts).
   const taunter = tauntTarget(e, heroes, now);
   if (taunter) return taunter;
-  // A war cry it heard: it comes for whoever gave it, and nobody else, until it wears off.
-  const cried = heroes.find((h) => h.rallyUntil > now && h.act !== 'down' && Math.hypot(h.x - e.x, h.y - e.y) <= HORN.radius * 1.5);
-  if (cried) return cried;
   // Turned on a hero by a chalker's fifth stroke: that hero, while it lasts (sim/chalker.ts).
   const chalked = chalkTarget(e, heroes, now);
   if (chalked) return chalked;

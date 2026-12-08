@@ -2,7 +2,7 @@
  * The fight's numbers as a hero's knacks move them (shared/perks.ts). Each is the one the room judges
  * and the one the client draws: the white flash at full draw.
  */
-import { BASH, BLESSING, DECOY, GUARD, HEAL_RADIUS, HORN, HOUND, RELEASE, SNARE, STEALTH, WARD, WEAPONS, type Swing } from '../shared/tuning';
+import { BASH, BLESSING, DECOY, GUARD, HEAL_RADIUS, HOUND, WARRIOR_LEAP, RELEASE, SNARE, STEALTH, WARD, WEAPONS, type Swing } from '../shared/tuning';
 import { knack, statsOf } from './gearstats';
 import type { Hero } from './types';
 
@@ -38,11 +38,11 @@ export const houndWait = (h: Hero) => HOUND.every * (1 - knack(h, 'houndEvery'))
 export const houndBite = (h: Hero) => HOUND.bite + knack(h, 'houndBite');
 export const houndBites = (h: Hero) => HOUND.bites + knack(h, 'houndBites');
 
-/** The Warrior's skills: the shield charge's run and stun, the war cry's reach and hold. */
+/** The Warrior's skills: the shield charge's run and stun, the leap's reach and knockdown. */
 export const bashReach = (h: Hero) => BASH.distance * (1 + knack(h, 'skillFar'));
 export const bashStun = (h: Hero) => BASH.stun * (1 + knack(h, 'skillHold'));
-export const hornReach = (h: Hero) => HORN.radius * (1 + knack(h, 'skillFar'));
-export const hornTime = (h: Hero) => HORN.time * (1 + knack(h, 'skillHold'));
+export const leapReach = (h: Hero) => WARRIOR_LEAP.max * (1 + knack(h, 'skillFar'));
+export const leapStun = (h: Hero) => WARRIOR_LEAP.stun * (1 + knack(h, 'skillHold'));
 
 /** The Healer's: blessed ground and the ward (size and time), the healing blow's reach. */
 export const blessRadius = (h: Hero) => BLESSING.radius * (1 + knack(h, 'bless'));

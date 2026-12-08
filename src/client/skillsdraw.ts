@@ -5,7 +5,8 @@
  * tether's lightning; a censer chain hauling someone in. Player skills are never red (red is a
  * goblin's blow). Cosmetic only: Math.random is fine here.
  */
-import { FIRE_RING, LIGHT, RELICS, STAMP } from '../shared/tuning';
+import { FIRE_RING, WARRIOR_LEAP, LIGHT, RELICS, STAMP } from '../shared/tuning';
+import { leapMarks } from './leapaim';
 import type { ArenaRoom } from '../sim/room';
 import type { Ctx } from './draw';
 import type { Light } from './light';
@@ -42,6 +43,8 @@ export function drawSkills(c: Ctx, room: ArenaRoom, cx: number, cy: number): voi
     ring(g, x, y, R, w.col, 0.9);
     ring(g, x, y, R * k, w.col, 0.55);
   }
+  // A LEAP: the ring where it will land (the one in the air, or the drag aiming it), the landing's size.
+  for (const m of leapMarks(room)) ring(g, OX + m.x * PX - cx, OY + m.y * PX - cy, WARRIOR_LEAP.radius * PX, m.col, m.a * (m.dots ? 0.6 + 0.3 * Math.sin(c.now * 14) : 1), m.dots);
   for (const z of room.zones) {
     if (!z.kind) continue;
     const x = OX + z.x * PX - cx, y = OY + z.y * PX - cy, R = z.r * PX, fade = Math.min(1, (z.until - t) / 0.6);

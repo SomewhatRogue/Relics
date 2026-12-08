@@ -203,23 +203,6 @@ describe('class relics', () => {
     expect(a.hp).toBeLessThan(36);
   });
 
-  it('the war cry draws every goblin in earshot to the one who gave it', () => {
-    const room = new ArenaRoom(1, { squire: true });
-    const h = room.join('me');
-    const q = room.heroes.find((x) => x.id === 'squire')!;
-    Object.assign(h, { x: q.x - 4, y: q.y, relics: ['horn'], relic: 'horn' });
-    room.setIntent('me', intent({ relicSeq: 1 }));
-    const ev = run(room, 0.5);
-    expect(ev.some((e) => e.k === 'rally')).toBe(true);
-    expect(h.rallyUntil).toBeGreaterThan(room.time);
-    // The butcher, nearer the squire, turns to the Warrior.
-    const b = room.enemies.find((e) => e.kind === 'butcher')!;
-    Object.assign(b, { x: q.x + 1, y: q.y, attack: null, cooldown: 0, alert: true });
-    run(room, 1.2);
-    expect(b.attack?.aimed ?? 'me').toBe('me');
-    expect(Math.hypot(b.x - h.x, b.y - h.y)).toBeLessThan(Math.hypot(q.x + 1 - h.x, q.y - h.y));
-  });
-
   it('the shield charge runs through small goblins, leaving them reeling, and bursts a crate', () => {
     const room = new ArenaRoom(1, { scrappers: true });
     const h = room.join('me');

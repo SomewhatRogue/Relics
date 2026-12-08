@@ -9,6 +9,13 @@
  *  staggered; crates and barrels burst. */
 export const STAMP = { cooldown: 14, windup: 0.35, recover: 0.4, radius: 2.6, dmg: 16, knock: 11, stun: 1.4, stagger: 0.6, propDmg: 30 };
 
+/** The Warrior's LEAP (sim/leap.ts; in the War Cry's place, its id 'horn' kept for saves; the words are placeholders):
+ *  after `windup` up into the air and down on a spot you aim at, `min` to `max` tiles off (a wall or a drop on the way
+ *  and it lands short). `air` s in the air, untouchable. Landing: everything in `radius` takes `dmg`, small goblins are
+ *  knocked flat `stun` s, big ones stagger `stagger` s, crates and barrels burst (`propDmg`). `height` is the tiles
+ *  the sprite rises at the top of the arc. */
+export const WARRIOR_LEAP = { cooldown: 14, windup: 0.12, recover: 0.2, air: 0.5, min: 1.5, max: 5, fallback: 4, radius: 2.2, dmg: 18, knock: 9, stun: 1.2, stagger: 0.5, propDmg: 30, height: 1.1 };
+
 /** The Ranger's volley: shot high at a spot (to the pointer on a laptop, the goblin you face on a
  *  phone, else `fallback` ahead). After `delay`, arrows fall there every `every` for `time`: each fall
  *  hits every goblin in `radius` for `dmg`, and small ones flinch (held in it). */

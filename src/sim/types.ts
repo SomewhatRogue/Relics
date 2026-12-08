@@ -72,6 +72,10 @@ export interface Intent {
    *  Ranger's jump goes that way, still facing the threat (Kyle, 2026-12-01), not only back. */
   rdx?: number;
   rdy?: number;
+  /** The LEAP's aim (a drag from the skill button on a phone: client/leapaim.ts): the spot it lands, in tiles from the
+   *  hero, sent with the press. 0, 0 (or none) leaves it to the room (sim/leap.ts). */
+  sax?: number;
+  say?: number;
   /** Boss loot (sim/lootroll.ts): this player's standing choice on each open roll, by the roll's id. */
   loot?: Record<number, LootPick>;
 }
@@ -185,8 +189,9 @@ export interface Hero extends Body {
   shieldHp?: number;
   /** This censer swing caught its chain on a wall (sim/censer.ts): it lands at CENSER.snag. */
   snagged?: boolean;
-  /** Gave a war cry: every goblin that heard it comes for this hero until then. */
-  rallyUntil: number;
+  /** A LEAP in the air (sim/leap.ts, in the act 'bash'): from (x0, y0) down at (x1, y1), `air` how high now (0 on the
+   *  ground, 1 at the top of the arc; the screen lifts the figure by it). Every player's screen draws the landing ring. */
+  leap?: { x0: number; y0: number; x1: number; y1: number; air: number };
   /** The weapon found for each kit (a kit not listed is the plain one). */
   arms: Partial<Record<WeaponId, Item>>;
   /** Coals fed to a Healer's censer (sim/lantern.ts). */
@@ -1077,7 +1082,7 @@ export type FightEvent =
   | { k: 'shock' | 'beam' | 'boltline'; x: number; y: number; x2: number; y2: number }
   | { k: 'heal'; x: number; y: number; n: number }
   | { k: 'timber'; x: number; y: number; way: number; wood: number; r: number }
-  | { k: 'mow' | 'ignite' | 'chill' | 'freeze' | 'shatter' | 'steam' | 'flare' | 'blink' | 'bless' | 'blessed' | 'rally' | 'rallied' | 'smite' | 'net' | 'snared' | 'well' | 'shadow' | 'perfect' | 'tempo' | 'grab' | 'hurl' | 'slam' | 'bodyhit' | 'wriggle' | 'lift' | 'oilfire' | 'freed' | 'exitopen' | 'blaze' | 'chop' | 'denspawn' | 'hallow' | 'ward' | 'warded' | 'reflect' | 'wardbreak' | 'spotted' | 'skewer' | 'envenom' | 'shieldbash' | 'quake' | 'pin' | 'blinded' | 'wind' | 'loaded' | 'glint' | 'trueshot' | 'holyshield' | 'shieldsoak' | 'shieldgone' | 'coalburst' | 'coalflare' | 'snag' | 'flailstun' | 'holysmite' | 'shrug'
+  | { k: 'mow' | 'ignite' | 'chill' | 'freeze' | 'shatter' | 'steam' | 'flare' | 'blink' | 'bless' | 'blessed' | 'smite' | 'net' | 'snared' | 'well' | 'shadow' | 'perfect' | 'tempo' | 'grab' | 'hurl' | 'slam' | 'bodyhit' | 'wriggle' | 'lift' | 'oilfire' | 'freed' | 'exitopen' | 'blaze' | 'chop' | 'denspawn' | 'hallow' | 'ward' | 'warded' | 'reflect' | 'wardbreak' | 'spotted' | 'skewer' | 'envenom' | 'shieldbash' | 'quake' | 'pin' | 'blinded' | 'wind' | 'loaded' | 'glint' | 'trueshot' | 'holyshield' | 'shieldsoak' | 'shieldgone' | 'coalburst' | 'coalflare' | 'snag' | 'flailstun' | 'holysmite' | 'shrug'
       /** Techniques firing (shared/techniques.ts): SLAM's bursts, SHOULDER CHARGE ready and landing, IRON FEET,
        *  KNIFEWORK's bleed, QUICK RETURN, CUTPURSE, QUICK NOCK, STEADY, MENDING HANDS, SANCTUARY STEP, JUDGEMENT. */
       | 'slamburst' | 'shoulderready' | 'shoulder' | 'ironfeet' | 'cutbleed' | 'slipaway' | 'cutpurse' | 'quicknock' | 'steady' | 'mending' | 'sanctstep' | 'judged'; x: number; y: number }
@@ -1089,7 +1094,7 @@ export type FightEvent =
   | { k: 'collapse'; x: number; y: number; w: number; h: number }
   /** The skills taught after the first (sim/skills.ts): a stamp, arrows falling, a vanish, knives, a fire
    *  ring, a tether strike (to x2, y2), a chain (to x2, y2), the lantern light, a hound sent or pinning. */
-  | { k: 'stamp' | 'volleyshot' | 'arrowfall' | 'vanish' | 'knives' | 'firering' | 'lanternlight' | 'sic' | 'houndpin'; x: number; y: number }
+  | { k: 'stamp' | 'leapup' | 'leapdown' | 'volleyshot' | 'arrowfall' | 'vanish' | 'knives' | 'firering' | 'lanternlight' | 'sic' | 'houndpin'; x: number; y: number }
   | { k: 'tetherzap' | 'chainpull'; x: number; y: number; x2: number; y2: number }
   /** Found relics (sim/foundrelics.ts): a bell rung, a friend quickened, a bomb thrown, a wind-up bow set
    *  down or winding down, a goblin marked or hobbled, a friend in a relic's reach spared, a dark relic pressed. */

@@ -18,6 +18,7 @@ import { BOSS_FLAGS, CLASS_DODGES, GRACE, LAGCOMP, WEAPONS, guardOf } from '../s
 import { guardArc, slipWindow } from './knacks';
 import { roundGuard } from './holyguard';
 import { guardFrom } from './rushguard';
+import { airborne } from './leap';
 import { ironHeld } from './taunt';
 import { lagOf, putOff, type LateBlow } from './latelist';
 import { judge } from './lagcomp';
@@ -29,7 +30,7 @@ const E = 1e-6;
 /** Would the room's own judgement, now, save the leader's hero from this blow? */
 function savedNow(e: Enemy, a: EnemyAttack, h: Hero, now: number): boolean {
   const w = WEAPONS[h.weapon];
-  if (h.wardUntil > now || (ironHeld(h, now) && !a.unblockable) || (h.act === 'bash' && h.rush?.el === 'storm')) return true;
+  if (h.wardUntil > now || (ironHeld(h, now) && !a.unblockable) || (h.act === 'bash' && h.rush?.el === 'storm') || airborne(h)) return true;
   if (CLASS_DODGES[w.cls] && h.act === 'roll' && h.actT >= w.dodge.iFrom && h.actT <= slipWindow(h)) return true;
   // (A striped blow on a held guard is met by it too: most of it stopped, sim/blockhold.ts.)
   if (!h.blocking || guardOf(w) !== 'full' || !(h.act === 'idle' || h.act === 'attack' || h.act === 'charge')) return false;

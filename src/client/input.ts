@@ -15,6 +15,7 @@ import { unlockAudio } from './sfx';
 /** The presses that act in a fight (see `drop`). */
 const FIGHT_PRESSES = ['attackSeq', 'blockSeq', 'rollSeq', 'relicSeq', 'relicPickSeq', 'grabSeq', 'potionSeq', 'beltSeq', 'reloadSeq', 'deepSeq', 'elementSeq', 'signSeq'];
 import { PotionPress } from './potionpress';
+import { bindLeap } from './leapaim';
 
 export class Input {
   intent: Intent = { ...NO_INTENT };
@@ -145,7 +146,8 @@ export class Input {
       el.addEventListener('touchcancel', release, { passive: false });
     };
     btn('.attack', () => ((this.intent.attackSeq++), (this.attackHeld.touch = true)), () => (this.attackHeld.touch = false));
-    btn('.relic', () => this.use(0));
+    // (The class skill: a tap, or, with the Warrior's LEAP in hand, a drag that aims it: leapaim.ts.)
+    bindLeap(ui.querySelector('.relic') as HTMLElement, { leapable: () => this.leapable(), use: (sx, sy) => this.use(0, sx, sy), pressed: () => this.pressed() });
     btn('.relic2', () => this.use(1));
     btn('.grab', () => this.intent.grabSeq++);
     // A tap drinks; a long press turns the belt (potionpress.ts). A cancelled touch drinks nothing.
@@ -171,7 +173,10 @@ export class Input {
   }
 
   /** Use an ability: 0 the class's skill, 1 the relic carried. */
-  use(slot: number): void {
+  use(slot: number, sax = 0, say = 0): void {
+    // (The leap's aim, in tiles from the hero, goes with the press; every plain press clears it: sim/leapspot.ts.)
+    this.intent.sax = sax;
+    this.intent.say = say;
     this.intent.relicPick = slot;
     this.intent.relicPickSeq++;
     this.intent.relicSeq++;
@@ -232,6 +237,9 @@ export class Input {
 
   /** Where a chosen foe is from the hero (tiles), on a phone (main.ts, targetlock.ts), or null. */
   lockAim: () => [number, number] | null = () => null;
+
+  /** The hero's id when the class skill in hand is the Warrior's LEAP (main.ts says), else '': its button aims by a drag. */
+  leapable: () => string = () => '';
 
   /** Whether the dodge in hand can be aimed by a drag (a Ranger's jump: main.ts says, by the weapon). */
   aimable: () => boolean = () => false;

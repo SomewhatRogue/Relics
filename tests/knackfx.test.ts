@@ -11,7 +11,7 @@ import { healMult } from '../src/sim/lantern';
 import { hitEnemy, hitHero } from '../src/sim/combat';
 import { spendPrimed, turnElement } from '../src/sim/channel';
 import { laySnare } from '../src/sim/ranger';
-import { hallow, rally, ward } from '../src/sim/relics';
+import { hallow, ward } from '../src/sim/relics';
 import * as K from '../src/sim/knacks';
 import type { EnemyAttack, FightEvent, Hero } from '../src/sim/types';
 
@@ -56,12 +56,8 @@ const PROBES: Partial<Record<FxKey, [(c: HeroClass, perks: string[]) => number, 
   damage: [(c, p) => currentSwing(Object.assign(scene(c, p).h, { heavy: true, power: 1 })).dmg, 1],
   quick: [(c, p) => currentSwing(scene(c, p).h).windup, -1],
   focus: [(c, p) => statsOf(scene(c, p).h).focus, 1],
-  skillFar: [(c, p) => K.bashReach(scene(c, p).h) + K.hornReach(scene(c, p).h), 1],
-  skillHold: [(c, p) => {
-    const { h, room, ev } = scene(c, p);
-    rally(h, room.enemies, 0, ev);
-    return h.rallyUntil + K.bashStun(h);
-  }, 1],
+  skillFar: [(c, p) => K.bashReach(scene(c, p).h) + K.leapReach(scene(c, p).h), 1],
+  skillHold: [(c, p) => K.leapStun(scene(c, p).h) + K.bashStun(scene(c, p).h), 1],
   perfect: [(c, p) => K.perfectMult(scene(c, p).h), 1],
   flash: [(c, p) => K.releaseWindow(scene(c, p).h), 1],
   dodge: [(c, p) => K.dodgeWait(scene(c, p).h), -1],

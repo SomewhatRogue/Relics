@@ -1,13 +1,13 @@
 /**
  * The relics that act at once rather than flying: the Rogue's shadowstep, the Healer's blessed
- * ground and ward, the war horn.
+ * ground and ward.
  * (Javelin, hook, net and lodestone fly; see their own files.)
  */
 import { healMult } from './lantern';
 import { heals } from './hungry';
 import { travel, travelTo } from '../shared/sweep';
-import { BLESSING, HERO, HORN, SHADOWSTEP, WARD } from '../shared/tuning';
-import { blessRadius, blessTime, hornReach, hornTime, wardHp, wardTime } from './knacks';
+import { BLESSING, HERO, SHADOWSTEP, WARD } from '../shared/tuning';
+import { blessRadius, blessTime, wardHp, wardTime } from './knacks';
 import { damage, held, isDead, isDummy } from './damage';
 import { afflict, type World } from './elements';
 import { daze } from './venom';
@@ -105,17 +105,4 @@ export function ward(h: Hero, heroes: Hero[], aim: Intent | undefined, now: numb
   t.wardHp = wardHp(h);
   if (t !== h) ev.push({ k: 'beam', x: h.x, y: h.y, x2: t.x, y2: t.y });
   ev.push({ k: 'ward', x: t.x, y: t.y });
-}
-
-/** The war cry: every goblin in earshot wakes and comes for this hero, and nobody else, for a while;
- *  small ones right beside them flinch. */
-export function rally(h: Hero, enemies: Enemy[], now: number, ev: FightEvent[]): void {
-  ev.push({ k: 'rally', x: h.x, y: h.y });
-  h.rallyUntil = now + hornTime(h);
-  for (const e of enemies) {
-    const d = Math.hypot(e.x - h.x, e.y - h.y);
-    if (isDead(e) || d > hornReach(h)) continue;
-    Object.assign(e, { alert: true, feeding: false });
-    if (e.weight <= 1 && !held(e, now) && d <= HORN.scare) stun(e, h.id, now, 0.5, ev, 'flinch');
-  }
 }

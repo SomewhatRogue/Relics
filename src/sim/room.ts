@@ -44,6 +44,7 @@ import { stepClimb } from './climb';
 import { looksDown } from './highrange';
 import { newMinis, stepMinis, talkMini, type MiniState } from './minis';
 import { startBash, stepBash } from './bash';
+import { startLeap, stepLeap } from './leap';
 import { dropProp, newProp, propImpacts, roomProps, stepLift, stepProps, sweepProps, tryLift } from './props';
 import { furyOn, growOn, stepFury } from './fury';
 import { startRaise, stepParty, sweepAllies } from './party';
@@ -71,7 +72,7 @@ import { sweepSurvivors } from './survivorhits';
 import { dropFrom, stepDrops, takeLoot } from './loot';
 import { uniqueDrops } from './uniquedrop';
 import { stepRolls } from './lootroll';
-import { hallow, rally, shadowstep, stepZones, ward } from './relics';
+import { hallow, shadowstep, stepZones, ward } from './relics';
 import { castElement, spendPrimed, turnElement } from './channel';
 import { castTap } from './spellbook';
 import { stepStreams, streams } from './stream';
@@ -418,7 +419,7 @@ export class ArenaRoom {
       grab: (h) => startRaise(h, this.heroes, this.events) || startRise(h, this.heroes, this.zones, this.time, this.events) || talkMini(this, h, this.events) || startTorch(h, this.enemies, this.events) || startKindle(h, this.map, this.events) || this.staitheGrab(h, w) || tryGrab(h, this.enemies, this.time, this.events) || tryLift(h, this.props, this.events),
       carry: (h, inp, walk) => (h.lifting ? stepLift(h, inp, w, TICK, walk) : stepCarry(h, inp, this.enemies, this.time, TICK, this.events, walk)),
       drop: (h) => (release(h, this.enemies, this.events), dropProp(h, this.props)),
-      bash: (h) => (h.rush ? stepRush(h, w, TICK) : stepBash(h, this.enemies, w, TICK)),
+      bash: (h) => (h.leap ? stepLeap(h, w, h.augments.horn) : h.rush ? stepRush(h, w, TICK) : stepBash(h, this.enemies, w, TICK)),
       sign: (h) => fireSign(h, w, this.intents.get(h.id), this.map.npcs ?? []),
     };
     // Houses alight: their goblins driven out into the street before anyone moves (and their loot falls here).
@@ -704,7 +705,7 @@ export class ArenaRoom {
     else if (h.relic === 'shadow') shadowstep(h, this.enemies, w.ev, w.now);
     else if (h.relic === 'channel') turnElement(h, w.ev);
     else if (h.relic === 'grasp') grasp(h, w);
-    else if (h.relic === 'horn') rally(h, this.enemies, w.now, w.ev);
+    else if (h.relic === 'horn') startLeap(h, w, this.intents.get(h.id));
     else if (h.relic === 'bash') startBash(h, w.ev);
     else if (h.relic === 'ward') ward(h, this.heroes, this.intents.get(h.id), w.now, w.ev);
     // (SANCTUARY STEP: the blessed ground follows its Cleric a while: sim/techcleric.ts.)

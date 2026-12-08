@@ -10,6 +10,7 @@ import type { HeroFig } from './heroes3d';
 import { G, hex } from './mats';
 import { flash, rest, walk } from './rig';
 import { tapCast, tapGlow } from '../magetap';
+import { leapPose } from './leappose3d';
 
 const ease = (k: number) => 1 - (1 - Math.min(1, Math.max(0, k))) ** 2;
 
@@ -101,6 +102,8 @@ export function poseHero(f: HeroFig, h: Hero, now: number, walked: number): void
       f.aR.rotation.x = f.aL.rotation.x = -2.9 + ease(k * 1.3) * 2.2;
       break;
   }
+  // The Warrior's LEAP: crouched, up, over and down (leappose3d.ts).
+  leapPose(f, h);
   // A Mage's tip burns in the element its spells are in; brighter primed.
   if (f.tip && caster) f.tip.material = G(hex(EL_COL[heldEl(h)]), h.primed ? 0 : 0.2);
   // A quick cast swells the focus's light as it gathers and flashes it white as it goes (../magetap.ts).

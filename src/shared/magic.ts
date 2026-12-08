@@ -1,5 +1,5 @@
 /** Relics (rechargeable magic items) and the elements that can be fitted to them. */
-import { CHAIN, FIRE_RING, HEARTSEEKER, KNIVES, LIGHT, SMOKEBOMB, STAMP, TETHER, VANISH, VOLLEY } from './skillkit.js';
+import { CHAIN, FIRE_RING, HEARTSEEKER, KNIVES, WARRIOR_LEAP, LIGHT, SMOKEBOMB, STAMP, TETHER, VANISH, VOLLEY } from './skillkit.js';
 import { BELL, BOMB, KNUCKLE, SENTRY } from './relickit.js';
 /**
  * The relic javelin, thrown. It skewers every goblin in its line, whatever it weighs, carries them on
@@ -88,10 +88,6 @@ export const CHANNEL = { cooldown: 1, windup: 0.06, recover: 0.12, primed: 1.5, 
  *  staggers `stagger` s. A butcher or a shield-bearer barely moves: `heavy` of the way. It costs `cost` magic. */
 export const GRASP = { cooldown: 9, windup: 0.2, recover: 0.25, range: 5, arc: 70, to: 1.5, speed: 14, stagger: 0.6, heavy: 0.15, cost: 25 };
 
-/** The war cry (one of the Warrior's two skills): every goblin in earshot, awake or not, comes for you
- *  and nobody else for `time` seconds; small ones right beside you flinch. */
-export const HORN = { cooldown: 18, windup: 0.25, recover: 0.3, radius: 9, time: 5, scare: 2.5 };
-
 /** The shield charge (the Warrior's other skill): a run shield-first along where you face, `distance` in
  *  `time`. Small goblins in the way are knocked flat and reeling (grab them), big ones stagger; crates and
  *  barrels burst; a wall stops it. */
@@ -112,7 +108,8 @@ export const RELICS = {
   channel: { name: 'ELEMENT', short: 'ELEMENT', cooldown: CHANNEL.cooldown, windup: CHANNEL.windup, recover: CHANNEL.recover, range: 0 },
   grasp: { name: 'ROUND UP', short: 'ROUND UP', cooldown: wait(GRASP.cooldown), windup: GRASP.windup, recover: GRASP.recover, range: GRASP.range },
   lodestone: { name: 'LODESTONE', short: 'LODESTONE', cooldown: LODESTONE.cooldown, windup: LODESTONE.windup, recover: LODESTONE.recover, range: LODESTONE.range },
-  horn: { name: 'WAR CRY', short: 'WAR CRY', cooldown: wait(HORN.cooldown), windup: HORN.windup, recover: HORN.recover, range: HORN.radius },
+  // The LEAP, in the War Cry's place (its id kept for saves): sim/leap.ts.
+  horn: { name: 'LEAP', short: 'LEAP', cooldown: wait(WARRIOR_LEAP.cooldown), windup: WARRIOR_LEAP.windup, recover: WARRIOR_LEAP.recover, range: WARRIOR_LEAP.max },
   bash: { name: 'SHIELD CHARGE', short: 'SHIELD', cooldown: wait(BASH.cooldown), windup: BASH.windup, recover: BASH.recover, range: BASH.distance },
   blessing: { name: 'BLESSED GROUND', short: 'BLESS', cooldown: BLESSING.cooldown, windup: BLESSING.windup, recover: BLESSING.recover, range: BLESSING.range },
   ward: { name: 'WARD', short: 'WARD', cooldown: WARD.cooldown, windup: WARD.windup, recover: WARD.recover, range: WARD.range },

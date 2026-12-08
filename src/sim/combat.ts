@@ -4,7 +4,7 @@ import { shelteredFrom } from './staffholds';
 import { dashing } from './samuraicut';
 import { wetMult } from './techmage';
 import { litMult } from './charge';
-import { CENSER, BLESSING, DODGE, WARD, FLINCH, POISE, HORN, OVERKILL, TRAIT, GUARD, HERO, HITSTOP, HURT_STAGGER, STAGGER, VARIANTS, WEAPONS, type Swing, CLASS_DODGES, CRIT, STEALTH, weakOn, SPLAT, BANNER, STORM } from '../shared/tuning';
+import { CENSER, BLESSING, DODGE, WARD, FLINCH, POISE, OVERKILL, TRAIT, GUARD, HERO, HITSTOP, HURT_STAGGER, STAGGER, VARIANTS, WEAPONS, type Swing, CLASS_DODGES, CRIT, STEALTH, weakOn, SPLAT, BANNER, STORM } from '../shared/tuning';
 import { shove } from './bodies';
 import { knack, statsOf, staminaMax } from './gearstats';
 import { counterWindow, guardArc, rearCos, slipWindow } from './knacks';
@@ -45,6 +45,7 @@ import { doorTake } from './doorwall';
 import { noteHurt } from './bosskit';
 import { graceDefer } from './bossgrace';
 import { cutCall } from './hornstate';
+import { airborne } from './leap';
 import { blockBreath, blockStriped, guardBreak } from './blockhold';
 import { vowedBlock, vowedGuard } from './vowed';
 
@@ -285,6 +286,8 @@ export function hitHero(e: Enemy, a: EnemyAttack, h: Hero, now: number, ev: Figh
   const g = statsOf(h), taken = (h.blessedUntil > now ? BLESSING.taken : 1) * g.taken * (wears(h, 'apron') ? HUNGRY_FX.apron : 1) * soft * chalkTaken(e, h, now);
   // A spellblade's lightning dash: untouchable while it runs (sim/rush.ts).
   if (h.act === 'bash' && h.rush?.el === 'storm') return void (ev.push({ k: 'dodge', x: h.x, y: h.y }), count(h.id, 'dodges'));
+  // A LEAP in the air: untouchable until it lands (sim/leap.ts).
+  if (airborne(h)) return void ev.push({ k: 'dodge', x: h.x, y: h.y });
   // The long cut's crossing: untouchable while it runs (sim/samuraicut.ts).
   if (dashing(h)) return void ev.push({ k: 'dodge', x: h.x, y: h.y });
   // (Judged late, the dodge was their screen's: a roll the leader's room began after the blow doesn't count.)

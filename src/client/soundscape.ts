@@ -96,6 +96,9 @@ export class Soundscape {
     // The Warrior's: the shield's thump, the shockwave, the pin.
     if (ev.k === 'shieldbash') return sfx.block(), sfx.bodyhit();
     if (ev.k === 'quake') return sfx.slam(), sfx.rumble();
+    // The leap: up with a whoosh, down with the stamp's thud.
+    if (ev.k === 'leapup') return sfx.swing();
+    if (ev.k === 'leapdown') return sfx.slam(), sfx.bodyhit();
     if (ev.k === 'pin') return sfx.javstick();
     // Techniques (sim/tech*.ts): bursts, a shoulder's thump, iron feet, slipping away, coins, a quick nock, help up, judgement.
     if (ev.k === 'slamburst' || ev.k === 'shoulder') return sfx.bodyhit();

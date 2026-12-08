@@ -246,6 +246,7 @@ panel.onHide = () => void townVoice.close(voiceClock());
 // (The mouse's aim is read on the hero's own level, then put on the ground the pointer is over: shared/heights.ts.)
 const input = new Input(() => views.heroScreen(), (ax, ay) => (game.hero && game.room ? aimOnGround(game.room.map, game.hero, ax, ay, views.levelShift) : [ax, ay]));
 // (A Ranger's jump is aimed by a drag from the dodge button on a phone: input.ts aimRoll.)
+input.leapable = () => (game.mode === 'run' && game.hero?.relics[0] === 'horn' ? game.hero.id : '');
 input.aimable = () => !!game.hero && WEAPONS[game.hero.weapon]?.dodge.kind === 'backstep';
 // A Mage on a phone taps a foe to choose it, and the spells go at it (targetlock.ts); tap it again or open ground to let go.
 const mageHere = () => game.mode === 'run' && !!game.hero && WEAPONS[game.hero.weapon]?.cls === 'MAGE' && !panel.open && !title.open;

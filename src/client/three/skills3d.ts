@@ -6,7 +6,8 @@
  * at chest height) by the camera's own sums, and their light given to the 3D lights. Cosmetic only:
  * Math.random is fine here.
  */
-import { FIRE_RING, LIGHT, RELICS, STAMP } from '../../shared/tuning';
+import { FIRE_RING, WARRIOR_LEAP, LIGHT, RELICS, STAMP } from '../../shared/tuning';
+import { leapMarks } from '../leapaim';
 import type { ArenaRoom } from '../../sim/room';
 import type { Lerp } from './actors3d';
 import type { L3 } from './lights3d';
@@ -54,6 +55,8 @@ export function drawSkills3(g: CanvasRenderingContext2D, room: ArenaRoom, P: Pro
     ring(g, P, ppu, x, z, w.r, w.col, 0.9);
     ring(g, P, ppu, x, z, w.r * k, w.col, 0.55);
   }
+  // A LEAP: the ring where it will land (the one in the air, or the drag aiming it), the landing's size.
+  for (const m of leapMarks(room)) ring(g, P, ppu, m.x, m.y, WARRIOR_LEAP.radius, m.col, m.a * (m.dots ? 0.6 + 0.3 * Math.sin(now * 14) : 1), m.dots);
   for (const zn of room.zones) {
     if (!zn.kind) continue;
     const fade = Math.min(1, (zn.until - t) / 0.6);

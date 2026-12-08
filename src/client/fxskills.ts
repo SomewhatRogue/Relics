@@ -20,6 +20,16 @@ export function skillFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
       fx.crack(x, y, 6);
       fx.shake = Math.max(fx.shake, 5);
       return true;
+    case 'leapup':
+      fx.burst(x, y - 2, 10, ['#8a8496', '#c8c4d0'], 50, false, 200, true);
+      return true;
+    case 'leapdown':
+      fx.say(x, y - 36, 'LEAP', '#9fd8ff');
+      fx.burst(x, y - 2, 26, ['#8a8496', '#c8c4d0', '#6a647a'], 90, false, 220, true);
+      fx.rings.push({ x, y, life: 0.35, max: 0.35, col: '#9fd8ff', size: 36 });
+      fx.crack(x, y, 5);
+      fx.shake = Math.max(fx.shake, 5);
+      return true;
     case 'volleyshot':
       fx.burst(x, y - 16, 8, ['#f4ecd0', '#c8b080'], 50, false);
       return true;

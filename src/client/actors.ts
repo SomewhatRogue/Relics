@@ -1,7 +1,8 @@
 /** Drawing a hero: the class's body, the weapon in hand, the dodge, charge and stun. */
 import { headName } from '../shared/titles';
 import { shieldSprite } from './shieldart';
-import { CHARGE, NETTER, WARD, WEAPONS, WANT } from '../shared/tuning';
+import { CHARGE, WARRIOR_LEAP, NETTER, WARD, WEAPONS, WANT } from '../shared/tuning';
+import { PX } from './world';
 import { drawNetOn } from './foedraw';
 import { drawHoistRope } from './wooddraw';
 import { drawCrowsOn } from './beastdraw';
@@ -68,12 +69,13 @@ const SIDE_HAND = 2, SIDE_SHIELD = 5, SIDE_EDGE = 0.3, SIDE_DROP = 3;
 export function drawHero(c: Ctx, h: Hero, x: number, y: number, me: boolean | 'bare', t: number): void {
   // Hoisted by the ankle in Hangman's Wood (sim/snares.ts): off the ground on the rope, no net over them.
   if (h.hoisted && (h.netUntil ?? -9) > t) return void (drawHoistRope(c, h, x, y), heroBody(c, h, x, y - hs(10), me, t));
-  heroBody(c, h, x, y, me, t);
+  // A LEAP in the air (sim/leap.ts): the figure lifted off its shadow by the jump's height.
+  heroBody(c, h, x, y - (h.leap ? Math.round(h.leap.air * WARRIOR_LEAP.height * PX) : 0), me, t, h.leap ? Math.round(h.leap.air * WARRIOR_LEAP.height * PX) : 0);
   if ((h.netUntil ?? -9) > t) drawNetOn(c, x, y, Math.min(1, (h.netUntil! - t) / NETTER.hold));
   if ((h.crowsUntil ?? -9) > t) drawCrowsOn(c, x, y);
 }
 
-function heroBody(c: Ctx, h: Hero, x: number, y: number, me: boolean | 'bare', t: number): void {
+function heroBody(c: Ctx, h: Hero, x: number, y: number, me: boolean | 'bare', t: number, lift = 0): void {
   const look = heroLookIn(WEAPONS[h.weapon].cls, h.look, h.clothLook);
   if (h.act === 'down') {
     shadow(c, x, y, hs(6));
@@ -124,7 +126,7 @@ function heroBody(c: Ctx, h: Hero, x: number, y: number, me: boolean | 'bare', t
   if (h.act === 'roll' && dk.kind === 'backstep') oy -= Math.round(hs(4) * Math.sin((Math.PI * h.actT) / dk.time));
   if (h.act === 'roll' && dk.kind === 'dash') (ox = Math.round(h.rollDx * 2)), (oy += 1);
   const bx = x + ox, by = y + oy;
-  shadow(c, x, y, hs(6));
+  shadow(c, x, y + lift, Math.max(2, hs(6) - Math.round(lift / 3)));
   // (Round the fire choosing a new hero, heroring.ts: nobody's ring or name.)
   if (PLAIN.on) void 0;
   else if (me === true) ring(c, x, y, hs(7), '#4a90e0');
@@ -171,7 +173,6 @@ function heroBody(c: Ctx, h: Hero, x: number, y: number, me: boolean | 'bare', t
       const a = Math.atan2(h.fy, h.fx) + Math.PI;
       if (h.relic === 'javelin') hline(c.lit, bx - side * hs(2), gy - hs(10), a, -4, 10, '#d8c48a');
       else if (h.relic === 'hook') hline(c.lit, bx + side * hs(3), gy - hs(9), a + 0.6, 0, 4, '#9aa3ad');
-      else if (h.relic === 'horn') hline(c.lit, bx + side * hs(2), gy - hs(13), -Math.PI / 2 + side * 0.9, 0, 6, '#d8c48a', 2);
       else if (h.relic === 'net') (c.lit.fillStyle = '#8a7a5a'), c.lit.fillRect(Math.round(bx - side * hs(5)), Math.round(gy - hs(13)), 4, 4);
       else if (h.relic === 'lodestone') (c.lit.fillStyle = '#3a3440'), c.lit.fillRect(Math.round(bx - side * hs(5)), Math.round(gy - hs(14)), 4, 4);
       else if (h.relic === 'bomb') (c.lit.fillStyle = '#5a6a30'), c.lit.fillRect(Math.round(bx - side * hs(5)), Math.round(gy - hs(14)), 4, 4);
@@ -250,10 +251,6 @@ function aura(c: Ctx, h: Hero, x: number, y: number, t: number): void {
       c.glow.fillRect(Math.round(x - hs(5) + i * hs(3)), Math.round(y - hs(4) - k * hs(18)), 1, 1);
     }
     c.glow.globalAlpha = 1;
-  }
-  if (h.rallyUntil > t) {
-    c.glow.fillStyle = Math.floor(c.now * 4) % 2 ? '#ff6a5a' : '#ffb0a0';
-    c.glow.fillRect(Math.round(x - 1), Math.round(y - hs(21)), 3, 1);
   }
   drawHolyShield(c, h, x, y, t);
   if (h.wardUntil > t) {

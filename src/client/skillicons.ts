@@ -7,7 +7,8 @@ import { gridCanvas, type Grid } from './pixgrid';
 
 const SKILLS: Partial<Record<RelicId | 'fire' | 'frost' | 'storm' | 'mark' | 'heal' | 'hound', Grid>> = {
   bash: ['............', '.....gsssss.', '.....suuyus.', '.www.syyyys.', '.....suuyus.', '..www.suyus.', '......suus..', '.www...ss...', '............', '............', '............', '............'],
-  horn: ['............', '..........w.', '.........w..', 'yy.....w...w', 'yYyy.....w..', '.yyyyy.....w', '..yyyyyyw...', '...yyyyyy...', '....BBBB....', '............', '............', '............'],
+  // LEAP (the War Cry's old id 'horn'): an arc up and over, down onto a ring of dust.
+  horn: ['............', '...wwww.....', '..w....w....', '.w......w...', 'w........w..', '..........w.', '..........w.', '.........www', '.......yyyyy', '......y.yyy.', '.......yyyy.', '............'],
   stamp: ['....gsssss..', '....suuyus..', '....syyyys..', '....suuyus..', '.....suus...', '......ss....', '............', '.y.y.ww.y.y.', '..y.wwww.y..', 'oooooooooooo', '............', '............'],
   net: ['w...w...w...', '.w.w.w.w.w..', '..w...w...w.', '.w.w.w.w.w..', 'w...w...w...', '.w.w.w.w.w..', '..w...w...w.', '.w.w.w.w.w..', 'w...w...w...', '............', '............', '............'],
   volley: ['..g.....g...', '.gs....gs...', 'g.s...g.s...', '..s.g...s...', '..sgs...s...', '..g.s...s...', '....s.......', '..b.s...b...', '.b.bs..b.b..', '....s.......', '...b.b......', '............'],
