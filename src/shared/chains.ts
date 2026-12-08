@@ -13,7 +13,7 @@ export const CHAINS = {
   w_guard: { name: 'GUARD', steps: ['w_wide', 'w_block', 'w_counter'] },
   w_plate: { name: 'PLATE', steps: ['w_health', 'w_tough', 'w_foot'] },
   w_heavy: { name: 'HEAVY BLOW', steps: ['w_charge', 'w_full', 'w_knock'] },
-  w_skill: { name: 'CHARGE OR CRY', steps: ['w_focus', 'w_far', 'w_hold'] },
+  w_skill: { name: 'CHARGE OR LEAP', steps: ['w_focus', 'w_far', 'w_hold'] },
   r_bow: { name: 'BOW', steps: ['r_draw', 'r_true', 'r_flash'] },
   r_jump: { name: 'JUMP', steps: ['r_jump', 'r_leap', 'r_foot'] },
   r_snare: { name: 'LEAP SHOT', steps: ['r_snare', 'r_hold', 'r_three'] },

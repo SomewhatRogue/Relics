@@ -128,10 +128,10 @@ most Want among the heroes is the one the bells don't spare).
 - **Class skills** (recorded 2026-11-01, Kyle's call): a hero comes out of the Greyhollow wood with
   their weapon, their own way out of a blow and the Relic Javelin, and knows no class skill; nothing in the wood
   uses one, and no line says they've forgotten or lost it. Each class's own trainer teaches its skill
-  from level 3 for 150 gold (it was level 2 for 60 until 2026-11-01): Master Cole the Shield Charge and the War Cry (both at once; the hero carries one, and changes it at his yard), Huntress Maeve the Hunter's Net, Whisper
+  from level 3 for 150 gold (it was level 2 for 60 until 2026-11-01): Master Cole the Shield Charge and the Leap (both at once; the hero carries one, and changes it at his yard; the Leap took the War Cry's place 2026-12-07), Huntress Maeve the Hunter's Net, Whisper
   Shadowstep, Magister Vell the Elemental Channel (Vell taught the Channel: settled), Mother Isolde
   Sanctuary. Since 2026-11-02 each trainer teaches three, one at a time (levels 3, 5 and 7; the hero carries one and
-  changes it there): Cole the Shield Charge, War Cry and Shield Stamp; Maeve the Net, Volley and Send the Hound; Whisper
+  changes it there): Cole the Shield Charge, Leap and Counter (the Leap and the Counter took the War Cry's and the Shield Stamp's places 2026-12-07; the Counter braces a shield, or the greatsword's blade); Maeve the Net, Volley and Send the Hound; Whisper
   Shadowstep, Vanish and the Knife Fan; Vell the Channel, Fire Ring and Storm Tether (a Mage carrying either of those casts
   fire); Isolde Sanctuary, the Censer Chain and the Censer Light (the censer opened: the coal's light, growing with the coals like every heal). Never named for the Lantern on screen (lore keeper, 2026-11-02). Send the Hound pins small goblins and only hangs off big ones; sending it calls it back even from a bolt (the one exception to coming back when it's ready); it still bolts from a butcher's swing. The Vanish smoke is a Rogue's powder, not magic or shard-stuff. From level 5, for 250 gold (was level 3 for 80), Maeve teaches the snare on the jump and Vell the image on the
   blink (the Mage's own craft through the focus, not shard-stuff; the goblins go for it a couple of
@@ -234,7 +234,7 @@ most Want among the heroes is the one the bells don't spare).
 - Nothing comes into Wickhold from outside: seed, glass and oil are dear because nobody brings any in.
 - Cobb is the church's gravedigger; he takes the breach dead off Odric's cart. The Tulls lived against the north wall and were burned out (nobody died); stone from their house went into the mending. Mab draws water at the well. Wat is a recruit at the barracks under Master Cole, with Corporal Brisk and Squire Pell.
 - An empty gallows at the square's edge, a crow on the beam; nobody on screen says who it was last used for. The crow is just a crow.
-- Rapiers and the Rogue's short swords are pre-war pieces or Halvard's work from melted steel. The blowpipe is valley-made (hollow elder or fen reed, a poacher's tool), and its dart poison is a Rogue's own mix like the Vanish powder: not shard-stuff, never named, never from the church, the infirmary or the physic garden. None of it is ever said to have come from outside (recorded 2026-11-01; the hand crossbow was replaced by the poisoner's kit 2026-11-03). Goblins can be poisoned (RETCHING, never played for laughs) and bled (SKEWERED). On screen it's always "blowpipe", never "blowgun".
+- Rapiers, the Rogue's claws and short swords are pre-war pieces or Halvard's work from melted steel. The claws (2026-12-07, in the chain sickle's place) are steel strapped over the back of the hand: never grown, never taken off a goblin, never shard-stuff, never a sign of the Want (its only tell stays the eyes). The blowpipe is valley-made (hollow elder or fen reed, a poacher's tool), and its dart poison is a Rogue's own mix like the Vanish powder: not shard-stuff, never named, never from the church, the infirmary or the physic garden. None of it is ever said to have come from outside (recorded 2026-11-01; the hand crossbow was replaced by the poisoner's kit 2026-11-03). Goblins can be poisoned (RETCHING, never played for laughs) and bled (SKEWERED). On screen it's always "blowpipe", never "blowgun".
 
 ## Dens and big houses (recorded 2026-11-01; Kyle's call, lore keeper)
 - Big valley houses: the longhouse, the hall house and the great barn. Several can stand in one place; none has a named lord.
@@ -261,7 +261,7 @@ most Want among the heroes is the one the bells don't spare).
 ## Stamina and knacks (recorded 2026-11-02; Kyle's call, lore keeper)
 - Stat labels say stamina (STAMINA RECOVERY, "block -25% stamina"), or magic for a Mage (MAGIC RECOVERY); sentences may still say breath. This replaces the older rule that players never see "stamina".
 - "Knacks" is the on-screen word for what a level buys. Each class has its own four chains. Knacks are taken and reset only in Wickhold, the reset is free, and none of it touches the Want.
-- On-screen terms: the bow's "white flash" at full draw; "blessed ground" and "the ward" for Sanctuary; the Warrior's skill chain is CHARGE OR CRY.
+- On-screen terms: the bow's "white flash" at full draw; "blessed ground" and "the ward" for Sanctuary; the Warrior's skill chain is CHARGE OR LEAP. The Leap makes a Warrior untouchable for a moment but is never called a dodge: Warriors have no dodge.
 
 ## Who sells what (recorded 2026-11-02; Kyle's call, lore keeper)
 - Only two potions (Kyle, 2026-11-04: "just have Bitter (healing) and Brandy"). Agne sells the Bitter; Gannet sells Wall Brandy over the bar at the Drowned Rat. Goblins and chests drop both. The smoke and frost flasks and Lamp Oil in a flask are gone (Lamp Oil to be confirmed with Kyle; oil barrels on jobs stay). Dicer Moll plays knucklebones and sells nothing.

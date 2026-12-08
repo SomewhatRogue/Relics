@@ -50,13 +50,6 @@ The Deep chat, until it finishes (then the general chat).
 
 ## Waiting (specs ready, no chat yet)
 
-- **The Warrior's leap and counter, the Rogue's claws (General, 2026-12-07, Kyle's yes; being built from the General
-  chat by builder agents, his call):** docs/design/leap-counter-claws.md. War Cry becomes an aimed leap, the Shield
-  Stamp a counter stance, the chain sickle the claws (slash, bleed, pounce behind). Ids kept (`horn`, `stamp`,
-  `rapier`). Touching: sim/hornblow.ts, hornstate.ts, skills.ts, enemies.ts, types.ts (Intent `sax`, `say`), room.ts,
-  stamp.ts, sickle.ts, hook.ts (the sickle's half), the bleed; shared/magic.ts, skillkit.ts, perks.ts, kits.ts,
-  weapons.ts, sickle.ts; client/input.ts (the skill button's drag), the sickle's draw files, three/kits3d.ts,
-  rogue3d.ts, roguepose3d.ts, route1*.ts, the Warrior's pose. Say if any of that sits badly with yours.
 - **The land outside the gate (Graphics sweep, 2026-11-24, Kyle's ask; being built in the Graphics sweep chat, his
   call):** docs/design/outside-the-gate.md. Its first map is in: GO OUT at the North Gate into THE NORTH FIELDS
   (shared/gatefields*.ts, sim/landrules.ts, client/gatewalk.ts). It touched, each a few lines and only for a job
@@ -198,6 +191,8 @@ The Deep chat, until it finishes (then the general chat).
   the Haulier's two lists are merged by whoever builds Rakehead.
 
 ## Finished
+
+- **The Warrior's leap and counter, the Rogue's claws (General, 2026-12-07):** all three slices in (leap 621a163f, claws a1537cd1, counter 6286227e) and their words checked; docs/design/leap-counter-claws.md. Waiting on Kyle's play.
 
 - **Lived-in world** (docs/decisions/lived-in-world.md, and docs/decisions/art.md for slices 1 and 2): **Done 2026-11-17, by Kyle's call.** Slices 1, 2, 4 and 5 in: the crowded town, the crowded job maps, the vignette and lamp haze in 2.5D (`?air=0` off), CAMERA: CLOSE or WIDE kept as an option. Its files (`three/air3d.ts`, `scatter.ts`, `scatterpaint.ts`, `townlife.ts`, `townbeasts.ts`, `folkwork.ts`, `streetpieces.ts`, `camwide.ts`) pass to the Graphics sweep chat where its slices need them.
 - **Side view** (docs/decisions/art.md): **Done 2026-11-17, by Kyle's call.** Slices 1 to 3 in: all fifteen hero looks and the townsfolk in profile walking east or west. Its files (`sideview.ts`, `sidejoints.ts`, `herosides*.ts`, `npcside.ts`, `npcart.ts`) are free; the hero and enemy redraw (docs/design/graphics-overhaul.md, slice 8) will need them.

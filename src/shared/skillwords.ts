@@ -6,8 +6,8 @@ import type { RelicId } from './magic.js';
 
 export const SKILL_WORDS: Partial<Record<RelicId, string>> = {
   bash: 'Charge shield first. Knocks small goblins flat, staggers big ones.',
-  horn: 'Leap to a spot you choose. Goblins where you land are hit; small ones fall, big ones stagger. Nothing can touch you in the air.',
-  stamp: 'Plant your shield. The first blow from the front is caught, and you hit back hard.',
+  horn: 'Leap to a spot you choose and hit the goblins where you land, knocking small ones down and staggering big ones. Nothing can touch you in the air.',
+  stamp: 'Brace yourself. You stop the first blow from the front, even a striped one, and hit back hard.',
   net: 'Pins a small goblin flat, slows a big one.',
   volley: 'Arrows rain on a spot for a few seconds.',
   sic: 'Aim for a moment, then loose a heavy arrow at the goblin you face. Goes through shields.',

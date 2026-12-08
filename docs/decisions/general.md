@@ -953,3 +953,15 @@ tiles facing its back, a cut from behind; on the white flash a small one down, a
 spring 3 ahead. Numbers in shared/claws.ts; tests/claws.test.ts (about half the daggers from behind, bleed and all).
 Look: claws on both fists in 2.5D (kits3d.ts, rogue3d.ts), a coil and a pounce pose, client/clawsdraw.ts, a new icon.
 tests/rarity.test.ts sat at its limit (1.2535 against 1.25) in one full run; it passes alone. Claude Opus 5.5.
+
+## 2026-12-07: the counter is in (slice 2), and the three abilities' words
+
+Counter stance built by a Sonnet builder, 6286227e: `stamp` is now COUNTER (sim/counter.ts; hitHero calls counterCatch
+before the block). Braced for up to 1.2 s, the first blow from the front half, striped or an arrow, is stopped; a melee
+goblin is staggered 1.2 s and shoved, and the hero answers with a full held blow counted as a counter (HARD COUNTER
+adds); catch nothing and you're stuck 0.4 s more. Bosses take the answer but aren't staggered. Drawn as the block in
+the flat view, a planted pose in 2.5D (three/counterpose3d.ts), a flash and COUNTER over the hero on the catch; no sound
+of its own yet. Words through one lore-keeper and one line-editor call: the Leap's and the Counter's panel lines, the
+claws' kit lines (the perfect line cut to "Flattens small, staggers big" to keep the five-word rule), the perks (LONG
+HOLD is now LONG STUN: HOLD is the press-and-hold word), the knack chain CHARGE OR LEAP; the story bible's skill
+records and a line on the claws (steel strapped over the hand, never a sign of the Want). Claude Opus 5.5.

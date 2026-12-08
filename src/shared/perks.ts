@@ -43,8 +43,8 @@ const LIST = {
   w_full: { name: 'FULL FORCE', text: 'Fully charged blows do 15% more damage', gain: 'full charge +15%', fx: { full: 0.15 } },
   w_knock: { name: 'KNOCKBACK', text: 'Hits knock goblins 25% further', gain: 'knock +25%', fx: { knock: 0.25 } },
   w_focus: { name: 'QUICK RECHARGE', text: 'Skill and relic recharge 20% faster', gain: 'recharge 20% faster', fx: { focus: 0.2 } },
-  w_far: { name: 'FAR REACH', text: 'Shield charge and leap reach 20% further', gain: 'reach +20%', fx: { skillFar: 0.2 } },
-  w_hold: { name: 'LONG HOLD', text: 'Leap knockdown and shield charge stun last 40% longer', gain: 'hold +40%', fx: { skillHold: 0.4 } },
+  w_far: { name: 'FAR REACH', text: 'Shield charge and leap go 20% further', gain: 'reach +20%', fx: { skillFar: 0.2 } },
+  w_hold: { name: 'LONG STUN', text: "Leap's knockdown and shield charge's stun last 40% longer", gain: 'stun +40%', fx: { skillHold: 0.4 } },
   // The Ranger: the bow, the jump, the snare, the hound.
   r_draw: { name: 'FAST DRAW', text: 'Bow draws 15% faster', gain: 'draw 15% faster', fx: { draw: 0.15 } },
   r_true: { name: 'PERFECT SHOT', text: 'PERFECT shots do 20% more damage', gain: 'PERFECT +20%', fx: { perfect: 0.2 } },
