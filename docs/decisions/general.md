@@ -924,3 +924,10 @@ the child bowls a hoop; Rowan plays his lute to the square. Mab faces the well (
 rope hand over hand, the bucket rising out of the well over the shaft, set on the lip, let go. The burned-out Tulls
 hold their hands out to the brazier (`work: 'warm'`, shared/arena.ts, each turned to it). Seen on a phone in 2.5D:
 Mab, the smith, Rowan and the Tulls; the rest from the code. Claude Opus 5.5.
+
+## 2026-12-07: spec for the Warrior's leap and counter and the Rogue's claws
+
+Kyle didn't love War Cry, and the chain sickle felt weird. Agreed with him: War Cry becomes an aimed leap (laptop
+pointer; on a phone dragged from the skill button), the Shield Stamp a counter stance, the chain sickle becomes
+claws (slashes that stack bleed; held, a pounce that lands you behind the goblin). docs/design/leap-counter-claws.md,
+on the board's waiting list for its own chat. Claude Opus 5.5.
