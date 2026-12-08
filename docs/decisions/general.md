@@ -965,3 +965,6 @@ of its own yet. Words through one lore-keeper and one line-editor call: the Leap
 claws' kit lines (the perfect line cut to "Flattens small, staggers big" to keep the five-word rule), the perks (LONG
 HOLD is now LONG STUN: HOLD is the press-and-hold word), the knack chain CHARGE OR LEAP; the story bible's skill
 records and a line on the claws (steel strapped over the hand, never a sign of the Want). Claude Opus 5.5.
+(Full suite on the merged three: 2562 passed, 1 failed: tests/rarity.test.ts's level lean read just over its 1.25
+limit, as in the claws builder's full run; it passes alone, twice. Its bot plays seeded jobs, so the gap between a
+full run and a lone run is not understood; left for whoever owns the gear levels. Claude Opus 5.5.)
