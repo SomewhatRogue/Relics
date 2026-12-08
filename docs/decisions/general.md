@@ -941,3 +941,15 @@ the `horn` skill is now the LEAP: sim/leap.ts and leapspot.ts (aimed by the pres
 button (client/leapaim.ts), a ring at the dragged spot; every player sees the landing ring (from `h.leap`). The jump
 in both views (three/leappose3d.ts). sim/hornblow.ts and hornstate.ts stay: they are the Hornblower goblin's call.
 The perf parity golden re-recorded (the hero lost `rallyUntil`). Words still placeholders. Claude Opus 5.5.
+
+## 2026-12-07: the claws are in (slice 3 of leap-counter-claws.md)
+
+Built by a Sonnet builder, a1537cd1 (golden re-recorded on the merged leap and claws, cf0b1dc6). The chain sickle is
+gone (sim/sickle.ts, shared/sickle.ts, its half of hook.ts, its draw files and test). `rapier` is now CLAWS: three
+quick slashes, each landing a bleed stack (up to 5, 3 s, restarted by each cut) through a `bleedPer` on the goblin in
+sim/venom.ts's bleed; 1.75 from behind, 0.8 head on, a shield-bearer's board stops cut and bleed from the front. Held
+to the full draw, the pounce (sim/claws.ts): 0.3 s in the air, untouchable, landing behind the goblin meant within 5
+tiles facing its back, a cut from behind; on the white flash a small one down, a big one staggered; nothing meant, a
+spring 3 ahead. Numbers in shared/claws.ts; tests/claws.test.ts (about half the daggers from behind, bleed and all).
+Look: claws on both fists in 2.5D (kits3d.ts, rogue3d.ts), a coil and a pounce pose, client/clawsdraw.ts, a new icon.
+tests/rarity.test.ts sat at its limit (1.2535 against 1.25) in one full run; it passes alone. Claude Opus 5.5.
