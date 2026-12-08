@@ -9,6 +9,7 @@
  * the side-on frames (anticipation, smear, follow-through pushed a pixel in, recovery), turned to the aim. Struck, a
  * white then red flash; rolling, a turn; a dead goblin topples and dissolves. Only draws.
  */
+import { stanceView } from '../counterview';
 import * as THREE from 'three';
 import type { ArenaRoom } from '../../sim/room';
 import type { Enemy, Hero } from '../../sim/types';
@@ -75,7 +76,8 @@ export class Sprites {
   put(f: Figs, room: ArenaRoom, lerp: Lerp, now: number): void {
     this.list.length = 0;
     const t = room.time;
-    if (this.knight.ready) for (const h of room.heroes) {
+    if (this.knight.ready) for (const hh of room.heroes) {
+      const h = stanceView(hh);
       // (The sword and shield, and the greatsword; the spear needs frames of its own.)
       const kit = h.weapon === 'sword' ? this.knight : h.weapon === 'greatsword' && this.great.ready ? this.great : null;
       if (!kit || h.act === 'down' || h.act === 'carry' || h.act === 'slam') continue;

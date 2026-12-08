@@ -1,7 +1,7 @@
 /** The skills taught after the first: each does what its trainer says, in the room, by the shared numbers. */
 import { describe, expect, it } from 'vitest';
 import { noSpread } from './nospread';
-import { CHAIN, CLASS_KITS, FIRE_RING, HEARTSEEKER, KNIVES, LIGHT, SKILL_CHOICES, STAMP, TETHER, TICK, VANISH, VOLLEY, RELICS, type HeroClass, type RelicId } from '../src/shared/tuning';
+import { CHAIN, CLASS_KITS, FIRE_RING, HEARTSEEKER, KNIVES, LIGHT, SKILL_CHOICES, TETHER, TICK, VANISH, VOLLEY, RELICS, type HeroClass, type RelicId } from '../src/shared/tuning';
 import { ArenaRoom } from '../src/sim/room';
 import { castElement } from '../src/sim/channel';
 import { fallDmg } from '../src/sim/rogue';
@@ -38,24 +38,6 @@ describe('three skills a class', () => {
       for (const r of SKILL_CHOICES[cls]) expect(RELICS[r].cooldown).toBeGreaterThan(0);
     }
     expect(SKILL_CHOICES.WARRIOR.slice(0, 2)).toEqual(['bash', 'horn']);
-  });
-
-  it('SHIELD STAMP: after its windup, a ring around the Warrior knocks a small one flat and staggers the big', () => {
-    const { room, h, s, butcher } = setup('WARRIOR', 'stamp');
-    Object.assign(s, { x: 10.5, y: 10 });
-    Object.assign(butcher, { x: 9, y: 8 });
-    const far = room.enemies[4];
-    Object.assign(far, { x: 9, y: 10 + STAMP.radius + 1.5, hp: 500, maxHp: 500 });
-    fire(room);
-    const early = run(room, STAMP.windup * 0.5);
-    expect(early.some((e) => e.k === 'stamp')).toBe(false);
-    const ev = run(room, STAMP.windup);
-    expect(ev.some((e) => e.k === 'stamp')).toBe(true);
-    expect(s.hp).toBe(500 - STAMP.dmg);
-    expect(s.act).toBe('stunned');
-    expect(butcher.hp).toBeLessThan(500);
-    expect(far.hp).toBe(500);
-    expect(Math.hypot(s.x - h.x, s.y - h.y)).toBeGreaterThan(1.5);
   });
 
   it('VOLLEY: nothing at first, then arrows fall on the spot for its time and hit only what stands in it', () => {

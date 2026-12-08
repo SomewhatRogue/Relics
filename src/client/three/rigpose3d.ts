@@ -5,6 +5,7 @@
  * poses held on a 20-a-second step like pixel art; a tapered trail along the blade's real path; facing in 8 directions.
  * A figure's moves are its MoveSet (knightpose3d.ts, roguepose3d.ts). Drawing only.
  */
+import { stanceView } from '../counterview';
 import * as THREE from 'three';
 import type { Hero } from '../../sim/types';
 import { HERO, SLIDE, STOW, WEAPONS } from '../../shared/tuning';
@@ -313,7 +314,9 @@ function motion(f: KnightFig, h: Hero, now: number, walked: number, scale: numbe
   return { v: held ?? u.v ?? 0, back: !!u.back };
 }
 
-export function poseRig(f: KnightFig, h: Hero, now: number, walked: number, set: MoveSet): void {
+export function poseRig(f: KnightFig, hero: Hero, now: number, walked: number, set: MoveSet): void {
+  // The COUNTER stance is drawn as the block (client/counterview.ts).
+  const h = stanceView(hero);
   f.smear.visible = false;
   // Facing in 8 directions, as a sprite sheet would.
   f.root.rotation.y = Math.round(f.root.rotation.y / EIGHTH) * EIGHTH;

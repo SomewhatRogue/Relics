@@ -235,6 +235,8 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
   h.actT += dt;
   h.moving = false;
   h.blocking = false;
+  // The COUNTER stance is a hold in the act 'bash' (sim/counter.ts): knocked out of it (hurt, stunned), it's over.
+  if (h.act !== 'bash') h.stance = undefined;
   if (h.act !== 'roll' && h.act !== 'down' && h.act !== 'zip' && h.act !== 'bash' && slide(h, HERO.radius, dt)) ev.push({ k: 'wallhit', x: h.x, y: h.y });
 
   if (h.act === 'down') {

@@ -6,7 +6,7 @@
  * at chest height) by the camera's own sums, and their light given to the 3D lights. Cosmetic only:
  * Math.random is fine here.
  */
-import { FIRE_RING, WARRIOR_LEAP, LIGHT, RELICS, STAMP } from '../../shared/tuning';
+import { FIRE_RING, WARRIOR_LEAP, LIGHT, RELICS } from '../../shared/tuning';
 import { leapMarks } from '../leapaim';
 import type { ArenaRoom } from '../../sim/room';
 import type { Lerp } from './actors3d';
@@ -14,7 +14,6 @@ import type { L3 } from './lights3d';
 import type { Proj } from './overlay3d';
 
 const WINDS: Partial<Record<string, { r: number; col: string }>> = {
-  stamp: { r: STAMP.radius, col: '#e0d8c8' },
   firering: { r: FIRE_RING.radius, col: '#ff9a3c' },
   light: { r: LIGHT.radius, col: '#fff1b0' },
 };

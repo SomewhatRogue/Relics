@@ -16,6 +16,7 @@
  * `&chars=parts` moves the idle frame's parts with the pose code (charparts.ts). Without either, today's figures.
  * The old card is kept for its shadow and left empty. Only draws.
  */
+import { stanceView } from '../counterview';
 import * as THREE from 'three';
 import type { ArenaRoom } from '../../sim/room';
 import type { Enemy, Hero } from '../../sim/types';
@@ -130,7 +131,8 @@ export class Chars {
   put(f: Figs, room: ArenaRoom, meId: string, others: Hero[], lerp: Lerp, now: number): void {
     this.frame++;
     const t = room.time;
-    const hero = (h: Hero, key: string, x: number, y: number) => {
+    const hero = (hh: Hero, key: string, x: number, y: number) => {
+      const h = stanceView(hh);
       const w = WEAPONS[h.weapon];
       if (w.cls !== 'WARRIOR' || h.act === 'down' || h.act === 'carry' || h.act === 'slam') return;
       const up = bodyLv(room.map, x, y, h.z) * LEDGE_H, g = this.fig(key, this.kits.knight);

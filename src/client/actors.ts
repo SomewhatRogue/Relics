@@ -1,4 +1,5 @@
 /** Drawing a hero: the class's body, the weapon in hand, the dodge, charge and stun. */
+import { stanceView } from './counterview';
 import { headName } from '../shared/titles';
 import { shieldSprite } from './shieldart';
 import { CHARGE, WARRIOR_LEAP, NETTER, WARD, WEAPONS, WANT } from '../shared/tuning';
@@ -66,7 +67,9 @@ const SIDE_HAND = 2, SIDE_SHIELD = 5, SIDE_EDGE = 0.3, SIDE_DROP = 3;
 
 /** `t` is the room's time (blessings and rallies are kept in it). */
 /** A hero, and a netter's net over them while they're held in it (foedraw.ts). */
-export function drawHero(c: Ctx, h: Hero, x: number, y: number, me: boolean | 'bare', t: number): void {
+export function drawHero(c: Ctx, hero: Hero, x: number, y: number, me: boolean | 'bare', t: number): void {
+  // The COUNTER stance is drawn as the block (counterview.ts).
+  const h = stanceView(hero);
   // Hoisted by the ankle in Hangman's Wood (sim/snares.ts): off the ground on the rope, no net over them.
   if (h.hoisted && (h.netUntil ?? -9) > t) return void (drawHoistRope(c, h, x, y), heroBody(c, h, x, y - hs(10), me, t));
   // A LEAP in the air (sim/leap.ts): the figure lifted off its shadow by the jump's height.

@@ -4,10 +4,12 @@
  * first skill at a like cooldown; a hero carries one and changes it at the trainer.
  */
 
-/** The Warrior's shield stamp: the rim brought down on the stone. A ring around you, telegraphed for
- *  `windup`: everything in it is hit and thrown out, small goblins knocked off their feet, big ones
- *  staggered; crates and barrels burst. */
-export const STAMP = { cooldown: 14, windup: 0.35, recover: 0.4, radius: 2.6, dmg: 16, knock: 11, stun: 1.4, stagger: 0.6, propDmg: 30 };
+/** The Warrior's COUNTER stance (sim/counter.ts; in the Shield Stamp's place, its id 'stamp' kept for saves; the words
+ *  are placeholders). After `windup` the shield is planted for up to `hold` s: you can't move, and the first blow
+ *  from the front half (`arc` degrees; a striped one, an arrow or a bolt too) is caught: no damage, the attacker
+ *  (a melee one within `reach` tiles) staggers `stagger` s and is shoved `knock`, and you answer at once with a
+ *  full-force blow. Catch nothing and you're stuck `open` s more. */
+export const COUNTER = { cooldown: 12, windup: 0.08, hold: 1.2, open: 0.4, arc: 180, stagger: 1.2, knock: 2, reach: 3.2 };
 
 /** The Warrior's LEAP (sim/leap.ts; in the War Cry's place, its id 'horn' kept for saves; the words are placeholders):
  *  after `windup` up into the air and down on a spot you aim at, `min` to `max` tiles off (a wall or a drop on the way

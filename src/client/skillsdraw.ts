@@ -5,7 +5,7 @@
  * tether's lightning; a censer chain hauling someone in. Player skills are never red (red is a
  * goblin's blow). Cosmetic only: Math.random is fine here.
  */
-import { FIRE_RING, WARRIOR_LEAP, LIGHT, RELICS, STAMP } from '../shared/tuning';
+import { FIRE_RING, WARRIOR_LEAP, LIGHT, RELICS } from '../shared/tuning';
 import { leapMarks } from './leapaim';
 import type { ArenaRoom } from '../sim/room';
 import type { Ctx } from './draw';
@@ -14,7 +14,6 @@ import { OX, OY, PX } from './world';
 
 /** The skills with a ring telegraph, its radius and colour. */
 const WINDS: Partial<Record<string, { r: number; col: string }>> = {
-  stamp: { r: STAMP.radius, col: '#e0d8c8' },
   firering: { r: FIRE_RING.radius, col: '#ff9a3c' },
   light: { r: LIGHT.radius, col: '#fff1b0' },
 };

@@ -46,6 +46,7 @@ import { doorTake } from './doorwall';
 import { noteHurt } from './bosskit';
 import { graceDefer } from './bossgrace';
 import { cutCall } from './hornstate';
+import { counterCatch } from './counter';
 import { airborne } from './leap';
 import { blockBreath, blockStriped, guardBreak } from './blockhold';
 import { vowedBlock, vowedGuard } from './vowed';
@@ -289,6 +290,8 @@ export function hitHero(e: Enemy, a: EnemyAttack, h: Hero, now: number, ev: Figh
   if (h.act === 'bash' && h.rush?.el === 'storm') return void (ev.push({ k: 'dodge', x: h.x, y: h.y }), count(h.id, 'dodges'));
   // A LEAP in the air: untouchable until it lands (sim/leap.ts).
   if (airborne(h)) return void ev.push({ k: 'dodge', x: h.x, y: h.y });
+  // The COUNTER stance: the first blow from the front is caught, and answered (sim/counter.ts).
+  if (counterCatch(e, a, h, now, ev)) return;
   // The long cut's crossing: untouchable while it runs (sim/samuraicut.ts).
   if (dashing(h) || pouncing(h)) return void ev.push({ k: 'dodge', x: h.x, y: h.y });
   // (Judged late, the dodge was their screen's: a roll the leader's room began after the blow doesn't count.)

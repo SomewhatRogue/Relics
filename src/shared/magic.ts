@@ -1,5 +1,5 @@
 /** Relics (rechargeable magic items) and the elements that can be fitted to them. */
-import { CHAIN, FIRE_RING, HEARTSEEKER, KNIVES, WARRIOR_LEAP, LIGHT, SMOKEBOMB, STAMP, TETHER, VANISH, VOLLEY } from './skillkit.js';
+import { CHAIN, FIRE_RING, HEARTSEEKER, KNIVES, WARRIOR_LEAP, LIGHT, SMOKEBOMB, COUNTER, TETHER, VANISH, VOLLEY } from './skillkit.js';
 import { BELL, BOMB, KNUCKLE, SENTRY } from './relickit.js';
 /**
  * The relic javelin, thrown. It skewers every goblin in its line, whatever it weighs, carries them on
@@ -115,7 +115,8 @@ export const RELICS = {
   ward: { name: 'WARD', short: 'WARD', cooldown: WARD.cooldown, windup: WARD.windup, recover: WARD.recover, range: WARD.range },
   sanctuary: { name: 'SANCTUARY', short: 'SANCTUARY', cooldown: wait(SANCTUARY.cooldown), windup: SANCTUARY.windup, recover: SANCTUARY.recover, range: WARD.range },
   // The skills taught after the first (shared/skillkit.ts).
-  stamp: { name: 'SHIELD STAMP', short: 'STAMP', cooldown: wait(STAMP.cooldown), windup: STAMP.windup, recover: STAMP.recover, range: STAMP.radius },
+  // The COUNTER stance, in the Shield Stamp's place (its id kept for saves): sim/counter.ts. (Recover 0: the stance is its own act.)
+  stamp: { name: 'COUNTER', short: 'COUNTER', cooldown: wait(COUNTER.cooldown), windup: COUNTER.windup, recover: 0, range: COUNTER.reach },
   volley: { name: 'VOLLEY', short: 'VOLLEY', cooldown: wait(VOLLEY.cooldown), windup: VOLLEY.windup, recover: VOLLEY.recover, range: VOLLEY.range },
   // HEARTSEEKER, in Send the Hound's place (its id kept for saves): sim/heartseeker.ts.
   sic: { name: 'HEARTSEEKER', short: 'HEART', cooldown: wait(HEARTSEEKER.cooldown), windup: HEARTSEEKER.windup, recover: HEARTSEEKER.recover, range: HEARTSEEKER.range },

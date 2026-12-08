@@ -44,6 +44,7 @@ import { stepClimb } from './climb';
 import { looksDown } from './highrange';
 import { newMinis, stepMinis, talkMini, type MiniState } from './minis';
 import { startBash, stepBash } from './bash';
+import { stepCounter } from './counter';
 import { startLeap, stepLeap } from './leap';
 import { dropProp, newProp, propImpacts, roomProps, stepLift, stepProps, sweepProps, tryLift } from './props';
 import { furyOn, growOn, stepFury } from './fury';
@@ -419,7 +420,7 @@ export class ArenaRoom {
       grab: (h) => startRaise(h, this.heroes, this.events) || startRise(h, this.heroes, this.zones, this.time, this.events) || talkMini(this, h, this.events) || startTorch(h, this.enemies, this.events) || startKindle(h, this.map, this.events) || this.staitheGrab(h, w) || tryGrab(h, this.enemies, this.time, this.events) || tryLift(h, this.props, this.events),
       carry: (h, inp, walk) => (h.lifting ? stepLift(h, inp, w, TICK, walk) : stepCarry(h, inp, this.enemies, this.time, TICK, this.events, walk)),
       drop: (h) => (release(h, this.enemies, this.events), dropProp(h, this.props)),
-      bash: (h) => (h.leap ? stepLeap(h, w, h.augments.horn) : h.rush ? stepRush(h, w, TICK) : stepBash(h, this.enemies, w, TICK)),
+      bash: (h) => (h.leap ? stepLeap(h, w, h.augments.horn) : h.stance ? stepCounter(h) : h.rush ? stepRush(h, w, TICK) : stepBash(h, this.enemies, w, TICK)),
       sign: (h) => fireSign(h, w, this.intents.get(h.id), this.map.npcs ?? []),
     };
     // Houses alight: their goblins driven out into the street before anyone moves (and their loot falls here).

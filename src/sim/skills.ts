@@ -12,7 +12,7 @@ import type { Smoke } from './flasks';
 import { knifeFan, vanish } from './rogue';
 import { throwSmoke } from './smokebomb';
 import { heartseeker } from './heartseeker';
-import { stamp } from './stamp';
+import { startCounter } from './counter';
 import { startTether, stepTethers } from './tether';
 import type { Bolt, Hero, Intent, Zone } from './types';
 
@@ -24,7 +24,7 @@ export const TAUGHT: RelicId[] = ['stamp', 'volley', 'sic', 'vanish', 'knives', 
 export function fireSkill(h: Hero, r: SkillRoom, w: World, mult: number): boolean {
   const el = h.augments[h.relic], aim = r.intents.get(h.id);
   switch (h.relic) {
-    case 'stamp': return stamp(h, w, el), true;
+    case 'stamp': return startCounter(h, w), true;
     case 'volley': return r.zones.push(volley(h, spotFor(h, w.enemies, aim, VOLLEY.range, VOLLEY.fallback), w.now, el, w)), true;
     case 'sic': return r.bolts.push(heartseeker(h, el, mult, w.ev)), true;
     case 'vanish': return vanish(h, w.enemies, r.smokes, w.now, w.ev), true;

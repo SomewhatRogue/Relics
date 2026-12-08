@@ -192,6 +192,9 @@ export interface Hero extends Body {
   /** A LEAP in the air (sim/leap.ts, in the act 'bash'): from (x0, y0) down at (x1, y1), `air` how high now (0 on the
    *  ground, 1 at the top of the arc; the screen lifts the figure by it). Every player's screen draws the landing ring. */
   leap?: { x0: number; y0: number; x1: number; y1: number; air: number };
+  /** The COUNTER stance (sim/counter.ts, in the act 'bash'): the shield planted; `caught` once a blow was met (then the
+   *  hero answers in the act 'attack' and this is gone). Held while the act clock is under COUNTER.hold, then open. */
+  stance?: { caught: boolean };
   /** The weapon found for each kit (a kit not listed is the plain one). */
   arms: Partial<Record<WeaponId, Item>>;
   /** Coals fed to a Healer's censer (sim/lantern.ts). */
@@ -1099,7 +1102,7 @@ export type FightEvent =
   | { k: 'collapse'; x: number; y: number; w: number; h: number }
   /** The skills taught after the first (sim/skills.ts): a stamp, arrows falling, a vanish, knives, a fire
    *  ring, a tether strike (to x2, y2), a chain (to x2, y2), the lantern light, a hound sent or pinning. */
-  | { k: 'stamp' | 'leapup' | 'leapdown' | 'volleyshot' | 'arrowfall' | 'vanish' | 'knives' | 'firering' | 'lanternlight' | 'sic' | 'houndpin'; x: number; y: number }
+  | { k: 'stamp' | 'leapup' | 'leapdown' | 'volleyshot' | 'arrowfall' | 'vanish' | 'knives' | 'firering' | 'lanternlight' | 'sic' | 'houndpin' | 'counterup' | 'countercatch' | 'counteranswer'; x: number; y: number }
   | { k: 'tetherzap' | 'chainpull'; x: number; y: number; x2: number; y2: number }
   /** Found relics (sim/foundrelics.ts): a bell rung, a friend quickened, a bomb thrown, a wind-up bow set
    *  down or winding down, a goblin marked or hobbled, a friend in a relic's reach spared, a dark relic pressed. */

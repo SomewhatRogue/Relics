@@ -1,5 +1,5 @@
 /**
- * Effects for the skills taught after the first (sim/skills.ts): a stamp's dust and crack, the volley
+ * Effects for the skills taught after the first (sim/skills.ts): a counter's flash, the volley
  * loosed and its arrows landing, a vanish's smoke, the knife fan, a fire ring bursting, lantern light,
  * a tether's strike, a chain thrown, a hound sent and pinning. Cosmetic only.
  */
@@ -13,12 +13,18 @@ const flash = (fx: Fx, x: number, y: number, r: number, i: number, c: [number, n
 /** True if it was one of these (and has been drawn). */
 export function skillFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
   switch (ev.k) {
-    case 'stamp':
-      fx.say(x, y - 36, 'STAMP', '#e0d8c8');
-      fx.burst(x, y - 2, 26, ['#8a8496', '#c8c4d0', '#6a647a'], 90, false, 220, true);
-      fx.rings.push({ x, y, life: 0.35, max: 0.35, col: '#e0d8c8', size: 40 });
-      fx.crack(x, y, 6);
-      fx.shake = Math.max(fx.shake, 5);
+    case 'counterup':
+      fx.burst(x, y - 2, 8, ['#8a8496', '#c8c4d0'], 40, false, 200, true);
+      return true;
+    case 'countercatch':
+      // A bright flash on the shield, in the glow layer.
+      fx.say(x, y - 36, 'COUNTER', '#ffe9a8');
+      flash(fx, x, y - 10, 46, 1.4, [255, 240, 190], 0.22);
+      fx.burst(x, y - 10, 18, ['#ffffff', '#ffe9a8', '#ffc864'], 110, true);
+      fx.rings.push({ x, y, life: 0.3, max: 0.3, col: '#ffe9a8', size: 34 });
+      fx.shake = Math.max(fx.shake, 4);
+      return true;
+    case 'counteranswer':
       return true;
     case 'leapup':
       fx.burst(x, y - 2, 10, ['#8a8496', '#c8c4d0'], 50, false, 200, true);
@@ -82,7 +88,7 @@ export function skillFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
 
 /** Each skill event's sound, borrowed from sfx.ts (soundscape.ts plays it). */
 export const SKILL_SOUNDS: Partial<Record<FightEvent['k'], string>> = {
-  stamp: 'boom', volleyshot: 'throw', arrowfall: 'arrow', vanish: 'smoke', knives: 'throw', firering: 'oilfire',
+  counterup: 'block', countercatch: 'boom', volleyshot: 'throw', arrowfall: 'arrow', vanish: 'smoke', knives: 'throw', firering: 'oilfire',
   lanternlight: 'smite', tetherzap: 'spark', chainpull: 'hookfire', houndpin: 'pinned', sic: 'arrow',
   // Not a skill, but the same borrowing: a nest catching (sim/torch.ts).
   torched: 'oilfire',
