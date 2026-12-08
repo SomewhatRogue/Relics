@@ -931,3 +931,13 @@ Kyle didn't love War Cry, and the chain sickle felt weird. Agreed with him: War 
 pointer; on a phone dragged from the skill button), the Shield Stamp a counter stance, the chain sickle becomes
 claws (slashes that stack bleed; held, a pounce that lands you behind the goblin). docs/design/leap-counter-claws.md,
 on the board's waiting list for its own chat. Claude Opus 5.5.
+
+## 2026-12-07: the leap is in (slice 1 of leap-counter-claws.md)
+
+Built by a Sonnet builder, 621a163f. War Cry is gone (its HORN, rally() and the goblins' targeting of the crier);
+the `horn` skill is now the LEAP: sim/leap.ts and leapspot.ts (aimed by the press's `sax`, `say`, else spotFor;
+1.5 to 5 tiles, marched so a wall or a drop stops it short), untouchable in the air, landing on sim/stamp.ts's
+`slam()` now shared with the Stamp; numbers WARRIOR_LEAP in shared/skillkit.ts. On a phone, dragged from the skill
+button (client/leapaim.ts), a ring at the dragged spot; every player sees the landing ring (from `h.leap`). The jump
+in both views (three/leappose3d.ts). sim/hornblow.ts and hornstate.ts stay: they are the Hornblower goblin's call.
+The perf parity golden re-recorded (the hero lost `rallyUntil`). Words still placeholders. Claude Opus 5.5.
