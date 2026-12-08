@@ -50,9 +50,13 @@ The Deep chat, until it finishes (then the general chat).
 
 ## Waiting (specs ready, no chat yet)
 
-- **The Warrior's leap and counter, the Rogue's claws (General, 2026-12-07, Kyle's yes):** docs/design/leap-counter-claws.md.
-  War Cry becomes an aimed leap, the Shield Stamp a counter stance, the chain sickle the claws (slash, bleed, pounce
-  behind). Ids kept (`horn`, `stamp`, `rapier`) so saves carry over. For its own chat, in four slices.
+- **The Warrior's leap and counter, the Rogue's claws (General, 2026-12-07, Kyle's yes; being built from the General
+  chat by builder agents, his call):** docs/design/leap-counter-claws.md. War Cry becomes an aimed leap, the Shield
+  Stamp a counter stance, the chain sickle the claws (slash, bleed, pounce behind). Ids kept (`horn`, `stamp`,
+  `rapier`). Touching: sim/hornblow.ts, hornstate.ts, skills.ts, enemies.ts, types.ts (Intent `sax`, `say`), room.ts,
+  stamp.ts, sickle.ts, hook.ts (the sickle's half), the bleed; shared/magic.ts, skillkit.ts, perks.ts, kits.ts,
+  weapons.ts, sickle.ts; client/input.ts (the skill button's drag), the sickle's draw files, three/kits3d.ts,
+  rogue3d.ts, roguepose3d.ts, route1*.ts, the Warrior's pose. Say if any of that sits badly with yours.
 - **The land outside the gate (Graphics sweep, 2026-11-24, Kyle's ask; being built in the Graphics sweep chat, his
   call):** docs/design/outside-the-gate.md. Its first map is in: GO OUT at the North Gate into THE NORTH FIELDS
   (shared/gatefields*.ts, sim/landrules.ts, client/gatewalk.ts). It touched, each a few lines and only for a job
