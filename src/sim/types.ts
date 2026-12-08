@@ -301,8 +301,11 @@ export interface Hero extends Body {
   throughId?: number;
   perfectAt?: number;
   caltropReady?: number;
-  /** The chain sickle's spin: when it next cuts round them (sim/sickle.ts). */
-  spinNext?: number;
+  /** The claws' pounce in the air (sim/claws.ts, in the act 'roll'): from, to, the goblin meant (0: none), and
+   *  whether it went on the white flash. Both views draw the spring from it. */
+  pounce?: { x0: number; y0: number; x1: number; y1: number; id: number; flash: boolean };
+  /** The goblin the pounce's landing cut counts as from behind for (sim/claws.ts). */
+  pounceFor?: number;
   /** SHADOW SMOKE: when this Rogue's shadow fades, to burst it into smoke then (sim/ladderrogue.ts). */
   shadowSmoke?: number;
   fireproofUntil?: number;
@@ -550,6 +553,8 @@ export interface Enemy extends Body {
   bleedUntil?: number;
   /** KNIFEWORK's stacks on that bleed (one a backstab, up to KNIFEWORK.most; gone when it stops). */
   bleedStacks?: number;
+  /** The claws' bleed: each stack's share of a tick (shared/claws.ts); set while it bleeds (sim/claws.ts). */
+  bleedPer?: number;
   /** In a smoke it may swing blind in (not only a vanish's): sim/smokebomb.ts. */
   smokeSwing?: boolean;
   /** CUTPURSE has shaken this one's purse (once a goblin). */
@@ -1088,7 +1093,7 @@ export type FightEvent =
       | 'slamburst' | 'shoulderready' | 'shoulder' | 'ironfeet' | 'cutbleed' | 'slipaway' | 'cutpurse' | 'quicknock' | 'steady' | 'mending' | 'sanctstep' | 'judged'; x: number; y: number }
   /** The movement ladder and the Mage's techniques firing (shared/ladder.ts, techniques.ts): `r` a reach,
    *  `el` an element, `n` magic given back, (x2, y2) the friend covered or the goblin gone through. */
-  | { k: 'chainspin' | 'chainsnag' | 'chainstop' | 'airshot' | 'twinsnare' | 'landing' | 'blinkburst' | 'blinkthrough' | 'recall' | 'halfblink' | 'caltrops' | 'underlegs' | 'legstab' | 'shakeoff' | 'shelter' | 'blockmend' | 'coverfor' | 'ironstance' | 'taunt' | 'taunted' | 'braced' | 'attuned' | 'spellthief'; x: number; y: number; r?: number; el?: Augment; n?: number; x2?: number; y2?: number }
+  | { k: 'pounce' | 'airshot' | 'twinsnare' | 'landing' | 'blinkburst' | 'blinkthrough' | 'recall' | 'halfblink' | 'caltrops' | 'underlegs' | 'legstab' | 'shakeoff' | 'shelter' | 'blockmend' | 'coverfor' | 'ironstance' | 'taunt' | 'taunted' | 'braced' | 'attuned' | 'spellthief'; x: number; y: number; r?: number; el?: Augment; n?: number; x2?: number; y2?: number }
   /** A goblin retching up a perfect dart's poison, facing (dx, dy) (sim/venom.ts). */
   | { k: 'puke'; x: number; y: number; dx: number; dy: number }
   | { k: 'collapse'; x: number; y: number; w: number; h: number }
@@ -1149,8 +1154,6 @@ export interface Hook {
   el: Augment;
   /** The spear on its chain (sim/spearchain.ts): its own damage and reach, and only a small goblin reeled in. */
   spear?: { dmg: number; range: number };
-  /** The chain sickle's (sim/spearchain.ts): spun full (it snags), let go on the flash (the snagged goblin bleeds). */
-  sickle?: { full: boolean; bleed: boolean };
 }
 
 /** A thrown relic javelin: flying (maybe carrying a goblin), or stuck in a wall, the floor or a body. */

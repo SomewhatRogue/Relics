@@ -3,9 +3,8 @@
  * same leg lengths, so rigpose3d.ts poses him unchanged) dressed as the Rogue's "shade" look (herolooks.ts): a deep
  * charcoal hood with nothing in it but two faint eyes, a plum wrap over the mouth, violet-black leathers, crossed
  * straps and gold buckles, wrapped shins, a short capelet and a long ragged cloak. Slimmer than the knight and a
- * little smaller. In his hands what his kit carries: two daggers (the left in a reverse grip), or the chain sickle
- * (the sickle in the right, the chain's coil in the left; the whirl and the throw are drawn by sicklespin.ts and
- * sickledraw.ts).
+ * little smaller. In his hands what his kit carries: two daggers (the left in a reverse grip), or the claws
+ * (a knuckle wrap and three hooked blades off each fist).
  */
 import * as THREE from 'three';
 import { G } from './mats';
@@ -102,16 +101,15 @@ export function makeRogue(weapon: string, look = 0): KnightFig {
     pipe.visible = false;
     root.userData.pipe = pipe;
   } else if (weapon === 'rapier') {
-    // The chain sickle: a short haft, a hooked blade; the chain's coil in the left fist.
-    tube(held, 0.02, 0.02, 0.3, GRIP, 0, -0.08, 0);
-    slab(held, [[0, 0], [0.05, -0.02], [0.2, -0.06], [0.3, -0.02], [0.33, 0.06], [0.28, 0.02], [0.2, -0.01], [0.06, 0.03]], 0.02, STEEL, -0.02, -0.24, 0).rotation.z = -0.2;
-    lump(held, [0.025, 0.025, 0.025], GOLD, 0, 0.08, 0);
-    bladeBase = pivot(held, 0.05, -0.26, 0);
-    bladeTip = pivot(held, 0.32, -0.25, 0);
-    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.016, 4, 10), STEEL_D);
-    coil.rotation.x = Math.PI / 2;
-    off.add(coil);
-    for (let i = 1; i <= 3; i++) lump(off, [0.014, 0.022, 0.014], STEEL_D, 0.03, -0.04 - i * 0.04, 0.02);
+    // The claws: a dark knuckle wrap and three short hooked blades off each fist (the left's along the forearm).
+    for (const [g, dir] of [[held, -1], [off, 1]] as const) {
+      slab(g, [[-0.06, 0.02], [0.06, 0.02], [0.06, -0.02], [-0.06, -0.02]], 0.04, GRIP, 0, dir * 0.02, 0);
+      for (const x of [-0.035, 0, 0.035]) slab(g, [[-0.012, 0], [0.012, 0], [0.012, dir * 0.16], [0.03, dir * 0.26], [0.0, dir * 0.22], [-0.012, dir * 0.16]], 0.014, STEEL, x, dir * 0.04, 0);
+    }
+    bladeBase = pivot(held, 0, -0.1, 0);
+    bladeTip = pivot(held, 0.03, -0.3, 0);
+    offBase = pivot(off, 0, 0.1, 0);
+    offTip = pivot(off, 0.03, 0.3, 0);
   } else {
     // Two daggers: the right point down past the fist; the left in a reverse grip, its blade along the forearm.
     tube(held, 0.018, 0.018, 0.1, GRIP, 0, 0.0, 0);

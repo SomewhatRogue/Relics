@@ -4,10 +4,8 @@
  *    the body bladed, both knives forward low, the left in a reverse grip. 1, the right forehand slash; 2, the left
  *    backhand, reverse grip, the other way; 3, the right rising slash from low; 4, both knives driven in on a deep
  *    lunge. Held: the right hand cocked back over the shoulder, the left pointing the way; let go, the throw whips out.
- *  - Chain sickle (shared/kits.ts: quick cuts, the third a wide one; held, the chain whirls round, then flies): the
- *    sickle low in the right, the chain's coil at the chest in the left. 1, a forehand hook; 2, the backhand back;
- *    3, the whole body whipped round behind a wide cut. Held: the right arm up, the wrist circling (the whirl itself is
- *    sicklespin.ts's, so the sickle in the fist is hidden meanwhile); let go, the arm flings it out.
+ *  - Claws (shared/kits.ts, id 'rapier': three quick rakes; held, a pounce): the daggers' stance and cuts with a claw over
+ *    each fist. Held: crouched low, both arms drawn back; the landing cut rakes both forward.
  *  - Short sword and blowpipe (shared/kits.ts: three cuts; held, a poisoned dart): the sword low in the right, the
  *    pipe held down along the left forearm. Cuts: a forehand, a backhand, a rising cut. Held: the pipe to the mouth
  *    under the wrap and both hands on it, squared up, the sword held down behind; let go, the dart puffs out.
@@ -17,7 +15,6 @@
 import type { Hero } from '../../sim/types';
 import type { KnightFig } from './knight3d';
 import { P, poseRig, type MoveSet, type Pose } from './rigpose3d';
-import { spinAngle } from '../sicklespin';
 import { reach } from './armik3d';
 import * as THREE from 'three';
 
@@ -51,32 +48,16 @@ const DAGGERS: MoveSet = {
   heavy: { coil: THROW_HELD, strike: { ...THROW_HELD, rx: -1.25, rf: 0, hx: 0.4, yaw: 0.45, lean: 0.22, lunge: 0.12, lx: -0.6, lf: -0.8 }, trail: false },
 };
 
-/** Chain sickle: the sickle low in the right, the coil at the chest in the left. */
-const SK = P({ ...STANCE, rx: -0.65, rz: -0.2, rf: -0.6, hx: 0.3, lx: -0.85, ly: -0.3, lf: -1.25 });
-const SICKLE: MoveSet = {
-  guard: SK,
-  block: { ...SK, rx: -1.2, rf: -1.4, lx: -1.25, lf: -1.4, crouch: 0.14 },
-  // Jogging, the sickle low, the coil held at the chest; sprinting, both arms pumping, the sickle turned back.
-  carry: { rx: 0.3, rz: -0.15, rf: -0.4, hx: 0.3, lx: -0.5, lf: -1.4 },
-  sprint: { rx: -0.12, rz: -0.1, rf: -1.5, hx: 2.6, lx: -0.12, lf: -1.5 }, pump: [0.38, 0.38],
-  // Sprinting, the sickle tucked in his belt at the right hip, the chain's coil still in the left fist.
-  stow: { R: [-0.16, 0.96, 0.05, 0.6, 0, -0.2] },
-  gait: GAIT,
-  cuts: [
-    { coil: { ...SK, rx: -1.35, ry: -1.25, rf: -0.6, hz: 0.6, yaw: -0.6, lunge: -0.05 }, strike: { ...SK, rx: -1.4, ry: 0.85, rf: -0.25, hz: 1.2, yaw: 0.5, hips: 0.2, lunge: 0.15, crouch: 0.12, legB: 0.22, legF: 0.06 }, width: 0.8 },
-    { coil: { ...SK, rx: -1.4, ry: 1.0, rf: -1.0, hz: 1.0, yaw: 0.6, lunge: 0.05 }, strike: { ...SK, rx: -1.35, ry: -1.0, rf: -0.25, hz: 0.4, yaw: -0.6, hips: -0.2, lunge: 0.12, crouch: 0.12, legF: 0.34, legB: -0.12 }, width: 0.8 },
-    {
-      coil: { ...SK, rx: -1.3, ry: -1.35, rf: -0.5, hz: 0.8, yaw: -1.0, hips: -0.3, crouch: 0.17, lunge: -0.06 },
-      strike: { ...SK, rx: -1.45, ry: 0.95, rf: -0.15, hz: 1.3, yaw: 1.3, hips: 0.5, lean: 0.22, lunge: 0.22, crouch: 0.14, legB: 0.3, legF: 0 },
-      width: 0.9,
-    },
-  ],
-  // Whirling: the arm up and out on the weapon side, the wrist circling with the chain.
-  charge: (h: Hero) => {
-    const a = spinAngle(h);
-    return { ...SK, rx: -1.7, rz: -0.35 + 0.25 * Math.sin(a), rf: -0.5 + 0.2 * Math.cos(a), hx: 0, lx: -0.7, lf: -1.4, crouch: 0.12, lean: 0.06, yaw: -0.2 };
-  },
-  heavy: { coil: { ...SK, rx: -1.7, rf: -0.6, yaw: -0.3, crouch: 0.12 }, strike: { ...SK, rx: -1.45, ry: 0.2, rf: 0, hx: 0.3, yaw: 0.35, lean: 0.2, lunge: 0.1 }, trail: false },
+/**
+ * Claws: the daggers' stance and first three cuts (a claw over the knuckles of each fist, the left along the forearm);
+ * held, a crouch coiled low with both arms drawn back for the pounce; the landing cut rakes both forward.
+ */
+const COIL: Pose = { ...DG, crouch: 0.3, lean: 0.3, rx: 0.3, rf: -0.6, hx: 0.4, lx: -0.2, lf: -1.0, yaw: -0.2, lunge: -0.1 };
+const CLAWS: MoveSet = {
+  ...DAGGERS,
+  cuts: DAGGERS.cuts.slice(0, 3),
+  charge: () => COIL,
+  heavy: { coil: COIL, strike: { ...DG, rx: -1.5, ry: 0.3, rf: -0.1, hx: 1.2, lx: -1.4, ly: -0.3, lf: -0.2, lean: 0.25, lunge: 0.15, yaw: 0.3 }, trail: false },
 };
 
 /** Short sword and blowpipe: the sword low and forward, the pipe down along the left forearm. */
@@ -100,8 +81,8 @@ const POISON: MoveSet = {
 
 const MOUTH = new THREE.Vector3();
 export function poseRogue(f: KnightFig, h: Hero, now: number, walked: number): void {
-  const sickle = h.weapon === 'rapier', poison = h.weapon === 'poisoner';
-  poseRig(f, h, now, walked, sickle ? SICKLE : poison ? POISON : DAGGERS);
+  const claws = h.weapon === 'rapier', poison = h.weapon === 'poisoner';
+  poseRig(f, h, now, walked, claws ? CLAWS : poison ? POISON : DAGGERS);
   // The blowpipe at the mouth while he aims and blows: the one in the hand hidden, the left hand on the pipe.
   const pipe = f.root.userData.pipe as THREE.Object3D | undefined;
   if (pipe) {
@@ -113,6 +94,4 @@ export function poseRogue(f: KnightFig, h: Hero, now: number, walked: number): v
       reach(f.aL, f.foreL, pipe.localToWorld(MOUTH.set(0, -0.02, 0.3)), 1);
     }
   }
-  // (The whirl draws its own sickle at the chain's end: none in the fist meanwhile.)
-  if (sickle && h.act === 'charge') f.held.visible = false;
 }

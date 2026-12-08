@@ -57,11 +57,12 @@ export function envenom(e: Enemy, perfect: boolean, by: string, now: number, ev:
 export function stepVenom(enemies: Enemy[], now: number, ev: FightEvent[]): void {
   for (const e of enemies) {
     if (isDead(e)) continue;
-    if (!bleeding(e, now)) e.bleedStacks = undefined;
+    if (!bleeding(e, now)) (e.bleedStacks = undefined), (e.bleedPer = undefined);
     else if (now >= (e.bleedNext ?? 0)) {
       e.bleedNext = now + SKEWER.every;
       // KNIFEWORK's stacks: each past the first ticks a share harder.
-      const n = Math.round(SKEWER.dmg * (1 + KNIFEWORK.per * ((e.bleedStacks ?? 1) - 1)));
+      // The claws' stacks (sim/claws.ts) take their own share a stack.
+      const n = e.bleedPer ? Math.max(1, Math.round(e.bleedPer * (e.bleedStacks ?? 1))) : Math.round(SKEWER.dmg * (1 + KNIFEWORK.per * ((e.bleedStacks ?? 1) - 1)));
       if (damage(e, n, now, ev, { tick: true, src: 'bleed', how: 'fall' })) continue;
     }
     if (!envenomed(e, now)) {

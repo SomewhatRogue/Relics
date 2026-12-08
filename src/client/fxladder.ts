@@ -16,18 +16,9 @@ const VIOLET = ['#c9a8ff', '#ffffff', '#9a78e0'], BLOOD = ['#7a1d1d', '#9a2a2a',
 /** True if it was one of these (and has been drawn). */
 export function ladderFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
   switch (ev.k) {
-    case 'chainspin':
-      // A chain sickle's cut round the Rogue (sim/sickle.ts): a glint of steel flung off the whirl.
-      fx.burst(x, y - 8, 3, IRON, 70, false, 160, true);
-      return true;
-    case 'chainstop':
-      // Not up to speed, the chain stopped on what it hit (sim/sickle.ts): say so, and a dull drop of links.
-      fx.say(x, y - 34, 'TOO SLOW', '#ff9a6a');
-      fx.burst(x, y - 8, 5, IRON, 30, false, 160, true);
-      return true;
-    case 'chainsnag':
-      // Caught on the wall: sparks off the links.
-      fx.burst(x, y - 8, 6, ['#ffd27a', ...IRON], 50, true, 200, true);
+    case 'pounce':
+      // The claws spring (sim/claws.ts): a puff of dust where they left.
+      fx.burst(x, y - 4, 6, DUST, 40, false, 160, true);
       return true;
     case 'airshot':
       // A kick of air off the jump as the string goes.

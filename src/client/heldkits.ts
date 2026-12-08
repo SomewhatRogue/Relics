@@ -1,5 +1,5 @@
 /**
- * The Rogue's and Cleric's other kits in hand (held.ts has the rest): the chain sickle (id 'rapier'), the short sword and
+ * The Rogue's and Cleric's other kits in hand (held.ts has the rest): the claws (id 'rapier'), the short sword and
  * blowpipe, the sword and censer, the flail. Their rest and charge poses, and how each is drawn. Swings,
  * thrusts and shots use held.ts's shared poses, so what sweeps on screen is the arc the room judges.
  */
@@ -12,8 +12,7 @@ import type { Ctx } from './draw';
 // Lengths in the old body's pixels, drawn 1.5x on whole pixels (heroscale.ts).
 import { HS, hline as line, hs } from './heroscale';
 import type { Pose } from './held';
-import { drawSickle } from './sickledraw';
-import { spinAngle } from './sicklespin';
+import { drawClaws } from './clawsdraw';
 
 const KITS = new Set<Hero['weapon']>(['rapier', 'poisoner', 'censer', 'flail']);
 
@@ -35,8 +34,8 @@ const aiming = (h: Hero) => h.weapon === 'poisoner' && (h.act === 'charge' || (h
 export function kitPose(h: Hero, now: number, fa: number, side: number, charge: number): Pose | null {
   if (!KITS.has(h.weapon) || h.act === 'attack' || h.blocking) return null;
   if (h.act === 'charge') {
-    // The chain sickle's chain whirls, faster as it builds; the blowpipe comes up to the lips.
-    if (h.weapon === 'rapier') return { a: spinAngle(h), ext: 0, reach: 0, pull: charge };
+    // The claws draw back as the pounce builds; the blowpipe comes up to the lips.
+    if (h.weapon === 'rapier') return { a: fa + side * (0.4 + 0.8 * charge), ext: -2, reach: 0, pull: charge };
     if (h.weapon === 'poisoner') return { a: fa, ext: -3, reach: 0, pull: charge };
     // The censer whirls round the Cleric, faster as it fills; the flail spins overhead.
     if (h.weapon === 'censer') return { a: now * (8 + 10 * charge), ext: 0, reach: 0, pull: charge };
@@ -95,8 +94,8 @@ export function drawKit(c: Ctx, h: Hero, px: number, py: number, ox: number, oy:
   const g = c.lit, side = h.fx >= -0.2 ? 1 : -1, s = h.act === 'attack' ? currentSwing(h) : null;
   const out = !!s && h.actT >= s.windup && h.actT < s.windup + 0.08;
   if (h.weapon === 'rapier') {
-    // The chain sickle (the rapier's id; General chat, 2026-11-23): sickledraw.ts.
-    drawSickle(c, h, px, py, ox, oy, p, out);
+    // The claws (the rapier's id): clawsdraw.ts.
+    drawClaws(c, h, px, py, ox, oy, p, out);
   } else if (h.weapon === 'poisoner') {
     if (aiming(h)) {
       // The blowpipe up, the sword held low meanwhile; the white flash at the mouth when a perfect breath is ready.

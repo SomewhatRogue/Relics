@@ -1,5 +1,4 @@
 /** Drawing relics and shots in the world: javelins, the hook on its chain, arrows, spells, flasks. */
-import { sickleHead } from './sickledraw';
 import type { Bolt, Drop, Hero, Hook, Javelin } from '../sim/types';
 import type { Coal } from '../sim/lantern';
 import type { Pickup } from '../sim/pickups';
@@ -59,7 +58,6 @@ export function drawHook(c: Ctx, k: Hook, hx: number, hy: number, x: number, y: 
   }
   const a = Math.atan2(k.dy, k.dx);
   // The spear on its chain: a shaft behind the point (sim/spearchain.ts).
-  if (k.sickle) return sickleHead(c, ex, ey, a);
   if (k.spear) return line(c.lit, ex, ey, a + Math.PI, 0, 7, '#7a5a34'), line(c.lit, ex, ey, a, 0, 2, '#cfd6dc'), void (c.glow.fillStyle = '#9fe8ff', c.glow.fillRect(Math.round(ex), Math.round(ey), 1, 1));
   line(c.lit, ex, ey, a + 2.4, 0, 3, '#cfd6dc');
   line(c.lit, ex, ey, a - 2.4, 0, 3, '#cfd6dc');

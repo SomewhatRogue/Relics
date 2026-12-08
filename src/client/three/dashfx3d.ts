@@ -41,7 +41,7 @@ export class DashFx {
 
   /** A hero this frame, his figure's root placed at (x, ground, y): while dashing he's gone between, with puffs at the ends. */
   track(h: Hero, root: THREE.Object3D, x: number, up: number, y: number, now: number): void {
-    const dashing = h.act === 'roll' && WEAPONS[h.weapon]?.dodge.kind === 'dash';
+    const dashing = h.act === 'roll' && !h.pounce && WEAPONS[h.weapon]?.dodge.kind === 'dash';
     let d = this.dashes.get(h.id);
     if (!dashing && !d) return;
     if (!d) this.dashes.set(h.id, (d = { root, from: new THREE.Vector3(), to: new THREE.Vector3(), key: -1, on: false, endAt: -9, seen: now }));

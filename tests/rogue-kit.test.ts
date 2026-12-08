@@ -48,7 +48,7 @@ describe('Shadowstep', () => {
   });
 });
 
-/** (The rapier's skewer went with the rapier: the chain sickle took its place, tests/sickle.test.ts.) */
+/** (The rapier's skewer went with the rapier: the claws took its place, tests/claws.test.ts.) */
 describe("the poisoner's dart", () => {
   const perfect = WEAPONS.poisoner.draw! + 0.1, late = WEAPONS.poisoner.draw! + 0.5;
   it('poisons: a stack that ticks for a few seconds, then wears off', () => {

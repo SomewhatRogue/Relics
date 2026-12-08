@@ -46,7 +46,20 @@ export function bladed(c: Ctx, p: WPal, b: Bl) {
 }
 const sword = (c: Ctx, p: WPal) => bladed(c, p, { pom: -30, gx: -9, tip: 37, hw: 4.8, taper: 9, gw: 11 });
 const greatsword = (c: Ctx, p: WPal) => bladed(c, p, { pom: -34, gx: -6, tip: 38, hw: 7, taper: 12, gw: 14, thick: 2 });
-const rapier = (c: Ctx, p: WPal) => bladed(c, p, { pom: -29, gx: -10, tip: 38, hw: 2.3, taper: 16, gw: 5, cup: true });
+/** The claws (the rapier's id): a wrapped knuckle grip and three short hooked blades curving off it. */
+const rapier = (c: Ctx, p: WPal) => {
+  for (const y of [-9, 0, 9]) {
+    c.save(); c.translate(0, y);
+    const bl = soft([[-8, -2.4], [12, -2.8], [26, -1.2], [35, 3.6], [36, 7.5], [27, 4.4], [12, 2.6], [-8, 2.4]]);
+    bladeOf(c, p, bl, -8, 30, 2.4);
+    c.restore();
+  }
+  const gr = rrect(-26, -15.5, 20, 31, 5);
+  part(c, gr, matte(c, gr, p.grip), p.grip, { sh: true, inner: () => { c.strokeStyle = alpha(p.grip.l, 0.6); c.lineWidth = 0.9; for (let y = -12; y < 14; y += 4) c.stroke(trail([[-25, y], [-7, y + 2]])); } });
+  for (const y of [-9, 0, 9]) orb(c, -8, y, 2.4, p.fit);
+  glint(c, 14, -9.6, 1.8);
+  spark(c, p, 33, 7);
+};
 const poisoner = (c: Ctx, p: WPal) => bladed(c, p, { pom: -24, gx: -8, tip: 25, hw: 4.4, taper: 7, gw: 8, poison: true });
 const spellblade = (c: Ctx, p: WPal) => {
   const v = (k: keyof Ramp) => mix(p.steel[k], '#8a52e0', 0.5), q = { ...p, steel: { d: v('d'), m: v('m'), l: v('l') } };

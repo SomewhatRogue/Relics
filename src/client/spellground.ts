@@ -13,7 +13,6 @@ import { drawStreams, streamLights } from './streamdraw';
 import { drawSkyBolts, drawSkyMarks, skyLights } from './skystrikedraw';
 import { OX, OY, PX } from './world';
 import { drawLadderGround } from './ladderground';
-import { drawSpins } from './sicklespin';
 import { drawSkillMarks } from './skillmarks';
 import { drawWalls, drawWalls3, wallLights } from './firewalldraw';
 import { drawWorldGround, worldLights } from './worlddraw';
@@ -124,8 +123,6 @@ function draw(g: CanvasRenderingContext2D, room: ArenaRoom, P: Proj, ppu: number
   for (const z of room.zones) if (z.kind === 'trap' && room.time < z.until) trap(g, z, P, ppu, room.time);
   // The movement ladder's caltrops, burst and roar, the same way (ladderground.ts).
   drawLadderGround(g, room, P, ppu);
-  // A chain sickle whirled (sicklespin.ts).
-  drawSpins(g, room, P, ppu, at);
   // Heartseeker's aim and goblins lost in smoke (skillmarks.ts).
   drawSkillMarks(g, room, P, ppu, at);
   drawSkyMarks(g, room, P, ppu);

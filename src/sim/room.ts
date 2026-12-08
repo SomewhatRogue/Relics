@@ -89,7 +89,7 @@ import { forgedElement, forgedGrade, has, traitsOf } from './traits';
 import { fireHook, stepHook } from './hook';
 import { throwSpear } from './spearchain';
 import { stepDomes } from './staffholds';
-import { stepSpins } from './sickle';
+import { clawStruck, pounceStruck } from './claws';
 import { layTrap, stepTraps } from './blinktrap';
 import { stepJavelin, throwJavelin } from './javelin';
 import { stepHound, stepSnare } from './ranger';
@@ -551,7 +551,7 @@ export class ArenaRoom {
     // A staff's wall of fire rolls on and burns whoever it touches, friends too (sim/firewall.ts); its charged ring zaps what's
     // in it (sim/staffrings.ts); a wand's storm stream ticks on the goblin it holds (sim/stream.ts), and the
     // lightning it calls falls when it's due (sim/skystrike.ts).
-    stepWalls(this.zones, w, this.slicks), stepRings(this.zones, w), stepStreams(w), stepSkyStrikes(this.zones, w), stepDomes(this.heroes, this.enemies, this.time), stepTraps(this.zones, w), stepSpins(this.heroes, w);
+    stepWalls(this.zones, w, this.slicks), stepRings(this.zones, w), stepStreams(w), stepSkyStrikes(this.zones, w), stepDomes(this.heroes, this.enemies, this.time), stepTraps(this.zones, w);
     // A Rogue who keeps walking into an earth face goes up it (sim/climb.ts).
     if (this.map.ledges) for (const h of this.heroes) stepClimb(this.map, h, this.intents.get(h.id), TICK, this.events);
     this.landings();
@@ -682,6 +682,9 @@ export class ArenaRoom {
     const charged = (h.heavy && h.power >= 0.7) || h.counter;
     // A lunge loosed on the white flash (a kit with `skewer`): run through on the tip, staggered and bleeding.
     if (h.heavy && h.perfect && currentSwing(h).skewer) skewer(e, h.id, w.now, w.ev);
+    // The claws: a bleed stack on what they cut; a pounce loosed on the flash knocks down or staggers it (sim/claws.ts).
+    clawStruck(h, e, currentSwing(h), w);
+    if (h.heavy && h.perfect && currentSwing(h).pounce) pounceStruck(h, e, w);
     if (isDead(e)) {
       const tx = h.x - e.x, ty = h.y - e.y, rear = (e.fx * tx + e.fy * ty) / (Math.hypot(tx, ty) || 1) < GUARD.rearCos;
       if (has(h, 'reaper') && (h.counter || rear)) {

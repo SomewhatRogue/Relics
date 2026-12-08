@@ -23,7 +23,7 @@ export const R1TEST = (typeof location !== 'undefined' && new URLSearchParams(lo
 /** The spiders route 1 draws jointed (spider3dr1.ts). */
 export const SPIDERS = new Set(['spider', 'brood', 'nest']);
 const KNIFE = new Set([undefined, 'lunger', 'looter']);
-/** The kits route 1 draws: the Warrior's sword and shield, the Rogue's daggers and chain sickle (`rapier`), the Mage's
+/** The kits route 1 draws: the Warrior's sword and shield, the Rogue's daggers and claws (`rapier`), the Mage's
  * three and the Cleric's three (route1figs.ts builds and poses each). */
 const KITS = new Set(['sword', 'daggers', 'rapier', 'wand', 'staff', 'spellblade', 'mace', 'censer', 'flail', 'longbow', 'shortbow', 'crossbow', 'greatsword', 'spear', 'poisoner']);
 /** (Hoisted by the ankle, sim/snares.ts, the card draws them, upside down on its rope.) */

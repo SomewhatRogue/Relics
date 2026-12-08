@@ -1,6 +1,6 @@
 /**
  * Route 1's jointed figures by kit (`?route1`): which model each kit wears and which moves pose it.
- * The knight (sword and shield), the Rogue (daggers, chain sickle), the Mage (wand, staff, spellblade) and the Cleric
+ * The knight (sword and shield), the Rogue (daggers, claws), the Mage (wand, staff, spellblade) and the Cleric
  * (mace and censer, sword and censer, flail), the Ranger (short sword, and the longbow, shortbow or crossbow).
  */
 import type { Hero } from '../../sim/types';

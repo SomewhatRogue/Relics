@@ -49,8 +49,10 @@ export interface Swing {
   shieldBash?: boolean;
   /** The spear thrown on its chain: reels in a small goblin, or you to a big one (shared/warrior.ts SPEAR_CHAIN). */
   chain?: boolean;
-  /** The chain sickle's throw (shared/sickle.ts): it snags only fully spun, and pulls you behind a big goblin. */
-  sickle?: boolean;
+  /** A claw's cut (shared/claws.ts): what it cuts gains a bleed stack (sim/claws.ts). */
+  claws?: boolean;
+  /** The claws' hold: let go fully drawn, you spring onto a goblin and land behind it, cutting (sim/claws.ts). */
+  pounce?: boolean;
   /** PRECISE: goes past a shield-bearer's board (the spear's last thrust). */
   precise?: boolean;
   /** An overhead: released on the white flash it sends out a shockwave (shared/warrior.ts QUAKE). */

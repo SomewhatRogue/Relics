@@ -5,6 +5,7 @@
  */
 import { EL_COL, heldEl } from '../palette';
 import { WEAPONS } from '../../shared/tuning';
+import { CLAWS } from '../../shared/claws';
 import type { Hero } from '../../sim/types';
 import type { HeroFig } from './heroes3d';
 import { G, hex } from './mats';
@@ -23,7 +24,7 @@ export function poseHero(f: HeroFig, h: Hero, now: number, walked: number): void
   f.root.rotation.y = Math.atan2(h.fx, h.fy);
   // (A dodge has no actDur: it lasts its kit's dodge.time, sim/hero.ts. Without this every roll, hop and dash stood
   // frozen at its first instant: Kyle 2026-12-07, "the rogue dash in town looks like he's ice skating".)
-  const dur = h.actDur > 0 ? h.actDur : h.act === 'roll' ? WEAPONS[h.weapon].dodge.time : 0;
+  const dur = h.actDur > 0 ? h.actDur : h.act === 'roll' ? (h.pounce ? CLAWS.pounce.air : WEAPONS[h.weapon].dodge.time) : 0;
   const k = dur > 0 ? Math.min(1, h.actT / dur) : 0, w = WEAPONS[h.weapon], cls = f.cls, side = h.combo % 2 ? -1 : 1;
   const bow = cls === 'RANGER', caster = cls === 'MAGE';
   // At rest: arms a little forward, a breath.
@@ -74,7 +75,9 @@ export function poseHero(f: HeroFig, h: Hero, now: number, walked: number): void
       break;
     case 'roll': {
       const kind = w.dodge.kind;
-      if (kind === 'blink') (f.mid.scale.y = 1 - Math.sin(k * Math.PI) * 0.8), (f.root.visible = Math.floor(now * 30) % 2 === 0 || k > 0.8);
+      // The claws' pounce: a low spring in an arc, both claws thrown forward (sim/claws.ts).
+      if (h.pounce) (f.mid.rotation.x = 0.55), (f.mid.position.y += Math.sin(k * Math.PI) * 0.35 - 0.1), (f.legs[0].rotation.x = -0.9), (f.legs[1].rotation.x = 0.4), (f.aR.rotation.x = -1.5), (f.aL.rotation.x = -1.5);
+      else if (kind === 'blink') (f.mid.scale.y = 1 - Math.sin(k * Math.PI) * 0.8), (f.root.visible = Math.floor(now * 30) % 2 === 0 || k > 0.8);
       // The Rogue's dash: low and driving, the arms swept back, the back leg still pushing off, as he goes and as he
       // comes back (between, he's gone: dashfx3d.ts, a vanish and a reappearing with afterimages between).
       else if (kind === 'dash') (f.mid.rotation.x = 0.95), (f.mid.position.y -= 0.12), (f.legs[0].rotation.x = 0.55), (f.legs[1].rotation.x = -1.05), (f.aR.rotation.x = 1.25), (f.aL.rotation.x = 1.15);

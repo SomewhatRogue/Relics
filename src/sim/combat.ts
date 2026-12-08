@@ -2,6 +2,7 @@
 import { rollDmg } from '../shared/dmgrange';
 import { shelteredFrom } from './staffholds';
 import { dashing } from './samuraicut';
+import { pouncing, rearByPounce } from './claws';
 import { wetMult } from './techmage';
 import { litMult } from './charge';
 import { CENSER, BLESSING, DODGE, WARD, FLINCH, POISE, OVERKILL, TRAIT, GUARD, HERO, HITSTOP, HURT_STAGGER, STAGGER, VARIANTS, WEAPONS, type Swing, CLASS_DODGES, CRIT, STEALTH, weakOn, SPLAT, BANNER, STORM } from '../shared/tuning';
@@ -73,7 +74,7 @@ export function hitEnemy(h: Hero, s: Swing, e: Enemy, now: number, ev: FightEven
   const tx = h.x - e.x, ty = h.y - e.y, tl = Math.hypot(tx, ty) || 1;
   // A nest is a mound of web: no back to stab and no front to glance off (Kyle: too hard for a Rogue).
   // (THROUGH THE LEGS: a hit just after dashing through a goblin counts as from behind: sim/ladderrogue.ts.)
-  const mound = e.kind === 'nest', rear = !isDummy(e) && !mound && ((e.fx * tx + e.fy * ty) / tl < rearCos(h));
+  const mound = e.kind === 'nest', rear = !isDummy(e) && !mound && ((e.fx * tx + e.fy * ty) / tl < rearCos(h) || rearByPounce(h, e));
   const ice = frozen(e, now), blessed = h.blessedUntil > now ? BLESSING.dmgMult : 1;
   const heldFast = e.act === 'stunned' || e.act === 'pinned' || ice || snared(e, now);
   // A Rogue's knives are weak head on (unless it's held fast): keep moving and get behind.
@@ -289,7 +290,7 @@ export function hitHero(e: Enemy, a: EnemyAttack, h: Hero, now: number, ev: Figh
   // A LEAP in the air: untouchable until it lands (sim/leap.ts).
   if (airborne(h)) return void ev.push({ k: 'dodge', x: h.x, y: h.y });
   // The long cut's crossing: untouchable while it runs (sim/samuraicut.ts).
-  if (dashing(h)) return void ev.push({ k: 'dodge', x: h.x, y: h.y });
+  if (dashing(h) || pouncing(h)) return void ev.push({ k: 'dodge', x: h.x, y: h.y });
   // (Judged late, the dodge was their screen's: a roll the leader's room began after the blow doesn't count.)
   if (!late && h.act === 'roll' && h.actT >= w.dodge.iFrom && h.actT <= slipWindow(h)) return dodgedThrough(e, a, h, now, ev, false);
   // COVER: a Healer blocking beside you takes it on the guard for you (sim/ladderhealer.ts).

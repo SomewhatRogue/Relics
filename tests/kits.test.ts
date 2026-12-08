@@ -41,7 +41,7 @@ function held(run: ReturnType<typeof arena>['run'], hold: number, after = 0.8): 
   return [...run(hold, { attackSeq: 1, attack: true }), ...run(after, { attackSeq: 1, attack: false })];
 }
 
-/** (The rapier went: the chain sickle took its place, tests/sickle.test.ts.) */
+/** (The rapier went: the chain sickle took its place, then the claws: tests/claws.test.ts.) */
 describe("the poisoner's kit", () => {
   it('a tap is the short sword, 80% head on (Kyle, 2026-11-04), catching two; held, a dart that poisons (a little on its own)', () => {
     const tap = arena('poisoner', [{ x: 8.7, y: 8 }, { x: 9.3, y: 8 }]);

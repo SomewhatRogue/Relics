@@ -14,6 +14,7 @@ import { guardUp, walkSpeed } from './walkspeed';
 import { decoyTime, dodgeBreath, dodgeReach, dodgeWait, releaseWindow } from './knacks';
 import { fedMult, jealousBlocks, jealousCooldown, needlesBreath, wears } from './hungry';
 import { hitEnemy } from './combat';
+import { startPounce, stepPounce } from './claws';
 import { flashBash, quake } from './warrior';
 import { autoWind, beginHold, emptyHold, looseBolt, stepWind } from './crossbow';
 import { noDart, refillDarts, spendDart } from './darts';
@@ -252,6 +253,7 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
   // RECALL: a Mage's dodge press soon after a blink snaps them back, whatever the blink's wait (sim/laddermage.ts).
   if (now - h.rollQueuedAt < INPUT_BUFFER && recall(h, now, ev)) return;
   const wantsRoll = now - h.rollQueuedAt < INPUT_BUFFER && canRoll(h, now);
+  if (h.act === 'roll' && h.pounce) return stepPounce(h, enemies, dt, now, ev);
   if (h.act === 'roll') {
     const k = (h.rollReach ?? dodgeReach(h)) / dodge.time;
     // (A blink covers over a tile a tick: in small steps, so it never comes out the far side of a wall.)
@@ -322,8 +324,6 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
       const held = h.actT + CHARGE.start, full = chargeFull(w, h), short = held < full - 1e-9;
       // Let go before the full draw: a Mage's spell, the crossbow's bolt and the smite come to nothing, the
       // shortbow flies full anyway, the rest go weaker (shared/weapons.ts `early`). Nothing is spent.
-      // The chain sickle goes out only spun up to full (Kyle, 2026-11-23): short of it, TOO SLOW and nothing thrown.
-      if (short && w.heavy.sickle) return void (ev.push({ k: 'chainstop', x: h.x, y: h.y }), Object.assign(h, { act: 'idle', actT: 0, perfect: false, power: 0 }));
       if (short && w.early === 'fizzle') {
         ev.push({ k: 'early', x: h.x, y: h.y });
         return void Object.assign(h, { act: 'idle', actT: 0, perfect: false, power: 0 });
@@ -340,7 +340,8 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
       // (PERFECT BLINK: a blink soon after costs half: sim/laddermage.ts.)
       if (h.perfect) (h.perfectAt = now), ev.push({ k: 'perfect', x: h.x, y: h.y });
       quickNock(h, now, ev);
-      startSwing(h, -1, inp, enemies, now, ev);
+      if (w.heavy.pounce) startPounce(h, inp, enemies, now, ev);
+      else startSwing(h, -1, inp, enemies, now, ev);
       ev.push({ k: 'heavy', x: h.x, y: h.y });
     }
     return;
@@ -363,7 +364,7 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
       if (h.actT - dt < s.windup) acts.loose(h, s);
       // The greatsword's overhead loosed on the white flash: a shockwave (sim/warrior.ts).
       if (h.actT - dt < s.windup && h.heavy && h.perfect && s.quake) quake(h, enemies, now, ev);
-      // (A chain's throw, the spear's or the sickle's, lands only through its hook: sim/hook.ts. Till 2026-11-23 it also
+      // (A chain's throw, the spear's, lands only through its hook: sim/hook.ts. Till 2026-11-23 it also
       // hit as a melee blow out to its whole range, so a full throw landed twice.)
       if (!s.shot && !s.spell && !s.chain) {
         // A Rogue's knives find one goblin a blow (the nearest in reach), a rapier's lunge two; everything else cuts through all.
