@@ -245,7 +245,8 @@ export interface Npc {
   /** (`ladder`: Cobb sitting on his crate at the Deep's ladder, with his lamp and slate: client/cobbdraw.ts.) */
   /** (A lived-in town, client/folkwork.ts: the smith at his anvil, the washerwoman between the well, her tub and the
    *  line, a woodcutter, a carter with his handcart, a child bowling a hoop.) */
-  work?: 'bury' | 'dig' | 'whet' | 'well' | 'sweep' | 'haul' | 'shovel' | 'ladder' | 'smith' | 'wash' | 'chop' | 'cart' | 'hoop';
+  /** (`warm`: hands held out to a fire, the burned-out Tulls at their brazier. Who stands without a round faces `fx`, `fy`.) */
+  work?: 'bury' | 'dig' | 'whet' | 'well' | 'sweep' | 'haul' | 'shovel' | 'ladder' | 'smith' | 'wash' | 'chop' | 'cart' | 'hoop' | 'warm';
   /** Seconds they stand at each point of their round, working, before walking on (npcstops.ts). */
   stops?: number[];
   /** Walks on Wickhold's wall clock, not the room's, so every screen has them in the same spot. */

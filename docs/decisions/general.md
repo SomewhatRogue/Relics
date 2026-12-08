@@ -904,3 +904,23 @@ tiles up the screen, so the wood's trees south of each clearing hid its lower ha
 - Three loose trees low in the clearings (field, path, stream) taken out of shared/wood.ts.
 Checked on a phone in 2.5D (scripts/woodlook.cjs): the field and the path read clear to their bottom edges, the
 wood closing the screen as a row of treetops. The flat view is unchanged (its trees are small). Claude Opus 5.5.
+
+## 2026-12-07: the town's folk at their work in 2.5D
+
+Kyle: "a pass on villagers around town and what they're doing and why. Like the guy at the well just looks weird
+now." What was wrong: the jointed townsfolk (three/villager3d.ts, the default 2.5D look) took only the box figures'
+few poses (work3d.ts: the gravedigger, the whetstone, the well, a guard's spear). The flat view's tools for the
+trades (folkwork.ts: hammer, bucket, axe, handcart, hoop) were never drawn in 2.5D, and anyone stopped at a stop of
+their round was turned to "look about" a new way every few seconds, so the smith stood by his anvil empty-handed
+facing anywhere. Goodwife Mab turned away from the well while the box figures' bucket, hung off her side, went up
+and down in the air beside her with her arms flapping.
+
+Now (three/trade3d.ts, hooked into poseVillager; folkwork.ts's stop helpers exported): each trade faces what it
+works at and works it. The smith hammers hot iron at the anvil and holds it into the forge in tongs; the washerwoman
+dips her bucket at the pond, scrubs at the tub, pegs a sheet on the line, carrying the bucket and the basket
+between; the woodcutter's axe goes up slow and down at the block, logs carried to the pile; the carter pushes his
+handcart and heaves a sack on at each end; potboy and sweeper sweep; the hauler carries a plank, the digger shovels;
+the child bowls a hoop; Rowan plays his lute to the square. Mab faces the well (`fx`, shared/siege.ts) hauling the
+rope hand over hand, the bucket rising out of the well over the shaft, set on the lip, let go. The burned-out Tulls
+hold their hands out to the brazier (`work: 'warm'`, shared/arena.ts, each turned to it). Seen on a phone in 2.5D:
+Mab, the smith, Rowan and the Tulls; the rest from the code. Claude Opus 5.5.

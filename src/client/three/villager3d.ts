@@ -17,6 +17,7 @@ import type { NpcFig } from './npcs3d';
 import type { Npc } from '../../shared/arena';
 import { poseNpc } from './work3d';
 import { walkLegs } from './rigpose3d';
+import { poseTrade } from './trade3d';
 
 /** A sprite colour, a little darker: the pixel shading lifts lit faces about a third. */
 const C = (h: string, k = 0.82) => {
@@ -102,7 +103,9 @@ const WALK_CYCLE = 1.2;
 
 export function poseVillager(f: VillagerFig, n: Npc, fx: number, fy: number, x: number, now: number, walked: number): void {
   poseLimbs(f, n, fx, fy, x, now, walked);
-  if (!n.path && !n.walking && !n.pose && n.work !== 'bury' && n.work !== 'dig') f.root.rotation.y = lookAbout(now, n.x * 7 + n.y * 3);
+  // A trade at its work (trade3d.ts) faces what it works at; anyone else standing about looks about.
+  const faced = !n.pose && poseTrade(f, n, fx, fy, x, now, !!n.path || !!n.walking);
+  if (!faced && !n.path && !n.walking && !n.pose && n.work !== 'bury' && n.work !== 'dig') f.root.rotation.y = lookAbout(now, n.x * 7 + n.y * 3);
   if (n.look === 'guard' && !n.pose) guardSpear(f, now, n.x);
 }
 

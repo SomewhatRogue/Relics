@@ -17,14 +17,14 @@ const CLOTH = ['#8a8070', '#7a6a8a', '#9a8a6a', '#5a6a7a'];
  * first, 1 the next, -1 between. Read off its own round, so the new town's layout and today's both work (the anvil,
  * the tub and the block were fixed points of the old town; Kyle, 2026-11-20: folk not knowing where they are).
  */
-function stopAt(n: Npc, tx: number): number {
+export function stopAt(n: Npc, tx: number): number {
   const at = (n.path ?? []).filter((_, i) => (n.stops?.[i] ?? 0) > 0);
   let best = -1, d = 1.3;
   at.forEach((p, i) => Math.abs(p[0] - tx) < d && ((d = Math.abs(p[0] - tx)), (best = i)));
   return best;
 }
 /** The x of `n`'s working stop `i` (its first if there is no such). */
-const stopX = (n: Npc, i: number) => (n.path ?? []).filter((_, j) => (n.stops?.[j] ?? 0) > 0)[i]?.[0] ?? n.x;
+export const stopX = (n: Npc, i: number) => (n.path ?? []).filter((_, j) => (n.stops?.[j] ?? 0) > 0)[i]?.[0] ?? n.x;
 
 export function drawFolk(c: Ctx, n: Npc, x: number, y: number, fx: number, walking: boolean, tx: number): void {
   const g = c.lit, t = c.now + n.y * 1.7, f = fx < 0 ? -1 : 1, X = Math.round(x), Y = Math.round(y);
