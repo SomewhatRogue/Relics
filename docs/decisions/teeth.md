@@ -169,3 +169,15 @@ job time up within about a quarter (medium Mage +19%). Words through lore-keeper
 builder). Bible note from the lore keeper: champions are not butchers, never "hunt" or "named" on screen, no sliver.
 
 Claude Opus 5.5
+
+## 2026-12-08: the leap, counter and claws drawn properly, c22606ad
+
+The rig never posed a skill's wind-up, the leap in the air or the pounce in flight, so the old box figure leaked
+through (the "wrong first frames"). New src/client/three/skillrig3d.ts: the leap crouches, rises, tucks and lands
+hard (held 0.22 s); the counter is a wide low planted stance, shield square, and the catch flashes and jolts it; the
+claws rake in three wide cuts with a trail 2.8 times the blade's width; the pounce coils, flies low, turns in the air
+and lands raking the goblin's back. Drawing only. Looked at the leap and claws strips myself: both read at phone size.
+Left: the counter's answer is the shield bash at the room's own 0.8 s, which reads slow; old box pose files
+(leappose3d.ts, counterpose3d.ts) still run first and are overwritten.
+
+Claude Opus 5.5
