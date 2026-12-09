@@ -19,7 +19,7 @@ export const HOUNDW = {
   white: 'MARKINGS',
   name: 'NAME',
   /** (Not KEEP: "keep" is a loaded word in this world, the lore keeper, 2026-11-05.) */
-  save: 'DONE',
+  save: 'SAVE',
   back: 'BACK',
   /** Under the name field. */
   nameHint: 'Up to 10 letters.',

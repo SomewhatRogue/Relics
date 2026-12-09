@@ -94,7 +94,7 @@ export class ForgeShift extends OneButton {
     // The numbers first (a spoken line holds back whatever follows it until it's typed: speech.ts), Halvard last.
     this.panel.show(whole ? SHIFTW.over : SHIFTW.cut, labelRows(rows) + p(pay) + (post ? p(SHIFTW.posted) : '') +
       (rest ? p(`<span class="dim">${SHIFTW.next(rest)}</span>`) : '') + p(SHIFTW.gold(pr.gold)) + (said ? p(`<b>Halvard:</b> ${line(`"${said}"`, 'Halvard')}`) : ''),
-    [{ label: SHIFTW.again, primary: true, act: () => (this.close(false), this.again()) }, { label: SHIFTW.done, act: () => this.close() }], true);
+    [{ label: SHIFTW.again, primary: true, act: () => (this.close(false), this.again()) }, { label: 'CLOSE', act: () => this.close() }], true);
   }
 }
 

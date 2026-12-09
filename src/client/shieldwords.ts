@@ -17,7 +17,7 @@ export const SHIELDW = {
   field: 'COLOUR',
   device: 'MARK',
   trim: 'TRIM',
-  save: 'DONE',
+  save: 'SAVE',
   back: 'BACK',
   /** Under the choices, plain. */
   same: 'Looks only. Every shield blocks the same.',

@@ -49,7 +49,7 @@ function room(g: Game, panel: Panel, back: () => void, first = false): void {
   if (talk && wantTalked(p, 'under')) (g.hero.wantSeen = true), g.keep(), paidToast(ERRAND_PAY.under);
   // Feeding and giving are for the corrupt only; a clean hero on the quest has come to listen.
   const deals = findsRoom(p) ? [{ label: KEEPW.feedButton, primary: true, act: () => feed(g, panel, again) }, { label: KEEPW.giveButton, act: () => give(g, panel, again) }, { label: TITLEW.button, act: () => openTitles(g, panel, 'under', again) }] : [];
-  panel.show('DORCAS', (first ? dim(KEEPW.scene) : '') + (talk || says('Dorcas', KEEPW.greet)), [...deals, { label: 'BACK', act: back }]);
+  panel.show('DORCAS', (first ? dim(KEEPW.scene) : '') + (talk || says('Dorcas', KEEPW.greet)), [...deals, { label: 'CLOSE', act: back }]);
 }
 
 function feed(g: Game, panel: Panel, again: () => void): void {

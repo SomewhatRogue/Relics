@@ -170,7 +170,7 @@ describe("no knack screen at a job's end", () => {
     const picks = e.p.picks;
     showResult(e.g as never, e.panel as never);
     expect(e.shown).toHaveLength(1);
-    expect(e.shown[0].buttons.map((b) => b.label)).toEqual([RECAPW.home]);
+    expect(e.shown[0].buttons.map((b) => b.label)).toEqual(['CLOSE']);
     expect(e.shown[0].html).toContain(RECAPW.knack(picks));
     expect(e.shown[0].html).not.toContain('PICK A KNACK');
     e.shown[0].buttons[0].act();

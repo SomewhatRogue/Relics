@@ -150,7 +150,7 @@ export function openSpot(id: SpotId, g: Game, panel: Panel, arg = 0, key = ''): 
     // A hero quest handed over just now (shared/heroquests.ts): the trainer's one line for it.
     const handed = !first && !!questHeld(pr) && questHeld(pr)!.q.id !== had;
     // (Her coals are the whole talk only if there's nothing else to say.)
-    if (relit && !handed && !back && !news) return panel.show(head, lit + say(name, TALLY.isolde), [{ label: 'CLOSE', act: again }], true);
+    if (relit && !handed && !back && !news) return panel.show(head, lit + say(name, TALLY.isolde), [{ label: 'CLOSE', act: () => panel.hide() }]);
     if (back && pr.level < 3) return talk(ERRANDW.back[pr.cls]);
     // A quest handed over is a word, not the training screen (its goal line names it).
     if (handed) {

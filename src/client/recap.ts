@@ -76,5 +76,5 @@ export function showResult(g: Game, panel: Panel): void {
   if (g.profile.picks) lines.push(RECAPW.knack(g.profile.picks));
   const html = `<div class="recapcard">${p(`<b>${r.job.title}</b>`)}${did}${c ? partyTable(c.party) : ''}<hr>${got}${strip}${lines.map(p).join('')}</div>`;
   // One button, home. Never the knacks screen (Kyle, 2026-11-05).
-  panel.show(dp ? (dp.end === 'dead' ? DEEP_WORDS.lostTitle : DEEP_WORDS.outTitle) : r.won ? 'JOB DONE' : r.half ? 'DRIVEN BACK' : 'HOME EARLY', html, [{ label: RECAPW.home, primary: true, act: () => panel.hide() }], true);
+  panel.show(dp ? (dp.end === 'dead' ? DEEP_WORDS.lostTitle : DEEP_WORDS.outTitle) : r.won ? 'JOB DONE' : r.half ? 'DRIVEN BACK' : 'HOME EARLY', html, [{ label: 'CLOSE', primary: true, act: () => panel.hide() }], true);
 }

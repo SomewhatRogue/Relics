@@ -116,7 +116,7 @@ export class RangeRound {
     const R = RANGEW.rows, acc = s.shots ? Math.round((s.hits / s.shots) * 100) : 0;
     const rows: [string, string][] = [[R.score, String(s.score)], [R.arrows, String(s.shots)], [R.hits, `${s.hits} (${acc}%)`], [R.golds, String(s.golds)], [R.streak, String(s.bestStreak)], [best ? R.newBest : R.best, String(rec.best)]];
     this.panel.show(RANGEW.over, labelRows(rows) + (post ? p(RANGEW.posted) : ''),
-      [{ label: RANGEW.again, primary: true, act: () => (this.close(false), openRange(this.g, this.panel, this.after)) }, { label: RANGEW.leave, act: () => this.close() }], true);
+      [{ label: RANGEW.again, primary: true, act: () => (this.close(false), openRange(this.g, this.panel, this.after)) }, { label: 'CLOSE', act: () => this.close() }], true);
   }
 
   /** Off the line: the overlay goes and you're back in town at the butts. */

@@ -86,7 +86,7 @@ export class KnifeRound extends OneButton {
       ...(this.bet ? [[R.house, String(this.house)] as [string, string]] : []), [best ? R.newBest : R.best, String(rec.best)]];
     const bet = !this.bet ? '' : early ? KNIFEW.early : won ? KNIFEW.won(this.house) + ' ' + KNIFEW.paid(paid) : s.score === this.house ? KNIFEW.tie : KNIFEW.lost(this.house);
     this.panel.show(KNIFEW.over, labelRows(rows) + (bet ? p(bet) : '') + (post ? p(KNIFEW.posted) : '') + p(KNIFEW.gold(pr.gold)),
-      [{ label: KNIFEW.again, primary: true, disabled: !!this.bet && pr.gold < this.bet, act: () => (this.close(false), this.again()) }, { label: KNIFEW.leave, act: () => this.close() }], true);
+      [{ label: KNIFEW.again, primary: true, disabled: !!this.bet && pr.gold < this.bet, act: () => (this.close(false), this.again()) }, { label: 'CLOSE', act: () => this.close() }], true);
   }
 }
 

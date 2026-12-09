@@ -40,5 +40,5 @@ export function showShift(panel: Panel, r: WatchResult, st: Settled & { field: F
   const pay = st.pay > 0 ? WATCHW.pay(st.pay) + (st.capped ? ' ' + WATCHW.capped : '') : st.capped ? WATCHW.paidOut : '';
   const html = labelRows(rows) + (r.lost ? p(WATCHW.lost(r.lost)) : '') + (pay ? p(pay) : '');
   const night = watchOpen(townPhase());
-  panel.show(WATCHW.over, html, [...(night ? [{ label: WATCHW.again, primary: true, act: again }] : []), { label: WATCHW.down, primary: !night, act: down }], true);
+  panel.show(WATCHW.over, html, [...(night ? [{ label: WATCHW.again, primary: true, act: again }] : []), { label: 'CLOSE', primary: !night, act: down }], true);
 }

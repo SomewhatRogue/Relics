@@ -180,7 +180,7 @@ export class FishSit {
     const m = mealGives({ fish: f.sp, oz: f.oz }), room = creelHolds(pr) - (pr.catch?.length ?? 0);
     const offer = p(FISHW.keepOffer(FISHW.gives(m.stat, m.v, WEAPONS[this.g.hero.weapon].cls), mealJobs(f.sp, f.oz))) + (room > 0 ? '' : p(`<small>${pr.creel ? FISHW.creelFull : FISHW.noCreel}</small>`));
     const again = () => (this.panel.hide(), this.hud.done(false));
-    const then = (said: string) => this.panel.show(sp.name, p(said), [{ label: FISHW.again, primary: true, act: again }, { label: FISHW.leave, act: () => this.close() }], true);
+    const then = (said: string) => this.panel.show(sp.name, p(said), [{ label: FISHW.again, primary: true, act: again }, { label: 'CLOSE', act: () => this.close() }], true);
     const eat = () => ((pr.meal = newMeal(f.sp, f.oz)), this.g.keep(), then(FISHW.ate));
     const card = fishCard(f.sp, f.oz) + p(`<b>${FISHW.landed(sp.name, f.oz)}</b>`) + note + offer;
     this.panel.show(sp.name, card, [

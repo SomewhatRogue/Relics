@@ -84,7 +84,7 @@ export class ArmBout extends OneButton {
     const R = ARMW.rows, rows: [string, string][] = [[R.held, `${s.held.toFixed(1)} s`], [R.time, clock(s.t)], [R.bouts, String(rec.bouts)], [R.wins, String(rec.wins)]];
     this.panel.show(this.foe.name, p(`<b>${say}</b>`) + (money ? p(money) : '') + (first ? p(ARMW.first) : '') + labelRows(rows) + p(ARMW.gold(pr.gold)),
       [{ label: ARMW.again, primary: true, disabled: !!this.bet && pr.gold < this.bet, act: () => (this.close(false), this.again()) },
-        { label: ARMW.other, act: () => this.close() }, { label: ARMW.up, act: () => ((this.after = () => {}), this.close()) }], true);
+        { label: ARMW.other, act: () => this.close() }, { label: 'CLOSE', act: () => ((this.after = () => {}), this.close()) }], true);
   }
 }
 
