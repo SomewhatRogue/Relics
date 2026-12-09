@@ -8,8 +8,9 @@ import { dot } from './pastimecanvas';
 import type { BladeShape, Shades } from './swordart';
 
 const SHORT = 22, LONG = 52, CLAWS = 6, RX = 6;
-/** The stone's shades: outline, shadow, body, light. */
-const GEM = ['#1a1030', '#4a3a9a', '#7a68d8', '#d8d0ff'];
+/** The collar's shades, plain steel: outline, shadow, body, light. A staff's head holds no stone (story bible: the
+ *  Mage's focus is wood or steel, nothing set in it, nothing shard-stuff; the lore keeper, 2026-12-08). */
+const GEM = ['#16181c', '#4a5058', '#7a828c', '#c8ced6'];
 const sleeve = (s: BladeShape) => Math.round(SHORT + (LONG - SHORT) * s.draw);
 /** The cage's middle and half-height as bent so far. */
 const cage = (x: number, s: BladeShape) => ({ cx: x + sleeve(s) + RX, ry: 1 + Math.round(s.shape * 3) * 2 });

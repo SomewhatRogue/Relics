@@ -291,3 +291,19 @@ on screen by geometry; the builder's gate shot forced the camera and hid the gat
 on screen. Left: the Doorkeepers' door flashes as a pale patch; houses3d.ts is 252 lines.
 
 Claude Opus 5.5
+
+## 2026-12-08: the forge on the beat, slice 2, a282f3ad
+
+Each family has five parts judged alike and its own picture drawn by code (headart, bowart, staffart, armourart;
+forgeparts.ts familyOf): blades; hafted heads (DRAW THE HEAD, PUNCH THE SOCKET, THE FLANGES, THE TOP); bows (BEAT THE
+PLATE, THE NOCKS, THE HEADS, THE BARBS); staves, wands and censers (DRAW THE FERRULE, BEND THE BASKET, THE PRONGS, FIT
+THE COLLAR); armour, any worn piece (BEAT IT FLAT, DISH IT, THE RIVETS, ROLL THE RIM); each ends in THE QUENCH. The plus
+ladder (forgeladder.ts): on the beat at +1 and +2, off-beats from +3, two-bar patterns at +5; 15 to 30 blows, 32 to 40 s.
+Bots, 100 seeds a plus: within 0.12 s holds 0.82 to 0.84 at every plus; random 0.10 to 0.15. A lag check once a device
+(TAP TO THE BELLOWS, two taps, capped 0.25 s, skippable, localStorage relic.forgelag). An end card marks each part
+CLEAN, NEAR ENOUGH or TOO COLD before the upgrade card. Words through the lore keeper: THE CROWN (a banned word), SET THE
+STONE (a staff holds no stone; its picture's stone is now a steel collar), PUNCH THE EYE, the CLAWS and the CAGE renamed.
+Left: rings use the armour plate's parts; a skipped lag check can't be redone; the forge's top bar cuts off HAND IT BACK
+under long item names. Lore note: Halvard makes steel fittings for wands, staves and censers, no stone, no charge.
+
+Claude Opus 5.5
