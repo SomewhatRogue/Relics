@@ -79,7 +79,7 @@ export const HEMPEN_BOSS = {
   cleave: { windup: 1.0, active: 0.1, recover: 0.9, dmg: 34, knock: 8, range: 2.6, arc: 70, unblockable: false } as EnemyAttackSpec,
   slam: { windup: 1.3, active: 0.12, recover: 1.1, dmg: 40, knock: 14, radius: 1.7, ahead: 1.2, unblockable: true } as EnemyAttackSpec,
   rain: { windup: 1.2, active: 0.12, recover: 1.5, dmg: 20, knock: 6, radius: 1.2, range: 6, unblockable: true } as EnemyAttackSpec,
-  swing: { windup: 1.25, active: 0.12, recover: 0.35, dmg: 26, knock: 8, radius: 1.3, range: 13, unblockable: true } as EnemyAttackSpec,
+  swing: { windup: 1.25, active: 0.12, recover: 0.35, dmg: 26, knock: 8, radius: 1.3, range: 1.3, unblockable: true } as EnemyAttackSpec,
   /**
    * Its teeth (docs/plans/bosses.md, Hempen's "Teeth"; rules sim/hempteeth.ts). The ENTRANCE: up off the stump at
    * `enter.rise`, the hook driven into the ground at `enter.slam`, nothing landing till `enter.time`. THE SWING: up
@@ -91,7 +91,7 @@ export const HEMPEN_BOSS = {
    */
   teeth: {
     enter: { time: 2.4, rise: 0.9, slam: 1.7 },
-    air: 0.45, far: { from: 4, wait: 0.6 }, chainRecover: 0.4, chainPause: 0.15, follow: 0.9,
+    air: 0.45, far: { from: 4, wait: 0.6, reach: 13 }, chainRecover: 0.4, chainPause: 0.15, follow: 0.9,
     p2: { swing: 5.5, noose: 5 }, fall: 1.1,
   },
   split: 0.6,

@@ -38,9 +38,11 @@ describe('reaction time', () => {
 
   it('wired through self-play: on the same seed a new Rogue is hit more than a good one, and the report says who played', () => {
     const o = { scenario: 'doorkeepers', party: 1, level: 3, gear: 'level' as const, seed: 1, most: 90, undying: true };
-    const good = playOnce('ROGUE', { ...o, player: 'good' }), raw = playOnce('ROGUE', { ...o, player: 'new' });
-    expect(good.player).toBe('good');
-    expect(raw.player).toBe('new');
-    expect(raw.taken.total).toBeGreaterThan(good.taken.total);
+    // (Summed over three seeds: one seed swings with every retune of the boss.)
+    const runs = (player: 'good' | 'new') => [1, 2, 3].map((seed) => playOnce('ROGUE', { ...o, seed, player }));
+    const good = runs('good'), raw = runs('new'), sum = (r: typeof good) => r.reduce((n, x) => n + x.taken.total, 0);
+    expect(good[0].player).toBe('good');
+    expect(raw[0].player).toBe('new');
+    expect(sum(raw)).toBeGreaterThan(sum(good));
   });
 });

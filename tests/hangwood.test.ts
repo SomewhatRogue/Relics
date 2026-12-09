@@ -217,6 +217,9 @@ describe("Hangman's Wood", () => {
       // (In the boss format a Hempen this low is in its phase 2 already: woken at 1 it would roar first, tests/hempen.test.ts.)
       if (b.boss) b.boss.phase = 2;
       Object.assign(put(me, b.x + 0.9, b.y), { fx: -1, fy: 0 });
+      // (Woken, it makes its entrance first, and nothing lands either way till it ends: sim/hempteeth.ts.)
+      step(r2, 2.6);
+      Object.assign(put(me, b.x + 0.9, b.y), { fx: -1, fy: 0, hp: me.maxHp });
       r2.setIntent('me', { ...NO_INTENT, ax: -1, ay: 0, attackSeq: 1 });
       step(r2, 1.2);
       expect(isDead(b)).toBe(true);

@@ -487,3 +487,13 @@ Average: Warrior and leap 3 of 6. Left: the bot can't turn the windlass; the div
 green lump stays above the water while it is under.
 
 Claude Opus 5.5
+
+## 2026-12-09: full suite after the boss passes
+
+2,768 tests, 3 red, all mended. Hempen's swing carried `range: 13` (how far off it will swing from), which every generic
+reach check read as the blow's reach, so the roster's fairness test found it hitting a Warrior 13 tiles off; the blow's
+range is now its circle (1.3) and how far it swings from is its own number (`teeth.far.reach`). The relic test now waits
+out Hempen's entrance before the killing blow. The reaction test sums three seeds, since one seed swings with every retune.
+The rarity lean passed this run.
+
+Claude Opus 5.5

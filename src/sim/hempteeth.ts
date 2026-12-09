@@ -54,7 +54,7 @@ export function swingAt(bk: BossBook | null, e: Enemy, live: Hero[], t: Hero, no
   if (!bk) return null;
   bk.farAt ??= now;
   // (Only onto its own ground: it never swings out after a hero beyond it.)
-  const off = live.filter((h) => !h.hoisted && far(e, h) >= T.far.from && far(e, h) <= H.swing.range! && Math.hypot(h.x - e.home.x, h.y - e.home.y) <= H.ground);
+  const off = live.filter((h) => !h.hoisted && far(e, h) >= T.far.from && far(e, h) <= T.far.reach && Math.hypot(h.x - e.home.x, h.y - e.home.y) <= H.ground);
   if (!off.length || now - bk.farAt < T.far.wait) return null;
   return off.reduce((p, q) => (far(e, q) > far(e, p) ? q : p));
 }
