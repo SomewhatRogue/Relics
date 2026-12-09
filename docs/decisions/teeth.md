@@ -411,3 +411,15 @@ times more; the longbow still untouched (8). Same wall as the other bosses: the 
 frame and step out, so no fair lone move touches a careful bot. Next: give the bot a human's reaction time.
 
 Claude Opus 5.5
+
+## 2026-12-09: the forge's shift on the beat (forge slice 3), 9048cc84
+
+The paid shift at the forge now runs on the upgrade game's beat, sound and judging (forgebeat exports judge and sweep;
+BeatSound takes any clock; the lag offset measured at the anvil is used). Same four pieces: a nail (2 to 4 blows), a pot
+hook and a hinge (3 to 6), a blade blank (6 to 10, two bars), each drawn taking shape (client/shiftart.ts); Halvard taps
+a bar, you answer the next; 88 to 124 beats a minute over the 75 s, off-beats from the middle third. Pay rules unchanged
+(50 points a copper, cap 20c, 240 s rest). Bots: on the beat 20c, within 0.12 s 19.8c, random 1.2c, mashing 4.6c (was 0).
+No new words. Open: mashing now earns a little; the town board's best shift scores came from the old game (top 1763
+against about 1217 now), so new ones can't reach them; the shift doesn't run its own lag check.
+
+Claude Opus 5.5
