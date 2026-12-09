@@ -181,3 +181,20 @@ Left: the counter's answer is the shield bash at the room's own 0.8 s, which rea
 (leappose3d.ts, counterpose3d.ts) still run first and are overwritten.
 
 Claude Opus 5.5
+
+## 2026-12-08: blind is confusion (item 14) and the Doorkeepers' second pass (item 12), 3165a8b5
+
+Blind no longer stuns (sim/confuse.ts, BLIND in shared/ranger.ts). A blinded goblin or boss goes for the nearest hero
+or goblin within 4 tiles, its aim thrown off by a seeded angle (55 degrees a goblin, 35 a boss), its steps veering;
+the red floor shows exactly where the blow lands, and it hurts goblins too (a horn cut short, a Kegman's keg dropped).
+A boss turns on its partner only when it is nearer, within 2.5 tiles, for half damage; the Listener untouched.
+Sources: the longbow's perfect arrow, and LANTERN LIGHT (1.5 s blind for small goblins, was a 1 s stun).
+Rule against chaining: a new blind lands only after the last ran out plus a rest, 4 s a goblin, 10 s a boss.
+Doorkeepers: the charge into a hero pinned on a wall or post lands at 60% and stops (sim/pinned.ts); the bot's dodge
+has a seeded human error (0.08 s spread, src/sim/bot/slip.ts). OLD TINES' lane now draws in 2.5D (champions were
+counted as small stabbers). A crash in the Doorkeepers' quake when an attack ended part way, fixed.
+Doorkeepers, 6 seeds: Warrior 3/6 to 5/6 cleared; Healer 5 to 6; Mage 6 (slower, 96 to 111 s); Rogue and Ranger still
+never go down; the longbow 43 to 35 s (its speed is the bow's damage, not the blinds: open).
+Left: roar poses; a close strip of a blinded pack.
+
+Claude Opus 5.5
