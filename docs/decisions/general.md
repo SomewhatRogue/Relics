@@ -976,6 +976,6 @@ full run and a lone run is not understood; left for whoever owns the gear levels
   back in 0.6 s in town (`TOWN_MOVES` in shared/skillkit.ts); his counter keeps its wait. Rule: `barFree()` in
   shared/arena.ts, read in sim/hero.ts. Test: tests/townfree.test.ts.
 - QUICK JUMP (jump recharges 20% faster) is now LONG JUMP, jump 20% further; the next step, LONG JUMP, is now FAR JUMP,
-  another 20% further (+40% with both). Kyle: "jumping sooner makes no sense". Old picks keep their ids, so saves carry over.
+  another 20% further (+40% with both; cut to 15% each, +30%, to keep a tree under a third, tests/knackfx.test.ts). Kyle: "jumping sooner makes no sense". Old picks keep their ids, so saves carry over.
 
 Claude Opus 5.5

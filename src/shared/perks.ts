@@ -50,8 +50,8 @@ const LIST = {
   r_true: { name: 'PERFECT SHOT', text: 'PERFECT shots do 20% more damage', gain: 'PERFECT +20%', fx: { perfect: 0.2 } },
   r_flash: { name: 'LONG FLASH', text: 'The white flash lasts 0.15 s longer, so PERFECTs are easier', gain: 'flash +0.15 s', fx: { flash: 0.15 } },
   // A jump that comes back sooner made no sense; both steps carry you further (Kyle, 2026-12-08).
-  r_jump: { name: 'LONG JUMP', text: 'Jump goes 20% further', gain: 'jump +20% further', fx: { leap: 0.2 } },
-  r_leap: { name: 'FAR JUMP', text: 'Jump goes another 20% further', gain: 'jump +20% further', fx: { leap: 0.2 } },
+  r_jump: { name: 'LONG JUMP', text: 'Jump goes 15% further', gain: 'jump +15% further', fx: { leap: 0.15 } },
+  r_leap: { name: 'FAR JUMP', text: 'Jump goes another 15% further', gain: 'jump +15% further', fx: { leap: 0.15 } },
   r_foot: { name: 'QUICK FEET', text: 'Move 6% faster', gain: '+6% speed', fx: { foot: 0.06 } },
   r_snare: { name: 'QUICK SHOT', text: 'Leap shot recharges 25% faster', gain: 'leap shot 25% faster', fx: { snareCd: 0.25 } },
   r_hold: { name: 'HARD SHOT', text: 'Leap shot hits 25% harder', gain: 'leap shot +25%', fx: { snareHold: 0.25 } },

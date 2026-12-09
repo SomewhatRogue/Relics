@@ -157,7 +157,8 @@ describe('in jobs', () => {
     };
     // Since packs (2026-11-04): a hexer or a drummer backs a pack from the second room on.
     expect(share(0)).toBe(0);
-    expect(share(2)).toBeGreaterThan(0.05);
+    // (0.04 since every room from the second asks for a meaty sort, shared/roomasks.ts, 2026-12-08.)
+    expect(share(2)).toBeGreaterThan(0.04);
     for (const r of rooms) expect(r.foes.filter(back).length).toBeLessThanOrEqual(mostIn(r.i));
     for (const r of rooms) for (const p of new Set(r.foes.filter(back).map((f) => f.pack))) expect(r.foes.filter((f) => back(f) && f.pack === p)).toHaveLength(1);
     expect(rooms.some((r) => r.foes.some((f) => f.variant === 'hexer'))).toBe(true);

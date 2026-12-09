@@ -87,6 +87,8 @@ describe('the loop', () => {
       // Win the room: every goblin dead, every cage broken, then walk out the top.
       for (const e of g.room.enemies) kill(e, g.room.events);
       for (const p of g.room.props) if (p.kind === 'cage') damageProp(p, 999, { heroes: g.room.heroes, enemies: g.room.enemies, javelins: [], props: g.room.props, now: g.room.time, ev: g.room.events });
+      // A medium or long job's last room has a champion still to come (sim/champion.ts): let the way open without it.
+      if (g.room.champ) g.room.champ.let = true;
       g.step(0.05, NO_INTENT);
       expect(g.room.exitOpen).toBe(true);
       // At the fork, take the high road.

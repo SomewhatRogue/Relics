@@ -74,7 +74,7 @@ describe("the Ranger's jump perks", () => {
     h.perks = ['r_jump'];
     const one = dodgeReach({ ...h, perks: ['r_jump'] });
     const two = dodgeReach({ ...h, perks: ['r_jump', 'r_leap'] });
-    expect(one).toBeCloseTo(base * 1.2, 5);
-    expect(two).toBeCloseTo(base * 1.4, 5);
+    expect(one).toBeCloseTo(base * 1.15, 5);
+    expect(two).toBeCloseTo(base * 1.3, 5);
   });
 });
