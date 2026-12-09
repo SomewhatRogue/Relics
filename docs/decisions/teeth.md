@@ -279,3 +279,15 @@ Watch: High Wood's sparse Struck Oaks now reads more like a meadow. Possible roo
 room's own walkable grid (grid(), outOfBounds, reachable) still takes boards for solid.
 
 Claude Opus 5.5
+
+## 2026-12-08: bosses flash like goblins; the Mage Tower's roof, ebf146ef
+
+All-white on a body the Haulier's size still read as a pale blob, so bosses and champions (e.boss, e.champ, the
+Doorkeepers, the Haulier) push their own colours about 62% toward white for one frame, outline kept, straps and pick
+still showing (pixmat.ts, rig.ts flash(..., big)), with a small jolt along the blow (bossjolt3d.ts) in place of a
+goblin's snap. Looked at the Haulier's hurl strip: the hit frames now show the body's detail. The Mage Tower's stack
+of boxes is a four-sided slate spire drawn the tile way (towerroof3d.ts), 4.5 tiles, kept below the gate's east tower
+on screen by geometry; the builder's gate shot forced the camera and hid the gate under the HUD, so it is unconfirmed
+on screen. Left: the Doorkeepers' door flashes as a pale patch; houses3d.ts is 252 lines.
+
+Claude Opus 5.5
