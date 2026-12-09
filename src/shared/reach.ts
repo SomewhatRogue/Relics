@@ -9,7 +9,7 @@
  * Out of bounds is: past the map's edge, inside something solid, or on ground nobody can walk to from
  * the way in (past the wood's tree wall, behind a fence that's never opened, over a river with no ford).
  */
-import { inArea, inRamp, onLedge, solid, spanned, type Area, type GameMap } from './arena.js';
+import { inArea, inRamp, onLedge, passable, solid, spanned, type Area, type GameMap } from './arena.js';
 
 const CELL = 0.25;
 /** How far clear of a thing a cell's middle must be: under half a hero, so any gap a hero fits through stays open. */
@@ -44,7 +44,7 @@ function build(m: GameMap, seeds: Pt[]): Grid {
   // What `collide` stops a body on: boards and hung nets are walked (a jetty burnt through is not); a gap's deep water
   // is crossed on its laid log.
   for (const b of m.blocks) if (solid(b)) box(b);
-  for (const c of m.rounds) round(c);
+  for (const c of m.rounds) if (!passable(c)) round(c);
   for (const c of m.braziers) round(c);
   for (const w of m.water ?? []) if (w.deep) box(w, w.span ? (x, y) => spanned(m, x, y) : undefined);
   // Flood from the way in (the nearest open cell to it, and to any other spot the room counts as one),
@@ -107,7 +107,7 @@ export function reachable(m: GameMap, x: number, y: number, seeds: Pt[] = []): b
 export function inSolid(m: GameMap, x: number, y: number, z = 0): boolean {
   const e = 0.04;
   for (const b of m.blocks) if (solid(b) && x > b.x + e && x < b.x + b.w - e && y > b.y + e && y < b.y + b.h - e) return true;
-  for (const c of m.rounds) if (c.r > e && Math.hypot(x - c.x, y - c.y) < c.r - e) return true;
+  for (const c of m.rounds) if (!passable(c) && c.r > e && Math.hypot(x - c.x, y - c.y) < c.r - e) return true;
   for (const c of m.braziers) if (Math.hypot(x - c.x, y - c.y) < c.r - e) return true;
   for (const w of m.water ?? []) if (w.deep && x > w.x + e && x < w.x + w.w - e && y > w.y + e && y < w.y + w.h - e && !(w.span && spanned(m, x, y))) return true;
   return z < 1 && onLedge(m, x, y) && !inRamp(m, x, y);

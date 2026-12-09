@@ -547,6 +547,10 @@ export const currentMap = () => MAP;
 export const inArea = (a: Area | null, x: number, y: number) => !!a && x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h;
 
 /** What stops a body: a block standing (burned-down ones are rubble you walk over); boards you walk on only once burnt through; a hung net never. */
+/** Round things you walk through, whatever made them: reeds look like tall grass, so they never stop you (Kyle,
+ *  2026-12-09: stuck on "tall grass" in the swamp); smoke and moths are only air. Bushes, stumps and the rest still block. */
+const WALK_THROUGH = new Set<string>(['reed', 'smoke', 'moths']);
+export const passable = (c: Round) => !!c.low || WALK_THROUGH.has(c.kind);
 export const solid = (b: Block) => (b.deck ? !!b.ruined && b.kind === 'jetty' : !b.ruined && !b.soft);
 /** On a log laid across a gap (the gap's deep water doesn't stop you there). */
 export const spanned = (m: GameMap, x: number, y: number) => m.blocks.some((b) => b.kind === 'gangway' && b.deck && !b.ruined && inArea(b, x, y));
@@ -558,7 +562,7 @@ export function collide(p: { x: number; y: number }, r: number): void {
   p.y = Math.max(r * 0.6, Math.min(m.h - r, p.y));
   // A big map: only what's near (shared/mapgrid.ts).
   const near = nearby(m, p.x, p.y) ?? m;
-  for (const c of near.rounds) if (!c.low) push(p, r, c);
+  for (const c of near.rounds) if (!passable(c)) push(p, r, c);
   for (const c of near.braziers) push(p, r, c);
   for (const n of m.npcs ?? []) if (!n.path && !n.pose) push(p, r, { x: n.x, y: n.y, r: 0.32 });
   for (const b of near.blocks) {

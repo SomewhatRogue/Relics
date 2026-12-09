@@ -14,7 +14,7 @@
  * at to stand there, and `canStep` says which steps between cells a body can take (up a slope, off a face,
  * never up a face). A map with no ledges is `flat` and every step is open, as it always was.
  */
-import { inArea, solid, type GameMap } from '../shared/arena';
+import { inArea, passable, solid, type GameMap } from '../shared/arena';
 import { PATH } from '../shared/tuning';
 import { canStep, layLevels } from './pathlevels';
 
@@ -60,7 +60,7 @@ function build(m: GameMap, size: number, sig: string): Grid {
     } else if (!(w.span && laid.length)) box(w);
   }
   for (const b of m.blocks) if (solid(b)) box(b);
-  for (const c of m.rounds) if (!c.low) disc(c.x, c.y, c.r);
+  for (const c of m.rounds) if (!passable(c)) disc(c.x, c.y, c.r);
   for (const b of m.braziers) disc(b.x, b.y, b.r);
   // (Not Hew: he walks about the wood, so where he stood when the grid was built would block his own way.)
   for (const n of m.npcs ?? []) if (!n.path && !n.pose && n.talk !== 'hew') disc(n.x, n.y, 0.32);

@@ -979,3 +979,12 @@ full run and a lone run is not understood; left for whoever owns the gear levels
   another 20% further (+40% with both; cut to 15% each, +30%, to keep a tree under a third, tests/knackfx.test.ts). Kyle: "jumping sooner makes no sense". Old picks keep their ids, so saves carry over.
 
 Claude Opus 5.5
+
+## 2026-12-09: reeds you can walk through (Kyle: stuck on "tall grass" in the swamp)
+
+On Sallow Carr reeds are round things, and every round blocked a body, so 17 to 225 clumps of what looks like tall
+grass a map (and its cut's banks) stopped heroes and goblins; on the Fen the reeds were already soft. Now a shared
+rule (shared/arena.ts `passable`): reeds, smoke and moths never stop anyone; bushes, stumps, trees, posts and the rest
+still do. Read the same way by walking (collide), goblins' paths (sim/pathgrid.ts) and the reach grid (shared/reach.ts).
+
+Claude Opus 5.5
