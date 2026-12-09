@@ -381,3 +381,18 @@ class (downs 0.3 to 1.5), and both bows win nearly untouched (38 to 59 taken). T
 Doorkeepers at their own level are not yet scary. Hempen, the Listener, the Leechman and the champions not re-run.
 
 Claude Opus 5.5
+
+## 2026-12-09: bows against the Haulier, the Doorkeepers at level 3, d30e0d8f (part met)
+
+What bows did to the Haulier: each blocked shot cut a strap, two full draws knocked it DOWN 4 s, two crits of about
+220 landed in it; three falls were the fight. Now 5 cuts to knock it down and DOWN 1.6 s; it gets up into a chase (hurl,
+leap, then the wrench at whoever rolled out); its range answer after 0.5 s; the crank drops a fourth spark circle behind
+a far hero. Doorkeepers: the second half's wall heaves at any range every 1.6 s and may wind up with the mover's blow on
+one hero; shoot one DOWN and its partner comes for the shooter.
+Level 8, level gear, Haulier wins of 6: longbow 6 to 5 (taken 38 to 110), shortbow 6 (59 to 100), Rogue 6, Cleric 5,
+Warrior 4, the leap 5, Mage 5 to 3 (the red pick: 75 to 160-190 a fight; not yet explained). Doorkeepers at level 3,
+level gear: every class still 6 of 6; Rogue and bows still take 10 to 14. Starter gear at level 3: Warrior and Mage 4,
+the rest 5 or 6. The dodging bots step out of every lone telegraph on the frame, so a bot's Rogue or bow may never be
+touched by any fair single move; next ideas: two sacks at once (the spot and one behind), hay lit by the quake.
+
+Claude Opus 5.5
