@@ -70,9 +70,11 @@ export function stepStrike(s: StrikeState, hit: boolean): void {
 export const strikeQuality = (s: StrikeState) => s.struck.reduce((n, x) => n + MARKS[x.mark], 0) / STRIKE.strikes;
 
 /** What the strikes add to the upgrade (levels): none for a cold set, at most TEMPER.max, drawn from the seed. */
-export function temperFrom(s: StrikeState): number {
-  const q = strikeQuality(s);
+export const temperFrom = (s: StrikeState) => temperFor(strikeQuality(s), s.seed);
+
+/** The same, for any quality `q` (0 to 1) and seed: the forge on the beat (forgebeat.ts) earns it this way too. */
+export function temperFor(q: number, seed: number): number {
   if (q <= 0) return 0;
-  const r = new Rng((s.seed ^ 0x2c1b3c6d) >>> 0 || 3);
+  const r = new Rng((seed ^ 0x2c1b3c6d) >>> 0 || 3);
   return Math.round(q * TEMPER.max * r.range(TEMPER.floor, 1) * 1000) / 1000;
 }

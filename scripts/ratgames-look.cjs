@@ -54,11 +54,11 @@ async function throwKnives(page, n, key, shotAt, shot) {
 /** Strike as each glow peaks. */
 async function strike(page, key, shot) {
   for (let i = 0; i < 600; i++) {
-    const r = await page.evaluate(() => { const a = window.__anvil, s = a.s; if (s.over) return 'over'; const used = s.struck.map((x) => x.peak); return s.peaks.some((p) => !used.includes(p) && Math.abs(p - s.t) < 0.03) ? 'hit' : ''; });
+    const r = await page.evaluate(() => { const a = window.__anvil, s = a.s; if (s.over) return 'over'; return s.blows.some((b) => !b.mark && Math.abs(b.at - s.t) < 0.03) ? 'hit' : ''; });
     if (r === 'over') break;
     if (r === 'hit') {
       key ? await page.keyboard.press(' ') : await page.mouse.click(195, 500);
-      const n = await page.evaluate(() => window.__anvil.s.struck.length);
+      const n = await page.evaluate(() => window.__anvil.s.blows.filter((b) => b.struck !== undefined).length);
       if (n === 1 && shot) await wait(30), await shot();
       await wait(120);
     }
@@ -114,7 +114,7 @@ async function strike(page, key, shot) {
   await wait(300);
   await strike(page, false, () => page.screenshot({ path: `${out}/anvil-strike-phone.png` }));
   await wait(1200);
-  report.anvil = await page.evaluate(() => ({ marks: window.__anvil.s.struck.map((x) => x.mark), armor: window.__game.profile.armor, strikes: window.__game.profile.strikes, mode: window.__game.mode }));
+  report.anvil = await page.evaluate(() => ({ marks: window.__anvil.s.blows.map((x) => x.mark), armor: window.__game.profile.armor, strikes: window.__game.profile.strikes, mode: window.__game.mode }));
   await page.screenshot({ path: `${out}/anvil-card-phone.png` });
   await page.evaluate(() => window.__anvil.close());
   report.after = await page.evaluate(() => ({ mode: window.__game.mode, pastime: window.__game.pastime }));
@@ -137,7 +137,7 @@ async function strike(page, key, shot) {
   await lap.evaluate(() => window.__pastime.anvil());
   await wait(300);
   await strike(lap, true, () => lap.screenshot({ path: `${out}/anvil-strike-laptop.png` }));
-  report.anvilLaptop = await lap.evaluate(() => window.__anvil.s.struck.map((x) => x.mark));
+  report.anvilLaptop = await lap.evaluate(() => window.__anvil.s.blows.map((x) => x.mark));
   console.log(JSON.stringify({ report, errors }, null, 1));
   await browser.close();
 })();
