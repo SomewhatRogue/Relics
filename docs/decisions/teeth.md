@@ -341,3 +341,17 @@ now fails alone too, 1.30 against 1.25 (a level-10 party finds the rare three th
 was 1.25 at the edge before). Likely the champions' better chests and the extra elites; not loosened here.
 
 Claude Opus 5.5
+
+## 2026-12-09: the Haulier's teeth, first pass, aac7b4d0 (missed its target)
+
+New: an entrance (sat on the ore, up and the pick into the floor), a one-two (roll sideways out of the pick and the
+wrench follows), an answer to range (3 tiles off and no blow for 1.2 s: leap, then hurl a cart, then crank, in turn),
+a second phase (tracks laid near its hero; a hurl then a leap), a death (knees, then face down). Paid for with the
+overhead 30 to 26, the cart 24 to 20, tracks less often; the track's lane striped 1.2 s. The bot learned to see lanes,
+carts, sparks and fire, and that the overhead's circle is left straight back (sim/bot/haulsee.ts).
+Self-play, wins of 6: melee 1 to 3 (Warrior 2, Cleric 1, Mage 1, Rogue 3), down nearly three times; both bows 6 of 6
+nearly untouched (they stagger it 1.5 to 8 times a fight). So it is still a wall for melee and nothing for bows.
+Next pass: it shrugs off a second stagger within a few seconds; find why melee still eats the overhead after backing off;
+strips of the new poses (none looked at yet).
+
+Claude Opus 5.5
