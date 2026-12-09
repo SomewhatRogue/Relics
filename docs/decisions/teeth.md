@@ -447,3 +447,16 @@ boss's design, not the bot. A `new` player loses in level gear (the leap Warrior
 Haulier). Every boss from here is judged at `--player=good` and `average`.
 
 Claude Opus 5.5
+
+## 2026-12-09: the Listener's teeth, fcd13ff8 (melee near target; dodgers and bows not)
+
+Found: the self-play bot never saw the Listener's rise (client/selfplay.ts skipped foes `carried`, and it is carried
+under the floor while it rises), so melee bots stood in it every time; mended. Now: an entrance (rears, beats the floor);
+a pounce onto the loudest hero's spot (striped 1.3 s), drawn by anyone 4.5 tiles off, straight into the sweep or a rock;
+roll out of a sweep and a rock follows; phase 2's hush every 8 s (it goes still 1.3 s and pounces on anyone still loud;
+all quiet and it has lost you); a fall clutching its ears. Sweep wind-up 0.65 s, damage 18.
+Level 9, level gear, good: Warrior 5, leap 6, Cleric 5, Mage 6, Rogue 6 (51 taken), bows 6 (2 to 44). Average: leap 2,
+Mage 3 (under half). The bot doesn't know to go quiet in a hush. No strips looked at; the 2.5D fall still drops like a
+goblin. The Leechman not started.
+
+Claude Opus 5.5
