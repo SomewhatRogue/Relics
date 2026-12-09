@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bigPlan } from '../src/shared/bigmap';
-import { collide, useMap } from '../src/shared/arena';
+import { collide, passable, useMap } from '../src/shared/arena';
 import { SLEEP } from '../src/shared/tuning';
 import { ArenaRoom } from '../src/sim/room';
 import { nearPairs } from '../src/sim/pairgrid';
@@ -80,7 +80,7 @@ describe('the big map (load test)', () => {
 function brute(m: ReturnType<typeof bigPlan>['map'], p: { x: number; y: number }, r: number): void {
   p.x = Math.max(r, Math.min(m.w - r, p.x));
   p.y = Math.max(r * 0.6, Math.min(m.h - r, p.y));
-  for (const c of [...m.rounds, ...m.braziers]) {
+  for (const c of [...m.rounds.filter((c) => !passable(c)), ...m.braziers]) {
     const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy), min = c.r + r;
     if (d < min && d > 1e-6) (p.x = c.x + (dx / d) * min), (p.y = c.y + (dy / d) * min);
   }

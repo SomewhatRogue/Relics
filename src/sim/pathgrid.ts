@@ -15,6 +15,7 @@
  * never up a face). A map with no ledges is `flat` and every step is open, as it always was.
  */
 import { inArea, passable, solid, type GameMap } from '../shared/arena';
+import { markWalls } from '../shared/walkthrough';
 import { PATH } from '../shared/tuning';
 import { canStep, layLevels } from './pathlevels';
 
@@ -36,6 +37,7 @@ export const sizeOf = (r: number) => Math.ceil(r * 100 - 1e-6) / 100;
  * shape rather than asked cell by cell, so a grid costs a few milliseconds even on the Barrowfields.
  */
 function build(m: GameMap, size: number, sig: string): Grid {
+  markWalls(m);
   const cols = Math.ceil(m.w / C), rows = Math.ceil(m.h / C), cost = new Uint8Array(cols * rows).fill(1), r = size * PATH.fit;
   const span = (lo: number, hi: number, n: number): [number, number] => [Math.max(0, Math.floor(lo / C)), Math.min(n - 1, Math.floor(hi / C))];
   const box = (b: { x: number; y: number; w: number; h: number }) => {

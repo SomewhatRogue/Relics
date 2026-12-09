@@ -10,6 +10,7 @@
  * the way in (past the wood's tree wall, behind a fence that's never opened, over a river with no ford).
  */
 import { inArea, inRamp, onLedge, passable, solid, spanned, type Area, type GameMap } from './arena.js';
+import { markWalls } from './walkthrough.js';
 
 const CELL = 0.25;
 /** How far clear of a thing a cell's middle must be: under half a hero, so any gap a hero fits through stays open. */
@@ -28,6 +29,7 @@ function sigOf(m: GameMap, seeds: Pt[]): string {
 }
 
 function build(m: GameMap, seeds: Pt[]): Grid {
+  markWalls(m);
   const cols = Math.ceil(m.w / CELL), rows = Math.ceil(m.h / CELL), bad = new Uint8Array(cols * rows);
   const span = (a: number, b: number, n: number) => [Math.max(0, Math.floor(a / CELL - 0.5)), Math.min(n - 1, Math.ceil(b / CELL - 0.5))];
   const box = (b: Area, open?: (x: number, y: number) => boolean) => {
@@ -106,6 +108,7 @@ export function reachable(m: GameMap, x: number, y: number, seeds: Pt[] = []): b
 /** The middle of a body inside something it should have been stopped by (a little inside, past rounding). */
 export function inSolid(m: GameMap, x: number, y: number, z = 0): boolean {
   const e = 0.04;
+  markWalls(m);
   for (const b of m.blocks) if (solid(b) && x > b.x + e && x < b.x + b.w - e && y > b.y + e && y < b.y + b.h - e) return true;
   for (const c of m.rounds) if (!passable(c) && c.r > e && Math.hypot(x - c.x, y - c.y) < c.r - e) return true;
   for (const c of m.braziers) if (Math.hypot(x - c.x, y - c.y) < c.r - e) return true;

@@ -3,6 +3,7 @@
  * floor runs from (0, 0) to (w, h); the back wall's face is drawn above y = 0. One map is in use at
  * a time (the room that's running sets it), so collision never needs it passed around.
  */
+import { isAir, isSmall, markWalls } from './walkthrough.js';
 import { nearby } from './mapgrid.js';
 import { stopsAt, type PathAt } from './npcstops.js';
 
@@ -76,6 +77,8 @@ export interface Round extends Circle {
   low?: boolean;
   /** Paint only: a tree south of where people walk, drawn as just its crown's top so it hides nobody (Kyle, 2026-12-06). */
   top?: boolean;
+  /** A small thing (a bush, a stone) that closes a gap, so it stands like a hedge: set by shared/walkthrough.ts. */
+  wall?: boolean;
 }
 /**
  * A stretch of an instance's one map (docs/design/open-cut-map.md): the named ones `keep` to kill before its gate
@@ -541,16 +544,16 @@ let MAP: GameMap = ARENA;
 /** Set the map rules collide against (the running room does this). */
 export function useMap(m: GameMap): void {
   MAP = m;
+  markWalls(m);
 }
 export const currentMap = () => MAP;
 
 export const inArea = (a: Area | null, x: number, y: number) => !!a && x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h;
 
 /** What stops a body: a block standing (burned-down ones are rubble you walk over); boards you walk on only once burnt through; a hung net never. */
-/** Round things you walk through, whatever made them: reeds look like tall grass, so they never stop you (Kyle,
- *  2026-12-09: stuck on "tall grass" in the swamp); smoke and moths are only air. Bushes, stumps and the rest still block. */
-const WALK_THROUGH = new Set<string>(['reed', 'smoke', 'moths']);
-export const passable = (c: Round) => !!c.low || WALK_THROUGH.has(c.kind);
+/** Round things you walk through (shared/walkthrough.ts): air and ground cover always, small things unless they close a
+ *  gap (Kyle, 2026-12-09: "Most things should be walkable unless we're trying to force a funnel or a path"). */
+export const passable = (c: Round) => !!c.low || isAir(c) || (isSmall(c) && !c.wall);
 export const solid = (b: Block) => (b.deck ? !!b.ruined && b.kind === 'jetty' : !b.ruined && !b.soft);
 /** On a log laid across a gap (the gap's deep water doesn't stop you there). */
 export const spanned = (m: GameMap, x: number, y: number) => m.blocks.some((b) => b.kind === 'gangway' && b.deck && !b.ruined && inArea(b, x, y));
