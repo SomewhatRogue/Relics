@@ -4,6 +4,7 @@
  * the errand. Lore keeper and line editor, 2026-11-12 (docs/decisions/town-quests.md).
  */
 import { MERRENW } from './merrenwords';
+import { FORGEW } from './forgeerrandwords';
 import type { ErrandId } from '../shared/errands';
 import { TRAINERS } from '../shared/town';
 import type { HeroClass } from '../shared/weapons';
@@ -25,12 +26,12 @@ const trainer = (cls: HeroClass) => title(TRAINERS[cls].name);
 
 export const ERRANDW = {
   /** The tracker's rows: a label and what to do. */
-  pin: { relic: 'YOUR JAVELIN', trainer: 'YOUR TRAINER', skill: 'A NEW SKILL', nettle: 'HUNGRY GEAR', yard: 'THE YARD', fields: 'THE NORTH FIELDS', fieldsback: 'THE NORTH FIELDS', merren: MERRENW.pin, ...WANTQW.pin } as Record<ErrandId, string>,
+  pin: { relic: 'YOUR JAVELIN', trainer: 'YOUR TRAINER', skill: 'A NEW SKILL', nettle: 'HUNGRY GEAR', yard: 'THE YARD', fields: 'THE NORTH FIELDS', fieldsback: 'THE NORTH FIELDS', merren: MERRENW.pin, forge: FORGEW.pin, ...WANTQW.pin } as Record<ErrandId, string>,
   todo: (id: ErrandId, cls: HeroClass) =>
-    id === 'merren' ? MERRENW.goalLong : id === 'church' || id === 'under' ? WANTQW.todo[id] : id === 'fields' ? 'Go out the North Gate and rest at the Field Barn' : id === 'fieldsback' ? `Tell ${trainer(cls)} how you got on` : id === 'yard' ? 'Ask Squire Pell for a straw man in the yard behind the barracks' : id === 'nettle' ? 'Sell it to Nettle, at the back of the Drowned Rat' : id === 'relic' ? 'Recharge it at the church' : id === 'trainer' ? `${trainer(cls)}, ${PLACE[cls]}` : cls === 'ROGUE' ? 'Whisper has one to show you' : `${trainer(cls)} has one to teach you`,
+    id === 'forge' ? FORGEW.goalLong : id === 'merren' ? MERRENW.goalLong : id === 'church' || id === 'under' ? WANTQW.todo[id] : id === 'fields' ? 'Go out the North Gate and rest at the Field Barn' : id === 'fieldsback' ? `Tell ${trainer(cls)} how you got on` : id === 'yard' ? 'Ask Squire Pell for a straw man in the yard behind the barracks' : id === 'nettle' ? 'Sell it to Nettle, at the back of the Drowned Rat' : id === 'relic' ? 'Recharge it at the church' : id === 'trainer' ? `${trainer(cls)}, ${PLACE[cls]}` : cls === 'ROGUE' ? 'Whisper has one to show you' : `${trainer(cls)} has one to teach you`,
   /** Folded, one line. */
   small: (id: ErrandId, cls: HeroClass) =>
-    id === 'merren' ? MERRENW.goal : id === 'church' || id === 'under' ? WANTQW.small[id] : id === 'fields' ? 'REST AT THE FIELD BARN, OUT THE NORTH GATE' : id === 'fieldsback' ? `TELL ${TRAINERS[cls].name} ABOUT THE NORTH FIELDS` : id === 'yard' ? 'TRY YOUR KIT IN THE YARD' : id === 'nettle' ? 'SEE NETTLE AT THE DROWNED RAT' : id === 'relic' ? 'RECHARGE YOUR JAVELIN AT THE CHURCH' : id === 'trainer' ? `SEE ${TRAINERS[cls].name} ${PLACE[cls].toUpperCase()}` : `A NEW SKILL: SEE ${TRAINERS[cls].name}`,
+    id === 'forge' ? FORGEW.goal : id === 'merren' ? MERRENW.goal : id === 'church' || id === 'under' ? WANTQW.small[id] : id === 'fields' ? 'REST AT THE FIELD BARN, OUT THE NORTH GATE' : id === 'fieldsback' ? `TELL ${TRAINERS[cls].name} ABOUT THE NORTH FIELDS` : id === 'yard' ? 'TRY YOUR KIT IN THE YARD' : id === 'nettle' ? 'SEE NETTLE AT THE DROWNED RAT' : id === 'relic' ? 'RECHARGE YOUR JAVELIN AT THE CHURCH' : id === 'trainer' ? `SEE ${TRAINERS[cls].name} ${PLACE[cls].toUpperCase()}` : `A NEW SKILL: SEE ${TRAINERS[cls].name}`,
   /** The church's free first recharge. */
   free: 'RECHARGE: FREE',
   freeDone: "Isolde kneels with it at the altar a while and brings it back full, and says there's nothing to pay, this once.",
@@ -100,4 +101,24 @@ export const ERRANDW = {
     MAGE: "Good, good. At level 3 I can show you Round Up, I think, I'm almost sure. Keep at the board till then.",
     HEALER: "Back on your feet, good. Level 3 and you'll have Sanctuary off me. Till then, keep working and keep your back to a wall.",
   } as Record<HeroClass, string>,
+  /** Back from the first job at level 3 or more (levelled on the job): the report's word, said first (the level-1 and 2 word above names level 3's skill). PLACEHOLDER, 2026-12-08. */
+  backLate: {
+    WARRIOR: "Job's done, then. Good. Don't stop at one.", // PLACEHOLDER
+    RANGER: 'Back in one piece and the job done. Good. Keep at it.', // PLACEHOLDER
+    ROGUE: "Done, and nobody chased you here. I'm impressed. A little.", // PLACEHOLDER
+    MAGE: 'Ah, done already, yes. Good, well done. Carry on.', // PLACEHOLDER
+    HEALER: "Back on your feet and the job done. Good, I'll not need my needle.", // PLACEHOLDER
+  } as Record<HeroClass, string>,
+  /** A class skill has opened and the trainer hears of it (the skill errand): said first, the training a button away. PLACEHOLDER, 2026-12-08. */
+  skillNews: {
+    WARRIOR: "You've grown. There's a new skill I can teach you now. Come on.", // PLACEHOLDER
+    RANGER: "There's a new skill waiting for you, and the dog says it's about time. Have a look.", // PLACEHOLDER
+    ROGUE: "There's a new trick I can sell you now, and I'd say you've earned it. Have a look.", // PLACEHOLDER
+    MAGE: "Ah, a new skill, yes, you're ready for it, near enough. Do look, before I change my mind.", // PLACEHOLDER
+    HEALER: "You've grown into a new skill, you great calf. Come and see what it is.", // PLACEHOLDER
+  } as Record<HeroClass, string>,
+  /** The Deep skill, once a floor has opened it (only the Rogue's is built). PLACEHOLDER, 2026-12-08. */
+  deepNews: {
+    ROGUE: "You've been down the Deep and come up with every finger, so here's something no one up here sells. Have a look.", // PLACEHOLDER
+  } as Partial<Record<HeroClass, string>>,
 };

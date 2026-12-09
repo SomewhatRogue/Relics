@@ -57,6 +57,7 @@ import { paidToast } from './errandpaid';
 import { backFromYard } from '../shared/errands';
 import { openMerren } from './merrenui';
 import { ELSEWHERE, ELSE_TAIL } from './elsewherewords';
+import { newsLine, newsOf } from './trainertalk';
 
 
 const p = (s: string) => `<p>${s}</p>`;
@@ -111,16 +112,23 @@ export function openSpot(id: SpotId, g: Game, panel: Panel, arg = 0, key = ''): 
     // Your own trainer: the first errand's done, and they've heard you've a new skill open (shared/errands.ts).
     // (The first meeting waits for the church; back from the yard, the board's word: shared/errands.ts.)
     const fieldsWas = pr.errands?.fields, first = !!pr.errands?.told && !!pr.errands.relic && !pr.errands.trainer, had = questHeld(pr)?.q.id, back = !!questBack(pr), work = pr.errands?.yard === 2;
+    // (A new skill open is news they say first, and talking ends the errand: trainertalk.ts.)
+    const news = newsOf(pr);
     if (talkedTo(pr, 'trainer', arg)) g.keep();
     // The first meeting, and the word after your first job, are a talk, not the training screen (Kyle's
     // playtest, 2026-11-13): there's nothing to buy at level 1, so what they say is the point.
     // (A word from them is only that: a CLOSE, no TRAINING button and no skill screen. Kyle, 2026-11-27: "it opens up the
     // skill menu though what it's giving you is go to the job board". Talk again for the training.)
-    const head = `${t.name}, ${CLASS_NAME[cls]} TRAINER`, talk = (s: string, pre = '', post = '') => panel.show(head, pre + say(name, s) + post, [{ label: 'CLOSE', act: () => panel.hide() }]);
+    const head = `${t.name}, ${CLASS_NAME[cls]} TRAINER`;
     // A Cleric's cold censer: Isolde lights it at the Lantern first (on the first meeting, then her word too).
     const relit = pr.cls === 'HEALER' && pr.cold;
     if (relit) (pr.cold = false), g.keep(), (g.hero.cold = false);
     const lit = relit ? p('She takes your censer without asking, carries it to the Lantern, and brings it back lit.') : '';
+    // Back from the first job at level 3 or more: their word on it comes first (under 3, the `back` line is the talk).
+    const late = back && pr.level >= 3 ? say(name, ERRANDW.backLate[cls]) : '', news1 = newsLine(news, pr) ? say(name, newsLine(news, pr)) : '';
+    // A talk is a word and a CLOSE; with news of a skill in it, the training is a button away.
+    const learn = { label: 'TRAINING', primary: true, act: () => openTrainer(g, panel, head, name, '') };
+    const talk = (s: string, pre = '', post = '') => panel.show(head, lit + late + pre + say(name, s) + post + news1, news ? [learn] : [{ label: 'CLOSE', act: () => panel.hide() }]);
     const training = { label: 'CLOSE', act: () => panel.hide() };
     if (first) {
       // A plain weapon of a kind you've none of, into the pack (shared/errandpay.ts).
@@ -135,17 +143,23 @@ export function openSpot(id: SpotId, g: Game, panel: Panel, arg = 0, key = ''): 
       const held = questHeld(pr), fresh = (s: string) => `<p><b style="color: var(--kc, #d4a537)">${ERRANDW.fresh}:</b> ${s}</p>`;
       return talk(ERRANDW.fieldsGive[pr.cls], '', fresh(ERRANDW.todo('fields', pr.cls)) + (held && held.q.id !== had ? fresh(QUESTW.goal(held.q, held.n)) : '')), toast(`${ERRANDW.fresh}: ${ERRANDW.small('fields', pr.cls)}`, { kind: 'quest' });
     }
-    if (fieldsWas === 2 && pr.errands?.fields === 3) return talk(ERRANDW.fieldsHeard[pr.cls]);
-    if (relit) return panel.show(head, lit + say(name, TALLY.isolde), [{ label: 'CLOSE', act: again }], true);
-    if (back && pr.level < 3) return talk(ERRANDW.back[pr.cls]);
+    if (fieldsWas === 2 && pr.errands?.fields === 3) {
+      const held = questHeld(pr);
+      return talk(ERRANDW.fieldsHeard[pr.cls], '', held && held.q.id !== had ? `<p><b style="color: var(--kc, #d4a537)">${ERRANDW.fresh}:</b> ${QUESTW.goal(held.q, held.n)}</p>` : '');
+    }
     // A hero quest handed over just now (shared/heroquests.ts): the trainer's one line for it.
     const handed = !first && !!questHeld(pr) && questHeld(pr)!.q.id !== had;
+    // (Her coals are the whole talk only if there's nothing else to say.)
+    if (relit && !handed && !back && !news) return panel.show(head, lit + say(name, TALLY.isolde), [{ label: 'CLOSE', act: again }], true);
+    if (back && pr.level < 3) return talk(ERRANDW.back[pr.cls]);
     // A quest handed over is a word, not the training screen (its goal line names it).
     if (handed) {
       const held = questHeld(pr)!;
       return talk(QUESTW.hand[pr.cls], '', `<p><b style="color: var(--kc, #d4a537)">${ERRANDW.fresh}:</b> ${QUESTW.goal(held.q, held.n)}</p>`);
     }
     // One spoken line at most: grown since you were last here, or (a Cleric) coals for the censer.
+    // (Told of a new skill, or of the job you've done, with nothing else to say: that's a talk, the training a button away.)
+    if (news || back) return panel.show(head, lit + late + news1, [learn]);
     const greet = pr.picks > 0 ? TEACH[pr.cls][0] : pr.cls === 'HEALER' && pr.glow > 0 ? COAL.isolde : '';
     openTrainer(g, panel, head, name, greet);
   } else if (id === 'hew') {

@@ -33,6 +33,8 @@ import { fishIcon } from './fishart';
 import { FISHW } from './pastimewords';
 import { SMITH } from './copy';
 import { BANK, FORGE, PAWN } from './storewords';
+import { forgeSeen } from '../shared/forgeerrand';
+import { FORGEW } from './forgeerrandwords';
 import { forgeBody } from './forgeview';
 import { freshLine, stockGoods, syncPack } from './vendorui';
 import { WEAPONS } from '../shared/tuning';
@@ -166,7 +168,10 @@ function forge(g: Game, panel: Panel): void {
     };
     forgePop(g, it, next ? [{ label: FORGE.strike(to, next.gold, next.steel, matsText(next.mats)), primary: true, disabled: poor, act: strike }] : [], again);
   };
-  show(panel, PLACES.forge.name, shopHead(PLACES.forge, says('Halvard', SMITH.anvil)) + p(`<span class="dim">${FORGE.purse(pr.gold, pr.steel)}</span>`) +
+  // The first time on the forge errand (shared/forgeerrand.ts): his word on it, before the usual.
+  const errand = forgeSeen(pr);
+  if (errand) g.keep?.();
+  show(panel, PLACES.forge.name, shopHead(PLACES.forge, (errand ? says('Halvard', FORGEW.halvard) : '') + says('Halvard', SMITH.anvil)) + p(`<span class="dim">${FORGE.purse(pr.gold, pr.steel)}</span>`) +
     h3(FORGE.upHead) + `<div class="cells">${worn.map((x, k) => cell(x, 'worn:' + k)).join('')}</div>` +
     h3(FORGE.meltHead, `${pr.bag.length} / ${bagSize(pr)}`) + grid(pr.bag, bagSize(pr), 'bag', null, undefined, (it) => (it.quality === 'hungry' ? '' : '+' + STEEL[it.quality])),
   tap, again, [], [{ label: SHIFTW.work, act: () => openShiftDesk(g, panel, again) }]);

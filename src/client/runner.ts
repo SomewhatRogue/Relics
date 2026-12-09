@@ -14,6 +14,8 @@
 import type { GameMap, Npc } from '../shared/arena';
 import { TRAINER_DOOR, giveMerren, runnerDue, told } from '../shared/errands';
 import { MERRENW } from './merrenwords';
+import { FORGEW } from './forgeerrandwords';
+import { giveForge } from '../shared/forgeerrand';
 import { toast } from './partytoast';
 import type { Profile } from '../shared/progress';
 import { RUNNERS } from './errandwords';
@@ -88,6 +90,8 @@ export class Runner {
     if (!r) {
       // Level 5 and not a Mage: Old Merren wants you (shared/errands.ts giveMerren); his word comes as a note, not a scene.
       if (w.street && w.hero && !w.busy && giveMerren(w.profile)) (w.keep(), toast(MERRENW.runner, { kind: 'quest' }));
+      // After the first job, and the trainer's word on it: Halvard can make your weapon better (shared/forgeerrand.ts), a note too.
+      if (w.street && w.hero && !w.busy && giveForge(w.profile)) (w.keep(), toast(FORGEW.runner, { kind: 'quest' }));
       if (w.street && w.hero && !w.busy && runnerDue(w.profile)) this.start(w, now);
       return;
     }

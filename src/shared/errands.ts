@@ -16,11 +16,12 @@ import { deepSkillOpen } from './deepskill.js';
 import { payErrand } from './errandpay.js';
 import { GATE_LEVEL } from './gatefieldsquest.js';
 import { EDGE } from './edges.js';
+import { forgeOpen } from './forgeerrand.js';
 
 /** `quest`: your trainer has a hero quest for you; `job`: one in hand, to do; `back`: one done, to tell them of (shared/heroquests.ts).
  *  `nettle`: Tobin, frightened of your hungry gear, sent you to Nettle. `church` and `under`: your first hungry piece
  *  home, the church and the Keeping Room each have a word for you (shared/wanterrands.ts, the Holy and hungry chat). */
-export type ErrandId = 'relic' | 'trainer' | 'skill' | 'quest' | 'job' | 'back' | 'nettle' | 'church' | 'under' | 'yard' | 'fields' | 'fieldsback' | 'merren';
+export type ErrandId = 'relic' | 'trainer' | 'skill' | 'quest' | 'job' | 'back' | 'nettle' | 'church' | 'under' | 'yard' | 'fields' | 'fieldsback' | 'merren' | 'forge';
 export interface Errands {
   /** The runner has found you and said their line (the first two are yours from then). */
   told: boolean;
@@ -45,6 +46,8 @@ export interface Errands {
   fields?: number;
   /** From level 5, not a Mage (Kyle, 2026-11-24): Old Merren by the Old Quarter will put an element on your weapon (docs/design/element-augments.md). 1 to go, 2 seen. */
   merren?: number;
+  /** After the first job (Kyle, 2026-12-08): Halvard at the forge can make your weapon better. 1 to go, 2 seen (shared/forgeerrand.ts). */
+  forge?: number;
 }
 
 export const newErrands = (): Errands => ({ told: false, relic: false, trainer: false, seen: 1 });
@@ -55,7 +58,7 @@ export const doneErrands = (level: number): Errands => ({ told: true, relic: tru
 export function fitErrands(e: unknown, level: number): Errands {
   if (!e || typeof e !== 'object') return doneErrands(level);
   const o = e as Partial<Errands>;
-  return { told: !!o.told, relic: !!o.relic, trainer: !!o.trainer, seen: Math.max(1, Math.floor(Number(o.seen) || 1)), ...(o.deep ? { deep: true } : {}), ...(o.nettle === 1 || o.nettle === 2 ? { nettle: o.nettle } : {}), ...(o.church === 1 || o.church === 2 ? { church: o.church } : {}), ...(o.under === 1 || o.under === 2 ? { under: o.under } : {}), ...(o.fields === 1 || o.fields === 2 || o.fields === 3 ? { fields: o.fields } : {}), ...(o.merren === 1 || o.merren === 2 ? { merren: o.merren } : {}), ...(o.yard === 1 || o.yard === 2 || o.yard === 3 ? { yard: o.yard } : {}) };
+  return { told: !!o.told, relic: !!o.relic, trainer: !!o.trainer, seen: Math.max(1, Math.floor(Number(o.seen) || 1)), ...(o.deep ? { deep: true } : {}), ...(o.nettle === 1 || o.nettle === 2 ? { nettle: o.nettle } : {}), ...(o.church === 1 || o.church === 2 ? { church: o.church } : {}), ...(o.under === 1 || o.under === 2 ? { under: o.under } : {}), ...(o.fields === 1 || o.fields === 2 || o.fields === 3 ? { fields: o.fields } : {}), ...(o.merren === 1 || o.merren === 2 ? { merren: o.merren } : {}), ...(o.forge === 1 || o.forge === 2 ? { forge: o.forge } : {}), ...(o.yard === 1 || o.yard === 2 || o.yard === 3 ? { yard: o.yard } : {}) };
 }
 
 /** Where each class's trainer is (the hall's door in town, shared/town.ts). */
@@ -96,6 +99,7 @@ export function openErrands(p: Profile): ErrandId[] {
   if (e.fields === 1) out.push('fields');
   if (e.fields === 2) out.push('fieldsback');
   if (e.merren === 1) out.push('merren');
+  if (forgeOpen(p)) out.push('forge');
   return out;
 }
 
@@ -129,6 +133,8 @@ export function errandWho(p: Profile, id: ErrandId): { door: string; talk: strin
   if (id === 'yard') return { door: 'hall', talk: 'yard' };
   // Old Merren, inside the tower, on the left (shared/townhalls.ts).
   if (id === 'merren') return { door: 'tower', talk: 'merren' };
+  // Halvard, at the forge's anvil.
+  if (id === 'forge') return { door: 'forge', talk: 'smith' };
   // The way out is the North Gate's spot in the street.
   if (id === 'fields') return { door: '', talk: 'gate', spot: 'gate' };
   if (id === 'nettle') return { door: 'tavern', talk: 'vendor', arg: CLASS_ORDER.indexOf('ROGUE') };
