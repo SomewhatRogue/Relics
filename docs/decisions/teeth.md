@@ -460,3 +460,17 @@ Mage 3 (under half). The bot doesn't know to go quiet in a hush. No strips looke
 goblin. The Leechman not started.
 
 Claude Opus 5.5
+
+## 2026-12-09: the Haulier and the Doorkeepers against a person's speed, c6acdf42 (short of target)
+
+Haulier (what killed melee at level 8: the red pick, 126 to 189 a fight, then the overhead, the leap and wrench, the
+phase-2 carts): pick 15 with a 1.0 s wind-up, wrench 15, overhead 17 (circle 1.7), carts 15, tracks every 6 s, the leap's
+wind-up 1.1 s (it was under the 1.1 s rule). Doorkeepers: every heave throws two sacks (the second 2.1 tiles beyond, 0.4 s
+later, a sideways way out); the vault and sacks together on a far hero from 3.6 tiles; after a front shot DOWN a keeper
+shrugs off strap shots 8 s; jab 6.
+Good / average, wins of 6: Haulier Warrior 4/2, leap 3/3, Rogue 6/6, Cleric 6/5, Mage 3/1 (the wand bot holds its cast in
+the red wedge: a bot fault to read next), bows 6/6 (44 to 181 taken). Doorkeepers Warrior 3/4, leap 6/4, Cleric 6/6, Mage
+6/6, Rogue 6 (17 taken), bows 6 (13 to 84). Starter gear at an average player's speed: the Doorkeepers beat the Warrior
+6 of 6 and the Mage 5 of 6, which is harsh for the first boss if a player meets it ungeared; Kyle's call.
+
+Claude Opus 5.5
