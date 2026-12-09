@@ -83,5 +83,14 @@ which runs it with builder agents, two at a time, each slice judged by the self-
     one-or-two-frame white on the body only, a snap back along the blow with sharp joints, a held beat on a heavy
     hit, blood and sparks thrown along the blow, a cut that shows, deaths that drop and don't deflate.
 
+14. **Blind is confusion, for every enemy** (Kyle, 2026-12-08: "I'd like blind to do that to all enemies, almost like
+    a confuse: it makes them attack wildly near them, at you or even their allies"). A blinded goblin is not stunned
+    and does not stand still: for the blind's few seconds it lashes out at whatever is nearest, hero or goblin, its
+    blows aimed off by a seeded angle, its steps veering; its blows hurt goblins they land on (and can set off what a
+    hero's blow would: a keg, a horn cut short). Its floors still draw true where each blow will land, so a hero can
+    stand clear and let a pack cut itself up. Bosses the same, at their own scale (the Doorkeepers can catch each
+    other); the Listener stays ALREADY BLIND. Every source of blind (the longbow's perfect shot and the rest) checked
+    so none is left a stun. Replaces the stun everywhere blind used one; item 12's blind rule is this one.
+
 Order: 0 and 1 now; then 2 and 3; then 4 (a boss at a time) beside 5; then 6. Each slice ends with self-play
 numbers or sheets in its log entry (docs/decisions/teeth.md).
