@@ -123,3 +123,22 @@ The bot's brain was mended for all bosses (it walked back under a charge, never 
 thrown circle). Seen in the sheets by the main chat: the entrance and the vice read. Next for this boss: a second
 blinding inside a few seconds shrugged off; the charge's end for a blocker pinned on a post; a pose for the roars.
 Running: the Haulier's look (Fable), champions and elites in jobs (Fable). Claude Fable 5.2.
+
+## 2026-12-08: the Haulier in the Doorkeepers' look, its flash found (364b2187, a Fable builder)
+
+**The flash** was the pick head's red glint: a part sized by its own scale, which the pose overwrote with 0.6 to 2,
+making a ball about twelve tiles across (white on a hit) in every pick, overhead, leap and wrench wind-up. Fixed.
+Two more faults found and fixed: the Haulier's pick and wrench drew no red wedge in 2.5D (three/tell3d.ts took it for
+a small goblin); ore carts had no model in 2.5D at all, so track carts and the hurled cart were invisible (a plain box
+cart in props3d.ts for now, not yet a tile-way card).
+
+**The figure** (haulier3d.ts, haulgear3d.ts, haulierpose3d.ts, hauliermoves3d.ts): a stooped ironhide on the
+Doorkeepers' parts and palette: a humped back under a wooden yoke with hook chains, crossed straps, a tow chain, long
+arms, a tusked skull with lime eyes under a smelter's cap, a big ore pick; the second phase sheds the plate (horns,
+red eyes). Every move posed. Seen by the main chat in the strips: it reads as the same game as the Doorkeepers, the
+wedge and the circle show, the giant shape is gone. Left: its back goes bright lime under the lamps when bent; the
+wrench's rip, the roar, stagger and death not judged; the pick snaps to its back at the start of three moves.
+**Next of the same:** the Listener needs only a palette pull to the olive family; the Leechman's bright saturated green
+reads as another game (palette and a darker read). Also seen: a hit turns a whole figure into a solid white blob for
+several frames, which is part of Kyle's "squishy": in the goblin slice. Running: champions and elites in jobs (Fable),
+goblins with an edge (Fable). Queued: blind as confusion with the Doorkeepers' second pass. Claude Fable 5.2.
