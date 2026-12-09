@@ -307,3 +307,15 @@ Left: rings use the armour plate's parts; a skipped lag check can't be redone; t
 under long item names. Lore note: Halvard makes steel fittings for wands, staves and censers, no stone, no charge.
 
 Claude Opus 5.5
+
+## 2026-12-09: finds on the Fen and the High Wood; boards in the room's grid, c6e2ed81
+
+The suspected bug was real: shared/reach.ts grid() and inSolid took duckboards, nets and reeds for solid, and deep
+water under a laid log for uncrossable. Only sim/dread.ts and sim/travel.ts ringSpot read them, and the dread is off,
+so it barely showed; with the dread back, a hero on Sallow Carr 2's boards would have been "out of bounds". Now they
+use movement's own solid() and cross a laid log as collide does (tests/reachboards.test.ts). Finds on the Fen (camp on
+the bog edge, a cart by the Staithe track that may stand in the shallows, a tower south of the chapel) and the High Wood
+(a cart by the lanes, a camp in the Struck Oaks or Old Trees, a tower past the lanes), off banks, boards and the way in.
+Self-play land on each: nothing broken. Left: the looters are the North Fields' farm-tool goblins on every land.
+
+Claude Opus 5.5
