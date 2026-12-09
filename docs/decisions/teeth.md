@@ -319,3 +319,14 @@ the bog edge, a cart by the Staithe track that may stand in the shallows, a towe
 Self-play land on each: nothing broken. Left: the looters are the North Fields' farm-tool goblins on every land.
 
 Claude Opus 5.5
+
+## 2026-12-09: polish: words over a goblin, the forge's bar, the Doorkeepers on the thread, 1c3ab02c
+
+Quick words landing on one body within 0.25 s stack upward with a gap (client/saystack.ts): the payoff word nearest
+(RUPTURE, SKEWERED, PERFECT, BACKSTAB, AMBUSH, COUNTER, GUARD BREAK, LAST SECOND, CRIT), numbers added into one above,
+minor calls on top in the small capitals. The "1,000" on the rupture strip was real: a 22 and a 100 drawn on one spot;
+they now merge to 122. The forge's top bar cuts a long piece's name with dots and always shows HAND IT BACK. Winning the
+board's Doorkeepers hunt is recorded (Profile.hunts, old saves load); the thread shows it after the bell and the vote,
+before the Deep: "HUNT THE DOORKEEPERS FROM THE BOARD", "They sit in the great barn at Lowfurrow Fields" (lore keeper).
+
+Claude Opus 5.5
