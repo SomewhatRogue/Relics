@@ -212,3 +212,15 @@ Looked at the phone sheet myself: reads well. Words through lore-keeper and line
 (busier patterns), the phone lag check, the end card by part.
 
 Claude Opus 5.5
+
+## 2026-12-08: the claws' Rupture and Hamstring, c487c33d
+
+Kyle asked whether plain bleed was the right default for the claws; my pick, Rupture with Hamstring, went in. A pounce
+landing on a goblin with all 5 claw stacks bursts them: the bleed they had left plus 60 (at most 108), a 0.8 s stagger,
+stacks cleared, RUPTURE over it in red. A goblin with claw stacks turns and walks 4% slower a stack (20% at 5); bosses
+not at all. The bot now pounces on full stacks (not on bosses). job:medium, 6 seeds: claws 208 s against the daggers'
+205 s (were well behind on damage); Doorkeepers unchanged at 62 s, 6 of 6. Words through the lore keeper: the card
+reads "Pounce on 5 bleeds: rupture". Looked at the strip: the burst reads; the words over a goblin pile up (RUPTURE,
+BACKSTAB and others in one spot), and a "1,000" shows on the strip's held goblin (likely the pose stage's, not the game).
+
+Claude Opus 5.5
