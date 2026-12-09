@@ -369,3 +369,15 @@ Caution on reading this: the bot fights in starter gear at any level, and the Ha
 gear. Before tuning it further, the bot should carry gear fit for the level it fights at.
 
 Claude Opus 5.5
+
+## 2026-12-09: the self-play bot wears gear fit for its level, cbc113bf
+
+`--gear=starter|level|good` (src/sim/bot/gearbot.ts; `level` the default above level 1): every slot rolled as loot
+rolls it, raised to the hero's item level, given the forge's usual plus, seeded. docs/selfplay.md has the assumptions
+and a table of the level each boss is met at (Doorkeepers 3, Hempen 5, champions 5, the Haulier 8, the Listener 9,
+the Leechman 10). Measured, nothing retuned: the Haulier at level 8 in level gear is won 5 or 6 of 6 by every melee
+class (downs 0.3 to 1.5), and both bows win nearly untouched (38 to 59 taken). The Doorkeepers at level 3: every class
+6 of 6, level gear cutting damage taken by a fifth to a half. So the bosses' remaining softness is the bows, and the
+Doorkeepers at their own level are not yet scary. Hempen, the Listener, the Leechman and the champions not re-run.
+
+Claude Opus 5.5
