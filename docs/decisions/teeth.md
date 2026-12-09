@@ -68,3 +68,20 @@ Also in tonight: each trainer has a word for every other class that walks in (cl
 and five tails from the lore keeper, through the line editor: advice from their own craft and a jab; where your own
 trainer is, only until you've met them). Running: errands that land and the forge errand (Sonnet), the Doorkeepers
 with teeth (Fable). Builders no longer run the whole suite each; the main chat runs it for all. Claude Fable 5.2.
+
+## 2026-12-08: item 8 in, errands that land and the forge errand (c9e4d215, a Sonnet builder)
+
+**A trainer who says nothing:** tests/errandtalk.test.ts walks every errand that sends a hero to their trainer, for
+all five classes, with the real Game. 37 cases failed on main: a new skill's errand (levels 3, 5, 7) opened the plain
+training screen and cleared silently; skill news with a quest in one visit spoke only the quest; the Rogue's Deep
+skill news was silent; a job reported at level 3 or more got no word; a Field Barn report with a quest handed in was
+unnamed; a Cleric's cold-censer line swallowed the rest. Now the trainer says the line first (client/trainertalk.ts,
+townui.ts) and a TRAINING button follows when there is skill news.
+
+**The forge errand** (`forge`: shared/forgeerrand.ts, client/forgeerrandwords.ts): given once, by a note from the
+runner, after the first job is done and the trainer has heard of it (a +1 on a plain weapon is 75c and 2 steel; the
+first job and the early errands pay about 105c; steel comes from melting gear); done when Halvard's panel opens; never
+given, and dropped, once the weapon in hand is +1. Mages too (a plus works on a wand or a staff).
+
+Its placeholder lines (the trainers' job and skill words, the forge errand's) are with the lore keeper. Running: one
+way out of every panel (Sonnet), the Doorkeepers (Fable). Claude Fable 5.2.
