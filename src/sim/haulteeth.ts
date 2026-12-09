@@ -40,10 +40,14 @@ export function haulFall(bk: BossBook, st: HaulState, e: Enemy | undefined, now:
   haulSlam(bk, e, now, ev);
 }
 
-/** The blow just begun earns its second: the pick's wrench (always: it is passed over if nobody is close), phase 2's hurl the leap. */
+/**
+ * The blow just begun earns its second: the pick's wrench (always: it is passed over if nobody is close), phase 2's
+ * hurl the leap. THE CHASE (`b.chase`: a blow begun for a hero kept far off, and its seconds): a hurl is followed by
+ * the leap in either phase, and the leap by the wrench at whoever rolled out of its circle, any side.
+ */
 export function oneTwo(e: Enemy, move: HaulMove): void {
-  const b = e.boss!, a = e.attack;
-  b.follow = move === 'pick' ? 'wrench' : move === 'hurl' && b.phase === 2 ? 'leap' : undefined;
+  const b = e.boss!, a = e.attack, chase = !!b.chase && T.far.chase;
+  b.follow = move === 'pick' ? 'wrench' : move === 'hurl' && (b.phase === 2 || chase) ? 'leap' : move === 'leap' && chase ? 'wrench' : undefined;
   if (a && b.follow === 'wrench') a.recover = H.chainRecover;
 }
 
@@ -65,6 +69,12 @@ export function farDone(bk: BossBook | null, far = true): void {
   if (!bk) return;
   bk.farAt = undefined;
   if (far) bk.farN = (bk.farN ?? 0) + 1;
+}
+
+/** Its front shot DOWN through the straps (sim/doorwall.ts): down `down` s, not the Doorkeepers' 4, and up into the chase (the leap at the hero furthest off, then the wrench). */
+export function strapDown(e: Enemy): number {
+  Object.assign(e.boss!, { follow: 'leap', chase: true });
+  return T.down;
 }
 
 /** Phase 2, THE RAILS: where the next track leans to (its hero, not itself); else itself. */

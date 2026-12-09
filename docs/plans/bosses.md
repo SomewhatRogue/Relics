@@ -153,6 +153,27 @@ find a crowd.
 quake (a changed floor for the last beat); a thrown door for HASP alone; a look at the charge's last 0.4 s for
 blockers pinned on a post or a wall.
 
+**Third pass, 2026-12-09 (Claude Opus 5.5): the pair working together; short of its aim.** Measured at level 3 in
+level gear (`--gear=level`), 6 seeds. In the second half the wall heaves at its hero however near (not only past 3.6),
+every 1.6 s not 2.6, and a heave and the mover's blow may now wind up at one hero together (the one clock lifted
+between the two of them; every floor is still its own fair telegraph). One shot DOWN through its straps sends its
+partner after the shooter at once (the mover vaults with no wait, the wall heaves). Numbers `DOORKEEPERS.pair`.
+
+| Bot | Before (level gear): cleared, downs, taken | After (level gear) | After (starter gear) |
+|---|---|---|---|
+| Warrior, sword and bash | 6/6, 0.8, 214 | 6/6, 1.2, 230 | 4/6, 2.3, 313 |
+| Warrior, the leap | 6/6, 0.7, 188 | 5/6, 0.8, 217 | 5/6, 1.8, 297 |
+| Cleric | 6/6, 0.3, 181 | 6/6, 0.8, 277 | 6/6, 2.0, 332 |
+| Mage | 6/6, 1.0, 215 | 6/6, 0.5, 169 | 4/6, 2.3, 326 |
+| Rogue | 6/6, 0, 22 | 6/6, 0, 10 | 6/6, 0, 32 |
+| Ranger, longbow | 6/6, 0, 34 | 6/6, 0, 14 | 6/6, 0, 37 |
+| Ranger, shortbow | 6/6, 0, 14 | 6/6, 0, 10 | 6/6, 0, 8 |
+
+Plainly: blockers take more and go down now and then; the dodgers are not touched. The Rogue's and bows' bots step out
+of every telegraph on the frame, and the bows end it in 37 to 49 s, so a frightening pair for them needs something
+that leaves no single clean step: tried here and not kept, its straps 4 and DOWN 2.5 s (no change). Next: two sacks
+at once (the spot and one behind, as the Haulier's sparks now do), or the hay lit by the quake to shrink the floor.
+
 ### The Haulier†: the non-butcher heavy
 
 Copperdeep, the Open Cut at Rakehead, chapter 2. The biggest of the ironhides, in plate from the smelt mill, hauling ore for Coldscar. 700 health; the plate takes a fifth until broken.
@@ -263,6 +284,29 @@ everything a little (sparks, fire, carts, the hurl), and the fights run over two
 a Mage and a Cleric the way the overhead was read here; then, if the bot is right, a melee-only easing (the pick's
 wedge or the boss's health) rather than cutting what the bows now meet. Strips (phone): the entrance reads only as
 standing up at this size, the one-two's wrench reads, and the fall was not caught (the watcher stops at the kill).
+
+**Third pass, 2026-12-09 (Claude Opus 5.5): bows sweat.** What a bow was doing: its front shots are stopped by the
+Haulier's front (the Doorkeepers' door rule) and cut its straps, and two full draws brought it DOWN for the Doorkeepers'
+4 s, in which a bow put two crits into a fallen boss (about 220 each): three falls were the whole fight, 41 to 47 s,
+the bot standing two or three tiles off and stepping out of each lone answer to range. Now (`HAULIER.teeth`): its
+straps take 5 cuts (three full shots), DOWN is 1.6 s, and it gets up into THE CHASE: a far blow chains, the hurl into
+the leap (either phase), the leap into the wrench at whoever rolled out of its circle (any side), and the range answer
+waits 0.5 s, not 0.8; kept far off, the crank drops a fourth spark circle behind its hero (out diagonally, not
+straight back). Level 8, level gear, 6 seeds:
+
+| Bot | Before: cleared, downs, taken | After |
+|---|---|---|
+| Warrior, sword and bash | 5/6, 1.5, 366 | 4/6, 1.2, 293 (a second run 4/6, 1.7, 376) |
+| Warrior, the leap | 6/6, 0.8, 281 | 5/6, 1.2, 349 |
+| Cleric | 6/6, 0.7, 375 | 5/6, 1.0, 348 |
+| Mage | 5/6, 1.0, 256 | 3/6, 2.3, 436 (a second run 3/6, 2.2, 398) |
+| Rogue | 6/6, 0.3, 148 | 6/6, 0.5, 170 |
+| Ranger, longbow | 6/6, 0, 38 | 5/6, 0.5, 110 |
+| Ranger, shortbow | 6/6, 0, 59 | 6/6, 0.2, 100 |
+
+Plainly: bows now take real damage and go down sometimes. The Mage lost ground (the red pick 160 to 190 a fight, up
+from 75): its wand's shots meet the same straps and shorter fall, and it stands in front longer; look at it before
+easing anything (a wand could keep the old straps). Strips of the chase not taken in this pass.
 
 ### Antlers†: the mobile skirmisher
 

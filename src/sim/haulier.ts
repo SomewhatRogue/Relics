@@ -104,7 +104,7 @@ export function stepHaulier(e: Enemy, heroes: Hero[], now: number, dt: number, e
   if (next === 'leap' && !to) return void pass(b, bk, far, now);
   const who = cart ?? to ?? t, ux = who.x - e.x, uy = who.y - e.y, d = Math.hypot(ux, uy) || 1;
   // The one-two's wrench is for a hero gone off to its side (rolled sideways out of the pick); one square in front is spared it.
-  if (b.follow === 'wrench' && (ux * e.fx + uy * e.fy) / d > H.teeth.two.side) return void pass(b, bk, far, now);
+  if (b.follow === 'wrench' && !b.chase && (ux * e.fx + uy * e.fy) / d > H.teeth.two.side) return void pass(b, bk, far, now);
   const facing = turnTo(e, ux, uy, TURN * k, dt);
   if (e.cooldown > 0) return void (d > H.pick.range! * 0.8 && toward(e, who, facing, k, dt));
   const s = SPEC[next];
@@ -115,6 +115,8 @@ export function stepHaulier(e: Enemy, heroes: Hero[], now: number, dt: number, e
   if (ok && haulBegin(e, next, to ?? t, ev, cart, heroes)) {
     const busy = e.attack!.windup + e.attack!.active + e.attack!.recover;
     farDone(bk, !!far && !b.follow);
+    // (The chase: a far blow, and the seconds that follow it; a blow of the rotation ends it.)
+    b.chase = far ? true : b.follow ? b.chase : false;
     if (b.follow || far) (b.follow = undefined), (b.rotAt = now + busy);
     else advance(b, now, busy);
     return void oneTwo(e, next);

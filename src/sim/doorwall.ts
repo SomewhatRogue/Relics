@@ -8,9 +8,11 @@
  * twice): DOORKEEPERS.straps cuts and the door is DOWN for DOORKEEPERS.down seconds. While a boss roars
  * (a phase change) nothing lands on it at all.
  */
-import { DOORKEEPERS } from '../shared/tuning';
+import { DOORKEEPERS, HAULIER } from '../shared/tuning';
 import { isDead } from './damage';
 import { shrugAfter, shrugging } from './poise';
+import { strapDown } from './haulteeth';
+import { downAnswered } from './doorteeth';
 import type { Bolt, Enemy, FightEvent } from './types';
 
 /** Its door is up and covering its front. */
@@ -44,9 +46,12 @@ export function shotAtDoor(e: Enemy, s: Pick<Bolt, 'dx' | 'dy' | 'el' | 'charged
   // (The Haulier just over a stagger or a fall: shrugged off, sim/poise.ts.)
   if (shrugging(e, now)) return void ((s.charged || s.perfect) && ev.push({ k: 'shrug', x: e.x, y: e.y }));
   b.straps += s.charged || s.perfect ? 2 : 1;
-  if (b.straps < DOORKEEPERS.straps) return;
+  const pair = b.who === 'latch' || b.who === 'hasp';
+  if (b.straps < (b.who === 'haulier' ? HAULIER.teeth.straps : DOORKEEPERS.straps)) return;
   b.straps = 0;
-  b.downUntil = now + DOORKEEPERS.down;
+  // (The Haulier is down shorter, and gets up into its chase: sim/haulteeth.ts.)
+  b.downUntil = now + (b.who === 'haulier' ? strapDown(e) : DOORKEEPERS.down);
   shrugAfter(e, b.downUntil);
+  if (pair) downAnswered();
   ev.push({ k: 'doordown', x: e.x, y: e.y });
 }

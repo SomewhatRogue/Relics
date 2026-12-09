@@ -15,6 +15,8 @@ export function sparkSpots(e: Enemy, heroes: Hero[]): { x: number; y: number }[]
   if (up.length && up.length <= 2) {
     const h = up[0], dx = h.x - e.x, dy = h.y - e.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
     for (const s of [1, -1].slice(0, H.sparks.extra)) keep(h.x + nx * s * H.sparks.apart, h.y + ny * s * H.sparks.apart);
+    // (Kept far off, the chase: one more behind them, so backing straight off is no way out; diagonally is.)
+    if (H.teeth.far.chase && l >= H.teeth.far.from) keep(h.x + (dx / l) * H.sparks.apart, h.y + (dy / l) * H.sparks.apart);
   }
   return out;
 }

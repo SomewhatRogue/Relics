@@ -48,6 +48,8 @@ export interface BossOn {
   bare?: boolean;
   /** The Haulier's one-two (sim/haulteeth.ts): the blow it goes straight on to once this one is done. */
   follow?: import('../shared/haultune').HaulMove;
+  /** The Haulier's chase: the blow under way was begun for a hero kept far off (or is one's second). */
+  chase?: boolean;
   /** THE LISTENER (sim/listener.ts): the move under way (`move`), gone under the floor (it can't be hit), and the torches knocked out (phase 2). */
   lmove?: import('../shared/listentune').ListenMove;
   under?: boolean;

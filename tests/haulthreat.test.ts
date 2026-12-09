@@ -44,12 +44,12 @@ describe("the Haulier's threat", () => {
     expect(h.boss!.move).not.toBe('leap');
   });
 
-  it('cranks: a striped circle under the hero and two either side, then they burn', () => {
+  it('cranks: a striped circle under the hero, two either side and (kept far off: the chase) one behind, then they burn', () => {
     const { r, h, me } = setup(1, 'crank');
     Object.assign(me, { x: h.x + 4, y: h.y });
     run(r, 4, () => h.boss!.move === 'crank' && !!h.attack);
     const shapes = sparkShapes(h);
-    expect(shapes).toHaveLength(1 + H.sparks.extra);
+    expect(shapes).toHaveLength(1 + H.sparks.extra + 1);
     expect(shapes.every((s) => s.unblockable)).toBe(true);
     expect(Math.hypot(shapes[0].cx - me.x, shapes[0].cy - me.y)).toBeLessThan(0.1);
     const hp = me.hp, ev = run(r, 3, () => !h.boss!.sparks);

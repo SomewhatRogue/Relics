@@ -170,6 +170,13 @@ export const DOORKEEPERS = {
   chain: 0.3,
   heaveTo: 10,
   heaveCool: 2.6,
+  /**
+   * The pair working together (the third pass, Claude Opus 5.5): in the second half the wall heaves at its hero
+   * however near (`heaveFrom`), `heaveCool` apart, and a heave and the mover's blow may wind up at one hero together
+   * (the one clock lifted between the two of them); and one shot DOWN through its straps sends its partner after
+   * the shooter at once (`down`: the mover vaults with no wait, the wall heaves).
+   */
+  pair: { heaveFrom: 0, heaveCool: 1.6, down: true },
   sackSpeed: 12,
   /** The VICE: a lane each from either side of the hero, run together (the room sets each one's `range` to its own way there). */
   vice: spec({ windup: 1.15, active: 0.4, recover: 0.3, dmg: 26, knock: 14, range: 4, radius: 0.9, unblockable: true }),

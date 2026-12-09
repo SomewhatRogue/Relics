@@ -85,7 +85,9 @@ function mover(e: Enemy, b: BossOn, t0: Hero, d0: number, ux0: number, uy0: numb
   // One it can't get to in time is passed over (a hero hugging it can't stall its charge for ever).
   if (now - b.rotAt > D.skip) return void advance(b, now, 0);
   // Its hero already has a boss blow coming: another, else it waits its turn.
-  const t = clocked(t0.id, foes, e) ? heroes.find((h) => h.act !== 'down' && !h.out && h.id !== 'squire' && !clocked(h.id, foes, e)) : t0;
+  // (The second half: the wall's heave doesn't hold it off: the pair working together.)
+  const clk = b.half ? foes.filter((o) => o.attack?.boss !== 'heave') : foes;
+  const t = clocked(t0.id, clk, e) ? heroes.find((h) => h.act !== 'down' && !h.out && h.id !== 'squire' && !clocked(h.id, clk, e)) : t0;
   // (Nobody else to go for: it closes on its own hero while it waits its turn.)
   if (!t) return void (d0 > D.jab.range! && walk(e, ux0, uy0, D.walk.move * Math.max(0.2, turnTo(e, ux0, uy0, D.turn.move, dt)), dt));
   const d = t === t0 ? d0 : Math.hypot(t.x - e.x, t.y - e.y) || 1, ux = t === t0 ? ux0 : (t.x - e.x) / d, uy = t === t0 ? uy0 : (t.y - e.y) / d;

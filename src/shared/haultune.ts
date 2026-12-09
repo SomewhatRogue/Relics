@@ -90,9 +90,14 @@ export const HAULIER = {
    * - `far`: its hero more than `far.from` off for `far.wait` s: it drops what was next and goes after them, the leap, then a hurl (a cart near), then the crank, and round again.
    * - Phase 2, THE RAILS: a track is picked leaning to its hero, not to itself (stand on the rails and be run down; bait
    *   it onto one and it's floored).
+   * - `far.chase` (the third pass): a far blow chains: a hurl into the leap, the leap into the wrench at whoever
+   *   rolled out of its circle (any side), so a bow kept far off has to answer two or three things running.
+   * - `down` (the third pass): its front shot DOWN through the straps (the Doorkeepers' rule) keeps it down this
+   *   long, not their 4 s (a bow had two full draws into a fallen Haulier, most of its damage), and it gets up into
+   *   the chase; and it takes `straps` cuts to bring down, not 3 (three full shots, not two).
    * - `fall`: dead, it drops to its knees, sways, and goes over on its face `fall` s in (the shake).
    * - `shrug` (the second pass): for this long after a stagger ends its POISE fills nothing ("SHRUGS IT OFF"), so a bow
    *   that staggers it with every full draw meets its answer to range instead (sim/poise.ts).
    */
-  teeth: { enter: { time: 2.4, rise: 0.9, slam: 1.7 }, two: { side: 0.85, leapFrom: 2.2 }, far: { from: 3.0, wait: 0.8 }, fall: 1.1, shrug: 10 },
+  teeth: { enter: { time: 2.4, rise: 0.9, slam: 1.7 }, two: { side: 0.85, leapFrom: 2.2 }, far: { from: 3.0, wait: 0.5, chase: true }, fall: 1.1, shrug: 10, down: 1.6, straps: 5 },
 };

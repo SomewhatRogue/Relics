@@ -101,11 +101,13 @@ export function lockSpin(bk: BossBook, live: Enemy[], heroes: Hero[], now: numbe
 export function heave(e: Enemy, heroes: Hero[], foes: Enemy[], now: number, ev: FightEvent[]): boolean {
   const bk = theBook();
   if (!bk || now < (bk.heaveAt ?? 0)) return false;
-  let t: Hero | undefined, td = D.heaveFrom;
-  for (const h of heroes) if (up(h) && far(e, h) >= td && far(e, h) <= D.heaveTo && !clocked(h.id, foes)) (t = h), (td = far(e, h));
-  if (!t || ((t.x - e.x) * e.fx + (t.y - e.y) * e.fy) / td < 0.5 || !bossBegin(e, 'heave', t, ev)) return false;
+  // (The second half: at its hero however near, and with the mover's blow coming too: the pair working together.)
+  const half = !!bk.half, own = half ? foes.filter((o) => o.boss?.job !== 'move') : foes;
+  let t: Hero | undefined, td = half ? D.pair.heaveFrom : D.heaveFrom;
+  for (const h of heroes) if (up(h) && far(e, h) >= td && far(e, h) <= D.heaveTo && !clocked(h.id, own, e)) (t = h), (td = far(e, h));
+  if (!t || ((t.x - e.x) * e.fx + (t.y - e.y) * e.fy) / Math.max(0.1, td) < 0.5 || !bossBegin(e, 'heave', t, ev)) return false;
   Object.assign(e.attack!, { cx: t.x, cy: t.y });
-  bk.heaveAt = now + e.attack!.windup + e.attack!.active + e.attack!.recover + D.heaveCool;
+  bk.heaveAt = now + e.attack!.windup + e.attack!.active + e.attack!.recover + (half ? D.pair.heaveCool : D.heaveCool);
   return true;
 }
 
@@ -115,4 +117,10 @@ export function farMove(bk: BossBook | null, d: number, now: number): DoorMove |
   if (d < D.far.from) return (bk.farAt = undefined), null;
   bk.farAt ??= now;
   return now - bk.farAt < D.far.wait ? null : (bk.farN ?? 0) % 3 === 2 ? 'charge' : 'vault';
+}
+
+/** One shot DOWN through its straps (sim/doorwall.ts): its partner goes after the shooter at once (a vault with no wait, a heave). */
+export function downAnswered(): void {
+  const bk = theBook();
+  if (bk && D.pair.down) (bk.farAt = -99), (bk.heaveAt = 0);
 }
