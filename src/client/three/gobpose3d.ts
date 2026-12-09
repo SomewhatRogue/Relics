@@ -20,6 +20,8 @@ import { recoil } from './gobhit3d';
 import { jolt } from './bossjolt3d';
 import { hurt, thrown } from './gobhurt3d';
 import { cleave, eyes, eyesOut, lunge, stab } from './gobthreat3d';
+import { isHempen } from './hempen3d';
+import { poseHempen } from './hempteeth3d';
 
 const clamp = (k: number) => Math.min(1, Math.max(0, k));
 const ease = (k: number) => 1 - (1 - clamp(k)) ** 2;
@@ -29,11 +31,13 @@ const HUNCH = 0.4;
 export function poseGob(f: FoeFig, e: Enemy, t: number, now: number, walked: number): boolean {
   if (!poseFoe(f, e, t, now, walked)) return false;
   // (Dead: death3d.ts has it all, the top half or the head off and all.)
-  if (e.act === 'dead') return eyesOut(f), true;
+  if (e.act === 'dead') return eyesOut(f), isHempen(e) && poseHempen(f, e, t, now), true;
   f.tor.rotation.x = HUNCH;
   f.head.rotation.x = 0;
   // (No shiver at the end of a wind-up: a threat is held still, gobthreat3d.ts.)
   f.mid.position.x = 0;
+  // The Hempen Man sat waiting, getting up, swinging across on its rope (hempteeth3d.ts).
+  if (isHempen(e) && poseHempen(f, e, t, now)) return eyes(f, e, t, now), true;
   const turning = turn(f, e, now);
   eyes(f, e, t, now);
   // Thrown, or lying where it was slammed down; staggered: gobhurt3d.ts. A blow on top of either still snaps it (gobhit3d.ts).

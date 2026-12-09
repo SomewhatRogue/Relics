@@ -12,7 +12,9 @@ import { G } from './mats';
 import { K as M } from './pixmat';
 import { lump, slab, spike, tube } from './roundparts';
 
-const ROPE = M(0xa89a72), KNOT = M(0x7a6e50), SACK = M(0x8a7a5a), STITCH = M(0x5a4a34), HAFT = M(0x4a3a2a), IRON = M(0x8a8690), POINT = M(0xc8c4bc);
+// (The house's hard tones, 2026-12-09: the sacking and rope as dark as the goblins' rags and hide, so daylight no
+// longer bleaches him to a pale cream ghost beside them; the eyes the brightest thing on him.)
+const ROPE = M(0x76683f), KNOT = M(0x4a3f28), SACK = M(0x544630), STITCH = M(0x2a2116), HAFT = M(0x4a3a2a), IRON = M(0x8a8690), POINT = M(0xc8c4bc);
 const HOLE = G(0x1a1410), EYE = G(0xff4a3a), SKIN = M(0x5c6048), RIP = M(0x7a1d1d);
 const HALF = Math.PI / 2;
 

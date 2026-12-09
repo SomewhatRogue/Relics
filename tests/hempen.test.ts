@@ -49,6 +49,9 @@ function ground(kits: WeaponId[] = ['sword'], at: [number, number][] = [[0, 2]],
   });
   Object.assign(hm, { x: HM.x, y: HM.y, alert: true, fx: 0, fy: 1, snareAt: 0 });
   room.step();
+  // (Past its entrance, up and the hook in the ground: tests/hempteeth.test.ts has that.)
+  Object.assign(hm.boss!, { enterUntil: undefined, roarUntil: 0, rotAt: room.time });
+  if (room.bosses) Object.assign(room.bosses, { slamAt: undefined, farAt: room.time });
   return { room, hm, heroes };
 }
 
@@ -63,7 +66,7 @@ function run(g: Ground, secs: number, say: (h: Hero, t: number) => Partial<Inten
   return out;
 }
 
-const SPECS: Record<HempenMove, typeof HEMPEN_BOSS.cleave> = { noose: HEMPEN_BOSS.noose, haul: HEMPEN_BOSS.haul, cleave: HEMPEN_BOSS.cleave, slam: HEMPEN_BOSS.slam, rain: HEMPEN_BOSS.rain };
+const SPECS: Record<HempenMove, typeof HEMPEN_BOSS.cleave> = { noose: HEMPEN_BOSS.noose, haul: HEMPEN_BOSS.haul, cleave: HEMPEN_BOSS.cleave, slam: HEMPEN_BOSS.slam, rain: HEMPEN_BOSS.rain, swing: HEMPEN_BOSS.swing };
 const wind = (m: HempenMove) => SPECS[m].windup + BOSS.tell;
 const hurt = (h: Hero) => h.hp < h.maxHp;
 const has = (ev: FightEvent[], k: string) => ev.some((e) => e.k === k);

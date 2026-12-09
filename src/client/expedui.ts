@@ -11,6 +11,7 @@ import { FEN_BEATS, FEN_EXIT, FEN_GOALS } from '../shared/fenwords';
 import type { ArenaRoom } from '../sim/room';
 import type { FightEvent } from '../sim/types';
 import { ExpedMap } from './expedmapui';
+import { toast } from './partytoast';
 import { LandMap } from './landmapui';
 import type { Job } from '../shared/jobs';
 import type { Profile } from '../shared/progress';
@@ -62,7 +63,9 @@ export class ExpedUi {
       // Hangman's Wood (sim/woodzone.ts): a scene on the way said as you come to it, the fire lit.
       else if (e.what === 'beat') {
         const b = room.map.hang?.beats[e.i ?? -1], f = room.map.fen?.beats[e.i ?? -1];
-        if (b) say(WOOD_BEATS[b.kind], '#e8dcc0');
+        // (Hempen's own is said on the shelf at the top, not over the hero: it came in over the fight.)
+        if (b?.kind === 'hempen') toast(WOOD_BEATS.hempen, { kind: 'quest' });
+        else if (b) say(WOOD_BEATS[b.kind], '#e8dcc0');
         // Fenmere's (shared/fenwords.ts), the butcher by name.
         else if (f) say(FEN_BEATS[f.kind].split('{boss}').join(boss), '#e8dcc0');
       } else if (e.what === 'check') say(fen ? FEN_EXIT.lit : WOOD_EXIT.lit, '#ffd27a');

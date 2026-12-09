@@ -15,6 +15,8 @@ import { isDead } from './damage';
 import { hitHero } from './combat';
 import { clocked, forget, newBoss, newBook, type BossBook, type BossOn, type Rope } from './bosskit';
 import { haulLost, inPlay } from './hempenboss';
+import { hempEnter, hempFall, hempSlam, swingFlight } from './hempteeth';
+import { leapLand } from './bossleap';
 import type { World } from './elements';
 import type { ArenaRoom } from './room';
 import type { Enemy, EnemyAttack } from './types';
@@ -37,22 +39,28 @@ export function stepHempenBook(bk: BossBook, w: World, spawn: (x: number, y: num
   if (!e) return;
   const b = e.boss!;
   forget(bk, now);
-  if (isDead(e)) return void ((bk.split = null), b.ropes?.length && (b.ropes = []));
+  if (isDead(e)) return void ((bk.split = null), b.ropes?.length && (b.ropes = []), hempFall(bk, e, now, w.ev));
   if (bk.started < 0) {
     if (e.alert === false) return;
     bk.started = now;
     b.rotAt = now;
-    // (Its first blow when it's seen you, not a goblin's slow start: newEnemy staggers those by id.)
+    // (Its first blow once it's up and the hook is in the ground, not a goblin's slow start: sim/hempteeth.ts.)
     e.cooldown = Math.min(e.cooldown, 0.6);
+    hempEnter(bk, e, now);
     adds(bk, spawn);
   }
+  hempSlam(bk, e, now, w.ev);
+  // The swing: carried across in the air, set down in the middle of its circle as it lands.
+  swingFlight(e);
+  leapLand(e, 'swing', w.ev);
   haulLost(e, w.heroes, w.ev);
   // Below half: phase 2 (not through a stagger, the party's payoff, nor as a blow lands).
   if (b.phase === 1 && e.hp <= e.maxHp * H.phase2 && b.stagUntil <= now && !(e.attack && e.attack.t >= e.attack.windup)) {
     bk.phase = 2;
     bk.split = null;
     Object.assign(e, { attack: null, act: 'chase', actT: 0, kvx: 0, kvy: 0 });
-    Object.assign(b, { phase: 2, rot: 0, rotAt: now + BOSS.roar, roarUntil: now + BOSS.roar, ropes: [] });
+    // (Up into the branches: its first blow after the roar is the swing, sim/hempteeth.ts.)
+    Object.assign(b, { phase: 2, rot: 0, rotAt: now + BOSS.roar, roarUntil: now + BOSS.roar, ropes: [], hfollow: undefined, hswung: now + BOSS.roar - H.teeth.p2.swing });
     w.ev.push({ k: 'roar', x: e.x, y: e.y });
     adds(bk, spawn);
   }
@@ -66,7 +74,8 @@ function split(bk: BossBook, e: Enemy, b: BossOn, w: World): void {
   if (!s || now < s.at) return;
   bk.split = null;
   if (b.roarUntil > now) return;
-  const near = inPlay(e, w.heroes, now).filter((h) => h.id !== s.not && !h.hoisted && !clocked(h.id, w.enemies));
+  // (`not` empty: alone in phase 2, the rope is for its own hero, sim/hempenboss.ts.)
+  const near = inPlay(e, w.heroes, now).filter((h) => !h.hoisted && (s.not === '' || (h.id !== s.not && !clocked(h.id, w.enemies))));
   const t = near.sort((p, q) => Math.hypot(p.x - e.x, p.y - e.y) - Math.hypot(q.x - e.x, q.y - e.y))[0];
   if (!t) return;
   b.ropes = [...(b.ropes ?? []), { x: r2(t.x), y: r2(t.y), at: r2(now + BOSS.tell + H.rope.fall), on: t.id }];

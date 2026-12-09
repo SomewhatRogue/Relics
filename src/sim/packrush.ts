@@ -142,7 +142,9 @@ function keep(r: Rush, s: Rushes, enemies: Enemy[], byId: Map<number, Enemy>, he
   Object.assign(r, { land: now + RUSH.blow.windup, cx: mx, cy: my });
   for (const e of ready) {
     begin(e, 'stab', { ...RUSH.blow, dmg: e.variant === 'heavy' || e.variant === 'ironhide' ? RUSH.big : RUSH.blow.dmg }, h, ev);
-    Object.assign(e.attack!, { windup: RUSH.blow.windup, land: r.land, rush: r.id, rcx: mx, rcy: my, crush: false });
+    // (begin can decline: a goblin it won't start a blow for keeps out of the rush.)
+    if (!e.attack) continue;
+    Object.assign(e.attack, { windup: RUSH.blow.windup, land: r.land, rush: r.id, rcx: mx, rcy: my, crush: false });
   }
   ev.push({ k: 'rush', x: mx, y: my, n: ready.length, id: h.id });
   return true;

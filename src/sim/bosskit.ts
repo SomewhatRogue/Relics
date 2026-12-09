@@ -50,6 +50,10 @@ export interface BossOn {
   follow?: import('../shared/haultune').HaulMove;
   /** The Haulier's chase: the blow under way was begun for a hero kept far off (or is one's second). */
   chase?: boolean;
+  /** Hempen's teeth (sim/hempteeth.ts): the second it goes straight on to, its last swing begun, and its fall begun. */
+  hfollow?: 'cleave' | 'yank';
+  hswung?: number;
+  hfell?: boolean;
   /** THE LISTENER (sim/listener.ts): the move under way (`move`), gone under the floor (it can't be hit), and the torches knocked out (phase 2). */
   lmove?: import('../shared/listentune').ListenMove;
   under?: boolean;

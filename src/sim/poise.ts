@@ -19,7 +19,7 @@ export type PoiseBy = keyof typeof POISE_KIT.fill | 'relic';
  */
 export const shrugging = (e: Enemy, now: number) => (e.boss?.shrugUntil ?? -9) > now;
 export function shrugAfter(e: Enemy, until: number): void {
-  if (e.boss?.who === 'haulier') e.boss.shrugUntil = until + HAULIER.teeth.shrug;
+  if (e.boss?.who === 'haulier' || e.boss?.who === 'hempen') e.boss.shrugUntil = until + HAULIER.teeth.shrug;
 }
 
 /** A boss can't have its turn taken by an ordinary stun. */

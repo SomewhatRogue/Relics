@@ -363,6 +363,61 @@ Greyhollow, Hangman's Wood (built). Called "it". 600 health.
 - **Roles:** the holder stands between Hempen and whoever is furthest from the party.
 - **Loot:** the grappling hook (exists).
 
+#### Teeth, 2026-12-09
+
+Kyle: "bosses being scarier... a lot more nuanced." Built and judged with self-play at the level it is met (5, level
+gear), not by hand. Numbers `shared/hangtune.ts` HEMPEN_BOSS.teeth and .swing; rules `sim/hempteeth.ts`; poses
+`client/three/hempteeth3d.ts`. Written by Claude Opus 5.5.
+
+**What self-play found first.** Soft for everyone. Every class cleared 6 of 6; the bows took 5 to 16 a fight and
+killed it in 20 to 28 s; a Warrior with the leap took 45. Nothing answered range (the noose stops at 6 tiles and
+only every 8 s), no blow led into another, and phase 2 only added the rain to the rotation. A starter Rogue crashed
+the room: a pack rush took a goblin `begin` had declined (`sim/packrush.ts`, guarded). The look: Hempen's sacking
+and rope were far paler than the goblins' house tones and bleached to a cream ghost in daylight; the wood's line
+for its ground ("There's rope on every branch...") was said over the hero, across the fight.
+
+**The fight now, in beats:**
+
+| Beat | When | What is new |
+|---|---|---|
+| The entrance | it sees or hears you | Sat hunched on its heels, the hook between its knees. Up in 0.9 s, the hook hauled overhead, driven into the ground at 1.7 s (the shake, the boom), 2.4 s in all. Nothing lands either way. |
+| The first half | to half health | The ONE-TWO: a cleave's recover cut to 0.4 s, then a hero who backed out of its reach is NOOSED at once (off the 8 s clock), one still in front SLAMMED. Getting round behind it is out of both; a held block rebounds the cleave, so no second. |
+| Range answered | any time | A hero 4 tiles or more off, on its ground, with no blow begun for 0.6 s: THE SWING. Up a rope into the branches and across onto where they stood (a striped circle of 1.3, 1.25 s, 26; in the air its last 0.45 s), then straight into a CLEAVE at whoever stayed close. |
+| The second half | a roar at half | IN THE BRANCHES: its first blow after the roar is the swing, then it swings every 5.5 s wherever its hero is; the noose every 5 s, not 8; and alone, each cleave, slam or noose brings a rope down on its hero's own spot 0.6 s in, so blocking where you stand is not enough (a party already had this on a second hero). |
+| The fall | dead | To its knees, swaying, then over on its face at 1.1 s (the shake again), and left lying. |
+
+**Kept:** the noose, the haul and CUT FREE, the trunks that stop a rope, the rain, the rotation, POISE, the party's
+scaling. Every striped floor is 1.1 s or more and walked out of from the middle in well under 60% of it (the swing's
+1.3 at 4.4 tiles a second is 0.3 s). Hempen now shrugs off a second stagger for 10 s, as the Haulier does (`sim/poise.ts`).
+
+**Changed on purpose:** health 600 to 760, the cleave 30 to 34, a rope from the branches 16 to 20.
+
+**Self-play, six seeds a class, level 5, level gear.** "Before" is the old fight (the bot unchanged).
+
+| Bot | Before: cleared, secs, downs, taken | After: cleared, secs, downs, taken |
+|---|---|---|
+| Warrior, sword and bash | 6/6, 73, 0.3, 139 | 6/6, 106, 1.2, 236 |
+| Warrior, sword and the leap | 6/6, 50, 0, 45 | 6/6, 105, 0.7, 168 |
+| Cleric, mace | 6/6, 50, 0, 123 | 6/6, 99, 0.7, 245 |
+| Mage, wand | 6/6, 77, 0.3, 126 | 6/6, 119, 0.8, 196 |
+| Rogue, daggers | 6/6, 73, 1.3, 213 | 4/6, 104, 1.8, 312 |
+| Ranger, longbow | 6/6, 20, 0, 16 | 6/6, 26, 0, 8 |
+| Ranger, shortbow | 6/6, 28, 0, 5 | 6/6, 61, 0.3, 90 |
+
+(Starter gear at level 5, before: Warrior 6/6 1.3 downs, the leap 6/6, Cleric 6/6, Mage 5/6 1.8 downs, both bows 6/6
+and untouched; the Rogue crashed, above.) Melee is hurt most by the one-two's slam and the cleave, then the haul and
+the drop from the noose.
+
+**What the numbers say plainly: closer, not there.** Everyone in reach now takes real damage and goes down about
+once a fight, and the Rogue loses a third; but the Warriors, the Cleric and the Mage still clear every fight (the aim
+was four or five of six). The shortbow is no longer free (90 a fight, the swing's cleave). The longbow is still barely
+touched: its bot kills it in 26 s on full draws let go on the flash, and walks out of every swing; the swing fires two
+to four times a fight but nothing lands. That is the bot and the longbow, as with the Doorkeepers and the Haulier.
+
+**Next for Hempen:** one more notch for the Warriors, the Cleric and the Mage (the swing's cleave, or the rope under
+the hero from the start, not only in phase 2) without the Rogue going under half; a watcher strip of the fall (the
+watcher stops at the kill); a rope drawn up into the branches while it swings.
+
 ### The Mourner†: the water boss
 
 Greyhollow, the Corpse Road's last coffin stone (atlas). A named butcher in a funeral veil. 650 health.

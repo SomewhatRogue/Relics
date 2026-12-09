@@ -37,12 +37,12 @@ export const DROPPER = { sense: 3.4, fall: 1.0, r: 1.0, dmg: 12, knock: 5, stun:
  * (block it, or dodge out of the lane, as a gaffer's hook) that hoists whoever it lands on.
  */
 export const HEMPEN = {
-  hp: 600, every: 8, min: 2.2,
+  hp: 760, every: 8, min: 2.2,
   noose: { windup: 0.9, active: 0.12, recover: 1.0, dmg: 4, knock: 0, range: 6, arc: 6, unblockable: false } as EnemyAttackSpec,
 };
 
 /** Hempen's moves in the boss format (design words, never on screen). */
-export type HempenMove = 'noose' | 'haul' | 'cleave' | 'slam' | 'rain';
+export type HempenMove = 'noose' | 'haul' | 'cleave' | 'slam' | 'rain' | 'swing';
 
 /**
  * Hempen in the boss format (docs/plans/bosses.md "Hempen, brought into the format"; the kit's own rules,
@@ -76,11 +76,26 @@ export const HEMPEN_BOSS = {
   haul: { windup: 1.2, active: 0.12, recover: 1.0, dmg: 12, knock: 0, range: 6, arc: 2, unblockable: false } as EnemyAttackSpec,
   pull: { to: 1.1, stun: 0.6 },
   lost: 1.0,
-  cleave: { windup: 1.0, active: 0.1, recover: 0.9, dmg: 30, knock: 8, range: 2.6, arc: 70, unblockable: false } as EnemyAttackSpec,
+  cleave: { windup: 1.0, active: 0.1, recover: 0.9, dmg: 34, knock: 8, range: 2.6, arc: 70, unblockable: false } as EnemyAttackSpec,
   slam: { windup: 1.3, active: 0.12, recover: 1.1, dmg: 40, knock: 14, radius: 1.7, ahead: 1.2, unblockable: true } as EnemyAttackSpec,
   rain: { windup: 1.2, active: 0.12, recover: 1.5, dmg: 20, knock: 6, radius: 1.2, range: 6, unblockable: true } as EnemyAttackSpec,
+  swing: { windup: 1.25, active: 0.12, recover: 0.35, dmg: 26, knock: 8, radius: 1.3, range: 13, unblockable: true } as EnemyAttackSpec,
+  /**
+   * Its teeth (docs/plans/bosses.md, Hempen's "Teeth"; rules sim/hempteeth.ts). The ENTRANCE: up off the stump at
+   * `enter.rise`, the hook driven into the ground at `enter.slam`, nothing landing till `enter.time`. THE SWING: up
+   * a rope and across onto where its hero stood, a striped circle (`swing`), in the air the last `air` s of it; then
+   * straight into a cleave. Range answered: a hero `far.from` off with no blow begun for `far.wait` s draws the swing.
+   * The ONE-TWO: a cleave's recover cut to `chainRecover`, then a hero backed out of its reach is noosed at once, one
+   * still close slammed. `chainPause`: the pause before a second. Phase 2 (`p2`): it swings every `swing` s whoever is
+   * where, and the noose comes every `noose`. Its FALL: dead, it hits the ground `fall` s on.
+   */
+  teeth: {
+    enter: { time: 2.4, rise: 0.9, slam: 1.7 },
+    air: 0.45, far: { from: 4, wait: 0.6 }, chainRecover: 0.4, chainPause: 0.15, follow: 0.9,
+    p2: { swing: 5.5, noose: 5 }, fall: 1.1,
+  },
   split: 0.6,
-  rope: { fall: 1.2, r: 1.2, dmg: 16, knock: 5 },
+  rope: { fall: 1.2, r: 1.2, dmg: 20, knock: 5 },
   rotation: { 1: ['cleave', 'cleave', 'slam', 'cleave', 'slam'], 2: ['cleave', 'rain', 'slam', 'rain', 'cleave'] } as Record<1 | 2, HempenMove[]>,
   more: 'cleave' as HempenMove,
   chest: { prewar: 0.2, touched: 0.04, turning: 0.015, hungry: 0.05, armor: 0.5, gold: [0, 0] as [number, number] },

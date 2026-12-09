@@ -21,10 +21,11 @@ import { bossStun } from './poise';
 import { bossTarget, theBook, turnTo, type BossOn } from './bosskit';
 import { hoist } from './snares';
 import { wayTo } from './pathing';
+import { begun, nooseEvery, secondOf, swingAt } from './hempteeth';
 import type { AttackKind, Enemy, EnemyAttack, FightEvent, Hero } from './types';
 
-const KIND: Record<HempenMove, AttackKind> = { noose: 'hook', haul: 'hook', cleave: 'cleave', slam: 'slam', rain: 'slam' };
-const SPEC: Record<HempenMove, EnemyAttackSpec> = { noose: H.noose, haul: H.haul, cleave: H.cleave, slam: H.slam, rain: H.rain };
+const KIND: Record<HempenMove, AttackKind> = { noose: 'hook', haul: 'hook', cleave: 'cleave', slam: 'slam', rain: 'slam', swing: 'slam' };
+const SPEC: Record<HempenMove, EnemyAttackSpec> = { noose: H.noose, haul: H.haul, cleave: H.cleave, slam: H.slam, rain: H.rain, swing: H.swing };
 /** What a rope can't pass: the trunks (bushes it goes through). */
 const TRUNKS = new Set(['tree', 'pine', 'deadtree', 'hangtree']);
 const up = (h: Hero) => h.act !== 'down' && !h.out && h.id !== 'squire';
@@ -74,11 +75,16 @@ export function hempenBegin(e: Enemy, move: HempenMove, t: Hero, heroes: Hero[],
   const a = e.attack;
   if (!a) return false;
   Object.assign(a, { boss: move, tell: BOSS.tell, windup: +(a.windup + BOSS.tell).toFixed(3) });
-  if (move === 'rain') (a.cx = t.x), (a.cy = t.y);
+  // The rain falls, and the swing comes down, where its hero stands now (aimed at nobody: it doesn't turn with them).
+  if (move === 'rain' || move === 'swing') (a.cx = t.x), (a.cy = t.y);
+  if (move === 'swing') a.aimed = '';
+  begun(theBook(), e, move, now);
   if (rope(move)) a.range = ropeReach(a, heroes, move === 'haul' ? Math.min(H.haul.range!, far(e, t) + 0.2) : H.noose.range!);
   // A party of two or more: a rope out of the branches on a second hero a moment after (sim/hempenbook.ts).
   const bk = theBook();
   if (bk && (e.boss?.party ?? 1) >= 2) bk.split = { at: now + H.split, not: t.id };
+  // In the branches (phase 2), alone: the rope comes down on its own hero's spot as the blow winds up (`not` empty).
+  else if (bk && e.boss?.phase === 2 && (move === 'cleave' || move === 'slam' || move === 'noose')) bk.split = { at: now + H.split, not: '' };
   return true;
 }
 
@@ -135,12 +141,27 @@ export function stepHempen(e: Enemy, heroes: Hero[], now: number, dt: number, ev
   if (b.roarUntil > now) return void (t && turnTo(e, t.x - e.x, t.y - e.y, 9, dt));
   if (!t) return goHome(e, dt);
   // Whom it turns to this tick: a hoisted hero to haul, the noose's hero when it's time, else its own.
+  // The one-two's second (sim/hempteeth.ts), if it's still due: straight on, the pause cut.
+  if (b.hfollow && !e.attack && now - b.rotAt > H.teeth.follow) b.hfollow = undefined;
+  if (b.hfollow && !e.attack) e.cooldown = Math.min(e.cooldown, H.teeth.chainPause);
+  const second = b.hfollow && !e.attack ? secondOf(e, t) : null;
+  if (b.hfollow && !e.attack && !second && e.cooldown <= 0) b.hfollow = undefined;
   const hung = live.find((h) => h.hoisted && far(e, h) >= 1 && far(e, h) <= H.haul.range! && onScreen(e, h) && clearTo(e, h, live));
-  const noose = !hung && now - (e.snareAt ?? -99) >= HEMPEN.every ? nooseFor(e, live) : null;
-  const who = hung ?? noose ?? t, d = far(e, who) || 1, ux = (who.x - e.x) / d, uy = (who.y - e.y) / d;
+  const noose = !hung && !second && now - (e.snareAt ?? -99) >= nooseEvery(e) ? nooseFor(e, live) : null;
+  const swing = !hung && !second && !noose && e.cooldown <= 0 ? swingAt(theBook(), e, live, t, now) : null;
+  const who = hung ?? swing ?? noose ?? t, d = far(e, who) || 1, ux = (who.x - e.x) / d, uy = (who.y - e.y) / d;
   const facing = turnTo(e, ux, uy, H.turn, dt);
   if (e.cooldown > 0) return void (d > H.cleave.range! * 0.8 && toward(e, who, facing, dt));
   if (hung) return void (facing > 0.85 && hempenBegin(e, 'haul', hung, heroes, now, ev));
+  if (second) {
+    const ok = second === 'noose' ? facing > 0.85 : facing > 0.6;
+    if (ok && hempenBegin(e, second, t, heroes, now, ev)) {
+      if (second === 'noose') (e.snareAt = now), ev.push({ k: 'noosed', x: e.x, y: e.y });
+      b.rotAt = now + e.attack!.windup + e.attack!.active + e.attack!.recover;
+    }
+    return;
+  }
+  if (swing) return void (facing > 0.6 && hempenBegin(e, 'swing', swing, heroes, now, ev) && (b.rotAt = now + e.attack!.windup + e.attack!.active + e.attack!.recover));
   if (noose) {
     if (facing > 0.85 && hempenBegin(e, 'noose', noose, heroes, now, ev)) (e.snareAt = now), ev.push({ k: 'noosed', x: e.x, y: e.y });
     return;
