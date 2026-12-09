@@ -21,6 +21,7 @@ import { BUTTS, MILLPOND } from './pastimes.js';
 import { PLINTH } from './statue.js';
 import { STREET_THINGS, TOWN_LIFE, streetFolk } from './townlife.js';
 import { layoutPoint, layoutProps, layoutSpots, layoutTown } from './layouttown.js';
+import { gateTorches } from './gatehouse.js';
 
 /** Set before the town is built. `town`: the new town (docs/design/town-layout.md), its map, spots, props and seats
  *  (`?layout`, or with the street look). `on`: the parked street look is on too (the insides read it: bighalls.ts,
@@ -184,7 +185,8 @@ export function oldTown(w: WorldState): GameMap {
   return {
     name: 'WICKHOLD', w: W, h: H, haste: TOWN_HASTE, wallFace: 3, rounds, blocks, npcs, life: TOWN_LIFE, soil: townSoil(w), marks: [...townGround(w), ...m.marks], breach: m.breach,
     braziers: [{ x: 25, y: 15, r: 0.35 }, { x: 31, y: 15, r: 0.35 }, ...sg.braziers],
-    torches: [6, 14, 22, 34, 40, 46, 58].map((x) => ({ x, y: -1.6 })),
+    // (The gatehouse over the north gate's spot, and the torches either side of its arch: shared/gatehouse.ts.)
+    gate: { x: SPOTS.find((s) => s.id === 'gate')!.x }, torches: gateTorches(SPOTS.find((s) => s.id === 'gate')!.x),
     // The millpond under the east wall, where the mill stream comes in (shared/pastimes.ts).
     water: [{ ...MILLPOND.water, deep: true }],
     hero: { x: 28, y: 23 }, exit: null,

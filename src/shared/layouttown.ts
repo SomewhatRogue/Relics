@@ -8,6 +8,7 @@ import type { Block, GameMap, Npc, Round } from './arena.js';
 import type { Life } from './townlife.js';
 import type { PropKind } from './props.js';
 import type { WorldState } from './story.js';
+import { gateTorches } from './gatehouse.js';
 import { DUCKS, QUIET, ROUNDS, STALL, moveBox, movePoint, overrideOf } from './layoutmove.js';
 
 import { ARRIVE, LEDGES, LH, LW, OWN_ROUNDS, POND, POND_WATER, SOIL, planBlocks } from './layoutplan.js';
@@ -83,8 +84,10 @@ export function layoutTown(w: WorldState, old: GameMap): GameMap {
     const p = movePoint(b.x, b.y);
     return p ? [{ ...b, x: p[0], y: p[1] }] : [];
   });
+  // (The north gate moves with its district; its gatehouse and the torches either side of the arch go with it.)
+  const gate = movePoint(old.gate?.x ?? 28, 1.2)?.[0] ?? 28;
   return {
-    ...old, w: LW, h: LH, rounds, blocks, npcs, marks, life, braziers, ledges: LEDGES, settle: true,
+    ...old, gate: { x: gate }, torches: gateTorches(gate), w: LW, h: LH, rounds, blocks, npcs, marks, life, braziers, ledges: LEDGES, settle: true,
     soil: SOIL, water: POND_WATER.map((w) => ({ ...w })), hero: ARRIVE,
     // (The breach in the back wall stays where it is: the back wall is still the north wall.)
   };

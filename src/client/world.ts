@@ -13,6 +13,9 @@ import { paintMarks } from './marks';
 import { paintGrim } from './grimpaint';
 import { paintSoil } from './soil';
 import { paintGaps } from './wayout';
+import { paintGate, LOOK_FLAT } from './gatepaint';
+import { FLAT } from './gatestone';
+import { GATE_REACH } from '../shared/gatehouse';
 import { paintWater } from './waterpaint';
 import { gradeCanvas, MOSS } from './darkgold';
 import { paintLevels, stacked, upAt } from './levelpaint';
@@ -107,6 +110,9 @@ export function paintMap(m: GameMap, flat = true): HTMLCanvasElement {
   rect(0, H - 8, W, 1, '#4f4a5c');
   // The ways out: a gap in the back wall, a house's doorway in the front (wayout.ts).
   paintGaps(m, rect);
+  // The town's north gatehouse over the back wall (gatepaint.ts); the 2.5D view stands its own (three/gatehouse3d.ts).
+  const gx0 = m.gate ? OX + Math.round((m.gate.x - GATE_REACH) * PX) : 0;
+  if (flat && m.gate) paintGate({ r: (x, y, w, h, col) => rect(gx0 + x, y, w, h, col), gap: (x, y, w, h) => rect(gx0 + x, y, w, h, '#14121a') }, FLAT, LOOK_FLAT);
   for (const t of m.torches) {
     const [x, y0] = toPx(t.x, t.y), y = y0 - (flat ? upAt(m, t.x, t.y) : 0);
     rect(x - 1, y, 3, 8, '#3a2a1a');

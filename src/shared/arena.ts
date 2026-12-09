@@ -325,6 +325,8 @@ export interface GameMap {
   h: number;
   /** Height of the back wall's face, in tiles (three-quarter view). */
   wallFace: number;
+  /** The town's north gatehouse in the back wall: the x of its arch's middle (shared/gatehouse.ts). */
+  gate?: { x: number };
   /** The new look's insides (shared/bighalls.ts): how tall the walls rise in 2.5D, in tiles (three/insidekit.ts). */
   wallH?: number;
   /** One of Wickhold's own insides at the new scale (bighalls.ts): it takes the town's zoom, not a job's. */

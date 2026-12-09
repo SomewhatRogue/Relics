@@ -44,6 +44,8 @@ import { gorge, stackLedges, stacked } from './layoutledges';
 import { landLedges } from './landledges';
 import { groundLv, isLand } from '../../shared/heights';
 import { soilOver } from './layoutsoil';
+import { gatehouse3d } from './gatehouse3d';
+import { GATE_REACH } from '../../shared/gatehouse';
 
 /** How high the back wall stands, and a ledge (tiles). */
 export const WALL_H = 2.4;
@@ -108,7 +110,9 @@ export function buildGround(m: GameMap, bg: HTMLCanvasElement): Ground {
   const gaps = [m.exit, ...(m.roads ?? []).map((q) => q.area)].filter((a): a is NonNullable<typeof a> => !!a && a.y < 1).sort((a, b) => a.x - b.x);
   const segs: [number, number][] = [], northRuns: [number, number][] = [], sideRuns = { W: [] as [number, number][], E: [] as [number, number][] };
   let at = -1;
-  for (const g of gaps) segs.push([at, g.x]), (at = g.x + g.w);
+  // (The town's gatehouse stands over a stretch of the back wall, so the wall leaves it out: gatehouse3d.ts.)
+  const cuts0 = [...gaps.map((g): [number, number] => [g.x, g.x + g.w]), ...(m.gate ? [[m.gate.x - GATE_REACH, m.gate.x + GATE_REACH] as [number, number]] : [])].sort((a, b) => a[0] - b[0]);
+  for (const [a0, a1] of cuts0) segs.push([at, a0]), (at = a1);
   segs.push([at, m.w + 1]);
   for (const [a, b] of segs) {
     if (b - a < 0.05) continue;
@@ -140,6 +144,8 @@ export function buildGround(m: GameMap, bg: HTMLCanvasElement): Ground {
     }
   }
   for (const g of gaps) for (const gx of [g.x - 0.1, g.x + g.w + 0.1]) B.b(gx, 0, -0.2, 0.24, WALL_H + 0.3, 0.4, 0x3a3640);
+  // The town's north gatehouse, stood on the back wall (gatehouse3d.ts).
+  if (m.gate) group.add(gatehouse3d(m.gate.x));
   // Low side walls and a kerb along the front, so the room has edges without hiding anyone.
   // Cut where a way out or a side way goes through them (layout 3: ../sidegaps.ts), a post either side.
   const cuts = sideGaps(m, waysOut(m)), runs = (a: number, b: number, holes: [number, number][]) => {
