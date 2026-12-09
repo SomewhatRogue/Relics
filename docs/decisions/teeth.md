@@ -28,3 +28,20 @@ errands to a trainer who then says nothing; the smithing game remade on the beat
 (docs/design/forge-on-the-beat.md); an early errand to the smith. Added to teeth.md as 7 to 11. The lore keeper has
 Merren's lines. For Pastimes redone: the anvil's three strikes (forgestrike.ts, anvilmode.ts, anvilview.ts) are to be
 replaced; the shift follows later. Claude Fable 5.2.
+
+## 2026-12-08: slice 2 in (trees on every map, 4bfcc039, a Sonnet builder), and Old Merren moved into the tower
+
+**Trees.** One rule (shared/treetops.ts, pure): a pine, tree or dead tree is drawn as only its top when ground a hero
+can reach lies north of it within its picture's reach; a tree with reachable ground close south of it is in the play
+space and stays whole unless a door, the way out, a station, a shrine, a well, a person or a scene is behind it; a
+map's last rows always become tops. Run once a map on the client (three/treetops.ts `markTops`, a flood of reachable
+ground from shared/reach.ts), so the sim's data and the goldens are untouched. It marks 8 to 56 trees on Sallow Carr,
+the High Wood, Lowfurrow, Tollan, the Hangman's Wood and the farm room. Not right yet: Sallow Carr's second map (a
+canopy over ground you walk among: the rule keeps those whole) and the North Fields (169 trees, none marked, all
+counted as inside the play space). Shots in the scratchpad (trees/).
+
+**Old Merren** (main chat): out of the street (town.ts, layoutmove.ts, layouttown.ts) and into THE TOWER on the left
+(townhalls.ts; in the big room he takes the place of the mute wizard who stood there, bighalls.ts), drawn in a tower
+robe; his errand points at the tower's door. Every line through the lore keeper and the line editor: he "puts fire on
+it" and it "wears off", nothing of the street, the wheel or the tallow, and the chapel line is off his panel (banked
+in the bible for Old Wenna). The bible has "Old Merren in the tower". Claude Fable 5.2.

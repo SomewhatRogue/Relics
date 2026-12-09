@@ -32,7 +32,8 @@ export function hall(door: string): GameMap | null {
   if (door === 'tower') return room('THE TOWER', 11, 10, { ...STONE, ambient: [0.16, 0.14, 0.27] },
     [b('books', 0.4, 0.2, 3, 0.7), b('books', 4.4, 0.2, 2.2, 0.7), b('stair', 8.8, 0.3, 2, 3.4), b('desk', 6.3, 3.6, 2.2, 0.8)],
     // Apprentice Lis sells the focus cupboard under the stair, at the desk (client/vendorui.ts).
-    [n('MAGISTER VELL', 5.5, 2.5, 'trainer', 'mage', 3), n('APPRENTICE LIS', 7.4, 3.1, 'vendor', 'mage', 3)],
+    // Old Merren on the left as you go in (client/merrenui.ts; Kyle, 2026-12-08).
+    [n('MAGISTER VELL', 5.5, 2.5, 'trainer', 'mage', 3), n('APPRENTICE LIS', 7.4, 3.1, 'vendor', 'mage', 3), n('OLD MERREN', 1.6, 6.4, 'merren', 'mage', 3)],
     { rounds: [rd('witchfire', 2.2, 4.6, 0.4), rd('candles', 7.6, 1.3, 0.2)], marks: [mk('chalk', 3, 4.8, 5, 3.2)], hangs: [hang('stars', 6.8, 1.9)], torches: [{ x: 5.5, y: -1.6 }] });
   // Corporal Brisk at the map table: the long trips, the expeditions and the Instances (Kyle, 2026-11-12: the Night
   // Watch is gone; you talk to him to start one, alone or with a party). Off the square's board (client/boardui.ts).

@@ -152,7 +152,7 @@ most Want among the heroes is the one the bells don't spare).
   Wick: no heirloom, no barred lord, the statues are just statues.
 - **Named butchers on the board:** the Gnawer (Barrowby), Mawl, Skarn, Old Knuckles, Old Spoon,
   Gutchain, Mother Rust; Hempen (Hangman's Wood, called "it"). The Tally Man is chapter 4's and never appears on the board before then.
-- **People.** Corporal Brisk and Squire Pell (barracks), Farmer Jos, Old Merren (the Old Quarter),
+- **People.** Corporal Brisk and Squire Pell (barracks), Farmer Jos, Old Merren (the tower; the Old Quarter's grinder before the siege),
   Alder Bram ("Alder" is a council seat) and Goodwife Sell, Dessa, Pike and Orla of the watch, the
   eight Rescue Row families, the patients Amos, Letty and Corin. Whisper is "he".
 - **Town details.** Some nights there's a light in the keep's high window. Prayers are chalked over the
@@ -249,6 +249,26 @@ most Want among the heroes is the one the bells don't spare).
 - Cleric is the on-screen name for the Healer class (Kyle's call). Older notes here that say Healer mean the Cleric.
 - Element jobs (Kyle's call, 2026-11-02): fire for swarms, frost for the big and the quick, storm for packs and shields (lightning goes round a board). The Stoker lives by the kiln: fire hardly touches it and cold is what hurts. Butchers, named ones too, take more from frost and less from fire. Spiders and their nests burn easily. The brute being cold-blooded stays off screen.
 - Dens on burn jobs are low, windowless huts the hungry put up themselves, not taken houses (recorded 2026-11-02). The longhouse, hall house and great barn stay the big houses.
+
+## Old Merren in the tower (recorded 2026-12-08; Kyle's call, lore keeper)
+
+- Kyle: "get the magic weapon enhancer person inside the wizard keep as the wizard to the left", and "that same
+  enchanter says weird stuff about the church".
+- Old Merren was the Old Quarter's blade grinder before the siege. His street has been under the rubble eleven years.
+  He works inside Vell's tower now, on the left as you go in, with Vell's leave, and never moves, whatever the town
+  clears. Nothing on screen says why Vell lets him.
+- From level 5 he puts fire, frost or storm on a weapon for five jobs, and then it wears off. A hero's first of each
+  is free; after that it costs coin and one of the valley's materials. Paying is trade and never touches the Want.
+- It is a stuff worked onto the weapon, never a spell caught, kept or stored in a blade (the Mage's weapons rule
+  holds), and never shard-stuff. On screen he "puts fire on it" and it "wears off". "Dressing", the tallow, the wheel
+  and the wiping down are off-screen words.
+- Not for a Mage: their own magic burns it off the focus. He sends them to Vell. Vell still doesn't put elements on
+  other people's weapons (Kyle, 2026-11-20).
+- He is drawn in a tower robe. No line calls him a Mage, a Magister, a wizard or an enchanter, and none says he isn't
+  one. He teaches nothing and casts nothing on screen. Open for Kyle: is he a Mage himself? Recorded answer for now: no.
+- He never talks about the church, the chapel or Odric. The chapel line he used to carry (Odric nailed the chapel shut
+  the night the siege broke; asked why, he says only "so it stays where it is") is off screen, held for the Old
+  Quarter's clearing, Old Wenna's to say.
 
 ## The Counting House, the pawn stall and the forge (recorded 2026-11-02; Kyle's call, lore keeper)
 - The Counting House stands west of the square, north of the infirmary. The town's tolls were counted there before the war; it was never the Wicks', so it isn't a second hoard. Half the roof came in the siege's last winter (bare rafters, a window boarded, a crack down the front) and nobody has had the timber since. The vault under the floor held. Keeper Edda writes down everything that goes in or out. The vault holds gear, never coin. Since 2026-11-05 (Kyle: a red piece is off you "if it's in the bank") it takes hungry gear too: Edda puts it on the bottom shelf on its own and writes the hero's name next to it so nobody thinks it's hers. (Before: never hungry gear.) No line ever ties Edda to the Wicks.

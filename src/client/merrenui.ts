@@ -28,14 +28,14 @@ function priceLabel(g: Game, el: EdgeEl, grade: Grade): string {
   return c.free ? `${pre}${MERRENW.el[el]} (${MERRENW.free})` : `${pre}${MERRENW.el[el]} (${[coinsHtml(c.gold), ...matText(c.mats)].join(', ')})`;
 }
 
-/** Open his panel. `footer` is his old line about the chapel, kept under the buttons, dim. */
-export function openMerren(g: Game, panel: Panel, footer = ''): void {
-  const pr = g.profile, foot = footer ? dim(footer) : '';
+/** Open his panel. */
+export function openMerren(g: Game, panel: Panel): void {
+  const pr = g.profile, foot = '';
   if (merrenSeen(pr)) g.keep();
   if (pr.cls === 'MAGE') return panel.show(NAME, says(WHO, MERRENW.mage) + foot);
   if (pr.level < EDGE.level) return panel.show(NAME, says(WHO, MERRENW.young) + dim(MERRENW.youngGame) + foot);
   // (A hero still on the weapon they started with holds no item for it: he dresses a plain one, kept in hand once done.)
-  const again = () => openMerren(g, panel, footer), it: Item = pr.arms[pr.weapon] ?? { slot: 'weapon', kit: pr.weapon, quality: 'plain', traits: [], mods: [], level: 0 };
+  const again = () => openMerren(g, panel), it: Item = pr.arms[pr.weapon] ?? { slot: 'weapon', kit: pr.weapon, quality: 'plain', traits: [], mods: [], level: 0 };
   const put = (el: EdgeEl, grade: Grade) => {
     const cost = putEdge(pr, it, el, grade);
     if (!cost) return again();

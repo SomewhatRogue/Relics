@@ -86,8 +86,8 @@ The Deep chat, until it finishes (then the general chat).
   'archer'` is not a `FoeVariant` in shared/terrain.ts). Not touched by me.
   Also (2026-11-24), for Gear, Town quests, Economy and Holy and hungry: element augments are built (element-augments.md
   "Built"): forged weapons no longer roll an element (shared/gear.ts) and old ones are stripped on load (save.ts),
-  uniques kept; sim/traits.ts reads `Item.edge`; card.ts shows it; Old Merren has a panel and stands by the rubble
-  till the Old Quarter clears (town.ts, layoutmove.ts, layouttown.ts); the errand `merren` (errands.ts, runner.ts);
+  uniques kept; sim/traits.ts reads `Item.edge`; card.ts shows it; Old Merren has a panel (since 2026-12-08 he stands inside the tower, on the left:
+  townhalls.ts, bighalls.ts; the Teeth log); the errand `merren` (errands.ts, runner.ts);
   `GEAR.coal` 12 (sim/pack.ts). The price (20s) is waiting on Kyle.
   Also (2026-11-25): edge grades (shared/edges.ts) reach the fight: `afflict(..., grade)` in sim/elements.ts,
   `Enemy.burnMul` and `Bolt.grade` (sim/types.ts), `FROST_GRADE` in shared/magic.ts, spellbook.ts passes a bolt's;

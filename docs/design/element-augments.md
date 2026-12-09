@@ -60,6 +60,8 @@ own, with a board row, builds it.
   uniques that carry one (OLD SPOON'S LADLE, GUTCHAIN'S CHAIN BOW, MOTHER RUST'S SHEARS). The fight reads the edge as
   the old trait (sim/traits.ts `traitsOf`). The card shows FIRE: 3 JOBS LEFT; each job finished counts one down
   (client/game.ts `finish`), with a toast when it wears off.
+- **Moved 2026-12-08 (Kyle):** Merren stands inside the tower, on the left as you go in, in a tower robe, and never
+  moves; his lines redone (the story bible, "Old Merren in the tower"). What follows is how he was first built.
 - **Merren** (client/merrenui.ts, merrenwords.ts): stands on the street side of the rubble until the Old Quarter is
   cleared, then past the wall. Who he is (the lore keeper): the Old Quarter's grinder before the siege, who keeps the
   valley grinders' old dressings (fire is charcoal ground fine in tallow); it comes off in the wiping down after a

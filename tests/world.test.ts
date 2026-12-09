@@ -101,7 +101,6 @@ describe('the town', () => {
     for (let i = 0; i < 6; i++) g.fund('oldquarter', 100);
     expect(g.profile.stats.given).toBe(600);
     expect(eastRubble()).toBe(false);
-    expect(g.room.map.npcs!.some((n) => n.name === 'OLD MERREN')).toBe(true);
     expect(g.fund('oldquarter', 100)).toBe(false);
   });
 

@@ -1,6 +1,8 @@
 /** Old Merren (docs/design/element-augments.md): where he stands, who his errand finds, and the charcoal at the hut. */
 import { afterAll, describe, expect, it } from 'vitest';
-import { MERREN_WAITS, LAYOUT, townMap } from '../src/shared/town';
+import { LAYOUT, townMap } from '../src/shared/town';
+import { hall } from '../src/shared/townhalls';
+import { bigHall } from '../src/shared/bighalls';
 import { newProfile } from '../src/shared/progress';
 import { giveMerren, merrenDue, merrenSeen, openErrands, told } from '../src/shared/errands';
 import { COAL_STATION, SHELTER } from '../src/shared/shelter';
@@ -35,27 +37,24 @@ function walk(m: ReturnType<typeof townMap>, a: { x: number; y: number }, b: { x
 }
 
 describe('where Old Merren stands', () => {
-  for (const town of [false, true]) {
-    it(`${town ? 'new' : 'old'} town: street side of the rubble before, past the wall after, never inside a block`, () => {
+  it('inside the tower, on the left, in both the small room and the big one, and no longer in the street', () => {
+    for (const town of [false, true]) {
       LAYOUT.town = town;
-      const before = townMap(newWorld()), after = townMap({ ...newWorld(), works: { oldquarter: 600 } } as any);
-      const at = (m: ReturnType<typeof townMap>) => m.npcs!.find((n) => n.name === 'OLD MERREN')!;
-      const a = at(before), b = at(after);
-      expect(a.talk).toBe('merren');
-      expect(a.x).toBeLessThan(54);
-      expect(b.x).toBeGreaterThan(55);
-      for (const [full, n] of [[before, a], [after, b]] as const) {
-        // (A standing person is solid: the map without him, to ask about the ground he stands on.)
-        const m = { ...full, npcs: full.npcs!.filter((x) => x !== n) };
-        useMap(m);
-        const p = { x: n.x, y: n.y };
-        collide(p, 0.3);
-        expect(Math.hypot(p.x - n.x, p.y - n.y)).toBeLessThan(0.01);
-        expect(walk(m, m.hero, n), JSON.stringify([town, full === before, m.hero, n.x, n.y])).toBe(true);
-      }
-      if (!town) expect([a.x, a.y]).toEqual(MERREN_WAITS);
-    });
-  }
+      for (const w of [newWorld(), { ...newWorld(), works: { oldquarter: 600 } } as any]) expect(townMap(w).npcs!.some((n) => n.name === 'OLD MERREN')).toBe(false);
+    }
+    for (const m of [hall('tower')!, bigHall('tower')!]) {
+      const n = m.npcs!.find((x) => x.name === 'OLD MERREN')!, vell = m.npcs!.find((x) => x.name === 'MAGISTER VELL')!;
+      expect(n.talk).toBe('merren');
+      expect(n.x).toBeLessThan(vell.x);
+      // (A standing person is solid: the room without him, to ask about the floor he stands on, and the way to him.)
+      const bare = { ...m, npcs: m.npcs!.filter((x) => x !== n) };
+      useMap(bare);
+      const p = { x: n.x, y: n.y };
+      collide(p, 0.3);
+      expect(Math.hypot(p.x - n.x, p.y - n.y)).toBeLessThan(0.01);
+      expect(walk(bare as any, bare.hero, n), JSON.stringify([m.name, bare.hero, n.x, n.y])).toBe(true);
+    }
+  });
 });
 
 describe('the errand to Old Merren', () => {

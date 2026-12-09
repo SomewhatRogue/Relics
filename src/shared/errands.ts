@@ -127,8 +127,8 @@ export function errandWho(p: Profile, id: ErrandId): { door: string; talk: strin
   if (id === 'relic') return { door: 'church', talk: 'church' };
   // Squire Pell, in the barracks, takes you through to the yard.
   if (id === 'yard') return { door: 'hall', talk: 'yard' };
-  // Old Merren, by the Old Quarter's wall (shared/town.ts).
-  if (id === 'merren') return { door: '', talk: 'merren' };
+  // Old Merren, inside the tower, on the left (shared/townhalls.ts).
+  if (id === 'merren') return { door: 'tower', talk: 'merren' };
   // The way out is the North Gate's spot in the street.
   if (id === 'fields') return { door: '', talk: 'gate', spot: 'gate' };
   if (id === 'nettle') return { door: 'tavern', talk: 'vendor', arg: CLASS_ORDER.indexOf('ROGUE') };

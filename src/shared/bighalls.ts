@@ -100,7 +100,9 @@ export function bigInfirmary(patients: string[], home: number): GameMap {
 // The three halls after the six (Kyle: yes): the mage's tower, the hunters' lodge, the counting house.
 const tower = (): GameMap => big('THE TOWER', 20, 16, 8, { ...STONE, ambient: [0.16, 0.14, 0.27] },
   [b('books', 0.4, 0.2, 5, 0.7), b('books', 6, 0.2, 3.4, 0.7), b('stair', 16.4, 0.4, 3, 5), b('desk', 11.6, 4.6, 3, 0.9), b('books', 0.3, 5, 0.7, 4)],
-  [n('MAGISTER VELL', 8.6, 4.2, 'trainer', 'mage', 3), n('APPRENTICE LIS', 13, 4, 'vendor', 'mage', 3), folk(4.6, 12, 'mage', 3)],
+  // Old Merren, on the left as you go in, in a tower robe: he puts fire, frost or storm on a weapon (client/merrenui.ts;
+  // Kyle, 2026-12-08: "inside the wizard keep as the wizard to the left"). He took the place of a mute figure there.
+  [n('MAGISTER VELL', 8.6, 4.2, 'trainer', 'mage', 3), n('APPRENTICE LIS', 13, 4, 'vendor', 'mage', 3), n('OLD MERREN', 4.6, 12, 'merren', 'mage', 3)],
   { rounds: [rd('witchfire', 9.6, 9.6, 0.4), rd('candles', 13.4, 4.8, 0.2), rd('candles', 2.6, 1.6, 0.2)], marks: [mk('chalk', 6.2, 7.2, 7, 5)],
     hangs: [hang('stars', 9.6, 2.4)], torches: torch(4, 15) });
 
