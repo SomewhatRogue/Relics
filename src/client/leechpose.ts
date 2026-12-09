@@ -29,6 +29,8 @@ export interface LeechPose {
   /** A blow swung across (0..1 through its arc). */
   swing: number | null;
   roar: boolean; open: boolean; stars: boolean; flare: number; lay: boolean;
+  /** How far under the pool it is (0 standing, 1 gone under): its entrance, the dive, its fall (sim/leechteeth.ts). */
+  sink: number;
 }
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -39,14 +41,22 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 /** The pose now: `t` the room's time, `now` the wall clock (for the always-moving things: the sway, the leeches). */
 export function leechPose(e: Enemy, t: number, now: number): LeechPose {
   const b = e.boss!, a = e.attack, id = e.id;
-  const p: LeechPose = { mode: 'stand', ox: 0, oy: 0, step: 0, moving: !!e.moving, lean: 3 + Math.sin(now * 0.9 + id), crouch: 2, head: [Math.round(Math.sin(now * 0.8 + id)), Math.round(Math.sin(now * 1.4 + id))], hand: HANG, far: FARHANG, whirl: 0, cast: null, haul: 0, slab: null, pluck: 0, fling: null, swing: null, roar: false, open: false, stars: false, flare: 0, lay: false };
+  const p: LeechPose = { mode: 'stand', ox: 0, oy: 0, step: 0, moving: !!e.moving, lean: 3 + Math.sin(now * 0.9 + id), crouch: 2, head: [Math.round(Math.sin(now * 0.8 + id)), Math.round(Math.sin(now * 1.4 + id))], hand: HANG, far: FARHANG, whirl: 0, cast: null, haul: 0, slab: null, pluck: 0, fling: null, swing: null, roar: false, open: false, stars: false, flare: 0, lay: false, sink: 0 };
   // Wading: a slow sway side to side, the hands trailing; a stride when it walks.
   p.ox = Math.round(Math.sin(now * 1.3 + id) * 1.2);
   p.hand = [HANG[0] + Math.sin(now * 1.1 + id), HANG[1] + Math.sin(now * 1.7)];
   p.far = [FARHANG[0] - Math.sin(now * 0.9 + id), FARHANG[1] + Math.sin(now * 1.3)];
   if (p.moving) (p.step = Math.sin(now * 7 + id)), (p.oy = -Math.round(Math.abs(p.step) * 1.5)), (p.lean = 5), (p.hand = [11, -6]), (p.far = [-8, -12]);
   const down = (b.downUntil ?? -9) - t;
-  if (e.act === 'dead') return { ...p, mode: 'dead', moving: false, step: 0, oy: 0, ox: 0 };
+  if (e.act === 'dead') return { ...p, mode: 'dead', moving: false, step: 0, oy: 0, ox: 0, sink: clamp((e.actT - 0.3) / 0.8) };
+  // The entrance: up out of the pool, both arms high, then slapped down on the water.
+  const ent = (b.enterUntil ?? -9) - t, E = LEECHMAN.teeth.enter;
+  if (ent > 0) {
+    const k = E.time - ent, up = ease(clamp(k / E.rise)), arms = ease(clamp((k - E.rise) / (E.slap - E.rise))), sl = clamp((k - E.slap) / 0.15);
+    const q = { ...p, moving: false, step: 0, ox: 0, oy: 0, sink: 1 - up, open: k > E.rise * 0.6, flare: up, head: [-2, -2] as [number, number] };
+    if (sl > 0) return { ...q, lean: lerp(-6, 11, sl), crouch: 6, hand: mix([8, -40], [20, -4], sl), far: mix([-2, -40], [14, -4], sl), head: [3, 3] };
+    return { ...q, lean: lerp(4, -6, arms), crouch: 2, hand: mix(HANG, [8, -40], arms), far: mix(FARHANG, [-2, -40], arms) };
+  }
   if (down > 0) {
     // Off a log into the deep: floundering, arms up; else flat on its back in the shallows.
     const deep = LEECH.map ? wetAt(LEECH.map, e.x, e.y) === 2 : false;
@@ -70,7 +80,15 @@ export function leechPose(e: Enemy, t: number, now: number): LeechPose {
   const rr = clamp((tt - w - ac) / Math.max(0.01, a.recover));
   p.moving = false, p.step = 0, p.oy = 0, p.ox = 0;
   if (LEECH.map?.drained) p.mode = 'crawl';
-  if (move === 'line') {
+  if (move === 'dive') {
+    // Down into the pool head first, gone, then up under its hero arms high, and both fists down.
+    const D = LEECHMAN.teeth, up0 = w - D.rise;
+    if (tt < D.sink) { const k = ease(clamp(tt / D.sink)); Object.assign(p, { sink: k, lean: lerp(3, 12, k), crouch: 2 + Math.round(6 * k), hand: mix(HANG, [16, -30], k), far: mix(FARHANG, [12, -30], k), head: [3, 3] }); }
+    else if (tt < up0) p.sink = 1;
+    else if (tt < w) { const k = ease(clamp((tt - up0) / D.rise)); Object.assign(p, { sink: 1 - k, open: true, lean: -6, crouch: 0, hand: [8, -40], far: [-2, -40], flare: 1, head: [-2, -3] }); }
+    else if (tt < w + ac) Object.assign(p, { lean: 11, crouch: 6, hand: [20, -6], far: [15, -6], flare: 1, open: true, head: [3, 3] });
+    else Object.assign(p, { lean: lerp(11, 3, ease(rr)), crouch: Math.round(6 * (1 - rr)) + 2, hand: mix([20, -6], HANG, ease(rr)), far: mix([15, -6], FARHANG, ease(rr)) });
+  } else if (move === 'line') {
     const range = a.range ?? LEECHMAN.line.range!;
     if (tt < w) { const k = clamp((tt - tell * 0.4) / Math.max(0.1, w - tell * 0.4)); Object.assign(p, { lean: lerp(3, -4, ease(k)), crouch: 2, hand: mix(HANG, [5, -37], ease(Math.min(1, k * 2))), far: mix(FARHANG, [-5, -20], k), head: [-1, -1], whirl: Math.max(0.15, k), flare: k }); }
     else if (tt < w + ac) { const k = clamp((tt - w) / ac); Object.assign(p, { lean: 9, crouch: 3, hand: [17, -22], far: [4, -20], flare: 1, cast: { d: range * ease(k), slack: 0 } }); }

@@ -18,12 +18,14 @@ import { forget, type BossBook } from './bosskit';
 import { leechState, type LeechState } from './leechhook';
 import { riseWater, stepLogs } from './leechlog';
 import { endWindlass, stepWindlass } from './leechwind';
+import { diveFrom, diveStep, leechEnter, leechFall, leechSlap, teethJudge } from './leechteeth';
 import type { World } from './elements';
 import type { Enemy, FightEvent, Hero } from './types';
 
 export function stepLeechBook(bk: BossBook, w: World, spawn: (x: number, y: number) => Enemy): void {
   const now = w.now, e = w.enemies.find((x) => x.boss?.who === 'leechman'), st = leechState(bk), m = currentMap();
   if (m.mud?.length) m.mud = m.mud.filter((c) => c.until > now);
+  if (e && isDead(e)) leechFall(st, e, now, w.ev);
   if (!e || isDead(e)) return void (st.leeched.clear(), endWindlass(bk));
   const b = e.boss!;
   forget(bk, now);
@@ -33,20 +35,24 @@ export function stepLeechBook(bk: BossBook, w: World, spawn: (x: number, y: numb
     st.nextAdds = now + L.adds.every[1];
     // (Its first blow when it has seen you, not a goblin's slow start.)
     e.cooldown = Math.min(e.cooldown, 0.6);
+    leechEnter(st, e, now);
   }
+  leechSlap(st, e, now, w.ev);
+  diveStep(e, w.ev);
   drain(st, w.heroes, e, now, w.ev);
   peat(e, st, now, w.ev);
   stepWindlass(bk, e, w);
   stepLogs(bk, e, w);
   // Its rest between blows is its own: straight on after a haul (the punish), else LEECHMAN.pauseBetween.
   if (e.attack) st.was = true;
-  else if (st.was) (st.was = false), (e.cooldown = st.punish && st.punish.until > now ? L.chainPause : L.pauseBetween / (b.phase === 2 ? L.faster : 1));
-  // Below the line: phase 2 (not through a stagger, a knock down, nor as a blow lands).
-  if (b.phase === 1 && e.hp <= e.maxHp * L.phase2 && b.stagUntil <= now && b.downUntil <= now && !(e.attack && e.attack.t >= e.attack.windup)) {
+  else if (st.was) (st.was = false), (e.cooldown = st.punish && st.punish.until > now ? L.chainPause : st.follow ? L.teeth.followPause : L.pauseBetween / (b.phase === 2 ? L.faster : 1));
+  teethJudge(st, e, w.heroes, now, w.ev);
+  // Below the line: phase 2 (not through a stagger, a knock down, nor as a blow lands, nor under the water).
+  if (b.phase === 1 && e.hp <= e.maxHp * L.phase2 && b.stagUntil <= now && b.downUntil <= now && !b.under && !(e.attack && e.attack.t >= e.attack.windup)) {
     bk.phase = 2;
     Object.assign(e, { attack: null, act: 'chase', actT: 0, kvx: 0, kvy: 0 });
     Object.assign(b, { phase: 2, rot: 0, rotAt: now + BOSS.roar, roarUntil: now + BOSS.roar, flood: true, cmove: undefined });
-    st.punish = null;
+    (st.punish = null), (st.follow = undefined), diveFrom(st, now);
     w.ev.push({ k: 'roar', x: e.x, y: e.y });
     riseWater(w.ev);
     adds(st, w, spawn, now, 2);

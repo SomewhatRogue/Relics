@@ -204,12 +204,12 @@ export function bossTarget(e: Enemy, heroes: Hero[], now: number): Hero | null {
   return best ?? live.reduce((a, b) => (d(b) < d(a) ? b : a));
 }
 
-/** In the wind-up: its blow turns with its hero until BOSS.aimLock of it, then holds (a spin is round itself; a lock, a vice and a heave are aimed once). */
+/** In the wind-up: its blow turns with its hero until BOSS.aimLock of it, then holds (a spin is round itself; a lock, a vice, a heave and the Leechman's striped peat lane are aimed once). */
 export function trackAim(e: Enemy, heroes: Hero[]): void {
   if (e.boss?.who === 'hempen') return hempenAim(e, heroes);
   if (e.boss?.who === 'leechman') leechAim(e, heroes);
   const a = e.attack;
-  if (!a?.boss || a.boss === 'spin' || a.boss === 'lock' || a.boss === 'vice' || a.boss === 'heave' || a.t >= a.windup * BOSS.aimLock) return;
+  if (!a?.boss || a.boss === 'spin' || a.boss === 'lock' || a.boss === 'vice' || a.boss === 'heave' || (a.boss as string) === 'peat' || a.t >= a.windup * BOSS.aimLock) return;
   const h = heroes.find((x) => x.id === a.aimed);
   if (!h || !up(h)) return;
   const dx = h.x - a.ox, dy = h.y - a.oy, l = Math.hypot(dx, dy);

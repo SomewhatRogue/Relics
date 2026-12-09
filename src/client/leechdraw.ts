@@ -44,9 +44,10 @@ function body(c: Ctx, e: Enemy, x: number, y: number, t: number, p: LeechPose, r
   if (p.mode === 'crawl') return crawlLeech(c, e, f, X, Y, p, k, rim), void (g.globalAlpha = 1);
   if (p.mode === 'down' || p.mode === 'dead') return lieLeech(c, e, f, X, Y, p, k, lv, rim), void (g.globalAlpha = 1);
   // The water line across its legs: knee-high in the shallows, to the chest in the deep; mud to the knees on dry ground.
-  const deep = lv === 2, wl = deep ? (p.mode === 'haulout' ? -14 : -23) : lv === 1 ? -7 : 9, wet = wl < 0;
+  // (Going under or coming up, sim/leechteeth.ts: sunk into the water to `sink`, below the line in the pool's colour.)
+  const sk = p.sink, deep = lv === 2 || sk > 0, wl = sk > 0 ? -2 : deep ? (p.mode === 'haulout' ? -14 : -23) : lv === 1 ? -7 : 9, wet = wl < 0;
   const out = p.mode === 'haulout', flail = p.mode === 'flounder' ? Math.sin(c.now * 17 + e.id) : 0;
-  const cr = out ? 7 : p.crouch, l = out ? 9 : p.lean;
+  const cr = (out ? 7 : p.crouch) + Math.round(sk * 46), l = out ? 9 : p.lean;
   const wt = (col: string) => mixHex(col, PAL.water, deep ? 0.88 : 0.5);
   const r = (dx: number, dy: number, w: number, h: number, col: string) => R(g, f, X, Y, dx, dy, w, h, col);
   const rw = (dx: number, dy: number, w: number, h: number, col: string) => {

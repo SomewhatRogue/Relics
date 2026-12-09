@@ -7,7 +7,7 @@
  * arc, follows at once), the LEECHES (a red circle where they land; caught, they drain until a roll), the WADE-IN
  * blow (it wades up to you first), and the PEAT bank (a striped lane, mud left along it: sim/leechbook.ts).
  * WADE: it is quick in shallow water (the reverse of a hero) and slow on dry ground, mud is nothing to it, and it
- * never goes into deep water (its way round is the path finder's: sim/pathing.ts, or a log it lays in phase 2: sim/leechlog.ts).
+ * never goes into deep water (its way round is the path finder's: sim/pathing.ts, or a log it lays in phase 2: sim/leechlog.ts). Its teeth (the entrance, the dive, the chain, the fall) are sim/leechteeth.ts.
  * With the shallows drained (sim/leechwind.ts) it crawls and can't use THE LINE; it goes for the hero turning the windlass. Every blow has the kit's pose
  * first (BOSS.tell). Phase 2: LEECHMAN.faster its pace, turn, wind-ups and rests, never under the Doorkeepers'
  * floors. Staggered, it does nothing. `boss.cmove` says which blow is under way.
@@ -20,11 +20,12 @@ import { leechAim, leechState } from './leechhook';
 import { wayTo } from './pathing';
 import { crossing, logState, mayLay } from './leechlog';
 import { turner } from './leechwind';
+import { teethBegun, teethNext } from './leechteeth';
 import type { AttackKind, Enemy, FightEvent, Hero } from './types';
 import type { LeechMove } from '../shared/leechtune';
 
-const KIND: Record<LeechMove, AttackKind> = { line: 'hook', leeches: 'slam', wade: 'cleave', peat: 'cleave', punish: 'cleave' };
-const SPEC: Record<LeechMove, EnemyAttackSpec> = { line: L.line, leeches: L.leeches, wade: L.wade, peat: L.peat, punish: L.punish };
+const KIND: Record<LeechMove, AttackKind> = { line: 'hook', leeches: 'slam', wade: 'cleave', peat: 'cleave', punish: 'cleave', dive: 'slam' };
+const SPEC: Record<LeechMove, EnemyAttackSpec> = { line: L.line, leeches: L.leeches, wade: L.wade, peat: L.peat, punish: L.punish, dive: L.teeth.dive };
 const TURN = 3.5;
 /** The slowest kit's pace (a striped floor is walked out of from its middle in 60% of it at this: as bosskit.ts). */
 const SLOWEST = Math.min(...Object.values(WEAPONS).map((w) => HERO.speed * (w.speed ?? 1)));
@@ -62,7 +63,9 @@ export function leechBegin(e: Enemy, move: LeechMove, t: Hero, ev: FightEvent[],
   const a = e.attack;
   if (!a) return false;
   if (move === 'leeches') Object.assign(a, { aimed: '', cx: t.x, cy: t.y });
-  if (move === 'punish') quickPunish(a, k);
+  // (The dive: up under where `t` stands now, from here; sim/leechteeth.ts carries it under the water. Never quickened.)
+  if (move === 'dive') Object.assign(a, { aimed: '', cx: t.x, cy: t.y, ox: e.x, oy: e.y });
+  else if (move === 'punish') quickPunish(a, k);
   else quicken(a, spec, k);
   Object.assign(a, { boss: move, tell: BOSS.tell, windup: +(a.windup + BOSS.tell).toFixed(3) });
   if (move === 'line') leechAim(e, heroes);
@@ -98,14 +101,17 @@ export function stepLeechman(e: Enemy, heroes: Hero[], now: number, dt: number, 
     else if (d > L.punish.range! * 0.7) toward(e, hauled, facing, k, dt);
     return;
   }
-  const rot = leechRotation(b.phase, b.party, bk.swaps[b.phase - 1] ?? 0), next = rot[b.rot % rot.length], s = SPEC[next];
+  // Its teeth first (sim/leechteeth.ts): the blow it goes straight on to, or a dive at a far hero.
+  const tn = teethNext(st, e, t, live, now);
+  if (tn?.move === 'dive') return void (leechBegin(e, 'dive', tn.t, ev, heroes) && teethBegun(st, e, 'dive', now));
+  const rot = leechRotation(b.phase, b.party, bk.swaps[b.phase - 1] ?? 0), next = tn?.move ?? rot[b.rot % rot.length], s = SPEC[next];
   // A move it can't get to in time is passed over (a hero keeping off can't stall it for ever).
-  if (now - b.rotAt > L.skip) return void advance(b, now, 0);
+  if (!tn && now - b.rotAt > L.skip) return void advance(b, now, 0);
   // THE LINE is not used while the shallows are drained.
   if (next === 'line' && currentMap().drained) return void advance(b, now, 0);
   const near = next === 'wade' || next === 'peat' ? (next === 'wade' ? s.range! - 0.2 : s.range! - 1.5) : next === 'leeches' ? L.leech.range : L.line.range! - 0.5;
   const ok = d <= near && (next !== 'line' || d >= L.lineMin) && facing > (next === 'leeches' ? 0.6 : 0.85);
-  if (ok && leechBegin(e, next, t, ev, heroes)) return void advance(b, now, e.attack!.windup + e.attack!.active + e.attack!.recover);
+  if (ok && leechBegin(e, next, t, ev, heroes)) return void (tn ? teethBegun(st, e, next, now) : advance(b, now, e.attack!.windup + e.attack!.active + e.attack!.recover));
   // Phase 2: a hero across a deep channel and no log down: it walks to the channel's near end and lays one.
   const lg = logState(bk), go = b.flood && mayLay(bk, now) ? crossing(e, who) : null;
   if (go && go.near <= L.log.reach) return void (lg.want = go);

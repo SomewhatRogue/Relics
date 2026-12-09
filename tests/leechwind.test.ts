@@ -1,4 +1,5 @@
 /** THE LEECHMAN's slice 2: the windlass (every class turns it), phase 2's rising water and log, and its loot pool. */
+import { toothless } from '../src/sim/leechteeth';
 import { describe, expect, it } from 'vitest';
 import { deepFloor } from '../src/shared/deep';
 import { LEECHMAN as L, TICK } from '../src/shared/tuning';
@@ -23,6 +24,7 @@ function setup(weapon = 'sword', phase: 1 | 2 = 1) {
   Object.assign(me, { hp: 9999, maxHp: 9999, safeT: 0, weapon, x: W.x + 0.9, y: W.y });
   // (It keeps to itself: far off, resting, unless a test lets it go.)
   Object.assign(e, { alert: true, x: 6, y: 4.4 });
+    toothless(leechState(r.bosses!));
   r.setIntent('me', NO_INTENT);
   r.step();
   e.cooldown = 99;
@@ -197,6 +199,7 @@ describe('THE LEECHMAN: the water rises, and the log', () => {
     const west = r.map.water!.find((w) => w.deep)!;
     e.boss!.roarUntil = -9;
     Object.assign(e, { cooldown: 0, alert: true, x: 6, y: 7.2, hp: e.maxHp });
+    toothless(leechState(r.bosses!));
     e.boss!.rot = leechRotation(2, e.boss!.party, r.bosses!.swaps[1]).indexOf('wade');
     Object.assign(me, { x: 0.8, y: 7.2, hp: 9999 });
     const lg = logState(r.bosses!);
@@ -228,6 +231,7 @@ describe('THE LEECHMAN: the water rises, and the log', () => {
     const lg = logState(r.bosses!);
     e.boss!.roarUntil = -9;
     Object.assign(e, { cooldown: 0, alert: true, x: 6, y: 7.2, hp: e.maxHp });
+    toothless(leechState(r.bosses!));
     e.boss!.rot = leechRotation(2, e.boss!.party, r.bosses!.swaps[1]).indexOf('wade');
     Object.assign(me, { x: 0.8, y: 7.2 });
     run(10, () => !!lg.log);
@@ -270,6 +274,7 @@ describe('THE LEECHMAN: the water rises, and the log', () => {
     const lg = logState(r.bosses!);
     e.boss!.roarUntil = -9;
     Object.assign(e, { cooldown: 0, alert: true, x: 6, y: 7.2, hp: e.maxHp });
+    toothless(leechState(r.bosses!));
     e.boss!.rot = leechRotation(2, e.boss!.party, r.bosses!.swaps[1]).indexOf('wade');
     Object.assign(me, { x: 0.8, y: 7.2 });
     run(10, () => !!lg.log);

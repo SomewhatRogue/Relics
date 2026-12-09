@@ -23,12 +23,22 @@ export interface LeechState {
   was: boolean;
   nextAdds: number;
   mudDone: boolean;
+  /** Its teeth (sim/leechteeth.ts): the blow it goes straight on to (and since when), since when its hero has been far, its last dive, phase 2's next, the slap's moment, its fall begun. */
+  follow?: 'line' | 'wade';
+  followAt: number;
+  farSince?: number;
+  divedAt: number;
+  diveAt: number;
+  slapAt?: number;
+  fell?: boolean;
+  /** Its entrance made (or, in a test of its old moves, passed over). */
+  entered?: boolean;
 }
 
 const states = new WeakMap<BossBook, LeechState>();
 export function leechState(bk: BossBook): LeechState {
   let s = states.get(bk);
-  if (!s) states.set(bk, (s = { leeched: new Map(), punish: null, was: false, nextAdds: Infinity, mudDone: false }));
+  if (!s) states.set(bk, (s = { leeched: new Map(), punish: null, was: false, nextAdds: Infinity, mudDone: false, followAt: 0, divedAt: -99, diveAt: Infinity }));
   return s;
 }
 

@@ -544,6 +544,62 @@ is spared it.
 dodger), the hush heard through the floor by the holes, a 2.5D close-up of the fall (the 3D figure still drops as a
 goblin does), phone strips of the entrance, the pounce and the hush (not made in this pass).
 
+### The Leechman (the Deep, floor 15): built from docs/design/deep-layer-bosses.md section 2
+
+#### Teeth, 2026-12-09
+
+Judged with self-play at the level it is met (10, level gear, `good` and `average`), not by hand. Numbers
+`shared/leechtune.ts` LEECHMAN.teeth; rules `sim/leechteeth.ts`; poses `client/leechpose.ts` (`sink`, which the 2.5D
+figure and the flat card both read). Written by Claude Opus 5.5.
+
+**What self-play found first.** The PEAT lane was unfair: striped and unblockable, but it turned with its hero for 70%
+of its wind-up (the boss rule `trackAim`), so even a bot with perfect eyes (`--player=machine`) ate it 3 to 5 times a
+fight, and it was most of what melee lost (83 to 138 a fight). Now it is heaved where its hero stood as the lane shows
+(sim/bosskit.ts, as the Doorkeepers' heave). Past that, nothing touched a hero kept far off: the longbow killed it in
+17 s for 2 damage, the Rogue and the shortbow took nothing, the Mage 75. No move followed a dodge.
+
+**The fight now, in beats:**
+
+| Beat | When | What is new |
+|---|---|---|
+| The entrance | it sees you | It comes up out of the pool over 1 s, both arms high, and slaps them down on the water at 1.6 s (the shake, a splash); 2.3 s in all, nothing lands either way. |
+| THE DIVE | a hero 5 tiles or more off for 0.4 s (not oftener than 4 s) | Head first into the water where it stands (0.35 s), gone under (nothing can touch it), and up beneath that hero's spot: a striped circle of 1.2, 1.5 s, 24. It lands in a ring of mud 2.2 tiles out (slows a hero, nothing to it), and goes straight into the WADE. |
+| The chain | any WADE | A hero who got clear of the wade (rolled or stepped out past its reach) has THE LINE thrown at once (its rest cut to 0.35 s): hauled back into the punish. A hero who blocked it and stayed keeps the old opening. |
+| The second half | the roar at half (the water rises, the logs, as before) | It keeps to the water: a DIVE every 5 s at the furthest hero, near or far (from 2.5 tiles), so the party can't spread out and shoot. Drained by the windlass, it can't dive (or throw the line): turning the windlass is now how you pin it. |
+| The fall | dead | It sinks into the pool, and the water slaps shut over it 1 s on (the shake again). |
+
+**Kept:** the line, the leeches, the peat bank's mud, the wading, the windlass, the logs, the small ones from the reeds.
+The dive's circle is walked out of from its middle in 0.88 s at the slowest kit's pace even in mud (60% of 1.5 s is 0.9);
+it is never quickened in phase 2. No new words on screen.
+
+**Changed on purpose:** health 650 to 720 (the peat lane now fair, melee cleared it too easily).
+
+**Self-play, six seeds a class, level 10, level gear.** "Before" is the old fight; the bot needed no mending (it sees
+every move, the dive's circle included, as a floor; it is the peat lane that was wrong).
+
+| Bot | good, before: cleared, downs, taken | good, after | average, before | average, after |
+|---|---|---|---|---|
+| Warrior, sword and bash | 5/6, 1.2, 238 | 5/6, 1.7, 273 | 2/6, 2.7, 400 | 3/6, 2.3, 354 |
+| Warrior, the leap | 6/6, 1.8, 306 | 6/6, 1.7, 223 | 3/6, 2.3, 393 | 3/6, 2.2, 295 |
+| Cleric, mace | 5/6, 1.5, 353 | 5/6, 1.0, 230 | 5/6, 1.8, 400 | 6/6, 1.5, 338 |
+| Mage, wand | 6/6, 0.3, 75 | 6/6, 0.3, 86 | 6/6, 0.3, 60 | 6/6, 0.3, 102 |
+| Rogue, daggers | 6/6, 0, 14 | 6/6, 0, 26 | 6/6, 0, 27 | 6/6, 0, 19 |
+| Ranger, longbow | 6/6, 0, 2 (17 s) | 6/6, 0, 0 (24 s) | 6/6, 0, 0 (21 s) | 6/6, 0, 0 (26 s) |
+| Ranger, shortbow | 6/6, 0, 0 (31 s) | 6/6, 0, 14 (35 s) | 6/6, 0, 9 (31 s) | 6/6, 0, 6 (35 s) |
+
+Melee is now hurt most by the wade, the punish (the chain's end) and the peat bank, in about equal parts.
+
+**What the numbers say plainly: melee there, the dodgers and bows not.** The Warriors and the Cleric win 5 or 6 of 6 at
+`good` and half or more at `average`, going down once or twice a fight. The Mage, the Rogue and both bows step out of
+every dive on the frame and roll the wade and the line, so they are barely touched: the wall every boss so far has met.
+The dive does cost the longbow its quick kill (17 s to 24 s: it is under the water and can't be shot a third of the time
+it is far off). The bot never turns the windlass, so phase 2's answer to the dive is untested by it.
+
+**Next for the Leechman:** something a dodger can't step out of alone (leeches in the dive's mud ring, or a second dive
+at a hero who got clear); the bot taught to turn the windlass; phone strips of the entrance (the contact sheet was too far
+off to judge the rise), the fall, and a close look at whether the dive's striped circle shows on the hero's spot while it
+is under (the dive strip shows it crossing under the water and rising beneath the ranger: scratchpad leechteeth/strips).
+
 ## 3. Pacing: splat, then think
 
 **Threat points** (a `THREAT` table by role):

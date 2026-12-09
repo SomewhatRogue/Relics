@@ -19,6 +19,8 @@ import { HALF } from './leechgear3d';
 import { ARM, HIP, U, type LeechParts } from './leechman3d';
 
 const REST = 0.15;
+/** How far it goes down into the pool when fully under, in tiles (its height and a little). */
+const SINK = 2.6;
 const clamp = (k: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, k));
 type P2 = [number, number];
 
@@ -28,6 +30,8 @@ export function poseLeechman(f: FoeFig, e: Enemy, t: number, now: number, walked
   if (!b) return true;
   const u = f.root.userData as LeechParts, p = leechPose(e, t, now), dead = e.act === 'dead', m = LEECH.map, lv = m ? wetAt(m, e.x, e.y) : 0;
   // (Dead: poseFoe has laid it out as the blow killed it, death3d.ts; the eyes out, the leeches shrinking off.)
+  // (Going under, coming up, or sinking dead: the whole figure lowered into the pool, sim/leechteeth.ts.)
+  f.root.position.y -= p.sink * SINK;
   if (dead) return dress(u, e, p, b.phase === 2, dead, now, lv), (f.stars.visible = false), u.clusters.forEach((c) => c.scale.setScalar(clamp(1 - e.actT / Math.max(0.1, e.actDur), 0.15))), true;
   // Back to standing: poseFoe laid out a goblin's limbs; the Leechman's own joints are all set here.
   f.mid.rotation.set(0, 0, 0), f.mid.position.set(0, HIP, 0), f.tor.rotation.set(REST, 0, 0), f.head.rotation.set(0, 0, 0);

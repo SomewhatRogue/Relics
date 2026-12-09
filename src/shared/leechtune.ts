@@ -19,10 +19,10 @@
  */
 import type { EnemyAttackSpec } from './tuning.js';
 
-export type LeechMove = 'line' | 'leeches' | 'wade' | 'peat' | 'punish';
+export type LeechMove = 'line' | 'leeches' | 'wade' | 'peat' | 'punish' | 'dive';
 
 export const LEECHMAN = {
-  hp: 650,
+  hp: 720,
   radius: 0.9,
   weight: 6,
   /** Drawn this many times a goblin's size. */
@@ -68,4 +68,26 @@ export const LEECHMAN = {
    */
   log: { thick: 1.8, over: 1.0, reach: 1.8, lay: 1.0, relay: 6, down: 3.5, again: 8 },
   adds: { n: 2, every: { 1: 24, 2: 12 } as Record<1 | 2, number>, most: 4 },
+  /**
+   * Its teeth (docs/plans/bosses.md, the Leechman's "Teeth"; sim/leechteeth.ts):
+   * - `enter`: woken, it comes up out of the pool over `rise` s, both arms high, and slaps the water at `slap` (the shake); nothing lands till `time`.
+   * - THE DIVE: under the water and up beneath a hero (a striped circle on their spot; the last `rise` s it is coming up, the first `sink`
+   *   going under; untouchable between). A hero `far.from` off for `far.wait` s draws it (not oftener than `far.every`); in phase 2 it
+   *   dives at the furthest hero every `every` s. Never with the shallows drained. It lands in a ring of mud (`ring`), straight into the WADE.
+   * - the CHAIN: a hero who got clear of the WADE has THE LINE thrown at once (its rest cut to `chainRecover`); `followPause` before a follow.
+   * - its FALL: dead, it sinks into the pool, the water slapping shut `fall` s on.
+   */
+  teeth: {
+    enter: { time: 2.3, rise: 1.0, slap: 1.6 },
+    dive: { windup: 1.5, active: 0.12, recover: 0.55, dmg: 24, knock: 12, radius: 1.2, ahead: 0, unblockable: true } as EnemyAttackSpec,
+    sink: 0.35,
+    rise: 0.45,
+    far: { from: 5, wait: 0.4, every: 4 },
+    every: 5,
+    first: 1.5,
+    ring: { at: 2.2, n: 8, r: 0.8 },
+    chainRecover: 0.35,
+    followPause: 0.12,
+    fall: 1.0,
+  },
 };

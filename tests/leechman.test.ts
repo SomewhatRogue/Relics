@@ -1,4 +1,5 @@
 /** THE LEECHMAN, the fen's boss of floor 15 (docs/design/deep-layer-bosses.md section 2): its floor, its wading, its line, its leeches, its peat. */
+import { toothless } from '../src/sim/leechteeth';
 import { describe, expect, it } from 'vitest';
 import { deepFloor, DEEP_BOSS } from '../src/shared/deep';
 import { LEECHMAN as L, BOSS, HERO, TICK } from '../src/shared/tuning';
@@ -58,6 +59,7 @@ describe('THE LEECHMAN: its moves', () => {
     const me = r.heroes.find((x) => x.id === 'me')!;
     Object.assign(me, { hp: 9999, maxHp: 9999, safeT: 0, weapon });
     Object.assign(e, { alert: true, cooldown: 0 });
+    toothless(leechState(r.bosses!));
     e.boss!.phase = phase;
     e.boss!.rot = leechRotation(phase, e.boss!.party, r.bosses!.swaps[phase - 1]).indexOf(move as never);
     return { r, e, me };
@@ -228,6 +230,7 @@ describe('THE LEECHMAN: its moves', () => {
     e.boss!.roarUntil = -9;
     e.boss!.rot = leechRotation(2, e.boss!.party, r.bosses!.swaps[1]).indexOf('line');
     Object.assign(e, { cooldown: 0, alert: true, x: 6, y: 4.4 });
+    toothless(leechState(r.bosses!));
     Object.assign(me, { x: 6, y: 9 });
     run(r, 6, () => move(e) === 'line');
     expect(e.attack).toBeTruthy();
