@@ -219,6 +219,6 @@ export const ANVILW = {
 /** The forge on the beat (beatview.ts, anvilmode.ts): the parts' names, and the hint. Not yet through the lore keeper or the line editor. */
 export const BEATW = {
   parts: { draw: 'DRAW IT OUT', shape: 'SHAPE IT', edge: 'THE EDGE', point: 'THE POINT', quench: 'THE QUENCH' } as Record<string, string>,
-  hintTouch: 'HALVARD TAPS, THEN TAP THE SAME BACK ON THE BEAT',
-  hintMouse: 'HALVARD TAPS, THEN STRIKE THE SAME BACK ON THE BEAT (CLICK OR SPACE)',
+  hintTouch: 'HALVARD TAPS A RHYTHM. TAP IT BACK ON THE BEAT',
+  hintMouse: 'HALVARD TAPS A RHYTHM. TAP IT BACK ON THE BEAT (CLICK OR SPACE)',
 };

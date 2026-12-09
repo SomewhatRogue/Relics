@@ -198,3 +198,17 @@ never go down; the longbow 43 to 35 s (its speed is the bow's damage, not the bl
 Left: roar poses; a close strip of a blinded pack.
 
 Claude Opus 5.5
+
+## 2026-12-08: the forge on the beat, slice 1 (item 10), e79b6ead
+
+An upgrade at Halvard's anvil is now a call and answer on the beat in place of the three strikes: a count-in, then
+DRAW IT OUT, SHAPE IT, THE EDGE, THE POINT, THE QUENCH, the blade drawn by code taking shape part by part; about 39 s
+at +1, 84 a minute, 6 quicker a plus. Heard (bellows, his taps, on the audio clock less the speaker lag) and seen (a
+row of marks over the arch, the glow swelling on the beat). Rules src/shared/forgebeat.ts, forgeparts.ts; the old
+temper formula is now temperFor(q, seed), so a perfect run gives what three clean strikes did; price and plus unchanged.
+Bots (100 seeds): within 0.05 s quality 1.0; within 0.12 s 0.83; always 0.1 s late 0.5; random 0.12; mashing 0.28.
+Looked at the phone sheet myself: reads well. Words through lore-keeper and line-editor: the hint is now
+"HALVARD TAPS A RHYTHM. TAP IT BACK ON THE BEAT". Next slices: the other weapon families and armour, the plus ladder
+(busier patterns), the phone lag check, the end card by part.
+
+Claude Opus 5.5
