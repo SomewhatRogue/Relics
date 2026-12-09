@@ -8,6 +8,7 @@ import { CHAPTER_1, newWorld, type WorldState } from '../src/shared/story';
 import { reachable, threadKey, threadOf, type Thread } from '../src/shared/thread';
 import { CLASS_ORDER, type HeroClass } from '../src/shared/weapons';
 import { threadLine } from '../src/client/threadline';
+import { barnHunt, noteHunt } from '../src/shared/bossjobs';
 
 const fresh = (cls: HeroClass = 'WARRIOR') => ({ ...newProfile(cls, 'T'), prologue: true });
 
@@ -31,6 +32,7 @@ function act(p: Profile, w: WorldState, t: Thread): void {
   else if (t.id === 'bountyout') p.bounties!.find((b) => b.id === t.bounty)!.got = bountyOf(t.bounty)!.n;
   else if (t.id === 'handin') handIn(p, t.bounty);
   else if (t.id === 'vote') (w.ballots[CHAPTER_1.decision.id] ??= {})[p.id] = 'farm';
+  else if (t.id === 'barn') noteHunt(p, barnHunt(w.day), true);
   else if (t.id === 'deep') p.deepBest = 1;
   else if (t.id === 'bell') w.storyDone.push(CHAPTER_1.mission.id), (w.rescued += 6);
   else if (t.id === 'dens') w.dens = 6;
@@ -65,10 +67,24 @@ describe('the thread', () => {
     expect(chain.slice(0, 8)).toEqual(['relic', 'trainer', 'yard', 'quest', 'q1', 'back', 'forge', 'level3']);
     // Everything gets its turn: the quests in order, the land, the town's story, the Deep.
     const at = (s: string) => chain.indexOf(s);
-    for (const s of ['q3', 'q4', 'q5', 'q7', 'q9', 'fields', 'fieldsback', 'bounty', 'bell', 'vote', 'deep', 'merren']) expect(at(s), s).toBeGreaterThan(-1);
+    for (const s of ['q3', 'q4', 'q5', 'q7', 'q9', 'fields', 'fieldsback', 'bounty', 'bell', 'barn', 'vote', 'deep', 'merren']) expect(at(s), s).toBeGreaterThan(-1);
     expect(at('q3')).toBeLessThan(at('q4'));
     expect(at('q7')).toBeLessThan(at('q9'));
     expect(at('dens')).toBeLessThan(at('deep'));
+    // The bell posts the Doorkeepers hunt, and the thread goes on to it (after the vote the bell opens).
+    expect(at('bell')).toBeLessThan(at('barn'));
+    expect(chain.slice(at('bell') + 1, at('barn')).every((s) => s === 'vote')).toBe(true);
+  });
+
+  it('the Doorkeepers hunt won is kept on the hero (only the board hunt, only a win); old saves have none', () => {
+    const p = fresh(), job = barnHunt(3);
+    // (A save from before it: no field at all, and it loads as not won.)
+    expect(JSON.parse(JSON.stringify(p)).hunts).toBeUndefined();
+    noteHunt(p, job, false);
+    noteHunt(p, { ...job, id: 'd3-deep2' }, true);
+    expect(p.hunts).toBeUndefined();
+    noteHunt(p, job, true), noteHunt(p, job, true);
+    expect(p.hunts).toEqual(['doorkeepers']);
   });
 
   it('every class walks to the end without pointing past a gate', () => {

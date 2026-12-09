@@ -73,6 +73,8 @@ export interface Profile {
   taught?: RelicId[];
   /** The Deep's deepest floor this hero has ever reached, alone or with friends (shared/deepskill.ts). */
   deepBest?: number;
+  /** The board's boss hunts this hero has won ('doorkeepers': shared/bossjobs.ts noteHunt). Undefined on old heroes. */
+  hunts?: string[];
   /** Taught their class's Deep skill at the trainer (shared/deepskill.ts). */
   deepTaught?: boolean;
   /** Level ups not yet spent at the trainer. */

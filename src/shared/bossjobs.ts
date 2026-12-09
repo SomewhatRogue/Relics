@@ -20,5 +20,13 @@ export function barnHunt(day: number, straight = false): Job {
   };
 }
 
+/** The board's Doorkeepers hunt (the day's barnHunt), not the Doorkeepers met in the Deep or on a long trip. */
+export const isBarnHunt = (j: Pick<Job, 'id' | 'arena'>): boolean => j.arena === 'doorkeepers' && /-barn$/.test(j.id);
+
+/** A job won: the board's hunt goes on the hero's profile (`hunts`, for the thread: shared/thread.ts). Old saves have none. */
+export function noteHunt(p: { hunts?: string[] }, j: Pick<Job, 'id' | 'arena'>, won: boolean): void {
+  if (won && isBarnHunt(j) && !p.hunts?.includes('doorkeepers')) p.hunts = [...(p.hunts ?? []), 'doorkeepers'];
+}
+
 /** Posted once chapter 1 is well on: enough brought home, or the bell's done. */
 export const barnPosted = (w: Pick<WorldState, 'rescued' | 'storyDone'>) => w.rescued >= BARN_HUNT.from || w.storyDone.includes('barrowby-bell');

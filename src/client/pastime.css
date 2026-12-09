@@ -12,6 +12,10 @@ body.fishing-world :is(#hud, #corner, #touch, #prompt, #banner, #tip, #caption, 
 #pastime .pt-hud b { font: 400 var(--fs)/1 var(--font-body); color: var(--bone); margin-left: 4px; }
 #pastime .pt-hud .low b { color: #ff8a6a; }
 #pastime .pt-hud .gap { flex: 1; }
+/* A long piece's name gives way (cut short with dots) before the way out does. */
+#pastime .pt-hud .a { flex-shrink: 0; }
+#pastime .pt-hud .b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#pastime .pt-hud .pt-end { flex-shrink: 0; }
 @media (max-width: 420px) { #pastime .pt-hud { gap: 9px; letter-spacing: 0.02em; } }
 #pastime .pt-end { white-space: nowrap; pointer-events: auto; cursor: pointer; padding: 6px 10px; font: 400 var(--fs-text)/1 var(--font-body); letter-spacing: 0.06em; color: var(--bone); background: #15171bcc; border: var(--px, 1px) solid var(--stone-700, #4b505a); }
 #pastime .pt-cue { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font: 400 calc(var(--fs) * 1.5)/1.2 var(--font-body); letter-spacing: 0.1em; color: var(--gilt, #ffd27a); text-shadow: 0 2px 0 #000; pointer-events: none; opacity: 0; transition: opacity 0.2s; }

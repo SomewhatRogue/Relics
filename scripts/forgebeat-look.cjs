@@ -1,12 +1,13 @@
 // The forge on the beat on a phone (docs/design/forge-on-the-beat.md): an upgrade at Halvard's anvil played
 // by a bot in the page that strikes each blow owed on its time, shots through each part, the end card, and
-// a contact sheet of them. node scripts/forgebeat-look.cjs [url] [outdir] [kit or armour]
+// a contact sheet of them. node scripts/forgebeat-look.cjs [url] [outdir] [kit or armour] [long]
+// (`long`: a piece with a long name, WATCHFUL ... OF THE WHETSTONE +2, to see the top bar keep its way out.)
 // A fresh page has no lag kept, so the bot taps the lag check ("tap with the bellows") a little late first.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const url = process.argv[2] || 'http://localhost:4173/';
 const out = process.argv[3] || 'shots/forgebeat';
-const kit = process.argv[4] || '';
+const kit = process.argv[4] || '', long = process.argv[5] === 'long';
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -18,14 +19,15 @@ const kit = process.argv[4] || '';
   await page.goto(`${url}?hero=WARRIOR`);
   await page.waitForFunction(() => typeof window.render_game_to_text === 'function', null, { timeout: 180000 });
   await page.waitForTimeout(600);
-  await page.evaluate((kit) => {
+  await page.evaluate(([kit, long]) => {
     const g = window.__game, p = g.profile, w = { slot: 'weapon', kit: kit || p.weapon, quality: 'forged', traits: [], mods: [{ id: 'quick', v: 0.08 }], level: 1 };
+    if (long) Object.assign(w, { quality: 'touched', mods: [{ id: 'sight', v: 0.1 }, { id: 'damage', v: 0.1 }], level: 1 });
     window.__panel.hide();
     Object.assign(p, { gold: 5000, steel: 200 });
     if (kit === 'armour') delete p.arms[p.weapon], delete g.hero.arms[p.weapon], (p.armor = { slot: 'armor', armor: 'heavy', quality: 'forged', traits: [], mods: [], level: 1 });
     else p.arms[p.weapon] = w, g.hero.arms[p.weapon] = w;
     window.__pastime.anvil();
-  }, kit);
+  }, [kit, long]);
   // The bot: a press a frame before each blow owed, a few blows missed on purpose to show the marks.
   await page.evaluate(() => {
     const a = window.__anvil, tried = new Set(), tune = [1, 2].map((k) => a.s.start + k * a.s.beat + 0.06);

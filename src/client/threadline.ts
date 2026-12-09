@@ -32,6 +32,7 @@ export function threadWords(p: Profile, t: Thread): { what: string; why: string 
     case 'bountyout': return { what: W.bountyOut((BOUNTYW.title[t.bounty] ?? '').replace('THE ', ''), t.got, t.need), why: W.bountyOutWhy };
     case 'bounty': return { what: W.bounty, why: W.bountyWhy };
     case 'vote': return { what: W.vote, why: W.voteWhy };
+    case 'barn': return { what: W.barn, why: W.barnWhy };
     case 'deep': return { what: W.deep, why: W.deepWhy };
     case 'bell': return { what: W.bell, why: W.bellWhy };
     case 'dens': return { what: W.dens(t.have, t.need), why: W.densWhy };

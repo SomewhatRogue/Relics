@@ -33,7 +33,7 @@ export function wrapLine(s: string, max = lineChars()): string[] {
 
 /** A block of words on screen: its middle `x`, its top `y`, its lines. */
 export interface SayBlock { x: number; y: number; lines: string[] }
-const widthOf = (b: SayBlock) => Math.max(...b.lines.map(textWidth));
+const widthOf = (b: SayBlock) => Math.max(...b.lines.map((s) => textWidth(s)));
 
 /** Do two blocks cross (with a pixel or two between)? */
 export function crosses(a: SayBlock, b: SayBlock): boolean {
@@ -56,13 +56,13 @@ export function clearTop(block: SayBlock, up: readonly SayBlock[]): number {
 /** How far off the side of the screen (pixels) a speaker can be and still have their words drawn, kept on at its edge. */
 const OFF = 48;
 
-/** Draw a block centred on `x` with its top at `y`, kept inside the `w` pixels across the view. */
-export function drawBlock(g: CanvasRenderingContext2D, lines: readonly string[], x: number, y: number, col: string, w: number): void {
+/** Draw a block centred on `x` with its top at `y`, kept inside the `w` pixels across the view (`small`: the 3x5 capitals). */
+export function drawBlock(g: CanvasRenderingContext2D, lines: readonly string[], x: number, y: number, col: string, w: number, small = false): void {
   // Said by someone well off the side of the screen: not drawn, rather than pinned to its edge as if said there
   // (a mini quest's giver, half a field away when their goblins fall: fxmini.ts).
   if (x < -OFF || x > w + OFF) return;
   lines.forEach((s, i) => {
-    const tw = textWidth(s), left = Math.min(Math.max(2, Math.round(x - tw / 2)), Math.max(2, w - tw - 2));
-    drawText(g, s, left, Math.round(y) + i * lineH(), col);
+    const tw = textWidth(s, small), left = Math.min(Math.max(2, Math.round(x - tw / 2)), Math.max(2, w - tw - 2));
+    drawText(g, s, left, Math.round(y) + i * (small ? 7 : lineH()), col, small);
   });
 }

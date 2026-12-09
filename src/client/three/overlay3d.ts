@@ -161,7 +161,7 @@ export class Overlay {
     for (const t of fx.texts) {
       const [x, y] = at(t.x, t.y, (t.up ?? 0) * 0.75);
       g.globalAlpha = Math.min(1, t.life * 3);
-      drawBlock(g, t.lines, x, y, t.col, this.W);
+      drawBlock(g, t.lines, x, y, t.col, this.W, t.small);
     }
     g.globalAlpha = 1;
   }

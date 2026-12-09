@@ -30,7 +30,7 @@ import { expedition, fenmere, hangmansWood } from '../shared/expedjob';
 import { openCut } from '../shared/instances';
 import { CheckNotes } from './checknotes';
 import { forkOf } from '../sim/fork';
-import { barnHunt, barnPosted } from '../shared/bossjobs';
+import { barnHunt, barnPosted, noteHunt } from '../shared/bossjobs';
 import { WORKS, workDone, workOpen, workProgress, WORK_ORDER, type WorkId } from '../shared/works';
 import { contribute, type Contribution } from '../shared/worldsync';
 import { hasMats, spendMats } from '../shared/materials';
@@ -1443,6 +1443,8 @@ export class Game {
     this.grown = 0;
     // No relic at a job's end (docs/design/relics.md): a great boss's first kill gives its own in the room.
     const relics: RelicItem[] = [], relic: RelicItem | undefined = undefined;
+    // The board's Doorkeepers hunt won: kept on the hero, so the thread goes on past it (shared/bossjobs.ts).
+    noteHunt(p, run.job, won);
     // The church's light: one job less (any job, won or not).
     const lit = p.lit ?? 0;
     if (lit > 0) p.lit = lit - 1;

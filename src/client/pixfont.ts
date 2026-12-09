@@ -16,8 +16,8 @@ const G: Record<string, string> = {
 /** One letter of the 3x5 capitals (15 cells, row by row), whatever face the words wear (cut in stone: statuedraw.ts). */
 export const glyph = (ch: string): string => G[ch] ?? G[ch.toUpperCase()] ?? G[' '];
 
-export function textWidth(s: string): number {
-  const f = pixFace();
+export function textWidth(s: string, small = false): number {
+  const f = small ? null : pixFace();
   return f ? faceWidth(f, s) : s.length * 4 - 1;
 }
 
@@ -26,9 +26,9 @@ export const lineHeight = (): number => (pixFace()?.capH ?? 5) + 2;
 /** Pixels an average capital takes across, with its gap. */
 export const charAdvance = (): number => pixFace()?.avg ?? 4;
 
-/** Draw text with a one-pixel dark outline so it reads on any floor. */
-export function drawText(g: CanvasRenderingContext2D, s: string, x: number, y: number, col: string): void {
-  const f = pixFace();
+/** Draw text with a one-pixel dark outline so it reads on any floor (`small`: the 3x5 capitals below, whatever the face). */
+export function drawText(g: CanvasRenderingContext2D, s: string, x: number, y: number, col: string, small = false): void {
+  const f = small ? null : pixFace();
   // A taller face sits on the same baseline, so words over a head grow up, not into it.
   if (f) return void g.drawImage(faceSprite(f, s, col), Math.round(x) - 1, Math.round(y) - 1 - (f.capH - 5));
   const px = (ox: number, oy: number, c: string) => {

@@ -36,6 +36,8 @@ export const THREADW = {
   bountyWhy: 'Gold and XP out on the land',
   vote: 'VOTE AT THE COUNCIL TABLE',
   voteWhy: 'The town decides the north fields',
+  barn: 'HUNT THE DOORKEEPERS FROM THE BOARD',
+  barnWhy: 'They hold the great barn at Lowfurrow Fields',
   deep: "GO DOWN COBB'S LADDER INTO THE DEEP",
   deepWhy: 'It is open to you now',
   bell: "TAKE BARROWBY'S BELL FROM THE BOARD",
