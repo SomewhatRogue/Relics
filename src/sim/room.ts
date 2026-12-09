@@ -44,6 +44,7 @@ import { release, stepCarry, tryGrab } from './grab';
 import { stepClimb } from './climb';
 import { looksDown } from './highrange';
 import { newMinis, stepMinis, talkMini, type MiniState } from './minis';
+import { newFinds, stepFinds, type FindState } from './finds';
 import { startBash, stepBash } from './bash';
 import { stepCounter } from './counter';
 import { startLeap, stepLeap } from './leap';
@@ -251,6 +252,8 @@ export class ArenaRoom {
   roam?: boolean;
   /** Mini quests (sim/minis.ts): each of the map's, offered, taken or done. */
   minis: MiniState[] = [];
+  /** The land's finds (sim/finds.ts): each of the map's, open or settled. */
+  finds: FindState[] = [];
   /** How much tougher and harder hitting this room's goblins are for the party (a territory: sim/landroom.ts); goblins made later take it too. */
   tough?: { hp: number; harm: number };
   /** The job's champion, in its last room (sim/champion.ts): plain data, so a room handed on brings it. */
@@ -292,6 +295,7 @@ export class ArenaRoom {
     this.map = opts.map ?? ARENA;
     this.crows = newFlocks(this.map.flocks);
     this.minis = newMinis(this.map.minis);
+    this.finds = newFinds(this.map.finds);
     useMap(this.map);
     // Layout 4's scenes: prisoners on their rope, a wrecked cart's oil (sim/scenes.ts).
     if (this.map.led || this.map.oil) this.slicks = initScenes(this.map, this.survivors, this.time);
@@ -562,6 +566,7 @@ export class ArenaRoom {
     if (this.map.ledges) for (const h of this.heroes) stepClimb(this.map, h, this.intents.get(h.id), TICK, this.events);
     this.landings();
     if (this.minis.length) stepMinis(this, this.events);
+    if (this.finds.length) stepFinds(this, TICK, this.events);
     // Steam scalds; fire turns bodies to ash and ice to steam (sim/steam.ts, worldfire.ts).
     stepSteam(w);
     stepWorldFire(w, this);

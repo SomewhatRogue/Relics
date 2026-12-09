@@ -28,6 +28,15 @@ import { GATHERS, layGather } from './gatefieldsgather.js';
 import { HUT_KEEPER, KEEPER, layDetail } from './gatefieldsdetail.js';
 import { layStrips } from './gatefieldsstrips.js';
 import { NOOK_PACKS, layNooks } from './gatefieldsnooks.js';
+import { layFinds, type FindArea } from './finds.js';
+
+/** Where the finds may lie (shared/finds.ts): the camp off the road in the pasture or the wood, the cart by the road in the
+ *  strips, the watchtower between. Laid last, so the rest of the map is as it was. */
+export const GATE_FINDS: FindArea[] = [
+  { kind: 'camp', box: [5, 10, 79, 72], road: [7, 30] },
+  { kind: 'cart', box: [6, 88, 78, 111], road: [4, 10] },
+  { kind: 'rise', box: [5, 44, 79, 116], road: [4, 16] },
+];
 
 export { GATE_FIELDS };
 /** The zones and scapes, south to north. */
@@ -44,15 +53,19 @@ export function gateFieldsPlan(job: Job): TerrPlan {
   const k = newKit(new Rng(job.seed * 7927 + 83));
   Object.assign(k, { mw: GATE_FIELDS.w, mh: GATE_FIELDS.h });
   const lines = layRoadAndEdges(k);
-  layNooks(k), layFoes(k), layBarn(k), layFarmland(k), layCamp(k), layDetail(k), layStrips(k), layGather(k), layPasture(k), layWood(k), layGate(k, lines);
-  const s0: Stretch = { name: 'THE NORTH FIELDS', keep: [], packs: [...GATE_PACKS, ...NOOK_PACKS] };
+  layNooks(k), layFoes(k), layBarn(k), layFarmland(k), layCamp(k), layDetail(k), layStrips(k), layGather(k), layPasture(k), layWood(k);
+  const finds = layFinds(k, GATE_FINDS, new Rng(job.seed * 3571 + 7));
+  layGate(k, lines);
+  const s0: Stretch = { name: 'THE NORTH FIELDS', keep: [], packs: [...GATE_PACKS, ...NOOK_PACKS, ...finds.flatMap((f) => (f.pack ? [f.pack] : []))] };
   const map: GameMap = {
     name: 'THE NORTH FIELDS', w: GATE_FIELDS.w, h: GATE_FIELDS.h, wallFace: 3, rounds: k.rounds, blocks: k.blocks, braziers: k.braziers, torches: [],
     hero: { x: 42, y: 141 }, exit: { x: 38.5, y: 0, w: 3, h: 0.9 }, theme: lightFor(THEMES.field, 'field', 'day'),
     water: k.water, soil: k.soil, marks: k.marks, grim: k.grim, stretches: [s0],
     grounds: [{ look: 'harvest', x: 0, y: 87, w: 84, h: 57 }, { look: 'fallow', x: 0, y: 42, w: 84, h: 45 }, { look: 'mossy', x: 0, y: 0, w: 84, h: 42 }],
-    npcs: [{ ...KEEPER, name: 'KEEPER', talk: 'station:fieldbarn', look: 'villager' }, { ...HUT_KEEPER, name: 'KEEPER', talk: 'station:charcoalhut', look: 'villager' }, ...CAMP_FOLK.map((f) => ({ ...f, name: '', talk: '', mute: true })), ...CAMP_POSTS.map((p) => ({ x: p.x, y: p.y, name: '', talk: '', look: 'guard', mute: true }))],
+    npcs: [{ ...KEEPER, name: 'KEEPER', talk: 'station:fieldbarn', look: 'villager' }, { ...HUT_KEEPER, name: 'KEEPER', talk: 'station:charcoalhut', look: 'villager' }, ...CAMP_FOLK.map((f) => ({ ...f, name: '', talk: '', mute: true })), ...CAMP_POSTS.map((p) => ({ x: p.x, y: p.y, name: '', talk: '', look: 'guard', mute: true })),
+      ...finds.flatMap((f) => (f.carter ? [{ ...f.carter, name: '', talk: '', look: 'villager', mute: true, sneak: true }] : []))],
     stations: [{ name: 'THE FIELD BARN', x: BARN.x, y: BARN.y, r: BARN.r }, { name: 'THE CHARCOAL HUT', x: HUT.x, y: HUT.y, r: HUT.r }], guards: CAMP_POSTS.map((p) => ({ ...p })), gathers: GATHERS.map((g) => ({ ...g })),
+    finds, sleepers: k.sleepers.length ? k.sleepers : undefined,
     trails: k.roads.map((l) => l.map((p) => ({ x: p.x, y: p.y }))),
   };
   return { map, foes: k.foes, props: k.props, chests: k.chests, zones: GATE_ZONES.map((z) => ({ ...z })) };

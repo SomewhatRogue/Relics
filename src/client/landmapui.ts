@@ -4,6 +4,8 @@
  * party has been this trip; zone names and shelters once seen (the found ones gilt); the way in, on and back; a mark where each held
  * bounty's pack lives; your friends by name and you. Drawing only: it reads the room you see, and the fight goes on under it.
  */
+import { landSeen } from '../sim/finds';
+import { FINDW } from '../shared/findwords';
 import { MAP_WORDS } from '../shared/expedjob';
 import { LANDMAP_WORDS } from '../shared/landmapwords';
 import type { Job } from '../shared/jobs';
@@ -60,8 +62,10 @@ export class LandMap {
     for (let j = 0; j < Math.ceil(m.h / CELL); j++) for (let i = 0; i < Math.ceil(m.w / CELL); i++) if (!grid.at((i + 0.5) * CELL, (j + 0.5) * CELL)) g.fillRect(at(i), at(j), at(i + 1) - at(i), at(j + 1) - at(j));
     const key = `${job.id}:${index}`;
     if (this.zones?.key !== key) this.zones = { key, z: territoryPlan(job, index).zones };
+    // (A watchtower climbed by anyone in the party shows the shelters and the finds: sim/finds.ts.)
+    const told = landSeen(room), st = m.stations ?? [];
     const marks = landMarks({
-      land: job.land!, zones: this.zones.z, stations: m.stations ?? [], foes: room.enemies, profile, gate: gateOf(job, index), seen: (x, y) => grid.at(x, y),
+      land: job.land!, zones: this.zones.z, stations: st, foes: room.enemies, profile, gate: gateOf(job, index), seen: (x, y) => grid.at(x, y) || (told && st.some((s) => Math.hypot(s.x - x, s.y - y) < 0.5)),
     });
     const font = Math.round(8 * Math.max(1, Math.round(dpr * 1.25)));
     g.font = `${font}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-body') || 'Tiny5, monospace'}`;
@@ -83,6 +87,7 @@ export class LandMap {
     // Zone names: small caps on the parchment, no plate.
     for (const z of marks.zones) label(z.name, X(z.x), X(z.y), '#3a2a18', false);
     for (const s of marks.shelters) (pin(X(s.x), X(s.y), s.found ? '#ffd27a' : '#c8d0dc', r * 0.9), label(s.name, X(s.x), X(s.y) + r * 1.8, s.found ? '#ffd27a' : '#e8dcc0'));
+    if (told) for (const f of m.finds ?? []) (pin(X(f.x), X(f.y), '#b8e07a', r * 0.7), label(FINDW.pin[f.kind], X(f.x), X(f.y) + r * 1.8, '#d8f0b0'));
     for (const w of marks.ways) (pin(X(w.x), X(w.y), '#c8d0dc', r * 0.8), label(w.name, X(w.x), X(w.y) + (w.y > m.h / 2 ? -r * 1.8 : r * 1.8), '#c8d0dc'));
     const bob = Math.sin(performance.now() / 250) * 1.5;
     for (const b of marks.bounties) (pin(X(b.x), X(b.y) + bob, '#d8402a', r), label(b.name, X(b.x), X(b.y) - r * 2, '#ffb0a0'));

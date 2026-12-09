@@ -37,6 +37,8 @@ export type BlockKind = 'house' | 'barn' | 'hall' | 'church' | 'forge' | 'stall'
   | 'partition' | 'loom' | 'pen'
   // Wickhold's other buildings and things in the street.
   | 'tower' | 'tavern' | 'monument' | 'rubble' | 'cart' | 'rack'
+  // A find on the land: an old watchtower's stump (shared/finds.ts, client/tilewatch.ts).
+  | 'watchtower'
   // Under siege: the gallows on the square, wicker hurdles barricading the gate.
   | 'gallows' | 'hurdle'
   // An instance's gate between stretches of one map: shut till the party passes it (sim/stretches.ts).
@@ -383,6 +385,8 @@ export interface GameMap {
   ledges?: Ledge[];
   /** People on the land with a job of their own (shared/miniquest.ts; sim/minis.ts). */
   minis?: import('./miniquest.js').Mini[];
+  /** Scenes on the land you come upon and choose about (shared/finds.ts; sim/finds.ts). */
+  finds?: import('./finds.js').Find[];
   /** Tollan's farm dog (client/farmdog.ts), paint only: where it waits, in order (x, y, how high it stands there,
    *  in tiles: on a wall); `late`: not till nobody named is left standing. */
   dog?: { posts: [number, number, number?][]; late?: boolean };

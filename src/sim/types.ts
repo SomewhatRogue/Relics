@@ -1043,6 +1043,8 @@ export type FightEvent =
   | { k: 'gateopen'; x: number; y: number }
   /** A mini quest (sim/minis.ts): its giver talked to (`taken`, at the giver), done (where whoever was hidden steps out), or its giver going home (`home`). */
   | { k: 'mini'; x: number; y: number; id: string; what: 'taken' | 'done' | 'home' }
+  /** A find on the land (sim/finds.ts): first come near, the cart saved (`tip`: another find, `dir` its way), the camp's stash robbed, the tower climbed (`to`: the shelter seen, `dir` its way). */
+  | { k: 'find'; x: number; y: number; id: string; what: 'near' | 'saved' | 'robbed' | 'seen'; to?: string; tip?: import('../shared/finds').FindKind; dir?: number }
   /** An instance's fork decided by the party's vote (sim/fork.ts). */
   | { k: 'wayopen'; x: number; y: number; way: number }
   | { k: 'pairup'; x: number; y: number }

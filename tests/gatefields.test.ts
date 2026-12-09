@@ -3,6 +3,7 @@
  * specced, a hero walks in to out by the game's own collide(), each foe kind holds its stretch, the barn is safe ground
  * and the east bank is open but shut by water.
  */
+import { FIND } from '../src/shared/finds';
 import { describe, expect, it } from 'vitest';
 import { collide, useMap, type GameMap } from '../src/shared/arena';
 import { GATE_FIELDS } from '../src/shared/gatefields';
@@ -61,7 +62,7 @@ describe('the Gate Fields', () => {
   });
 
   it('keeps each kind of foe to its stretch', () => {
-    const p = plan(), all = p.foes.filter((o) => !NOOK_PACKS.includes(o.pack!)), roles = new Set(all.map((o) => o.role ?? o.kind));
+    const p = plan(), all = p.foes.filter((o) => !NOOK_PACKS.includes(o.pack!) && !Object.values(FIND.packs).includes(o.pack!)), roles = new Set(all.map((o) => o.role ?? o.kind));
     for (const r of ['wolf', 'keeper', 'spider', 'nest', 'pouncer', 'forker', 'swingle', 'archer', 'snarer', 'netter']) expect(roles.has(r as never), r).toBe(true);
     for (const y of ys(p, (r) => ['forker', 'swingle', 'thief', 'archer'].includes(r!))) expect(y > 87 && y < 117).toBe(true);
     for (const y of ys(p, (r) => ['wolf', 'keeper', 'pouncer'].includes(r!))) expect(y > 42 && y < 75).toBe(true);
