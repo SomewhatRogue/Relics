@@ -1,14 +1,14 @@
 /**
- * The forge errand's words (shared/forgeerrand.ts). PLACEHOLDER lines, 2026-12-08: the lore keeper and line editor
- * have not been through them yet.
+ * The forge errand's words (shared/forgeerrand.ts). Through the lore keeper and the line editor, 2026-12-08. No line
+ * calls every weapon a blade (it may be a bow, a mace, a staff, a wand), and the hero does the hammering.
  */
 export const FORGEW = {
   pin: 'THE FORGE',
   /** The goal line, folded and long. */
-  goal: 'SEE HALVARD AT THE FORGE: A BETTER WEAPON',
-  goalLong: 'Halvard at the forge can make your weapon better',
+  goal: 'UPGRADE YOUR WEAPON: SEE HALVARD AT THE FORGE',
+  goalLong: 'See Halvard at the forge to upgrade your weapon',
   /** The note that arrives with it. */
-  runner: 'Halvard at the forge can make your weapon hit harder. Melt a spare piece for steel, then see him.', // PLACEHOLDER
+  runner: 'Halvard at the forge can upgrade your weapon to do more damage. It costs coin and steel.',
   /** Halvard, the first time his panel opens on the errand. */
-  halvard: 'That blade could be better than it is. Steel and coin, and I make it so. Melt a spare for the steel first.', // PLACEHOLDER
+  halvard: "Could be a better weapon than it is. *You'll* do the hammering.",
 };

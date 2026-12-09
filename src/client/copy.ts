@@ -63,7 +63,7 @@ export const TALLY = {
 
 export const SMITH = {
   bought: "In your pack. He's already oiling the next one.",
-  anvil: 'Melt your spares for steel. Steel and coin buy an upgrade.',
+  anvil: "Melt down gear you don't want for steel. An upgrade costs coin and steel.",
   hungry: 'Not that one. Not in my fire.',
   sell: 'Leave it on the bench. I buy cheaper than I sell.',
 };

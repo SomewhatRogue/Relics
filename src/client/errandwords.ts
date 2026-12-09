@@ -101,24 +101,24 @@ export const ERRANDW = {
     MAGE: "Good, good. At level 3 I can show you Round Up, I think, I'm almost sure. Keep at the board till then.",
     HEALER: "Back on your feet, good. Level 3 and you'll have Sanctuary off me. Till then, keep working and keep your back to a wall.",
   } as Record<HeroClass, string>,
-  /** Back from the first job at level 3 or more (levelled on the job): the report's word, said first (the level-1 and 2 word above names level 3's skill). PLACEHOLDER, 2026-12-08. */
+  /** Back from the first job at level 3 or more (levelled on the job): the report's word, said first (the level-1 and 2 word above names level 3's skill). Lore keeper and line editor, 2026-12-08. */
   backLate: {
-    WARRIOR: "Job's done, then. Good. Don't stop at one.", // PLACEHOLDER
-    RANGER: 'Back in one piece and the job done. Good. Keep at it.', // PLACEHOLDER
-    ROGUE: "Done, and nobody chased you here. I'm impressed. A little.", // PLACEHOLDER
-    MAGE: 'Ah, done already, yes. Good, well done. Carry on.', // PLACEHOLDER
-    HEALER: "Back on your feet and the job done. Good, I'll not need my needle.", // PLACEHOLDER
+    WARRIOR: "Job's done, and done *right*. There's more on the board.",
+    RANGER: "Job's done, then, and you've come back the same shape you went out, so keep at it and I'll not complain.",
+    ROGUE: "Done, and nobody's followed you in, and that's the half of the job most people forget. I'm ~almost~ impressed.",
+    MAGE: 'Done already, yes, good, and *both* eyebrows still on you, I did check.',
+    HEALER: "Back on your feet and the job done, good, and I'll not need my needle.",
   } as Record<HeroClass, string>,
-  /** A class skill has opened and the trainer hears of it (the skill errand): said first, the training a button away. PLACEHOLDER, 2026-12-08. */
+  /** A class skill has opened and the trainer hears of it (the skill errand): said first, the training a button away. Lore keeper and line editor, 2026-12-08. */
   skillNews: {
-    WARRIOR: "You've grown. There's a new skill I can teach you now. Come on.", // PLACEHOLDER
-    RANGER: "There's a new skill waiting for you, and the dog says it's about time. Have a look.", // PLACEHOLDER
-    ROGUE: "There's a new trick I can sell you now, and I'd say you've earned it. Have a look.", // PLACEHOLDER
-    MAGE: "Ah, a new skill, yes, you're ready for it, near enough. Do look, before I change my mind.", // PLACEHOLDER
-    HEALER: "You've grown into a new skill, you great calf. Come and see what it is.", // PLACEHOLDER
+    WARRIOR: "You've more fight in you than you had, so there's a new skill I can teach you now. Come on.",
+    RANGER: "There's a new skill I can show you now, and about *time*, the dog's been carrying you long enough. Have a look.",
+    ROGUE: "There's a new skill I can sell you now, and you've earned the right to *pay* for it, which not everyone has. Have a look.",
+    MAGE: "Ah, there's a new skill I can teach you now, you're ready for it, or near enough. Do look, before I change my mind.",
+    HEALER: "There's a new skill I can teach you now, so come and see what it is, you great calf.",
   } as Record<HeroClass, string>,
-  /** The Deep skill, once a floor has opened it (only the Rogue's is built). PLACEHOLDER, 2026-12-08. */
+  /** The Deep skill, once a floor has opened it (only the Rogue's is built). Lore keeper and line editor, 2026-12-08. */
   deepNews: {
-    ROGUE: "You've been down the Deep and come up with every finger, so here's something no one up here sells. Have a look.", // PLACEHOLDER
+    ROGUE: "There's a skill I keep for the ones who've been a long way down the Deep and come back up again, and that's *you* now, so I'll sell it to you. Have a look.",
   } as Partial<Record<HeroClass, string>>,
 };
