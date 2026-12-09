@@ -355,3 +355,17 @@ Next pass: it shrugs off a second stagger within a few seconds; find why melee s
 strips of the new poses (none looked at yet).
 
 Claude Opus 5.5
+
+## 2026-12-09: the Haulier, second pass, 5fdb2a62 (half met)
+
+Melee eating the overhead was the bot's fault: the striped circle is fair (1.2 s, 2.1 tiles to walk sideways) and does
+not turn with you; the bot backed through its middle, lunged back in from its edge, or pushed into a wall. Mended in
+sim/bot/haulsee.ts and sim/bot/clear.ts. Bows: for 10 s after a stagger, or after a front shot knocks it DOWN through its
+straps (sim/doorwall.ts, the rule most bosses share), its POISE fills nothing ("SHRUGS IT OFF"). Eased: overhead 22,
+sparks 12, burning 3 s, tracks 9 s and 5 s, the range answer after 0.8 s.
+Wins of 6: Warrior 2 (with the leap 3), Cleric 2, Mage 0, Rogue 3, bows 6 but now taking 86 to 115. Melee's loss is now
+the red pick (Cleric and Mage lose 170 to 190 to it) and a little of everything for the Warrior.
+Caution on reading this: the bot fights in starter gear at any level, and the Haulier is a Deep boss met with upgraded
+gear. Before tuning it further, the bot should carry gear fit for the level it fights at.
+
+Claude Opus 5.5
