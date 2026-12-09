@@ -12,7 +12,7 @@ drawn wrong.
 
 ```
 npx tsx scripts/selfplay.ts <scenario> [--class=WARRIOR|RANGER|ROGUE|HEALER|MAGE] [--kit=<weapon id>]
-    [--skill=<skill id>] [--party=1..4] [--level=N] [--seeds=N] [--seed=1] [--most=240] [--undying] [--json]
+    [--skill=<skill id>] [--party=1..4] [--level=N] [--gear=starter|level|good] [--seeds=N] [--seed=1] [--most=240] [--undying] [--json]
 ```
 
 Prints one JSON line a seed, then a short table. Light enough to run without the heavy lock.
@@ -32,15 +32,48 @@ Left out, the class's first kit and first skill.
 
 - `--undying`: a fallen bot is stood up again at once (each fall counted), so the whole fight is measured. Use it to
   compare bosses or abilities; leave it off to ask "does a plain player clear this".
-- `--level=N` sets the hero's level, which the job's goblins and loot go by. The hero still wears the starter kit
-  with no perks, so above level 1 the bot is weaker than a real hero of that level.
+- `--level=N` sets the hero's level, which the job's goblins and loot go by. Judge a boss at the level it is met at
+  (the table below). The hero has no perks or drills, so it is still a little weaker than a real hero of that level.
+- `--gear=`: what the bots wear (`src/sim/bot/gearbot.ts`, seeded by the run's seed and the level, so a run repeats).
+  `level` (the default above level 1) is a typical hero of that level, `good` a strong but plausible one for the top
+  of the range, `starter` the new hero's kit (the default at level 1). See "Gear" below.
 - `--party=N`: N bots with the same kit. A boss arena and a Deep floor are built for N; on a board job only the first
   room is (the rest are built for one).
+
+### The level each boss is met at
+
+| Boss | Where | Met at | Judge at |
+| --- | --- | --- | --- |
+| The Doorkeepers | the board's barn hunt, posted once three are brought home (bosstune.ts `BARN_HUNT`); a hero is level 3 after about three jobs (progress.ts) | 2 to 3 | `--level=3` |
+| Hempen | Hangman's Wood, opened by the level-4 quest at Sallow Carr (heroquests.ts `q4`) | 4 to 6 | `--level=5` |
+| The champions | the last room of a medium or long board job (champions.ts `hasChampion`), at any level, scaled by it | 2 to 10 | `--level=5` |
+| The Haulier | the Deep's floor 5 (or the Doorkeepers there, in turn: deep.ts `DEEP_BOSS`); the Deep opens at the level-7 quest, and the level-9 quest is to kill it (and opens the Open Cut) | 7 to 9 | `--level=8` |
+| The Doorkeepers, deep | the Deep's floor 5, in turn with the Haulier | 7 to 9 | `--level=8` |
+| The Listener | the Deep's floor 10 (deep-layer-bosses.md), two levels on the party's for the goblins (deepbands.ts) | 8 to 10 | `--level=9` |
+| The Leechman | the Deep's floor 15, four levels on the party's | 10 (the cap) | `--level=10` |
+
+### Gear
+
+`src/sim/bot/gearbot.ts` dresses every slot (weapon, body, legs, two rings, head, hands, feet, neck) the way loot rolls
+a piece (`rollGear`: the tier's modifiers from the slot's own list, armor of the class's weight), raised to its item
+level as a drop is (`raise`), then given Halvard's plus. Its assumptions, from docs/design/gear-levels.md section 2
+and `scripts/rarity.ts` (a few FINE and one or two FORGED a job, a PRE-WAR every hour or two, a TOUCHED in six hours):
+
+- `level`: most slots FINE or FORGED, FORGED likelier with level (the weapon and body 30% plus 5% a level, at most
+  65%; the rest 20% plus 5%, at most 60%); the weapon and body PRE-WAR 4% a level past the first (at most 30%);
+  nothing rarer. Each piece the hero's level, one under or two under (half, 30%, 20%). Pluses as the forge's prices
+  allow (+1 one job, +2 two and a half, +3 five and hides, +4 thirty): the weapon +1 from level 2, +2 from 5, +3
+  from 8; the body +1 from 4, +2 from 8; the rest +1 from 6.
+- `good`: every piece at the hero's level, rolled halfway to the top of its band; the weapon and body PRE-WAR (the
+  weapon TOUCHED one time in three, with its trait and cost), the rest FORGED or PRE-WAR (one in three). A plus every
+  two levels on the weapon (at most +4), every three on the body (at most +3), every four on the rest (at most +2).
+- Left out of both: uniques, hungry gear, Merren's edges, perks and drills.
 
 ### Reading the report
 
 | Field | Means |
 | --- | --- |
+| `level`, `gear` | the hero's level and the kit worn (`starter`, `level`, `good`) |
 | `cleared`, `how` | cleared, `lost` (three downs alone), `time` (ran out the clock), or `stuck: <the goal's words>` |
 | `secs`, `rooms`, `forced`, `notes` | fight time on the room's clock; rooms reached; rooms the bot was moved on from with the way still shut, and why |
 | `downs` | times a bot went down |
@@ -61,6 +94,7 @@ With a party the counts are the party's together (and `friendly` is the bots hit
 ```
 npm run build && npx vite preview --port 4173     # once, in another shell (or --url= another port)
 node scripts/watch.cjs <scenario> [the same options] [--secs=60] [--every=2] [--view=3d|flat]
+    [--gear=]
     [--device=phone|laptop] [--follow=hero|boss] [--out=shots/selfplay] [--night] [--fps=20] [--name=]
 node scripts/watch.cjs --pose=leap|counter|pounce|claws
 node scripts/watch.cjs <boss scenario> --pose=<a move's name, as in the report's moves: lock, spin, overhead..>
@@ -96,6 +130,7 @@ Frame cost is one frame of sim and drawing on this machine's software GL: good f
 | The brain: one hero's Intent for a tick | `src/sim/bot/brain.ts` (floors, targets), `botkit.ts` (kit, skill, button, belt), `chores.ts` (cages, racks, nests, the way on) |
 | The boss tests' plain fighter (no skills; `tests/bossbot.ts` re-exports it) | `src/sim/bot/bossfight.ts` |
 | The scenarios | `src/sim/bot/scenarios.ts` |
+| The bots' gear for a level | `src/sim/bot/gearbot.ts` |
 | The report | `src/sim/bot/tally.ts` |
 | The driver over the client's Game (Node and page) | `src/client/selfplay.ts` |
 | The page's side, behind `?selfplay=` (a dynamic import) | `src/client/selfplaypage.ts`, `selfplaypose.ts` |

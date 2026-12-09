@@ -19,7 +19,7 @@ const HERO_POSE = { leap: ['WARRIOR', 'sword', 'horn'], counter: ['WARRIOR', 'sw
 const pose = flag('pose'), gobPose = pose.startsWith('gob-'), heroPose = HERO_POSE[pose] || (gobPose ? ['WARRIOR', 'sword', ''] : undefined);
 const scenario = argv.find((a) => !a.startsWith('--')) || (heroPose ? 'job:short' : '');
 if (!scenario) {
-  console.error('usage: node scripts/watch.cjs <scenario> [--class=] [--kit=] [--skill=] [--party=] [--level=] [--seed=] [--undying] [--secs=60] [--every=2] [--view=3d|flat] [--device=phone|laptop] [--follow=hero|boss] [--pose=] [--out=]\nscenarios: doorkeepers, haulier, hempen, listener, leechman, job:short|medium|long, deep:<floor>, land[:<id>]');
+  console.error('usage: node scripts/watch.cjs <scenario> [--class=] [--kit=] [--skill=] [--party=] [--level=] [--gear=] [--seed=] [--undying] [--secs=60] [--every=2] [--view=3d|flat] [--device=phone|laptop] [--follow=hero|boss] [--pose=] [--out=]\nscenarios: doorkeepers, haulier, hempen, listener, leechman, job:short|medium|long, deep:<floor>, land[:<id>]');
   process.exit(2);
 }
 const cls = flag('class', heroPose ? heroPose[0] : 'WARRIOR').toUpperCase(), kit = flag('kit', heroPose ? heroPose[1] : ''), skill = flag('skill', heroPose ? heroPose[2] : '');
@@ -33,6 +33,7 @@ if (skill) q.set('skill', skill);
 if (pose) q.set('pose', pose);
 if (gobPose) q.set('foe', flag('foe', 'scrapper')), q.set('way', flag('way', 'ne'));
 if (has('undying')) q.set('undying', '1');
+if (flag('gear', '')) q.set('gear', flag('gear', ''));
 if (!has('night')) q.set('daylight', '1');
 const DEVICES = { phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, laptop: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } };
 /** A close-up's size round the figure, in CSS pixels. */

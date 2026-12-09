@@ -18,10 +18,11 @@ import { presses } from '../sim/bot/botkit';
 import { newSeq, think, type Seq } from '../sim/bot/brain';
 import { chore } from '../sim/bot/chores';
 import { scenarioOf, type Scenario } from '../sim/bot/scenarios';
+import { dressFor, gearKind, type GearKind } from '../sim/bot/gearbot';
 import { Tally, rounded, type Report } from '../sim/bot/tally';
 import type { Game } from './game';
 
-export interface PlayOpts { scenario: string; kit?: WeaponId; skill?: RelicId; party: number; level: number; seed: number; most: number; undying: boolean; /** By daylight, whatever hour the job was posted for (pictures read better). */ daylight?: boolean }
+export interface PlayOpts { scenario: string; kit?: WeaponId; skill?: RelicId; party: number; level: number; /** The kit worn (sim/bot/gearbot.ts); left out, `level` above level 1. */ gear?: GearKind; seed: number; most: number; undying: boolean; /** By daylight, whatever hour the job was posted for (pictures read better). */ daylight?: boolean }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Loose = any;
 
@@ -49,10 +50,13 @@ export class SelfPlay {
     if (WEAPONS[kit]?.cls !== p.cls) throw new Error(`${kit} is not a ${p.cls} kit: ${CLASS_KITS[p.cls].join(', ')}`);
     if (!SKILL_CHOICES[p.cls].includes(skill)) throw new Error(`${skill} is not a ${p.cls} skill: ${SKILL_CHOICES[p.cls].join(', ')}`);
     Object.assign(p, { weapon: kit, skill, learned: ['skill', 'leave'], level: Math.max(1, o.level), prologue: true, wish: false });
+    // Dressed as a hero of that level would be (sim/bot/gearbot.ts), or in the starter kit.
+    const gear = gearKind(o.gear, p.level), kitOn = dressFor(p.cls, kit, p.level, gear, o.seed);
+    if (kitOn) Object.assign(p, { arms: { ...p.arms, [kit]: kitOn.weapon }, armor: kitOn.armor, legs: kitOn.legs, rings: kitOn.rings, worn: kitOn.worn });
     this.sc = scenarioOf(o.scenario, o.seed);
     if (o.daylight) this.sc.job = { ...this.sc.job, time: 'day', twist: 'none' };
     this.ids = [g.hero.id, ...Array.from({ length: Math.max(0, o.party - 1) }, (_, i) => 'bot' + (i + 1))];
-    this.tally = new Tally({ scenario: o.scenario, cls: p.cls, kit, skill, party: this.ids.length, level: p.level, seed: o.seed, undying: o.undying }, this.ids);
+    this.tally = new Tally({ scenario: o.scenario, cls: p.cls, kit, skill, party: this.ids.length, level: p.level, gear, seed: o.seed, undying: o.undying }, this.ids);
     g.startJob(this.sc.job, this.ids.length);
   }
 
@@ -67,7 +71,7 @@ export class SelfPlay {
     const at = (first && this.sc.prep?.(room)) || { x: me.x, y: me.y };
     this.ids.forEach((id, i) => {
       const h = id === me.id ? me : room.join(id);
-      if (h !== me) Object.assign(h, { weapon: me.weapon, arms: me.arms, relics: [...me.relics], relic: me.relic, learned: me.learned, perks: me.perks, drills: me.drills, armor: me.armor, belt: [...me.belt], baseHp: me.baseHp, maxHp: me.maxHp, hp: me.maxHp, augments: { ...me.augments } });
+      if (h !== me) Object.assign(h, { weapon: me.weapon, arms: me.arms, relics: [...me.relics], relic: me.relic, learned: me.learned, perks: me.perks, drills: me.drills, armor: me.armor, legs: me.legs, rings: [...me.rings], worn: { ...me.worn }, belt: [...me.belt], baseHp: me.baseHp, maxHp: me.maxHp, hp: me.maxHp, augments: { ...me.augments } });
       Object.assign(h, { x: at.x + (i - (this.ids.length - 1) / 2) * 1.2, y: at.y });
     });
   }

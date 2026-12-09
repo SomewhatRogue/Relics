@@ -4,12 +4,13 @@
  * the stick, the aim and the held buttons, and its presses are added to the page's own counters, as a key or a
  * button does it. scripts/watch.cjs opens the page, steps its clock, takes the pictures and reads
  * `window.__selfplay` for the report.
- * Address: selfplay=<scenario>, kit=, skill=, party=, level=, seed=, most= (seconds), undying, daylight,
+ * Address: selfplay=<scenario>, kit=, skill=, party=, level=, gear=, seed=, most= (seconds), undying, daylight,
  * pose=<leap|counter|pounce|claws|a boss move's name> (selfplaypose.ts), pose=gob-<what>&foe=<sort> (selfplaygob.ts).
  */
 import type { RelicId, WeaponId } from '../shared/tuning';
 import { isDead } from '../sim/damage';
 import type { Intent } from '../sim/types';
+import type { GearKind } from '../sim/bot/gearbot';
 import type { Game } from './game';
 import { loading } from './loadpage';
 import { SelfPlay } from './selfplay';
@@ -31,7 +32,7 @@ export function startSelfplay(game: Game): (live: Intent) => Intent {
   const poseName = q.get('pose') ?? '', gob = isGobPose(poseName), heroPose = gob || HERO_POSES.includes(poseName);
   const play = new SelfPlay(game, {
     scenario: heroPose ? 'job:short' : q.get('selfplay') || 'doorkeepers', kit: (q.get('kit') || undefined) as WeaponId | undefined, skill: (q.get('skill') || undefined) as RelicId | undefined,
-    party: heroPose ? 1 : Math.max(1, Math.min(4, num('party', 1))), level: num('level', 1), seed: num('seed', 1), most: num('most', 600), undying: q.has('undying') || !!poseName, daylight: q.has('daylight'),
+    party: heroPose ? 1 : Math.max(1, Math.min(4, num('party', 1))), level: num('level', 1), gear: (q.get('gear') || undefined) as GearKind | undefined, seed: num('seed', 1), most: num('most', 600), undying: q.has('undying') || !!poseName, daylight: q.has('daylight'),
   });
   // (A goblin's own strip, selfplaygob.ts: `foe=<kind>:<variant>:<affixes>`.)
   const pose = gob ? new GobPose(poseName, q.get('foe') || 'scrapper', game, q.get('way') ?? '') : poseName ? new Pose(poseName, game) : null;
