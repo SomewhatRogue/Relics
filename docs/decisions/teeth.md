@@ -155,3 +155,17 @@ Watcher stage: `node scripts/watch.cjs --pose=gob-tap --foe=scrapper` (also idle
 knock, die, dieheavy).
 
 Claude Opus 5.5
+
+## 2026-12-08: champions and more elites in jobs (slice 3) landed, eb6f7268
+
+Started on Fable, finished on Opus. Elites about one meaty goblin in four from room 2, up to two a room on medium and
+long; every room from the second asks for one of the six meaty sorts, so no two chaff-only rooms run. A champion in the
+last room of every medium and long board job with no boss: WINNOW (flail ring, then staggers), LONG LOPE (leaps where
+you stood, then stuck), OLD TINES (long jab down a line), COOPER (a keg goes up at each third of its health and as it
+dies). Two butchers' health alone, scaled by PARTY.boss; call and entrance, plate, better chest, a recap row.
+Self-play (8 seeds, level 1): chaff-only rooms 3 in 15 to 0; elites a job 0.13 to 0.5; champions met 40, cleared 36;
+job time up within about a quarter (medium Mage +19%). Words through lore-keeper and line-editor: TALLOW became COOPER
+(tallow is an off-screen word, and too near the Tally Man). Open: OLD TINES' lane may not draw in 2.5D (with the blind
+builder). Bible note from the lore keeper: champions are not butchers, never "hunt" or "named" on screen, no sliver.
+
+Claude Opus 5.5
