@@ -69,5 +69,16 @@ which runs it with builder agents, two at a time, each slice judged by the self-
 10. **The forge on the beat:** docs/design/forge-on-the-beat.md.
 11. **The Mage Tower's roof** redrawn the tile way and kept off the gate's east tower.
 
+12. **The Doorkeepers, a second pass** (Kyle, 2026-12-08: "ya do it"): a second blinding inside a few seconds is
+    shrugged off (the longbow ends the fight in 43 s on blinds alone); the charge's end softened for a blocker pinned
+    on a post or a wall; the Rogue's and the Ranger's easy ride looked at again once the bot's frame-perfect dodge is
+    given a human's error; close-up poses for the two roars.
+13. **Goblins with an edge** (Kyle, 2026-12-08: "goblins still don't look sharp enough or dangerous enough, especially
+    the hit ones, it all still looks sort of... squishy"): looked at first in close strips (walk, wind-up, hit, stagger,
+    death, for the small ones and the butcher). Then: harder silhouettes (ears, jaw, teeth, claws, a blade that
+    glints), eyes that glow and narrow on a wind-up, and hits that land hard instead of soft: no squash or wobble, a
+    one-or-two-frame white on the body only, a snap back along the blow with sharp joints, a held beat on a heavy
+    hit, blood and sparks thrown along the blow, a cut that shows, deaths that drop and don't deflate.
+
 Order: 0 and 1 now; then 2 and 3; then 4 (a boss at a time) beside 5; then 6. Each slice ends with self-play
 numbers or sheets in its log entry (docs/decisions/teeth.md).
