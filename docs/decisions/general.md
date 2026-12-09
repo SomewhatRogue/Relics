@@ -988,3 +988,12 @@ rule (shared/arena.ts `passable`): reeds, smoke and moths never stop anyone; bus
 still do. Read the same way by walking (collide), goblins' paths (sim/pathgrid.ts) and the reach grid (shared/reach.ts).
 
 Claude Opus 5.5
+
+## 2026-12-09: Kyle's rule for what blocks
+
+"Most things should be walkable unless we're trying to force a funnel or a path. Or have things be breakable is okay
+too." So: small things a player expects to walk through (scrub, flowers, stumps, small stones, sacks, pots) never stop a
+body; what blocks is what shapes a path (woods, walls, fences, hurdles, buildings, big rocks) or can be broken, and it
+must look like a blocker at phone size. A builder is auditing every map against this.
+
+Claude Opus 5.5
