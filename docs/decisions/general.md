@@ -997,3 +997,18 @@ body; what blocks is what shapes a path (woods, walls, fences, hurdles, building
 must look like a blocker at phone size. A builder is auditing every map against this.
 
 Claude Opus 5.5
+
+## 2026-12-09: walkable by default, d8aa7ee8
+
+shared/walkthrough.ts feeds `passable`: always walked are reeds, smoke, moths, crows, dogs, grates; walked unless kept
+as a wall are bushes, stumps, stones, peat, sacks, pots, chopblocks, and rocks and hay under 0.45 radius. `markWalls`
+keeps a small thing standing when it closes a gap (neighbours on roughly opposite sides, each within 0.7 tiles: another
+standing thing, a solid block, deep water, a brazier, the map's edge), worked out from the map alone so every screen
+agrees; walking, goblins' paths and the reach grid all read it. Across 148 maps: 1,615 bushes, 282 small rocks, 229
+stumps, 134 hay, 88 stones, 88 sacks and 44 pots freed; 13,624 bushes kept as hedges, scrub filling wood edges, and
+scrub out to the map's edge. Reach compared on all 148 maps: nothing opens past an edge, gate, locked area or water, and
+nothing is lost (tests/walkthrough.test.ts). Still blocking: trees, big rocks, buildings, fences, hurdles, gates, posts,
+wells, statues, carts; barrels and crates (street pieces, not smashable). Open: a bush line too tight to pass between
+still stops you; if that still feels like being stuck, those lines need to look more like hedges.
+
+Claude Opus 5.5
