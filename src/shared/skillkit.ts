@@ -4,6 +4,10 @@
  * first skill at a like cooldown; a hero carries one and changes it at the trainer.
  */
 
+/** In town the skills that only carry you (the Warrior's charge and leap) are ready again this soon, so a class with
+ *  no dodge gets about as freely as one with a dash (Kyle, 2026-12-08: "unlimited dashes / teleports / etc in town"). */
+export const TOWN_MOVES: { skills: string[]; wait: number } = { skills: ['bash', 'horn'], wait: 0.6 };
+
 /** The Warrior's COUNTER stance (sim/counter.ts; in the Shield Stamp's place, its id 'stamp' kept for saves; the words
  *  are placeholders). After `windup` the shield is planted for up to `hold` s: you can't move, and the first blow
  *  from the front half (`arc` degrees; a striped one, an arrow or a bolt too) is caught: no damage, the attacker

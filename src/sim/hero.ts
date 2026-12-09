@@ -3,8 +3,8 @@
  * A tap of attack swings on release; holding past CHARGE.start charges a heavy instead.
  */
 import { isDead } from './damage';
-import { collide, wadeAt } from '../shared/arena';
-import { DODGE, CLASS_DODGES, DECOY, AUGMENTS, CHARGE, GRAB, CLASS_KITS, CLASS_ORDER, abilitiesOf, ELEMENT_NAME, HERO, INPUT_BUFFER, RELICS, WEAPONS, FAITH, SPEAR_CHAIN, type Swing, type Weapon, drilled, STEALTH, dodgeOf, guardOf } from '../shared/tuning';
+import { barFree, collide, wadeAt } from '../shared/arena';
+import { DODGE, CLASS_DODGES, DECOY, AUGMENTS, CHARGE, GRAB, CLASS_KITS, CLASS_ORDER, abilitiesOf, ELEMENT_NAME, HERO, INPUT_BUFFER, RELICS, WEAPONS, FAITH, SPEAR_CHAIN, TOWN_MOVES, type Swing, type Weapon, drilled, STEALTH, dodgeOf, guardOf } from '../shared/tuning';
 import { slide } from './bodies';
 import { BAG } from '../shared/bags';
 import { applyGear, turnBelt } from './pack';
@@ -223,7 +223,8 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
   if (h.stamina <= 0 && !h.winded) (h.winded = true), ev.push({ k: 'winded', x: h.x, y: h.y });
   // Wall Brandy halves the most breath you can have while it lasts (sim/brandy.ts).
   const most = breathCap(h, now);
-  if (h.stamina > most) h.stamina = most;
+  // In town the bar (stamina, MAGIC, FAITH) stays full, so nothing there is rationed (shared/arena.ts barFree).
+  if (h.stamina > most || barFree()) h.stamina = most;
   const mage = WEAPONS[h.weapon]?.cls === 'MAGE';
   // A Cleric's bar is FAITH (shared/cleric.ts): it waits longer, comes back slowly, and not at all while the
   // shield is up or a smite is being called.
@@ -300,7 +301,7 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
     if (h.actT >= r.windup && h.actT - dt < r.windup) {
       acts.fire(h);
       spendCharge(h, ev);
-      h.relicReady[h.relic] = now + r.cooldown * jealousCooldown(h) * (1 - statsOf(h).focus) * (h.relic === h.relics[0] ? 1 - drilled(h.drills, 'skill') : 1);
+      h.relicReady[h.relic] = now + (barFree() && TOWN_MOVES.skills.includes(h.relic) ? TOWN_MOVES.wait : r.cooldown * jealousCooldown(h) * (1 - statsOf(h).focus) * (h.relic === h.relics[0] ? 1 - drilled(h.drills, 'skill') : 1));
       if (h.relic === 'hook' || h.relic === 'javelin' || h.relic === 'net' || h.relic === 'lodestone') ev.push({ k: h.relic === 'hook' ? 'hookfire' : 'throw', x: h.x, y: h.y, dx: h.fx, dy: h.fy });
     }
     if (h.act === 'throw' && h.actT >= r.windup + r.recover) (h.act = 'idle'), (h.actT = 0);

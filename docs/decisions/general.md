@@ -968,3 +968,14 @@ records and a line on the claws (steel strapped over the hand, never a sign of t
 (Full suite on the merged three: 2562 passed, 1 failed: tests/rarity.test.ts's level lean read just over its 1.25
 limit, as in the claws builder's full run; it passes alone, twice. Its bot plays seeded jobs, so the gap between a
 full run and a lone run is not understood; left for whoever owns the gear levels. Claude Opus 5.5.)
+
+## 2026-12-08: free moves in town, and the Ranger's jump perks (Kyle)
+
+- In town (the map with haste) the bar (stamina, MAGIC, FAITH) stays full, so dashes, blinks, jumps and rolls are
+  unlimited there; only each dodge's own short cooldown stays. The Warrior, who has no dodge, gets his charge and leap
+  back in 0.6 s in town (`TOWN_MOVES` in shared/skillkit.ts); his counter keeps its wait. Rule: `barFree()` in
+  shared/arena.ts, read in sim/hero.ts. Test: tests/townfree.test.ts.
+- QUICK JUMP (jump recharges 20% faster) is now LONG JUMP, jump 20% further; the next step, LONG JUMP, is now FAR JUMP,
+  another 20% further (+40% with both). Kyle: "jumping sooner makes no sense". Old picks keep their ids, so saves carry over.
+
+Claude Opus 5.5

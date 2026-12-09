@@ -462,6 +462,8 @@ export const inShallows = (x: number, y: number) => !MAP.drained && inWater(x, y
 export const MUD_SLOW = 0.55;
 /** How much quicker walking is on this map (1 but in town). */
 export const mapHaste = () => MAP.haste ?? 1;
+/** In town nothing runs your bar down: dash, blink and the rest as often as you like (Kyle, 2026-12-08). The town is the map with haste. */
+export const barFree = () => MAP.haste !== undefined;
 export const wadeAt = (x: number, y: number) => (inShallows(x, y) ? WADE : MAP.drained && inWater(x, y) ? MUD_SLOW : 1) * (MAP.mud?.some((c) => Math.hypot(c.x - x, c.y - y) <= c.r) ? MUD_SLOW : 1);
 
 const over = (l: Ledge, x: number, y: number) => x > l.x && x < l.x + l.w && y > l.y && y < l.y + l.h;
