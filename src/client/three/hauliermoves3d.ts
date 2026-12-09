@@ -25,8 +25,9 @@ const SLUNG = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.2, -HALF, 0
 /** A place for the pick: its butt at (x, y, z) in the body's space, the haft pitched (0 level ahead, -HALF up), turned and rolled. */
 export type Hold = readonly number[];
 export const CARRY: Hold = [-0.3, 0.42, 0.5, -2.33, 0, 0];
-const BACK: Hold = [-0.05, 0.6, 0.45, -0.25, -2.0, 0], ACROSS: Hold = [-0.1, 0.5, 0.5, 0.15, 1.3, 0], UP: Hold = [0, 1.12, 0.1, -1.85, 0, 0];
-const STUCK: Hold = [0, 0.38, 0.5, 0.85, 0, 0], RIP: Hold = [-0.15, 0.62, 0.45, -0.3, -1.9, 0];
+export const BACK: Hold = [-0.05, 0.6, 0.45, -0.25, -2.0, 0], ACROSS: Hold = [-0.1, 0.5, 0.5, 0.15, 1.3, 0];
+export const UP: Hold = [0, 1.12, 0.1, -1.85, 0, 0];
+export const STUCK: Hold = [0, 0.38, 0.5, 0.85, 0, 0], RIP: Hold = [-0.15, 0.62, 0.45, -0.3, -1.9, 0];
 export const mix = (a: Hold, b: Hold, k: number): Hold => a.map((v, i) => v + (b[i] - v) * k);
 /** How far the body has sunk (a squat): the floor's height in the body's space. */
 export const floorAt = (f: HaulFig) => (f.mid.userData.y as number) - f.mid.position.y;

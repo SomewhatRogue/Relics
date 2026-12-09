@@ -16,12 +16,13 @@ import { OWN_KIT } from './enemies';
 import { slickId } from './oil';
 import { inSparks } from './sparkshape';
 import { leapLand } from './bossleap';
+import { haulEnter, haulFall, haulSlam } from './haulteeth';
 import type { World } from './elements';
 import type { Enemy } from './types';
 
 export function stepHaulBook(bk: BossBook, w: World, spawn: (x: number, y: number) => Enemy): void {
   const now = w.now, e = w.enemies.find((x) => x.boss?.who === 'haulier');
-  if (!e || isDead(e)) return clearTracks(e, w);
+  if (!e || isDead(e)) return haulFall(bk, haulState(bk), e, now, w.ev), clearTracks(e, w);
   const b = e.boss!, st = haulState(bk);
   st.props = w.props;
   forget(bk, now);
@@ -29,13 +30,15 @@ export function stepHaulBook(bk: BossBook, w: World, spawn: (x: number, y: numbe
     bk.started = now;
     b.rotAt = now;
     st.next = now + H.track.first;
-    // (Its first blow when it's seen you, not a goblin's slow start.)
+    // (Its first blow when it's seen you, not a goblin's slow start: once it's up off the heap, sim/haulteeth.ts.)
     e.cooldown = Math.min(e.cooldown, 0.6);
+    haulEnter(bk, e, now);
   }
+  haulSlam(bk, e, now, w.ev);
   // Its rest between blows is its own (the kit's pause is the Doorkeepers').
   if (e.attack) st.was = true;
   // Straight on after a leap or an overhead (the chain: shared/haultune.ts).
-  else if (st.was) (st.was = false), (e.cooldown = b.move && H.chain.includes(b.move) ? H.chainPause : H.pauseBetween / (b.phase === 2 ? H.faster : 1));
+  else if (st.was) (st.was = false), (e.cooldown = b.move && (H.chain.includes(b.move) || b.follow) ? H.chainPause : H.pauseBetween / (b.phase === 2 ? H.faster : 1));
   // Below the line: phase 2 (not through a stagger, a knock down, nor as a blow lands).
   if (b.phase === 1 && e.hp <= e.maxHp * H.phase2 && b.stagUntil <= now && b.downUntil <= now && !(e.attack && e.attack.t >= e.attack.windup)) {
     bk.phase = 2;

@@ -24,6 +24,7 @@ import { damage } from './damage';
 import { bossStun } from './poise';
 import { newProp } from './props';
 import { pickTrack, tracksOf, trackWay } from './trackshape';
+import { railsAt } from './haulteeth';
 import type { BossBook } from './bosskit';
 import type { World } from './elements';
 import type { Enemy, EnemyAttack, Hero, Prop } from './types';
@@ -41,6 +42,8 @@ export interface HaulState {
   last: number;
   /** Its own seeded stream (from the room's seeded swaps), so the fire's is never spent on it. */
   rng: Rng;
+  /** Dead and its fall begun (sim/haulteeth.ts). */
+  fell?: boolean;
 }
 
 const states = new WeakMap<BossBook, HaulState>();
@@ -114,7 +117,7 @@ function stepTracks(st: HaulState, e: Enemy, w: World): void {
     return;
   }
   if (now < st.next || w.props.some((p) => onTrack(p))) return;
-  const i = pickTrack(tracks, e, st.last, st.rng.next()), from = (st.rng.next() < 0.5 ? 1 : 0) as 0 | 1;
+  const i = pickTrack(tracks, railsAt(e, w.heroes, now), st.last, st.rng.next()), from = (st.rng.next() < 0.5 ? 1 : 0) as 0 | 1;
   st.last = i;
   st.next = now + H.track.every[b.phase];
   b.track = { i, from, at: now, lane: now + H.track.warn - H.track.lane, go: now + H.track.warn };

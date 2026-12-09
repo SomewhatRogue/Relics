@@ -44,6 +44,8 @@ export interface BossOn {
   /** The Haulier (sim/haulier.ts): the move under way (the screen poses on it: client/hauldraw.ts), and its plate gone for good (phase 2). */
   move?: import('../shared/haultune').HaulMove;
   bare?: boolean;
+  /** The Haulier's one-two (sim/haulteeth.ts): the blow it goes straight on to once this one is done. */
+  follow?: import('../shared/haultune').HaulMove;
   /** THE LISTENER (sim/listener.ts): the move under way (`move`), gone under the floor (it can't be hit), and the torches knocked out (phase 2). */
   lmove?: import('../shared/listentune').ListenMove;
   under?: boolean;

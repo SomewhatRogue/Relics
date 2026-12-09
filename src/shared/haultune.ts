@@ -45,7 +45,7 @@ export const HAULIER = {
   rotation: { 1: ['pick', 'overhead', 'pick', 'leap', 'hurl', 'crank'], 2: ['leap', 'pick', 'overhead', 'wrench', 'crank', 'drag', 'hurl', 'pick'] } as Record<1 | 2, HaulMove[]>,
   more: 'drag' as HaulMove,
   pick: { windup: 0.85, active: 0.12, recover: 0.9, dmg: 22, knock: 8, range: 2.4, arc: 100, unblockable: false } as EnemyAttackSpec,
-  overhead: { windup: 1.2, active: 0.12, recover: 2.2, dmg: 30, knock: 10, radius: 1.8, ahead: 1.6, unblockable: true } as EnemyAttackSpec,
+  overhead: { windup: 1.2, active: 0.12, recover: 2.2, dmg: 26, knock: 10, radius: 1.8, ahead: 1.6, unblockable: true } as EnemyAttackSpec,
   hurl: { windup: 1.2, active: 0.2, recover: 1.0, dmg: 0, knock: 0, unblockable: true } as EnemyAttackSpec,
   drag: { windup: 1.3, active: 0.15, recover: 1.5, dmg: 18, knock: 8, radius: 2.6, ahead: 0, unblockable: true } as EnemyAttackSpec,
   leap: { windup: 0.95, active: 0.15, recover: 0.8, dmg: 26, knock: 12, radius: 1.7, ahead: 0, unblockable: true } as EnemyAttackSpec,
@@ -70,7 +70,7 @@ export const HAULIER = {
    * not again for `again` s after (a shrug). `width` is the lane drawn (and the cart's body); a hurled one goes
    * `speed` tiles a second, at most `most` tiles.
    */
-  cart: { speed: 9, dmg: 24, knock: 10, down: 2, width: 1.2, most: 14, again: 10, addDmg: 30 },
+  cart: { speed: 9, dmg: 20, knock: 10, down: 2, width: 1.2, most: 14, again: 10, addDmg: 30 },
   /**
    * The tracks (shared/sumparena.ts `map.tracks`): every `every[phase]` s one is picked (sim/trackshape.ts: the
    * room's seeded Rng, leaning to one within `near` of the Haulier by `lean` times over, and not the last one
@@ -78,6 +78,19 @@ export const HAULIER = {
    * then one cart bursts out of a mouth, rolls the track at `speed` and goes into the far mouth. Never two at once.
    * `first`: the wait after the fight begins.
    */
-  track: { every: { 1: 6, 2: 4 } as Record<1 | 2, number>, warn: 1.6, lane: 1.0, speed: 12, first: 2.5, near: 4, lean: 3 },
+  track: { every: { 1: 7.5, 2: 4.5 } as Record<1 | 2, number>, warn: 1.6, lane: 1.2, speed: 12, first: 2.5, near: 4, lean: 3 },
   gear: { reach: 1.4, r: 1.8 },
+  /**
+   * Teeth (docs/plans/bosses.md, the Haulier's "Teeth, 2026-12-09"; rules sim/haulteeth.ts):
+   * - `enter`: seen, it gets up off the ore heap (`rise` s), hauls the pick overhead and drives it into the floor at
+   *   `slam` (the shake), `time` s in all; nothing lands either way.
+   * - `two`: the one-two. A pick is followed by the wrench (its recover cut to `chainRecover`) whenever its hero is still
+   *   within the wrench's reach: rolling sideways out of the pick rolls into the wrench; back, out of both. In phase 2 a
+   *   hurl is followed by the leap at its hero wherever they went (at least `two.leapFrom` off).
+   * - `far`: its hero more than `far.from` off for `far.wait` s: it drops what was next and goes after them, the leap, then a hurl (a cart near), then the crank, and round again.
+   * - Phase 2, THE RAILS: a track is picked leaning to its hero, not to itself (stand on the rails and be run down; bait
+   *   it onto one and it's floored).
+   * - `fall`: dead, it drops to its knees, sways, and goes over on its face `fall` s in (the shake).
+   */
+  teeth: { enter: { time: 2.4, rise: 0.9, slam: 1.7 }, two: { side: 0.85, leapFrom: 2.2 }, far: { from: 3.0, wait: 1.2 }, fall: 1.1 },
 };

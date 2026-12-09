@@ -172,6 +172,66 @@ Copperdeep, the Open Cut at Rakehead, chapter 2. The biggest of the ironhides, i
 - **Roles:** the holder in front; dodgers bait the Overhead; the Mage brings storm at the rod.
 - **Loot:** maces and plate.
 
+(The table above is the first plan. The fight since has the HURL, the LEAP, the CRANK, the WRENCH and the tracks:
+`shared/haultune.ts`.)
+
+#### Teeth, 2026-12-09
+
+Kyle: "bosses being scarier... big bosses can be a lot more nuanced, including the ones from the job board." Built and
+judged with self-play, not by hand, the Doorkeepers' way. Numbers `shared/haultune.ts` HAULIER.teeth; rules
+`sim/haulteeth.ts`; poses `client/three/haulteeth3d.ts`; the bot's eyes for this arena `sim/bot/haulsee.ts`. Written
+by Claude Opus 5.5.
+
+**What self-play found first.** The opposite of soft for anyone in reach, and nothing at all for a bow. A starter
+Warrior, Cleric, Mage or Rogue lost five fights in six; both bows won every fight and took next to nothing (the
+longbow 37 health a fight, 2 in one run), the leap almost never fired (once a fight at most), and the Haulier spent
+a bow's fight walking after it, passing each blow over after 5 s. Much of the melee loss was the bot's, mended in
+`sim/bot/haulsee.ts`: it never saw a track's striped lane, a rolling cart, the crank's spark circles or the burning
+floor after, and it walked out of the overhead's circle "straight out" from its middle, which is into the Haulier's own
+body while the circle turns with you (BOSS.aimLock); a player backs straight off, and so does the bot now.
+
+**The fight now, in beats:**
+
+| Beat | When | What is new |
+|---|---|---|
+| The entrance | it sees or hears you | Sat back on its heels on the ore, the pick across its knees. Up in 0.9 s, the pick hauled overhead, a shudder, driven into the floor at 1.7 s (the dust, the shake, the boom), 2.4 s in all. Nothing lands either way. |
+| The first half | to half health | The ONE-TWO: a pick on a hero who has gone off to its side (rolled sideways out of the wedge) is followed at once by the WRENCH (the pick's recover cut to 0.35 s; the wrench's 150 degrees catch the sideways roll). Rolling back is out of both; blocking it square, no second. |
+| Range answered | any time | No blow begun for 1.2 s and its hero 3 tiles or more off: it drops what was next and goes for them, the LEAP, then a HURL (a cart within 6), then the CRANK, in turn. |
+| The second half | a roar at half | As before (plate off, quicker, the adit's small ones, the drag), and now THE RAILS: the next track is picked leaning to its hero, not to itself, every 4.5 s. Stand on the rails and be run down; bait it onto one and it's floored. A HURL is followed by the LEAP at its hero wherever they went (2.2 tiles or more). |
+| The fall | dead | To its knees on the pick, swaying, then over on its face at 1.1 s (the shake again), and left lying. |
+
+**Kept:** health, the plate, the party's scaling, the rotation, every old wind-up and floor. Every striped floor is
+1.1 s or more (the track's lane was 1.0 s, now 1.2; the lamps still warn 1.6 s). No new words on screen; the shake and
+boom are the Doorkeepers' `doorslam`.
+
+**Changed on purpose,** to pay for the new teeth with melee already losing: the overhead 30 to 26, a cart 24 to 20,
+the tracks every 6 s to 7.5 in the first half (4 to 4.5 in the second).
+
+**Self-play, six seeds a class, a starter hero at level 1.** "Before" is the old fight with the mended bot.
+
+| Bot | Before: cleared, secs, downs, taken | After: cleared, secs, downs, taken | Hurt most by (after) |
+|---|---|---|---|
+| Warrior, sword and bash | 1/6, 91, 2.7, 376 | 2/6, 116, 2.7, 397 | overhead 208, hurl 49, fire 32 |
+| Warrior, sword and the leap | 1/6, 85, 2.8, 377 | 1/6, 108, 2.8, 397 | overhead 114, cart 84, fire 68 |
+| Cleric, mace | 2/6, 96, 2.7, 464 | 1/6, 95, 2.8, 458 | pick 134, overhead 106, crank 65 |
+| Mage, wand | 1/6, 108, 2.7, 374 | 1/6, 94, 2.8, 380 | pick 191, crank 47, leap 37 |
+| Rogue, daggers | 3/6, 170, 1.7, 287 | 3/6, 174, 1.5, 272 | cart 76, crank 59, hurl 41 |
+| Ranger, longbow | 6/6, 49, 0.2, 37 | 6/6, 36, 0, 20 | cart 9, fire 6 |
+| Ranger, shortbow | 6/6, 64, 0, 32 | 6/6, 76, 0.2, 81 | overhead 53 |
+
+(With the old bot, before any mending: Warrior 1/6, Cleric 3/6, Mage 0/6, Rogue 1/6, both bows 6/6.)
+
+**What the numbers say plainly: this pass did not reach its aim.** The fight has its new beats and is no harder on
+anyone in reach, but a starter melee hero still loses most fights (to the overhead above all, then carts and fire),
+and the bows are still barely touched: in the fights the range answer leaps once or twice at most, because a bow's
+bot kills it in under 40 s, staggering it with every full draw, and the Haulier is stunned or confused through much
+of what is left. The tests show the rule fires as written (`tests/haulteeth.test.ts`); what it needs is a fight long
+enough to fire in. Left for the next pass: a level 1 melee bot against an overhead it backs off from (a slip in the
+bot or the overhead's turn, unsettled), and a Haulier that shrugs off a bow's second stagger inside a few seconds.
+
+**Next for the Haulier:** watcher strips of the entrance, the one-two and the fall on a phone (not taken in this
+pass); the two above; a cart it rides down the rails itself in the second half.
+
 ### Antlers†: the mobile skirmisher
 
 Greyhollow, the Old Park, chapter 2 or 3. A lean named butcher in an antlered skull, quick rather than big. 520 health.

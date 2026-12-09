@@ -20,6 +20,7 @@ import { haulState, nearestCart } from './haulcarts';
 import { sparkSpots } from './sparkshape';
 import { cartPath } from './cartpath';
 import { wayTo } from './pathing';
+import { farDone, farMove, oneTwo } from './haulteeth';
 import type { AttackKind, Enemy, FightEvent, Hero, Prop } from './types';
 import type { HaulMove } from '../shared/haultune';
 
@@ -27,6 +28,8 @@ const KIND: Record<HaulMove, AttackKind> = { pick: 'cleave', overhead: 'slam', h
 const SPEC: Record<HaulMove, EnemyAttackSpec> = { pick: H.pick, overhead: H.overhead, hurl: H.hurl, drag: H.drag, leap: H.leap, wrench: H.wrench, crank: H.crank };
 /** Local numbers (shared/haultune.ts has none for them): how fast it turns, and how long it tries one blow before passing it over. */
 const TURN = 4, SKIP = 5;
+/** A far blow's hurl only at a cart within this of it (else the crank). */
+const FAR_CART = 6;
 /** The slowest kit's pace (a striped floor is walked out of from its middle in 60% of it at this: as bosskit.ts). */
 const SLOWEST = Math.min(...Object.values(WEAPONS).map((w) => HERO.speed * (w.speed ?? 1)));
 const E = DOORKEEPERS.enrage.floor;
@@ -86,31 +89,49 @@ export function stepHaulier(e: Enemy, heroes: Hero[], now: number, dt: number, e
   // Roaring (a phase change): it faces you, and nothing lands either way. Staggered or down: it does nothing.
   if (b.roarUntil > now) return void turnTo(e, t.x - e.x, t.y - e.y, 6, dt);
   if (b.stagUntil > now || b.downUntil > now) return;
-  const k = b.phase === 2 ? H.faster : 1, props = bk ? haulState(bk).props : [];
-  const rot = haulRotation(b.phase, b.party, bk?.swaps[b.phase - 1] ?? 0), next = rot[b.rot % rot.length];
+  const k = b.phase === 2 ? H.faster : 1, st = bk ? haulState(bk) : null, props = st ? st.props : [];
+  const rot = haulRotation(b.phase, b.party, bk?.swaps[b.phase - 1] ?? 0);
+  // The one-two's second, else its hero kept far off (sim/haulteeth.ts), else the rotation.
+  const far = b.follow ? null : farMove(bk, st, e, heroes, now, !!nearestCart(props, e.x, e.y, FAR_CART));
+  const own = b.follow ?? far, next = own ?? rot[b.rot % rot.length];
   // A move it can't get to in time is passed over (a hero keeping off can't stall it for ever).
-  if (e.cooldown <= 0 && now - b.rotAt > SKIP) return void advance(b, now, 0);
+  if (!own && e.cooldown <= 0 && now - b.rotAt > SKIP) return void advance(b, now, 0);
   // The hurl is made at a cart at rest: it goes to the nearest, else passes it over.
-  const cart = next === 'hurl' ? nearestCart(props, e.x, e.y) : undefined;
-  if (next === 'hurl' && !cart) return void advance(b, now, 0);
-  // The leap goes for the hero furthest off; with nobody far enough, it's passed over.
-  const far = next === 'leap' ? furthest(e, heroes) : undefined;
-  if (next === 'leap' && !far) return void advance(b, now, 0);
-  const who = cart ?? far ?? t, ux = who.x - e.x, uy = who.y - e.y, d = Math.hypot(ux, uy) || 1;
+  const cart = next === 'hurl' ? nearestCart(props, e.x, e.y, far ? FAR_CART : Infinity) : undefined;
+  if (next === 'hurl' && !cart) return void pass(b, bk, far, now);
+  // The leap goes for the hero furthest off (the one-two's, its hero wherever they went); with nobody far enough, it's passed over.
+  const to = next === 'leap' ? furthest(e, heroes, b.follow === 'leap' ? H.teeth.two.leapFrom : far ? H.teeth.far.from : H.leapFrom) : undefined;
+  if (next === 'leap' && !to) return void pass(b, bk, far, now);
+  const who = cart ?? to ?? t, ux = who.x - e.x, uy = who.y - e.y, d = Math.hypot(ux, uy) || 1;
+  // The one-two's wrench is for a hero gone off to its side (rolled sideways out of the pick); one square in front is spared it.
+  if (b.follow === 'wrench' && (ux * e.fx + uy * e.fy) / d > H.teeth.two.side) return void pass(b, bk, far, now);
   const facing = turnTo(e, ux, uy, TURN * k, dt);
   if (e.cooldown > 0) return void (d > H.pick.range! * 0.8 && toward(e, who, facing, k, dt));
   const s = SPEC[next];
   const ok = next === 'pick' || next === 'wrench' ? d <= s.range! + 0.1 && facing > 0.8 : next === 'overhead' ? d <= s.ahead! + s.radius! - 0.3 && facing > 0.8 : next === 'drag' ? d <= s.radius! - 0.3 : next === 'leap' ? facing > 0.6 : next === 'crank' ? true : d <= H.hurlReach;
-  // The wrench is a punish: with nobody close for it, it's passed over at once.
-  if (next === 'wrench' && !ok) return void advance(b, now, 0);
+  // The wrench is a punish: with nobody close for it, it's passed over at once (and so is a one-two's that can't land).
+  if (next === 'wrench' && !ok) return void pass(b, bk, far, now);
   if (next === 'leap' && !ok) return;
-  if (ok && haulBegin(e, next, far ?? t, ev, cart, heroes)) return void advance(b, now, e.attack!.windup + e.attack!.active + e.attack!.recover);
+  if (ok && haulBegin(e, next, to ?? t, ev, cart, heroes)) {
+    const busy = e.attack!.windup + e.attack!.active + e.attack!.recover;
+    farDone(bk, !!far && !b.follow);
+    if (b.follow || far) (b.follow = undefined), (b.rotAt = now + busy);
+    else advance(b, now, busy);
+    return void oneTwo(e, next);
+  }
   if (d > (next === 'hurl' ? H.hurlReach - 0.4 : next === 'drag' ? s.radius! - 0.6 : H.walk.close)) toward(e, who, facing, k, dt);
 }
 
+/** A blow it can't make: a one-two's second dropped, a far one's turn moved on, else the rotation's. */
+function pass(b: BossOn, bk: ReturnType<typeof theBook>, far: HaulMove | null, now: number): void {
+  if (b.follow) b.follow = undefined;
+  else if (far) farDone(bk!);
+  else advance(b, now, 0);
+}
+
 /** The hero standing furthest off, if any is at least HAULIER.leapFrom away. */
-function furthest(e: Enemy, heroes: Hero[]): Hero | undefined {
-  let best: Hero | undefined, bd = H.leapFrom;
+function furthest(e: Enemy, heroes: Hero[], from: number = H.leapFrom): Hero | undefined {
+  let best: Hero | undefined, bd = from;
   for (const h of heroes) {
     if (h.act === 'down' || h.out || h.id === 'squire') continue;
     const d = Math.hypot(h.x - e.x, h.y - e.y);

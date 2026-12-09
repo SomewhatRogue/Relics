@@ -4,7 +4,8 @@
  * Healer, facing it) or dodges it at the last moment (a Rogue, Ranger or Mage), and otherwise goes for a back or
  * an open front. Daggers tap; a sword taps, and lets a charged blow go now and then; a staff slashes, and holds
  * for its spell with both of a pair close. On Hempen's ground its ropes coming down on a friend are floors too,
- * and a friend hoisted close by is cut down (GRAB). The room decides everything else.
+ * and a friend hoisted close by is cut down (GRAB); in the Haulier's working its rails, sparks, carts and fire are
+ * floors too (sim/bot/haulsee.ts). The room decides everything else.
  * Two ways in: the boss tests' plain fighter (sim/bot/bossfight.ts, the numbers tests hold it to), and with
  * `s.full` the self-play bot (client/selfplay.ts), which also uses the kit's hold, the skill carried, the class's
  * button and the belt (sim/bot/botkit.ts).
@@ -18,6 +19,7 @@ import { doorShut } from '../doorwall';
 import type { ArenaRoom } from '../room';
 import { NO_INTENT, isRound, type Enemy, type EnemyAttack, type Hero, type Intent } from '../types';
 import { rollsNow } from './slip';
+import { haulFloors, roundAbout } from './haulsee';
 import { answerFloor, holdOver, kitPlan, presses, useKit } from './botkit';
 
 /** A bot's own counters and clocks (its presses, so a tap is never lost; what it is holding). `full`: the self-play bot. */
@@ -51,6 +53,7 @@ export function floors(foes: Enemy[], now: number): { e: Enemy; a: EnemyAttack }
   for (const e of foes) {
     if (e.attack && e.attack.t >= (e.attack.tell ?? 0) && e.attack.t < e.attack.windup + (e.attack.kind === 'charge' && e.boss ? e.attack.active : 0.02)) out.push({ e, a: e.attack });
     if (e.attack && e.attack.t >= (e.attack.tell ?? 0)) for (const a of quakeShapes(e)) out.push({ e, a });
+    for (const a of haulFloors(e, now)) out.push({ e, a });
     for (const r of e.boss?.ropes ?? []) {
       const a = ropeBlow(e, r);
       a.t = a.windup - (r.at - now);
@@ -71,7 +74,7 @@ export function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
   const threats = floors(foes, now).filter((q) => onFloor(q.a, h) && (!full || q.a.unblockable || !!q.e.boss || q.a.windup - q.a.t < 0.5));
   if (!threats.length) s.side = 0;
   for (const { e, a } of threats) {
-    const left = a.windup - a.t, [ox, oy] = outOf(a, h, s);
+    const left = a.windup - a.t, [ox, oy] = isRound(a.kind) ? roundAbout(e, a, h.x, h.y, ...outOf(a, h, s)) : outOf(a, h, s);
     (i.ax = e.x - h.x), (i.ay = e.y - h.y);
     // The self-play bot's own answers first: the COUNTER stance, the LEAP over it, a roll out at the last moment.
     const own = full ? answerFloor(h, e, a, left, [ox, oy], s, i, now) : null;

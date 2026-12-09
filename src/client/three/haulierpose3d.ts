@@ -7,7 +7,8 @@
  *    breastplate whole or split over a flickering gold crack, the stack's ember, the pick head's red glint in a wind-up.
  *  - A roar (phase 2 begins): chest out, head back, jaw open, the pick flung wide. Staggered or stunned: reeling under
  *    stars, the pick's head dragging. Knocked down by a cart: flat on its back with its legs kicking, then sat up
- *    dazed, then up on the pick. Dead: as the blow killed it (death3d.ts), the eyes out.
+ *    dazed, then up on the pick. Before it has seen you, sat on the ore; its entrance; and dead, to its knees and over
+ *    on its face (haulteeth3d.ts), the eyes out.
  */
 import type { Enemy } from '../../sim/types';
 import type { HaulMove } from '../../shared/haultune';
@@ -18,6 +19,8 @@ import { CARRY, clamp, ease, floorAt, grip, haulMove, pick, squat } from './haul
 import { FLASH, ICE } from './mats';
 import { HIT_FLASH, flash, rest } from './rig';
 import { jolt } from './bossjolt3d';
+import { enterPose, fallPose, sitPose } from './haulteeth3d';
+import { HAULIER } from '../../shared/tuning';
 
 const HALF = Math.PI / 2, HEAD = -0.2;
 
@@ -36,14 +39,13 @@ export function poseHaulier(fig: FoeFig, e: Enemy, t: number, now: number, walke
   f.pool.position.set(0, 0.012, 0);
   dress(f, e, bare, b.phase === 2 || bare, dead, now);
   placeShed(f, e, bare);
-  if (dead) {
-    // (The pick is set down in its hand once, before the death takes it off the figure and drops it.)
-    if (!f.root.userData.death) carry(f, 0, 0);
-    return deathPose(f, e, t);
-  }
+  // Dead: to its knees and over on its face (haulteeth3d.ts), unless shattered or drowned (death3d.ts).
+  if (dead) return e.death === 'shatter' || e.death === 'drown' ? deathPose(f, e, t) : e.actDur - e.actT > 0 && (fallPose(f, e.actT, now), true);
   const down = (b.downUntil ?? -9) - t, a = e.attack, reel = (b.stagUntil ?? -9) > t || e.act === 'stunned';
   if (down > 0) fallen(f, down, now);
   else if (reel) stagger(f, e.act === 'stunned' ? 4 : 9, now);
+  else if (e.alert === false) sitPose(f, now);
+  else if ((b.enterUntil ?? -9) > t) enterPose(f, HAULIER.teeth.enter.time - (b.enterUntil! - t), now);
   else if ((b.roarUntil ?? -9) > t) roar(f, now);
   else if (a && e.act === 'attack') carry(f, 0, 0), haulMove(f, e, a, b.move ?? (a.kind === 'slam' ? 'overhead' : 'pick') as HaulMove, now);
   else if (e.moving && e.act === 'chase') {
