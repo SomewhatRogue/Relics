@@ -4,8 +4,8 @@
  *    the body bladed, both knives forward low, the left in a reverse grip. 1, the right forehand slash; 2, the left
  *    backhand, reverse grip, the other way; 3, the right rising slash from low; 4, both knives driven in on a deep
  *    lunge. Held: the right hand cocked back over the shoulder, the left pointing the way; let go, the throw whips out.
- *  - Claws (shared/kits.ts, id 'rapier': three quick rakes; held, a pounce): the daggers' stance and cuts with a claw over
- *    each fist. Held: crouched low, both arms drawn back; the landing cut rakes both forward.
+ *  - Claws (shared/kits.ts, id 'rapier': three quick rakes; held, a pounce): the daggers' stance, a claw over each fist;
+ *    wide raking cuts (see CLAWS). Held: crouched low, both arms swept back; the landing cut rakes both down its back.
  *  - Short sword and blowpipe (shared/kits.ts: three cuts; held, a poisoned dart): the sword low in the right, the
  *    pipe held down along the left forearm. Cuts: a forehand, a backhand, a rising cut. Held: the pipe to the mouth
  *    under the wrap and both hands on it, squared up, the sword held down behind; let go, the dart puffs out.
@@ -49,15 +49,41 @@ const DAGGERS: MoveSet = {
 };
 
 /**
- * Claws: the daggers' stance and first three cuts (a claw over the knuckles of each fist, the left along the forearm);
- * held, a crouch coiled low with both arms drawn back for the pounce; the landing cut rakes both forward.
+ * Claws: the daggers' stance with a claw over the knuckles of each fist. Each cut is a wide rake right across the body
+ * (self-play's strips, 2026-12-08: the old ones read as a small arm poke), the trail drawn wider than the short blades
+ * and left a beat so it reads at phone size: 1, the right from high out wide down across to the left hip; 2, the left
+ * the other way; 3, both ripped up from low. Held, a crouch coiled low with both arms swept back for the pounce (the
+ * flight is skillrig3d.ts); the landing cut, from behind it, both claws raked down across its back.
  */
-const COIL: Pose = { ...DG, crouch: 0.3, lean: 0.3, rx: 0.3, rf: -0.6, hx: 0.4, lx: -0.2, lf: -1.0, yaw: -0.2, lunge: -0.1 };
+const RAKE = { width: 0.9, fat: 2.8, linger: 0.12 };
+const COIL: Pose = { ...DG, crouch: 0.36, lean: 0.5, lunge: -0.12, rx: 0.75, ry: -0.3, rf: -0.8, hx: 0.6, lx: 0.75, ly: 0.3, lf: -0.8, yaw: 0, legF: 0.3, legB: -0.36, wide: 0.12 };
 const CLAWS: MoveSet = {
   ...DAGGERS,
-  cuts: DAGGERS.cuts.slice(0, 3),
-  charge: () => COIL,
-  heavy: { coil: COIL, strike: { ...DG, rx: -1.5, ry: 0.3, rf: -0.1, hx: 1.2, lx: -1.4, ly: -0.3, lf: -0.2, lean: 0.25, lunge: 0.15, yaw: 0.3 }, trail: false },
+  cuts: [
+    {
+      coil: { ...DG, rx: -2.3, ry: -1.35, rf: -0.9, hx: 0.5, yaw: -0.85, hips: -0.2, crouch: 0.12, lunge: -0.05 },
+      via: [{ ...DG, rx: -1.7, ry: -0.1, rf: -0.15, hx: 0.9, yaw: -0.1, lean: 0.16, lunge: 0.08, crouch: 0.14 }],
+      strike: { ...DG, rx: -0.8, ry: 1.15, rf: -0.1, hx: 1.0, yaw: 0.65, hips: 0.25, lean: 0.26, lunge: 0.2, crouch: 0.17, legB: 0.22, legF: 0.05 },
+      ...RAKE,
+    },
+    {
+      coil: { ...DG, lx: -2.3, ly: 1.35, lf: -0.9, ox: -0.4, yaw: 0.75, hips: 0.2, crouch: 0.12, lunge: 0.02 },
+      via: [{ ...DG, lx: -1.7, ly: 0.1, lf: -0.15, ox: 0, yaw: 0.1, lean: 0.16, lunge: 0.1, crouch: 0.14 }],
+      strike: { ...DG, lx: -0.8, ly: -1.15, lf: -0.1, ox: 0.4, yaw: -0.65, hips: -0.25, lean: 0.26, lunge: 0.22, crouch: 0.17, legF: 0.36, legB: -0.1 },
+      hand: 'L', ...RAKE,
+    },
+    {
+      coil: { ...DG, rx: 0.45, ry: -0.7, rf: -0.4, hx: 0.6, lx: 0.45, ly: 0.7, lf: -0.4, yaw: -0.15, crouch: 0.26, lean: 0.34, lunge: -0.06 },
+      strike: { ...DG, rx: -2.7, ry: 0.45, rf: -0.2, hx: 0.5, lx: -2.7, ly: -0.45, lf: -0.2, yaw: 0.15, lean: -0.06, lunge: 0.24, crouch: 0.04, legB: 0.26, legF: 0.08 },
+      step: true, ...RAKE,
+    },
+  ],
+  charge: (_h: Hero, now: number) => ({ ...COIL, crouch: COIL.crouch + Math.sin(now * 30) * 0.008 }),
+  heavy: {
+    coil: { ...DG, rx: -2.8, ry: -0.7, rf: -1.0, hx: 0.6, lx: -2.8, ly: 0.7, lf: -1.0, lean: 0.3, crouch: 0.2, lunge: -0.04, yaw: -0.2, legF: 0.3, legB: -0.3 },
+    strike: { ...DG, rx: -0.7, ry: 0.95, rf: 0, hx: 1.1, lx: -0.7, ly: -0.95, lf: 0, lean: 0.5, crouch: 0.28, lunge: 0.22, yaw: 0.2, legF: 0.45, legB: -0.3 },
+    step: true, ...RAKE,
+  },
 };
 
 /** Short sword and blowpipe: the sword low and forward, the pipe down along the left forearm. */

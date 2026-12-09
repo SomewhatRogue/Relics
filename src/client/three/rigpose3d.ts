@@ -13,6 +13,7 @@ import { currentSwing } from '../../sim/hero';
 import type { KnightFig } from './knight3d';
 import { runPose, type Gait } from './knightrun3d';
 import { reach } from './armik3d';
+import { answerMove, catchFlash, isAnswer, skillPose } from './skillrig3d';
 
 /**
  * A whole-body pose. Arms: upper arm x/y/z, forearm x (elbows fold forward: 0 or less); the weapon hand's tilt and
@@ -35,6 +36,8 @@ export const P = (o: Partial<Pose>): Pose => ({ rx: 0, ry: 0, rz: 0, rf: 0, hx: 
 /** A blow: coil (anticipation) and strike (impact). `step`: the coil moves the feet too. `hand`: whose blade trails. */
 export interface Move {
   coil: Pose; strike: Pose; step?: boolean; hand?: 'R' | 'L'; width?: number; trail?: boolean;
+  /** The trail drawn this much wider than the blade (a short claw's rake), and kept this long after the cut (s). */
+  fat?: number; linger?: number;
   /** Poses the blow passes through between coil and strike (a big arc: up over the head and down through), evenly. */
   via?: Pose[];
 }
@@ -276,7 +279,7 @@ function follow(f: KnightFig): void {
 
 // The trail: the blade's path from the coil to now, sampled through the poses, as a ribbon tapering to nothing behind.
 const N = 10, V = new THREE.Vector3(), W = new THREE.Vector3();
-function trail(f: KnightFig, path: Pose[], q: number, base: THREE.Vector3, width: number, shield: boolean, hand: 'R' | 'L'): void {
+function trail(f: KnightFig, path: Pose[], q: number, base: THREE.Vector3, width: number, shield: boolean, hand: 'R' | 'L', fat = 1): void {
   const m = f.smear, tip = hand === 'L' ? f.offTip ?? f.bladeTip : f.bladeTip, bottom = hand === 'L' ? f.offBase ?? f.bladeBase : f.bladeBase;
   if (!m.userData.ribbon) {
     m.geometry.dispose();
@@ -294,6 +297,7 @@ function trail(f: KnightFig, path: Pose[], q: number, base: THREE.Vector3, width
     f.root.updateMatrixWorld(true);
     f.root.worldToLocal(tip.getWorldPosition(V));
     f.root.worldToLocal(bottom.getWorldPosition(W));
+    if (fat !== 1) W.sub(V).multiplyScalar(fat).add(V);
     W.lerp(V, 1 - width * k * k);
     pos.setXYZ(i * 2, W.x, W.y, W.z);
     pos.setXYZ(i * 2 + 1, V.x, V.y, V.z);
@@ -327,7 +331,10 @@ export function poseRig(f: KnightFig, hero: Hero, now: number, walked: number, s
   // Inertialization (Bollo, Gears of War 4): when what he's doing changes (a run into a blow, a blow back to the guard,
   // a stop), the difference from the pose last shown carries over and dies away, so nothing snaps; the new motion
   // takes over at once underneath it.
-  const state = `${h.act}${h.moving ? 'm' : ''}${h.blocking ? 'b' : ''}${h.combo}${h.heavy}`;
+  // (A skill's pose (skillrig3d.ts) is its own state, so the way into it and out of it both blend.)
+  const sp = skillPose(f, hero, now, set);
+  catchFlash(f, hero, now);
+  const state = `${h.act}${h.moving ? 'm' : ''}${h.blocking ? 'b' : ''}${h.combo}${h.heavy}${sp ? 's' + hero.act : ''}`;
   const out = (p: Pose): void => {
     if (u.state !== state) Object.assign(u, { state, off: lastShown ? lastShown : null, offP: p, offT: now });
     const k = Math.exp(-(now - u.offT) / FADE);
@@ -337,6 +344,7 @@ export function poseRig(f: KnightFig, hero: Hero, now: number, walked: number, s
     toStow(f, set, stowReach(f, now));
   };
   if (h.act !== 'attack') u.atk = null;
+  if (sp) return base.set(0, f.mid.userData.y, 0), out(sp);
   // Held, he can still walk (slowly, the kit's chargeSpeed): the held pose on top, the feet walking under it.
   if (h.act === 'charge') {
     const held = set.charge(h, now);
@@ -365,7 +373,7 @@ export function poseRig(f: KnightFig, hero: Hero, now: number, walked: number, s
     const w = runPose(p, walked / scale, v, back, {}, HELD_WALK);
     return { ...p, legF: w.legF + p.lunge, legB: w.legB + p.lunge, liftF: w.liftF, liftB: w.liftB, wide: p.wide * 0.5, turn: 0 };
   };
-  const from: Pose = u.atk.from, mv: Move = h.heavy ? set.heavy : h.slide ? slideMove(set.cuts[0]) : set.cuts[Math.min(set.cuts.length - 1, h.combo)];
+  const from: Pose = u.atk.from, mv: Move = h.heavy ? (f.cls === 'WARRIOR' && isAnswer(f, hero, now) ? answerMove(set) : set.heavy) : h.slide ? slideMove(set.cuts[0]) : set.cuts[Math.min(set.cuts.length - 1, h.combo)];
   const coil = mv.step ? mv.coil : { ...mv.coil, legF: from.legF, legB: from.legB };
   // Anticipation: most of the way into the coil fast, then on past it, slowly winding tighter, till the cut.
   if (T < w) {
@@ -377,13 +385,13 @@ export function poseRig(f: KnightFig, hero: Hero, now: number, walked: number, s
   if (T < w + a) {
     const q = clamp((T - w + 1 / STEP) / Math.max(0.01, a));
     const path = [coil, ...(mv.via ?? []), mv.strike];
-    if (trails) trail(f, path, q, base, width, sh, hand);
+    if (trails) trail(f, path, q, base, width, sh, hand, mv.fat);
     // (The feet step from the coil to the strike; everything else follows the blow's path through its keys.)
     const feet = stepTo(coil, mv.strike, q);
     return out(go(mv.via ? { ...along(path, q), legF: feet.legF, legB: feet.legB, liftF: feet.liftF, liftB: feet.liftB } : feet));
   }
   // The impact held (shaking while the room's hitstop holds the blow), the trail one step on; then back to guard.
-  if (trails && T < w + a + 1 / STEP) trail(f, [coil, ...(mv.via ?? []), mv.strike], 1, base, width, sh, hand);
+  if (trails && T < w + a + (mv.linger ?? 1 / STEP)) trail(f, [coil, ...(mv.via ?? []), mv.strike], 1, base, width, sh, hand, mv.fat);
   // (A slide holds low on the far side for its pause before he rises: SLIDE.pause.)
   const hold = HOLD + (h.slide && !h.heavy ? SLIDE.pause * 0.85 : 0);
   const r = easeOut((T - w - a - hold) / Math.max(0.01, s.recover - hold)), p = stepTo(mv.strike, set.guard, r);
