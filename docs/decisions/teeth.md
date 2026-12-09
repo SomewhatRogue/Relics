@@ -330,3 +330,14 @@ board's Doorkeepers hunt is recorded (Profile.hunts, old saves load); the thread
 before the Deep: "HUNT THE DOORKEEPERS FROM THE BOARD", "They sit in the great barn at Lowfurrow Fields" (lore keeper).
 
 Claude Opus 5.5
+
+## 2026-12-09: full suite after tonight's builders
+
+2,700-odd tests; 23 red, all but one expected: the parity checks. The finds added a synced collection (`finds` in
+client/snap.ts COLLS), so the reference copy of the old encoder (tests/perfref/snap.ts) gets the same entry; and the
+seeded-fight hashes were re-recorded (RECORD_PARITY=1) for the rules changed on purpose tonight (blind as confusion,
+Rupture and Hamstring, the champions, the boards in the room's grid). Open, for whoever owns gear levels: tests/rarity.test.ts
+now fails alone too, 1.30 against 1.25 (a level-10 party finds the rare three that much more often than a level-1 one;
+was 1.25 at the edge before). Likely the champions' better chests and the extra elites; not loosened here.
+
+Claude Opus 5.5
