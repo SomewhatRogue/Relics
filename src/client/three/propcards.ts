@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import type { Block, Round } from '../../shared/arena';
 import { drawBlock, drawRound } from '../blocks';
 import { LOOK } from '../blocklook';
+import { isTop } from './treetops';
 import { PIECE_BLOCKS, PIECE_ROUNDS } from '../pieces';
 import type { Ctx } from '../draw';
 import { PX } from '../world';
@@ -88,7 +89,7 @@ export class CardSheet {
     const c = roundCut(r);
     if (!c) return;
     // A tree in front of where people walk: only its crown's top, stood a little further down the screen (Round.top).
-    if (r.top) return this.add(topCut(c), r.x, r.y + TOP.dz, up, SWAY[r.kind] ?? 0);
+    if (isTop(r)) return this.add(topCut(c), r.x, r.y + TOP.dz, up, SWAY[r.kind] ?? 0);
     const dz = (c.h - c.ay) / PX;
     this.add({ ...c, ay: c.h }, r.x, r.y + dz, up, SWAY[r.kind] ?? 0);
   }

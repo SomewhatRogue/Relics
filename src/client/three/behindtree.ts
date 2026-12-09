@@ -9,6 +9,7 @@ import type { GameMap } from '../../shared/arena';
 import { scatterOf } from '../../shared/scatter';
 import { REDRAW } from '../tilelook';
 import { KX, KZ } from '../tilekit';
+import { isTop, markTops } from './treetops';
 import { roundCut } from './propcards';
 
 type Tree = { x: number; y: number; half: number; back: number };
@@ -18,10 +19,11 @@ const KINDS = new Set(['tree', 'pine', 'deadtree', 'apple']);
 function treesOf(m: GameMap): Tree[] {
   let t = TREES.get(m);
   if (!t) {
+    markTops(m);
     t = [];
     for (const r of [...m.rounds, ...scatterOf(m).stand]) {
       // (A `top` tree is drawn as just its crown's top: it hides nobody.)
-      const c = KINDS.has(r.kind) && !r.top ? roundCut(r) : null;
+      const c = KINDS.has(r.kind) && !isTop(r) ? roundCut(r) : null;
       // (Half its width less a leaf's worth; its height on the ground less the bare trunk, about 10 pixels.)
       if (c && c.h >= 34) t.push({ x: r.x, y: r.y, half: c.w / KX / 2 - 0.15, back: (c.h - 10) / KZ });
     }

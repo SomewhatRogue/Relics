@@ -11,6 +11,7 @@
  */
 import type { Round, RoundKind } from './arena.js';
 import type { Vignette } from './woodscenes.js';
+import { topTrees } from './treetops.js';
 
 type Rect = { x: number; y: number; w: number; h: number };
 const inside = (r: Rect, x: number, y: number) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
@@ -25,15 +26,8 @@ const LOW: RoundKind[] = ['bush', 'bush', 'rock', 'bush', 'bush', 'rock'];
 /** The edge tree's reach: two neighbours a tile apart overlap, and corner to corner leave under a body's width. */
 export const EDGE_R = 0.6;
 
-/** How far (tiles) a full tree's picture reaches back up the screen over the ground behind it: a pine's is about 7. */
-const REACH = 7;
-
 export function thicket(open: Rect[], w: number, h: number, scenes: Vignette[]): Round[] {
   const walk = (i: number, j: number) => open.some((r) => inside(r, i + 0.5, j + 0.5));
-  // A tall one with ground you walk straight north of it, near enough for its crown to cover: only its top is drawn
-  // (Kyle, 2026-12-06: "too many tight trees too high on the bottom so it blocks a lot of the view").
-  const below = (i: number, j: number) => Array.from({ length: REACH }, (_, n) => walk(i, j - 1 - n)).some(Boolean);
-  const tall = (r: Round) => (r.kind === 'pine' || r.kind === 'tree' || r.kind === 'deadtree') && below(Math.floor(r.x), Math.floor(r.y)) ? { ...r, top: true } : r;
   const out: Round[] = [];
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     if (walk(i, j)) continue;
@@ -54,7 +48,10 @@ export function thicket(open: Rect[], w: number, h: number, scenes: Vignette[]):
     if (k > (d === 2 ? 0.85 : d === 3 ? 0.55 : 0.32)) continue;
     out.push({ x: x + (hash(i, j, 1) - 0.5) * 0.6, y: y + (hash(i, j, 2) - 0.5) * 0.6, r: 0.5, kind: hash(i, j, 3) < 0.12 ? 'bush' : TALL[Math.floor(hash(i, j, 4) * 5)] });
   }
-  return out.map(tall);
+  // (A tall one with ground you walk north of it, near enough for its crown to cover: only its top is drawn, by the
+  // rule every map shares, shared/treetops.ts. Kyle, 2026-12-06: "too many tight trees too high on the bottom".)
+  const tops = new Set(topTrees(out, (x, y) => walk(Math.floor(x), Math.floor(y)), [], h, false));
+  return out.map((r) => (tops.has(r) ? { ...r, top: true } : r));
 }
 
 /** Round a scene, and along the way it goes: left open so it can be seen. */

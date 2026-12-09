@@ -123,3 +123,15 @@ export function onWalkedGround(m: GameMap, x: number, y: number): boolean {
   const g = grid(m), i = Math.floor(x / CELL), j = Math.floor(y / CELL);
   return i >= 0 && j >= 0 && i < g.cols && j < g.rows && !!g.ok[j * g.cols + i];
 }
+
+/**
+ * A one-off look at where heroes can stand (paint code asks it, never the room): a fresh flood from the way in and
+ * `seeds`, kept out of the cache the room's own grid lives in. True where a quarter-tile cell can be walked to.
+ */
+export function walkedFn(m: GameMap, seeds: Pt[] = []): (x: number, y: number) => boolean {
+  const g = build(m, seeds);
+  return (x, y) => {
+    const i = Math.floor(x / CELL), j = Math.floor(y / CELL);
+    return i >= 0 && j >= 0 && i < g.cols && j < g.rows && !!g.ok[j * g.cols + i];
+  };
+}

@@ -29,6 +29,7 @@ import { VCOL } from './mats';
 import { toonize } from './post';
 import { STREET, streetFloor } from './streetkit';
 import { kitRound } from './streetprops';
+import { markTops } from './treetops';
 import { addRound, type Spot } from './rounds3d';
 import { addBridge } from './bridge3d';
 import { sideGaps } from '../sidegaps';
@@ -182,6 +183,7 @@ export function buildGround(m: GameMap, bg: HTMLCanvasElement): Ground {
   // alone are rebuilt, not the whole ground. (Not the new look's town, whose trees are the kit's.)
   const own = new Set(STREET && m.name === 'WICKHOLD' ? [] : m.rounds.filter(woody));
   // (The biome set's landmark, ../sets.ts: one of the map's own rounds drawn as it, with a wider shade under it.)
+  markTops(m);
   const land = REDRAW.on ? landmarkOf(m) : null;
   if (land) SPECIAL.set(land.round, landmarkCut(land));
   let wood: THREE.Mesh | null = null, woodCards: THREE.Mesh | null = null, shade: THREE.Mesh | null = null, felled = -1;
