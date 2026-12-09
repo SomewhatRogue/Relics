@@ -45,7 +45,8 @@ export function drawMeatyKit2(c: Ctx, e: Enemy, bx: number, by: number, hx: numb
 /** How high (pixels) a Pouncer is off the ground mid-leap: an arc over its flight, highest halfway. */
 export function hopOf(e: Enemy): number {
   const a = e.attack;
-  if (e.variant !== 'pouncer' || !a || a.kind !== 'slam' || e.act !== 'attack') return 0;
+  // (A champion's leap rides the same arc.)
+  if (!a || a.kind !== 'slam' || e.act !== 'attack' || (e.champ ? a.champ !== 'leap' : e.variant !== 'pouncer')) return 0;
   const k = leapAlong(a), far = Math.hypot(a.cx - a.ox, a.cy - a.oy);
   return Math.round(Math.sin(k * Math.PI) * (6 + far * 3));
 }

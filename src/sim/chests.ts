@@ -16,7 +16,7 @@ export interface Chest { id: number; x: number; y: number; state: 'shut' | 'open
   /** A fishing rod for a player, rolled as it starts opening (sim/rodfind.ts). */
   rods?: Record<string, import('../shared/rods').RodId>;
   /** The pack that guards it (a land's nook, its mini boss): shut while any of them stands. */
-  guard?: number; relics?: Record<string, import('../shared/relicitems').RelicItem>; sure?: 'hempen' }
+  guard?: number; relics?: Record<string, import('../shared/relicitems').RelicItem>; sure?: 'hempen' | 'champion' }
 export const CHEST = { open: 1.2, reach: 1.3, leave: 1.8, alert: 6 };
 /** A plain chest's copper, half the time (economy.md slice 2: copper, the job's pay is the most of it). */
 export const CHEST_COPPER = [4, 12] as const;

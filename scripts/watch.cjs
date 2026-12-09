@@ -2,7 +2,8 @@
 // how it went that a chat can open. It builds nothing: start `npx vite preview --port 4173` on a fresh `npm run build`.
 //   node scripts/watch.cjs <scenario> [--class=WARRIOR] [--kit=] [--skill=] [--party=1] [--level=1] [--seed=1] [--undying]
 //     [--secs=60] [--every=2] [--view=3d|flat] [--device=phone|laptop] [--follow=hero|boss|none] [--out=shots/selfplay] [--full]
-//     [--pose=leap|counter|pounce|claws|<a boss move>] [--url=http://localhost:4173] [--fps=20] [--night] [--name=]
+//     [--pose=leap|counter|pounce|claws|<a boss move>|flail|lane (a champion's)] [--url=http://localhost:4173] [--fps=20] [--night] [--name=]
+//     [--from=champion] [--wait=150]   (a job's sheets from the moment its champion is called; how long to wait for it or for a pose)
 // Saves <out>/<name>-sheet-N.png (frames every --every seconds, the time and the fight's state stamped on each),
 // <name>-<follow>-N.png (the same frames cropped round the hero or the boss), <name>-report.json (the same report
 // scripts/selfplay.ts prints, read from the room, with page errors and the frame cost), and prints a summary.
@@ -72,7 +73,9 @@ const CROP = Number(flag('crop', gobPose ? '96' : heroPose ? '110' : pose ? '170
     process.exit(1);
   }
   // A pose waits for its move (a boss's own may be a while coming).
-  for (let i = 0; pose && i < fps * 150 && !(await page.evaluate(() => window.__selfplay.acting())); i++) await advance();
+  for (let i = 0; pose && i < fps * Number(flag('wait', '150')) && !(await page.evaluate(() => window.__selfplay.acting())); i++) await advance();
+  // --from=champion: a job's sheets start as its champion is called into the last room (--wait seconds at most).
+  for (let i = 0; flag('from') === 'champion' && i < fps * Number(flag('wait', '400')) && !(await page.evaluate(() => window.__selfplay.champ() || window.__selfplay.done())); i++) await advance();
   const frames = [], per = Math.max(1, Math.round(every * fps)), total = Math.round(secs * fps), t0 = await page.evaluate(() => window.__selfplay.time());
   cost.length = 0;
   for (let n = 0; pose ? n < total : n <= total; n++) {

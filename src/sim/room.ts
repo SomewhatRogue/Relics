@@ -25,6 +25,7 @@ import { rouse } from './backline';
 import { newEnemy, stepEnemy } from './enemies';
 import { stepBlasts } from './blast';
 import { stepCalls } from './hornblow';
+import { stepChampion, type ChampWait } from './champion';
 import { currentSwing, newHero, stepHero, type HeroActs } from './hero';
 import { damage, isDead } from './damage';
 import { HUNGRY_FX, onKill, stepHungry, wears } from './hungry';
@@ -252,6 +253,8 @@ export class ArenaRoom {
   minis: MiniState[] = [];
   /** How much tougher and harder hitting this room's goblins are for the party (a territory: sim/landroom.ts); goblins made later take it too. */
   tough?: { hp: number; harm: number };
+  /** The job's champion, in its last room (sim/champion.ts): plain data, so a room handed on brings it. */
+  champ?: ChampWait;
   /** Every goblin, dozers too, while a big map's tick runs on the awake ones (null between ticks). */
   private whole: Enemy[] | null = null;
   /** An expedition's rules and how it stands (sim/exped.ts): the jobs, the way out, the pressure. */
@@ -503,6 +506,8 @@ export class ArenaRoom {
     // The second wave's (sim/blast.ts, hornblow.ts): kegs, oil and embers going up; Hornblowers' calls.
     stepBlasts(w);
     stepCalls(w, (x, y) => this.spawn('scrapper', x, y));
+    // The job's champion (sim/champion.ts): its call, its coming in, its chest.
+    if (this.champ) stepChampion(this);
     this.slicks = afterFoes(w, this.pickups, this.slicks, this.crows, TICK);
     propImpacts(w);
     stepFury(this.enemies, this.props, w);

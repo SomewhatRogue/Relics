@@ -15,11 +15,13 @@ export function showPlate(el: HTMLElement, p: Plate | null): void {
   el.hidden = !p;
   if (!p) return pushBy(0);
   const k = p.name + '|' + p.bars.map((b) => b.name).join(',') + '|' + p.pips + ':' + p.lit;
+  // A champion's plate (sim/bossplate.ts `small`): narrower, its one line under its name.
+  el.classList.toggle('champ', !!p.small);
   if (k !== key || !el.querySelector('.bars')) {
     key = k;
     const pips = p.pips ? `<span class="pips">${Array.from({ length: p.pips }, (_, i) => `<i class="${i < p.lit ? 'on' : ''}"></i>`).join('')}</span>` : '';
     const bar = (n: string, poise: boolean) => `<div class="pb">${n ? `<em>${n}</em>` : ''}<div class="bar"><i></i></div>${poise ? '<div class="poise"><i></i></div>' : ''}</div>`;
-    el.innerHTML = `<b>${p.name}${pips}</b><div class="bars">${p.bars.map((b) => bar(b.name, b.poiseMax > 0)).join('')}</div>`;
+    el.innerHTML = `<b>${p.name}${pips}</b>${p.line ? `<small>${p.line}</small>` : ''}<div class="bars">${p.bars.map((b) => bar(b.name, b.poiseMax > 0)).join('')}</div>`;
   }
   // (Read before the bars' widths are written, so it's last frame's layout, not a fresh one.)
   pushBy(el.offsetHeight + 10);

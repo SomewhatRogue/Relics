@@ -294,7 +294,7 @@ Greyhollow, the Corpse Road's last coffin stone (atlas). A named butcher in a fu
 
 ### Elites (existing goblins, 1 to 3 affixes)
 
-The chance is 10% for a meaty goblin from room 2, plus 5% a point of ruin. At most one elite a room, or two on a deep job. Each affix shows on the body.
+The chance is 25% for a meaty goblin from room 2 (10% till 2026-12-08, and still on a Deep floor), plus 5% a point of ruin. At most two elites a room on a medium or long job and on a deep job, one on a short one (one a room till 2026-12-08). Each affix shows on the body. A medium or long job with no boss ends on a champion (shared/champions.ts; docs/design/teeth.md slice 3).
 
 | Affix† | You see | It does | Counter |
 |---|---|---|---|

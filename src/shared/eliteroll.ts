@@ -19,7 +19,10 @@ export interface EliteRoll { band: number; role: Role; nth: number; affixes: Aff
 const can = (r: Role) => THREAT_TIER[r] === 'meaty' && r !== 'log';
 
 /** The chance a meaty goblin in room `index` of `job` is an elite (0 before ELITE.from). */
-export const eliteChance = (job: Job, index: number) => (ELITE.on && index >= ELITE.from ? ELITE.chance + ELITE.perRuin * job.place.ruin + (job.floor ? bandOf(job.floor).elite : 0) : 0);
+export const eliteChance = (job: Job, index: number) => (ELITE.on && index >= ELITE.from ? (job.floor ? ELITE.floor : ELITE.chance) + ELITE.perRuin * job.place.ruin + (job.floor ? bandOf(job.floor).elite : 0) : 0);
+
+/** The most elites a room of `job` may hold: one on a short job, two on a medium or long one and on a deep job; a Deep floor its band's. */
+export const eliteMost = (job: Job) => (job.floor ? bandOf(job.floor).elites : job.deep ? ELITE.deep : job.size === 'short' || job.rooms < 3 ? ELITE.most : ELITE.long);
 
 /**
  * The roller for room `index` of `job`: called with each band's template as the composer picks it, in order
@@ -30,7 +33,7 @@ export const eliteChance = (job: Job, index: number) => (ELITE.on && index >= EL
 export function eliteRoller(job: Job, index: number): (t: Template, band: number, afford: number) => EliteRoll[] {
   const p = eliteChance(job, index);
   if (p <= 0) return () => [];
-  const rng = new Rng(job.seed * 151 + index * 43 + 17), most = job.floor ? bandOf(job.floor).elites : job.deep ? ELITE.deep : ELITE.most;
+  const rng = new Rng(job.seed * 151 + index * 43 + 17), most = eliteMost(job);
   let made = 0;
   return (t, band, afford) => {
     const roles = [...(t.centre ?? []), ...(t.support ?? [])], seen: Partial<Record<Role, number>> = {}, out: EliteRoll[] = [];

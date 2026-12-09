@@ -7,6 +7,7 @@
  * A knack waiting is never picked here: it's banked, and the PACK says so (knackcues.ts). Each player's
  * own (game.ts finish).
  */
+import { CHAMP_RECAP } from '../shared/championwords';
 import { UNIQUE_COL, isUnique } from './uniquelook';
 import { STAITHE_WORDS } from '../shared/staithewords';
 import { TRAINERS } from '../shared/town';
@@ -44,6 +45,8 @@ export function showResult(g: Game, panel: Panel): void {
     c.rooms ? [RECAPW.rooms, RECAPW.of(...c.rooms)] : ['', ''],
     c.jobs ? [RECAPW.jobs, c.jobs[1] ? RECAPW.of(...c.jobs) : String(c.jobs[0])] : ['', ''],
     [RECAPW.sides, c.sides ? String(c.sides) : ''],
+    // (The job's champion, if it fell: shared/championwords.ts.)
+    [CHAMP_RECAP, c.champion ?? ''],
     [RECAPW.goblins, String(c.kills)],
     [RECAPW.dens, c.dens ? String(c.dens) : ''],
     // (Each hero's downs are in their column when the room counted them.)

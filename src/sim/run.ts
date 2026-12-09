@@ -80,6 +80,8 @@ export interface Run {
   /** An instance on one map (sim/stretches.ts): the stretch the party's in, from 0, and where the fallen get up. */
   stretch?: number;
   check?: { x: number; y: number };
+  /** The job's champion, killed (shared/champions.ts): the recap names it. */
+  champion?: import('../shared/champions').ChampId;
   /** An instance's fork (sim/fork.ts): the way the party chose, by its road's place in `map.roads`. */
   way?: number;
 }
@@ -104,6 +106,8 @@ export function runRoom(run: Run): ArenaRoom {
   const fl = run.job.floor ?? 0, level = (run.level ?? 1) + (fl ? bandOf(fl).level : 0);
   const room = new ArenaRoom(run.job.seed + run.index, { map: plan.map, foes: plateByLevel(scaleFoes(plan.foes, n, run.job.seed * 17 + run.index * 5 + 2, level), level, run.job.seed * 13 + run.index), furniture: plan.props, chests: plan.chests, danger, level });
   room.floor = fl;
+  // The job's champion waits on its last room (shared/champions.ts, sim/champion.ts).
+  if (plan.champion) room.champ = { ...plan.champion, seed: run.job.seed * 31 + 7 };
   // A routed room plays the pacing rules (sim/pacing.ts, chase.ts): what's on screen held to the party's caps, and no easy kiting.
   if (run.job.layout && run.job.layout >= 3) room.pace = { index: run.index };
   scaleBosses(room.enemies, n);
@@ -146,6 +150,8 @@ export function tally(run: Run, room: ArenaRoom, events: FightEvent[], me: strin
       // Spiders and wolves pay xp but aren't goblins killed.
       if (b) (run.xp += b.xp), (run.kills += isSpiderKind(ev.kind) || e?.variant === 'wolf' ? 0 : 1);
       if (b && (b === BOUNTY.butcher || b === BOUNTY.boss)) run.butchers = (run.butchers ?? 0) + 1;
+    } else if (ev.k === 'champdead') {
+      run.champion = ev.id;
     } else if (ev.k === 'gold') {
       // One pot for the party: whoever picks it up, everyone is paid the lot at the end.
       if (ev.id === me || players(room.heroes).some((h) => h.id === ev.id)) run.gold += ev.n;
@@ -198,6 +204,8 @@ export function tally(run: Run, room: ArenaRoom, events: FightEvent[], me: strin
   // A roaming land has no wipes to count: its own rules for falling and resting (sim/landrules.ts).
   else if (run.job.land) stepStretches(run, room, events), run.job.roam ? stepLand(run, room, events) : stepCheckpoint(run, room, events);
   else if (run.downs >= MAX_DOWNS || allOut(room.heroes)) run.failed = true;
+  // The objective done with the champion still to come: it comes (sim/champion.ts).
+  if (room.champ && !room.champ.due && room.champ.callAt === undefined && isFinal(run) && objectiveDone(run, room)) room.champ.due = true;
   board(run, room);
 }
 
@@ -214,3 +222,4 @@ function board(run: Run, room: ArenaRoom): void {
 
 /** The room's goal (sim/goal.ts). */
 export { goal, wayDir, type Captives } from './goal';
+import { objectiveDone } from './goal';

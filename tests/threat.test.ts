@@ -3,6 +3,7 @@
  * order, packs held back and let go, a party scaled by toughness, the party's level, kiting answered, BIG
  * ONEs, the same every time, and a single-target kit clearing a room about as well as an area one.
  */
+import { hasChampion } from '../src/shared/champions';
 import { describe, expect, it } from 'vitest';
 import { board, type Job } from '../src/shared/jobs';
 import { planRoom, type Foe } from '../src/shared/terrain';
@@ -274,9 +275,11 @@ describe('kiting', () => {
 describe('BIG ONEs', () => {
   it('one or two a job, each the closer of its room, a few times as tough', () => {
     for (const j of jobs.filter((x) => x.layout === 4)) {
-      const big = bigRooms(j), named = !!j.boss || !!j.deep || j.objective === 'hunt';
-      // (A hunt of two rooms has none to spare: its last holds the named one.)
-      expect(big.length).toBeGreaterThanOrEqual(j.rooms - (named ? 2 : 1) >= 1 ? 1 : 0);
+      const big = bigRooms(j), champ = hasChampion(j), named = !!j.boss || !!j.deep || j.objective === 'hunt' || champ;
+      // (A hunt of two rooms has none to spare: its last holds the named one. A job with a champion keeps one
+      // fewer, its champion being one: shared/champions.ts; so a medium one has only its champion.)
+      expect(big.length).toBeGreaterThanOrEqual(j.rooms - (named ? 2 : 1) >= 1 && !(champ && j.rooms < 4) ? 1 : 0);
+      if (champ) expect(big).not.toContain(j.rooms - 1);
       expect(big.length).toBeLessThanOrEqual(2);
       expect(big).not.toContain(0);
       for (let i = 0; i < j.rooms; i++) {
@@ -291,7 +294,8 @@ describe('BIG ONEs', () => {
       }
     }
     // Most jobs get theirs (a short hunt has no room to spare).
-    const got = jobs.filter((j) => j.layout === 4 && Array.from({ length: j.rooms }, (_, i) => planRoom(j, i).foes.some((f) => f.big)).some(Boolean)).length;
+    // (Or their champion.)
+    const got = jobs.filter((j) => j.layout === 4 && (hasChampion(j) || Array.from({ length: j.rooms }, (_, i) => planRoom(j, i).foes.some((f) => f.big)).some(Boolean))).length;
     expect(got / jobs.filter((j) => j.layout === 4).length).toBeGreaterThanOrEqual(0.6);
   });
 

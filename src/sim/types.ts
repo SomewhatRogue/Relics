@@ -515,6 +515,8 @@ export interface EnemyAttack {
   rcy?: number;
   /** A boss's blow (sim/bosskit.ts): its move, and the pose before the floor shows (`tell` s, inside the wind-up). */
   boss?: import('../shared/bosstune').DoorMove | import('../shared/hangtune').HempenMove;
+  /** A champion's signature move (sim/champmove.ts): the flail's ring, the leap, the fork's lane. */
+  champ?: import('../shared/champions').ChampId;
   tell?: number;
   /** A charge run from beside its body (Locked Doors: the middle of the pair), as an offset from it. */
   mid?: [number, number];
@@ -773,6 +775,8 @@ export interface Enemy extends Body {
   grown?: number;
   /** A boss of the kit (sim/bosskit.ts): POISE, its phase, its job, its door. Changes only when one of those does. */
   boss?: import('./bosskit').BossOn;
+  /** A champion (shared/champions.ts, sim/champion.ts): which, the room time it holds till as it comes in, its last lane, and its kegs lit. */
+  champ?: { id: import('../shared/champions').ChampId; enter: number; at?: number; kegs?: number; last?: boolean };
 }
 
 /** How a goblin died: fell, lost its head, burst apart, burned, or shattered. */
@@ -983,6 +987,8 @@ export type FightEvent =
   | { k: 'quake'; x: number; y: number }
   /** The Doorkeepers' doors brought down or together (sim/doorteeth.ts): the entrance, the one left taking up both, the VICE meeting. */
   | { k: 'doorslam'; x: number; y: number }
+  /** A champion (sim/champion.ts): its call from the way it will come in by, itself come in, and killed. */
+  | { k: 'champcall' | 'champion' | 'champdead'; x: number; y: number; id: import('../shared/champions').ChampId }
   /** Boss loot (sim/lootroll.ts): a unique piece dropped and up for the group's roll (`id`), and the roll settled (`winner`, or none if all passed). */
   | { k: 'lootroll'; what: 'open' | 'done'; id: number; x: number; y: number; winner?: string }
   | { k: 'cutfree'; x: number; y: number; id: string; by: string }

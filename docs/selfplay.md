@@ -21,7 +21,7 @@ Prints one JSON line a seed, then a short table. Light enough to run without the
 | --- | --- | --- |
 | `doorkeepers`, `haulier`, `listener`, `leechman` | the boss in its own arena | no boss is left standing |
 | `hempen` | Hempen's ground in Hangman's Wood, the rest of the wood gone | Hempen is down |
-| `job:short`, `job:medium`, `job:long` | an ordinary board job, room by room (the seed is the day) | the job is won |
+| `job:short`, `job:medium`, `job:long` | an ordinary board job, room by room (the seed is the day: the new meaty sorts are common in packs only from about day 76, so `--seed=80` to see them; a long job wants `--most=900`) | the job is won |
 | `deep:<floor>` | one floor of the Deep (every fifth is a boss) | the floor's goal is done |
 | `land`, `land:<id>` | a roam land (`land` is the North Fields outside the gate) | only the clock (`--most`, 120 s) |
 
@@ -48,8 +48,9 @@ Left out, the class's first kit and first skill.
 | `blocked`, `dodged`, `countered`, `perfects`, `staggers` | blocks that held, dodges through a blow, COUNTER catches, holds let go on the flash, boss staggers |
 | `skills` | uses of the skill carried (by id), the class's button (`sign`), and `potion` |
 | `dealt` | damage by source: `taps`, `held` (a charged blow, a shot, the pounce's cut), `counter` (blows in the counter window, the stance's answer), `skill`, `bleed`, `ticks` (fire, poison, lightning over time), `other`; `bySrc` is the room's own word for each |
-| `moves` | each boss move: times begun (`n`) and seconds on screen from wind-up to recovery |
-| `met` | bosses, named mini-bosses, and elites by kind and affix; `kills` by kind |
+| `moves` | each boss move, and a champion's blows (its signature move by name: `champion lane lane`): times begun (`n`) and seconds on screen from wind-up to recovery |
+| `met` | bosses, named mini-bosses and champions (`champion flail`), and elites by kind and affix; `kills` by kind |
+| `held` | a job only: what each room held as the bot came into it (small ones, backers, meaty sorts by role, butchers, BIG ONEs, each elite and its affixes, a champion and the seconds it stood), the seconds the room took, and `asks` (more than chaff alone). The table adds a `rooms:` line a seed and, over several seeds, how many rooms are chaff alone, what a job shows, and how long the last room and the champion took |
 
 "Is this boss scary": `taken.by` and `downs` against `secs`, with `--undying`, over a few seeds. "Is this ability
 worth carrying": the same scenario and seeds with each skill, comparing `secs`, `dealt.skill`, `taken.total`.
@@ -63,6 +64,8 @@ node scripts/watch.cjs <scenario> [the same options] [--secs=60] [--every=2] [--
     [--device=phone|laptop] [--follow=hero|boss] [--out=shots/selfplay] [--night] [--fps=20] [--name=]
 node scripts/watch.cjs --pose=leap|counter|pounce|claws
 node scripts/watch.cjs <boss scenario> --pose=<a move's name, as in the report's moves: lock, spin, overhead..>
+node scripts/watch.cjs job:medium --seed=81 --from=champion --follow=boss --secs=60   (sheets from the champion's call)
+node scripts/watch.cjs job:medium --seed=81 --pose=lane --wait=400   (a champion's move: flail, leap, lane)
 ```
 
 It opens the page at `?hero=..&selfplay=<scenario>..`, where the same bot brain drives the hero, steps the page's

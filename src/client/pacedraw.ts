@@ -11,6 +11,7 @@ import { BIG, SPRINT } from '../shared/tuning';
 import type { Enemy } from '../sim/types';
 import type { Ctx } from './draw';
 import { drawText, textWidth } from './pixfont';
+import { CHAMP_TAG, champTag } from './champdraw';
 
 /** The word over a BIG ONE (one place, for the lore pass). */
 export const BIG_TAG = 'BIG ONE';
@@ -55,7 +56,7 @@ export function drawPaceOver(c: Ctx, e: Enemy, x: number, y: number): void {
     }
   }
   if (!e.big) return;
-  const tall = e.kind === 'butcher' ? 30 : 22, k = BIG.size, top = Math.round(y - tall * k), f = e.fx >= 0 ? -1 : 1;
+  const tall = e.kind === 'butcher' ? 30 : 22, k = BIG.size * (e.scale ?? 1), top = Math.round(y - tall * k), f = e.fx >= 0 ? -1 : 1;
   // A goblin skull on a stake over its shoulder.
   const l = c.lit;
   l.fillStyle = '#5a4030';
@@ -65,10 +66,11 @@ export function drawPaceOver(c: Ctx, e: Enemy, x: number, y: number): void {
   l.fillStyle = '#2a2020';
   l.fillRect(Math.round(x + f * 6) - 1, top + 1, 1, 1), l.fillRect(Math.round(x + f * 6) + 1, top + 1, 1, 1);
   // Its name tag.
-  const w = textWidth(BIG_TAG);
+  // (A champion's own name, in its own colour: champdraw.ts.)
+  const tag = champTag(e) ?? BIG_TAG, w = textWidth(tag);
   g.fillStyle = '#1a1012';
   g.globalAlpha = 0.7;
   g.fillRect(Math.round(x - w / 2) - 1, top - 9, w + 2, 7);
   g.globalAlpha = 1;
-  drawText(g, BIG_TAG, Math.round(x - w / 2), top - 8, '#ffcf5a');
+  drawText(g, tag, Math.round(x - w / 2), top - 8, e.champ ? CHAMP_TAG : '#ffcf5a');
 }

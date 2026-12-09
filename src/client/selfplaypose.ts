@@ -40,7 +40,7 @@ export class Pose {
   intent(): Intent | null {
     const room = this.g.room, h = this.g.hero, now = room.time;
     if (!HERO_POSES.includes(this.name)) {
-      const e = room.enemies.find((x) => x.attack && (x.attack.boss === this.move || x.attack.kind === this.move));
+      const e = room.enemies.find((x) => x.attack && (x.attack.boss === this.move || x.attack.champ === this.move || x.attack.kind === this.move));
       if (e && !this.acting) (this.acting = true), (this.focus = e);
       return null;
     }
@@ -76,7 +76,7 @@ export class Pose {
   /** A line for the strip's stamp: what the room says each of the two is doing. */
   state(): string {
     const h = this.g.hero, e = this.focus, a = e?.attack;
-    if (!HERO_POSES.includes(this.name)) return a ? `${e!.name ?? e!.kind} ${a.boss ?? a.kind} ${a.t < a.windup ? 'winds up' : 'lands'}` : `${e?.name ?? ''} ${e?.act ?? ''}`;
+    if (!HERO_POSES.includes(this.name)) return a ? `${e!.name ?? (e!.champ ? 'champion ' + e!.champ.id : e!.kind)} ${a.boss ?? a.champ ?? a.kind} ${a.t < a.windup ? 'winds up' : 'lands'}` : `${e?.name ?? ''} ${e?.act ?? ''}`;
     return `${h.act}${h.leap ? ' in the air' : ''}${h.stance ? ' stance' : ''}${h.pounce ? ' pouncing' : ''}${h.heavy && h.act === 'attack' ? ' heavy' : ''} | goblin ${e ? e.act : 'gone'}${a ? ` ${a.kind} in ${Math.max(0, a.windup - a.t).toFixed(2)}` : ''}`;
   }
 

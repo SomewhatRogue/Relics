@@ -48,6 +48,7 @@ import { PLANKER } from '../shared/meaty';
 import { gorges, quicken, quickPace, quickPause } from './elite';
 import { edgePause, edgeWind } from './deepedge';
 import { flyPounce } from './meaty2';
+import { champMove, entering } from './champmove';
 import { calling, standCall } from './hornblow';
 import { DOORKEEPERS } from '../shared/bosstune';
 import { clockHolds, trackAim } from './bosskit';
@@ -295,6 +296,8 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
   }
   // A Hornblower blowing its horn: it stands, turned to you, and does nothing else (sim/hornblow.ts).
   if (calling(e, now)) return standCall(e, heroes);
+  // A champion come in, holding its beat (sim/champmove.ts).
+  if (entering(e, now)) return standCall(e, heroes);
   // Blinded by a longbow's perfect arrow: it gropes about and goes for nobody (sim/rangershots.ts).
   if (blinded(e, now)) return void (spec && stumble(e, spec.speed, now, dt));
   if (e.act === 'attack') {
@@ -304,7 +307,7 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
     // A whirl turns as it goes (sim/foethrow.ts).
     spinOn(e, dt);
     // A Pouncer through the air, landing as its blow does (sim/meaty2.ts).
-    if (e.variant === 'pouncer') flyPounce(e);
+    if (e.variant === 'pouncer' || e.champ) flyPounce(e);
     if (over && e.act === 'attack') {
       // The next blow of a string, straight on (sim/foechain.ts).
       if (e.strung && nextInChain(e, heroes, ev)) return;
@@ -359,6 +362,8 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
   e.fx = Math.cos(na);
   e.fy = Math.sin(na);
   const facing = e.fx * ux + e.fy * uy;
+  // A champion's signature move, when it's due (sim/champmove.ts).
+  if (e.champ && champMove(e, t, d, level && !via, facing, now, ev)) return;
   // A BIG ONE's stomp, when it's due (sim/bigone.ts).
   if (stomp(e, t, d, level && !via, now, ev)) return;
   // The newer sorts (sim/ownfoes.ts): each its own way.

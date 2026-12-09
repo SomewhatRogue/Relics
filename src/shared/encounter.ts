@@ -6,6 +6,9 @@
  * take the room's beats in order from the way in: a swarm to splat, a fight to think about, a closer;
  * each spends its share of the budget, its small ones filling what its specials leave. One or two rooms a
  * job keep a BIG ONE for their closer. On its own seeded stream, after everything else in the room is placed.
+ * From the second room every room asks something (shared/roomasks.ts): a meaty sort in its turn, never chaff
+ * alone, and a room the set piece left empty gets a fight of its own. A champion's room (shared/champions.ts)
+ * pays for its champion first and lays fewer small ones.
  */
 import { areaShare, SHAPE_AREA } from './deepshapes.js';
 import type { Block } from './arena.js';
@@ -21,10 +24,14 @@ import { CROWS } from './prowlers.js';
 import { weightIn } from './debut.js';
 import { eliteExtra, eliteRoller, type EliteRoll } from './eliteroll.js';
 import { STAGED, stagedSort } from './meatystage.js';
+import { championOf, championRoom, courtBudget } from './champions.js';
+import { ASKS, asksFor, asksSomething } from './roomasks.js';
 
 type P = { x: number; y: number };
 export interface Compose {
   foes: Foe[]; job: Job; index: number; W: number; H: number; spawn: P; blocks: Block[];
+  /** The middle of the way on (a room with none: left out). */
+  out?: P;
   spot(r: number, y0?: number, y1?: number): P | null;
   free(x: number, y: number, r: number): boolean;
   claim(x: number, y: number, r: number): void;
@@ -74,12 +81,13 @@ function bands(fs: Foe[], spawn: P, most: number): Foe[][] {
 }
 
 /** The templates a band may be, given the room, its beat, what's left of its caps and its budget. */
-function fits(c: Compose, left: number, used: Set<string>, first: boolean, beat: Beat, budget: number, big: boolean, most = Infinity): Template[] {
+function fits(c: Compose, left: number, used: Set<string>, first: boolean, beat: Beat, budget: number, big: boolean, most = Infinity, court = false): Template[] {
   const kind = c.job.place.kind, ruin = c.job.place.ruin, roofs = roofsIn(c.blocks).length > 0, cap = capsFor(1, c.index);
   const base = (t: Template) => (!t.places || t.places.includes(kind)) && c.index >= (t.from ?? 0) && ruin >= (t.ruin ?? 0) && (!t.roofs || roofs) &&
     cost(t) <= left && (!used.has(t.id) || t.id === 'swarm' || t.id === 'brute' || t.id === 'cave') && (!first || ENCOUNTER.first.includes(t.id));
   // (A meaty fight always fits a band, unless a new sort staged here is already the room's: shared/meatystage.ts.)
-  const floor = c.foes.some(stagedSort) ? 0 : THREAT.meaty;
+  // (Nor in a champion's room, which pays for its champion first: shared/champions.ts.)
+  const floor = court || c.foes.some(stagedSort) ? 0 : THREAT.meaty;
   // A room keeping a BIG ONE: its closer is one.
   if (big) return TEMPLATES.filter((t) => t.big && base(t));
   return TEMPLATES.filter((t) => {
@@ -173,6 +181,26 @@ export function lay(c: Compose, band: Foe[], t: Template, id: number, rng: Rng, 
   return out;
 }
 
+/** A few small ones for a room with nobody in it: in its middle, away from the way in, to be made a fight like any. */
+function seed(c: Compose, rng: Rng): void {
+  const at = c.spot(1.2, 3, c.H - 6);
+  for (let i = 0; at && i < 3; i++) {
+    const f = addNear(c, at, false, rng);
+    if (f) c.foes.push(f);
+  }
+  if (c.foes.some((f) => f.kind === 'scrapper')) return;
+  // A room with no free ground by the scene's own rules (a causeway over deep water: its line is all the land there
+  // is): three on the line itself, past half way to the way on. (What can't be walked to is dropped: roomreach.ts.)
+  const o = c.out ?? { x: c.W / 2, y: 2 }, l = d(o, c.spawn) || 1, ux = (o.x - c.spawn.x) / l, uy = (o.y - c.spawn.y) / l;
+  for (let i = 0; i < 3; i++) c.foes.push({ kind: 'scrapper', x: c.spawn.x + ux * l * (0.5 + i * 0.045), y: c.spawn.y + uy * l * (0.5 + i * 0.045) });
+}
+
+/** The cheapest fight that is more than chaff and suits the room, for a room that would be chaff alone (`t` if there is none). */
+function mixed(c: Compose, left: number, used: Set<string>, beat: Beat, t: Template): Template {
+  const ts = [...fits(c, left, used, false, beat, Infinity, false), ...fits(c, left, used, false, 'tactic', Infinity, false)].filter((x) => asksSomething(x) && (!x.roofs || roofsIn(c.blocks).length > 0));
+  return ts.sort((a, b) => weighOf(a).threat - weighOf(b).threat || b.weight - a.weight)[0] ?? t;
+}
+
 /**
  * The room's goblins as fights. Changes `c.foes` in place: its plain small goblins become packs (some
  * of them specials, a few added or taken away), archers on a ledge their own pack, kept to the cap.
@@ -191,7 +219,12 @@ export function composeRoom(c: Compose): Template[] {
   left -= c.foes.filter(stagedSort).length;
   // The budget: less the ledge's archers and anyone the room already has at something (a scene's, a debut's).
   const busy = c.foes.filter((f) => (f.kind === 'scrapper' || f.kind === 'butcher') && !f.name && !plain(f));
-  const budget = roomBudget(job, c.index) - threatIn(busy);
+  // A champion's room: its price off the top, the rest (never under its court) for everyone else.
+  const champ = c.index === championRoom(job) ? championOf(job) : null, whole = roomBudget(job, c.index) - threatIn(busy);
+  const budget = champ ? courtBudget(whole, champ) : whole;
+  // A room from the second that the set piece left with nobody to fight gets a few of its own (shared/roomasks.ts).
+  // (Spiders and their nests are somebody: a WEBS room is left to them.)
+  if (ASKS.on && c.index >= 1 && !job.floor && !c.foes.length) seed(c, rng);
   // (A big Deep room, a great hall or near it, holds one fight more: shared/deepshapes.ts.)
   const more = job.hall && areaShare(job.hall.w, job.hall.h) >= SHAPE_AREA.oneMore ? 1 : 0;
   const bandsOf = bands(c.foes.filter(plain), c.spawn, ENCOUNTER.fights[at] + more);
@@ -199,7 +232,7 @@ export function composeRoom(c: Compose): Template[] {
   // A room keeping a BIG ONE sets its price aside first (and keeps none if it can't afford one).
   const reserve = THREAT.meaty * THREAT.big + THREAT.chaff, big = bigRooms(job).includes(c.index) && budget >= reserve + THREAT.chaff * (bandsOf.length - 1);
   const beats = beatsFor(bandsOf.length, c.index, new Rng(job.seed * 53 + c.index * 7 + 5), big);
-  const roofs = rng.shuffle(roofsIn(c.blocks).sort((a, b) => a.x - b.x || a.y - b.y)), used = new Set<string>(), chose: Template[] = [];
+  const roofs = rng.shuffle(roofsIn(c.blocks).sort((a, b) => a.x - b.x || a.y - b.y)), used = new Set<string>(), chose: Template[] = [], asks = asksFor(job, c.index);
   // First each band's template, by its beat and its share of what's left; then the small ones to the budget.
   let spend = budget - (big ? reserve : 0);
   const roll = eliteRoller(job, c.index), elites: EliteRoll[] = [];
@@ -209,10 +242,14 @@ export function composeRoom(c: Compose): Template[] {
     const share = wantBig ? Math.max(0, spend) + reserve : Math.max(0, spend) * (BUDGET.share[beat] / rest);
     // (Leaving room for a small one in every band: the ones before this have chosen but not yet paid for theirs, which
     // fill() lays last. Only those to come was kept back till 2026-11-24, which let a room run half a point over.)
-    let ts = fits(c, Math.max(0, left), used, c.index === 0 && i === 0, beat, share, wantBig, spend - THREAT.chaff * beats.length);
+    let ts = fits(c, Math.max(0, left), used, c.index === 0 && i === 0, beat, share, wantBig, spend - THREAT.chaff * beats.length, !!champ);
     if (wantBig && !ts.length) ts = fits(c, Math.max(0, left), used, false, beat, share, false, spend + reserve);
     if (!roofs.length) ts = ts.filter((t) => !t.roofs);
-    const t = ts.length ? pick(rng, ts, c) : TEMPLATES[0];
+    // The sort the room asks for takes the first fight that can be it (shared/roomasks.ts); else one by weight.
+    const ask = wantBig ? undefined : asks.find((id) => !used.has(id) && ts.some((x) => x.id === id));
+    let t = ask ? ts.find((x) => x.id === ask)! : ts.length ? pick(rng, ts, c) : TEMPLATES[0];
+    // Never chaff alone from the second room: the last fight, if nothing before it asks anything, is one that does.
+    if (ASKS.on && c.index >= 1 && !champ && i === bandsOf.length - 1 && !busy.length && !asksSomething(t) && !chose.some(asksSomething)) t = mixed(c, Math.max(0, left), used, beat, t);
     used.add(t.id), chose.push(t);
     // Elites (shared/eliteroll.ts, their own stream): planned with the template, so the rest of the room pays for them.
     const el = roll(t, i, spend - weighOf(t).threat - THREAT.chaff * beats.length);

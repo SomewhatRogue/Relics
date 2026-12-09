@@ -15,6 +15,7 @@ import type { Score } from '../sim/score';
 import { CLASS_NAME } from '../shared/classes';
 import type { HeroClass } from '../shared/weapons';
 import { callouts, type CallId } from './recapcalls';
+import { champName } from '../shared/championwords';
 
 export interface Recap {
   /** Rooms cleared of the job's rooms (not on an expedition). */
@@ -22,6 +23,8 @@ export interface Recap {
   /** An expedition's pinned jobs done, of how many; and its side jobs done. */
   jobs?: [number, number];
   sides?: number;
+  /** The job's champion, killed (shared/champions.ts): its name. */
+  champion?: string;
   kills: number;
   dens: number;
   downs: number;
@@ -65,6 +68,7 @@ export function recapOf(run: Run, room: ArenaRoom | null, p: Profile, start: Kit
     rooms: run.job.exped ? undefined : [won ? run.job.rooms : run.index, run.job.rooms],
     jobs: run.job.exped ? [run.goals ?? (x?.goals.filter((g) => g.done).length ?? 0), of] : undefined,
     sides: run.job.exped ? run.sides ?? 0 : undefined,
+    champion: run.champion ? champName(run.champion) : undefined,
     kills: run.kills, dens: run.dens, downs: mine(run.falls, me),
     // (A job paid long after it ended, on a later visit, has no honest time.)
     secs: secs > 0 && secs < 3 * 3600 ? secs : undefined,

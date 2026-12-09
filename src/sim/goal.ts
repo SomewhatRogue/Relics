@@ -26,6 +26,8 @@ import { densOf, keepers, lastStretch, stretchOf } from './stretches';
 import { staitheGoal } from './staithegoal';
 import { miniLine } from './minis';
 import { LAND_WORDS } from '../shared/landwords';
+import { champName } from '../shared/championwords';
+import { champCalled, champLeft } from './champion';
 
 export interface Captives { caged: number; waiting: number }
 
@@ -134,16 +136,31 @@ function mainGoal(run: Run, room: ArenaRoom, houses: Captives): { text: string; 
     const text = also([st?.text, rest].filter(Boolean).join('. '));
     return { text: held ? `${hint}. ${text}` : text, done: goblins === 0 && (!st || st.done) };
   }
-  const freed = !need.caged && !need.waiting;
-  if (o === 'rescue') return { text: freed ? also(`Everyone's out. ${way(true)}`) : people, done: freed };
+  // A champion to kill first (sim/champion.ts): the job's own words till it is called, then its name; the way home shut while it stands.
+  if (champLeft(room)) {
+    return { text: champCalled(room) ? also(`Kill ${champName(room.champ!.id)}`) : lastGoal(run, room, need, people, also, () => '').text, done: false };
+  }
+  return lastGoal(run, room, need, people, also, way);
+}
+
+/** Is the job's objective done in its last room, out in the open (the houses' own left aside)? The champion's cue (sim/run.ts). */
+export function objectiveDone(run: Run, room: ArenaRoom): boolean {
+  const here = inRoom(room);
+  return lastGoal(run, room, here, '', (t) => t, () => '').done;
+}
+
+/** The last room's goal: the job's objective. */
+function lastGoal(run: Run, room: ArenaRoom, need: Captives, people: string, also: (text: string) => string, way: (home: boolean) => string): { text: string; done: boolean } {
+  const o = run.job.objective, freed = !need.caged && !need.waiting, and = (said: string, w: string) => (w ? `${said}. ${w}` : said);
+  if (o === 'rescue') return { text: freed ? also(and("Everyone's out", way(true))) : people, done: freed };
   // Each says what it is (a gold mark is over each one: sim/targets.ts).
   if (o === 'larder') {
     const racks = racksLeft(room).length;
-    return { text: also(racks ? `Smash the larder racks (${racks} left)` : `The larder is ruined. ${way(true)}`), done: racks === 0 };
+    return { text: also(racks ? `Smash the larder racks (${racks} left)` : and('The larder is ruined', way(true))), done: racks === 0 };
   }
   if (o === 'burn') {
     const dens = densLeft(room.map).length;
-    return { text: also(dens ? `Burn out the dens (${dens} ${dens === 1 ? 'hut' : 'huts'} left)` : `The dens are ash. ${way(true)}`), done: dens === 0 };
+    return { text: also(dens ? `Burn out the dens (${dens} ${dens === 1 ? 'hut' : 'huts'} left)` : and('The dens are ash', way(true))), done: dens === 0 };
   }
   // (Every named one: a pair of bosses is dead only when both are.)
   const bossDead = room.enemies.filter((e) => e.name).every(isDead);

@@ -24,7 +24,8 @@ export const lift = (i: Item, lv: number, more = 0): Item => raise(i, dropLevel(
  */
 export function dropFrom(e: Enemy, heroes: Hero[], drops: Drop[], rng: Rng, ev: FightEvent[], lv = 1, floor = 0): void {
   // (A boss of the kit leaves nothing on the floor: its sure chest is the loot, sim/bosschest.ts.)
-  if ((e.kind !== 'scrapper' && e.kind !== 'butcher') || e.boss) return;
+  // (Nor a champion: its chest is, sim/champion.ts.)
+  if ((e.kind !== 'scrapper' && e.kind !== 'butcher') || e.boss || e.champ) return;
   const elite = !!e.elite?.length;
   if (rng.next() >= (elite ? ELITE.loot.chance : DROPS[e.kind]) && !e.big) return;
   let near: Hero | null = null, bd = Infinity;

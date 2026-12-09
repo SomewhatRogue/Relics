@@ -5,7 +5,7 @@
  * (jeering: client/pacedraw.ts), and held packs let go: when the screen drops under HOLD.free of the cap,
  * after HOLD.wait seconds, or at once if a hero comes within HOLD.near or hits one of them. A held goblin
  * strikes nothing and stays put (sim/enemies.ts). A goblin with no pack (an old job's, a spider) is never
- * held, nor a named one. `held` is the room time it was held (0: not), so it's sent once each way.
+ * held, nor a named one, nor a champion. `held` is the room time it was held (0: not), so it's sent once each way.
  */
 import { HOLD, SCREEN } from '../shared/tuning';
 import { capsFor, foeThreat, meaty, tierOf } from '../shared/roombudget';
@@ -15,7 +15,7 @@ import type { Enemy, Hero } from './types';
 
 const fighter = (e: Enemy) => (e.kind === 'scrapper' || e.kind === 'butcher') && !isDead(e) && !e.escaped;
 const near = (e: Enemy, hs: Hero[], r: number) => hs.some((h) => Math.hypot(h.x - e.x, h.y - e.y) < r);
-const holdable = (e: Enemy) => e.pack !== undefined && !e.name;
+const holdable = (e: Enemy) => e.pack !== undefined && !e.name && !e.champ;
 
 export interface Screen { threat: number; meaty: number; heavy: number }
 

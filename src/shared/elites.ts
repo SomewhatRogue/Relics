@@ -5,7 +5,9 @@
  * sim/elite.ts, drawn by client/elitedraw.ts.
  *
  * - `chance` for each meaty goblin from room `from` on (the second room), plus `perRuin` a point of the
- *   place's ruin; at most `most` a room, `deep` on a deep job.
+ *   place's ruin; at most `most` a room on a short job, `long` on a medium or long one, `deep` on a deep job.
+ *   (One in ten and one a room till 2026-12-08: Kyle, "what happened to raids (mini bosses and stronger elite
+ *   enemies)"; docs/design/teeth.md slice 3. A Deep floor keeps its own: `floor` and its band's, shared/deepbands.ts.)
  * - A second affix `two` of the time (plus `twoRuin` a point of ruin), a third only on a deep job (`three`).
  * - What one costs in the room's threat budget (shared/threat.ts): its sort's points times `mult`, plus
  *   `perAffix` an affix; the room lays fewer small ones to pay for it.
@@ -49,9 +51,11 @@ export const ELITE = {
   /** Switch them off (none rolled): the pins' switch-off check. */
   on: true,
   from: 1,
-  chance: 0.1,
+  chance: 0.25,
+  floor: 0.1,
   perRuin: 0.05,
   most: 1,
+  long: 2,
   deep: 2,
   two: 0.15,
   twoRuin: 0.05,

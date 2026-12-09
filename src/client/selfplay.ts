@@ -62,6 +62,7 @@ export class SelfPlay {
     this.room = room;
     this.quiet = 0;
     this.moved.clear();
+    if (g.run && this.sc.ends === 'job') this.tally.entered((g as Loose).outside ? { indoors: true } as ArenaRoom : room, g.run.index);
     if ((g as Loose).outside) return;
     const at = (first && this.sc.prep?.(room)) || { x: me.x, y: me.y };
     this.ids.forEach((id, i) => {

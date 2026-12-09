@@ -55,7 +55,8 @@ export function leapAlong(a: { t: number; windup: number }): number {
 /** Its body through the air, from where it crouched to the circle's middle, landing as the blow does. */
 export function flyPounce(e: Enemy): void {
   const a = e.attack;
-  if (e.variant !== 'pouncer' || !a || a.kind !== 'slam') return;
+  // (A champion's leap flies the same: sim/champmove.ts.)
+  if (!a || a.kind !== 'slam' || (e.champ ? a.champ !== 'leap' : e.variant !== 'pouncer')) return;
   const k = leapAlong(a);
   if (k <= 0) return;
   e.x = a.ox + (a.cx - a.ox) * k;

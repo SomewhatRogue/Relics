@@ -32,6 +32,7 @@ import { clearGrowth, ensure4, finish4, light4, name4, plotter, torches4, wayMor
 import { edgePt } from './ports.js';
 import { stageDebuts } from './debut.js';
 import { roomAt } from './deepbands.js';
+import { champDoor, championOf, championRoom } from './champions.js';
 
 /** `wave`: a nest's spiders a wave (more in a party; shared/nests.ts). */
 export type FoeVariant = 'looter' | 'lunger' | 'heavy' | 'stoker' | 'shield' | 'hexer' | 'drummer'
@@ -60,6 +61,8 @@ export interface Foe {
   beat?: import('./encounters.js').Beat; big?: boolean; harm?: number;
   /** An elite's affixes (shared/elites.ts). */
   elite?: import('./elites.js').Affix[];
+  /** A champion (shared/champions.ts): which one. */
+  champ?: import('./champions.js').ChampId;
   /** A boss of the kit (sim/bosskit.ts): which one (the Doorkeepers' Latch or Hasp, the Deep's Haulier). */
   boss?: 'latch' | 'hasp' | 'haulier' | 'listener' | 'leechman';
   /** THE DROVER: drives the roped line and stands behind it (sim/drover.ts). */
@@ -73,7 +76,9 @@ export interface Foe {
 }
 /** Which way the party went at a fork. */
 export type RoadId = Road['road'];
-export interface RoomPlan { map: GameMap; foes: Foe[]; props: { kind: PropKind; x: number; y: number; lean?: { x: number; y: number } }[]; chests: { x: number; y: number; chained?: boolean; guard?: number }[] }
+export interface RoomPlan { map: GameMap; foes: Foe[]; props: { kind: PropKind; x: number; y: number; lean?: { x: number; y: number } }[]; chests: { x: number; y: number; chained?: boolean; guard?: number }[];
+  /** The job's champion, if this is its room (shared/champions.ts), and where it comes in: just inside the way home. */
+  champion?: { id: import('./champions.js').ChampId; x: number; y: number } }
 
 /** A run room: big enough to explore before the way on (layout 3's are their route's size: shared/ports.ts). */
 export const ROOM = { w: 28, h: 24 };
@@ -213,7 +218,7 @@ export function planRoom(job: Job, index: number, road?: RoadId, taken?: Record<
   if (spec && !v3) rollBackline(foes, job, index);
   // A new sort staged in its fork way's room first (shared/debut.ts), once the chests are down: the chalker at the CRIES captives' tally.
   if (v4 && spec?.way) stageDebuts(lay, job, spec.way);
-  if (v3) composeRoom({ foes, job, index: roomAt(job, index), W, H, spawn: SPAWN, blocks, spot, free, claim: (x, y, r) => void spots.push({ x, y, r }) });
+  if (v3) composeRoom({ foes, job, index: roomAt(job, index), W, H, spawn: SPAWN, out: { x: ex, y: EXIT.y + EXIT.h / 2 }, blocks, spot, free, claim: (x, y, r) => void spots.push({ x, y, r }) });
   // Each house's look and fate outside come from the same seed as its inside.
   const spill = settle(job, index, blocks);
   if (side) blocks.push(side);
@@ -238,5 +243,6 @@ export function planRoom(job: Job, index: number, road?: RoadId, taken?: Record<
   if (sleepers.length) map.sleepers = sleepers;
   if (spec) map.theme = weatherAt(job, index, map.theme);
   if (v3) keepReachable(map, foes, chests, props, (r) => spot(r, 1.5, H - 2));
-  return { map, foes, props, chests };
+  const champ = index === championRoom(job) ? championOf(job) : null;
+  return champ ? { map, foes, props, chests, champion: { id: champ.id, ...champDoor(map) } } : { map, foes, props, chests };
 }

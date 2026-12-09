@@ -5,6 +5,7 @@
 import { TICK, CLASS_ORDER, type HeroClass, type RelicId, type WeaponId } from '../src/shared/tuning';
 import { SCENARIOS } from '../src/sim/bot/scenarios';
 import { line, type Report } from '../src/sim/bot/tally';
+import { heldSummary } from '../src/sim/bot/held';
 import { Game } from '../src/client/game';
 import { SelfPlay, type PlayOpts } from '../src/client/selfplay';
 
@@ -45,4 +46,5 @@ export function main(argv: string[]): void {
   console.log(`\n${h.scenario}: ${h.party} x ${h.cls} (${h.kit}, ${h.skill}), level ${h.level}${h.undying ? ', undying' : ''}`);
   for (const r of all) console.log(line(r));
   if (all.length > 1) console.log(`over ${all.length} seeds: cleared ${all.filter((r) => r.cleared).length}, secs ${avg((r) => r.secs)}, downs ${avg((r) => r.downs)}, taken ${avg((r) => r.taken.total)}, dealt ${avg((r) => r.dealt.total)}`);
+  for (const l of heldSummary(all.map((r) => r.held).filter((h) => h.length > 1))) console.log(l);
 }

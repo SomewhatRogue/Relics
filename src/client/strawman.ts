@@ -18,10 +18,15 @@ import { drawElite as eliteMarks } from './elitedraw';
 import { BODY, gobPen } from './gobpen';
 
 /** An elite's affixes, through the goblin pen when its body is the 1.5x one (gobpen.ts). */
-const drawElite = (c: Ctx, e: Enemy, x: number, y: number) => eliteMarks(gobPen(c, x, y, e.kind === 'scrapper' ? gobK(e) : undefined), e, x, y);
+// (A champion's mark of its move over them: champdraw.ts.)
+const drawElite = (c: Ctx, e: Enemy, x: number, y: number) => {
+  const pen = gobPen(c, x, y, e.kind === 'scrapper' ? gobK(e) : undefined);
+  eliteMarks(pen, e, x, y), drawChampMark(pen, e, x, y);
+};
 import { MEATY_DRAW, meatySort } from '../shared/meaty';
 import { grownBy } from '../shared/meaty2';
 import { hopOf } from './meatydraw2';
+import { drawChampMark } from './champdraw';
 import { drawKeeper } from './doordraw';
 import { shown } from '../shared/shown';
 import { darkFoe } from './darkfoe';

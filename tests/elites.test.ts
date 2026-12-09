@@ -28,8 +28,8 @@ const plans = (j: Job) => Array.from({ length: j.rooms }, (_, i) => ({ i, foes: 
 const can = (f: Foe) => meaty(f) && !f.big && f.role !== 'log' && f.kind === 'scrapper' && !f.name && (f.pack ?? 0) < 80;
 
 describe('how often, and how many', () => {
-  it('none in the first room; about 10% of meaty goblins from the second, 5% more a point of ruin; one a room, two on a deep job', () => {
-    let first = 0, seen = 0, want = 0, most = 0, deepMost = 0, rooms = 0;
+  it('none in the first room; about one in four meaty goblins from the second, 5% more a point of ruin; two a room at most (one on a short job)', () => {
+    let first = 0, seen = 0, want = 0, most = 0, deepMost = 0, shortMost = 0, rooms = 0;
     for (const j of jobs(Array.from({ length: 40 }, (_, d) => d + 1))) for (const { i, foes } of plans(j)) {
       const el = foes.filter((f) => f.elite?.length);
       if (i === 0) first += el.length;
@@ -38,19 +38,22 @@ describe('how often, and how many', () => {
         seen += el.length;
         want += foes.filter(can).length * eliteChance(j, i);
         if (j.deep) deepMost = Math.max(deepMost, el.length);
+        else if (j.size === 'short') shortMost = Math.max(shortMost, el.length);
         else most = Math.max(most, el.length);
       }
       for (const f of el) expect(f.elite!.length).toBeGreaterThanOrEqual(1), expect(f.elite!.length).toBeLessThanOrEqual(j.deep ? 3 : 2), expect(new Set(f.elite).size).toBe(f.elite!.length);
     }
     expect(first).toBe(0);
-    expect(most).toBe(1);
+    // (Two a room on a medium or long job since 2026-12-08, docs/design/teeth.md slice 3: tests/roomasks.test.ts sees two.)
+    expect(most).toBeLessThanOrEqual(2);
+    expect(shortMost).toBeLessThanOrEqual(1);
     expect(deepMost).toBeLessThanOrEqual(2);
     // Fewer land than the chance alone: one a room, and one is laid only when the room can pay for it (a shield
     // wall, or a brute with an ironhide, already fills a lone hero's screen; about three rolls in ten don't fit).
     expect(seen).toBeGreaterThan(want * 0.4);
     expect(seen).toBeLessThan(want * 1.25);
     expect(rooms).toBeGreaterThan(200);
-    expect(eliteChance({ ...board(1)[0], place: { ...board(1)[0].place, ruin: 2 } }, 1)).toBeCloseTo(0.2, 5);
+    expect(eliteChance({ ...board(1)[0], place: { ...board(1)[0].place, ruin: 2 } }, 1)).toBeCloseTo(0.35, 5);
   });
 
   it('switched off, the very same rooms come with none and nothing else in them moves but the small ones an elite paid for', () => {

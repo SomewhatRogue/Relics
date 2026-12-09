@@ -46,16 +46,17 @@ export function startSelfplay(game: Game): (live: Intent) => Intent {
   // Where a figure stands on the screen (CSS pixels), for a close-up: the hero, or the boss (a pose's own goblin).
   const at = (who: string): [number, number] | null => {
     const views = (window as unknown as { __views: { tileScreen(x: number, y: number, up: number): [number, number] } }).__views, room = game.room;
-    const boss = pose?.focus ?? room.enemies.find((e) => e.boss && !isDead(e)) ?? room.enemies.find((e) => e.name && !isDead(e));
-    const f = who === 'boss' ? boss : game.hero;
+    const boss = pose?.focus ?? room.enemies.find((e) => (e.boss || e.champ) && !isDead(e)) ?? room.enemies.find((e) => e.name && !isDead(e));
+    // (A champion called and not yet in: the way it is coming by.)
+    const f = who === 'boss' ? boss ?? (room.champ && !room.champ.paid ? room.champ : undefined) : game.hero;
     return f ? views.tileScreen(f.x, f.y, 0.5) : null;
   };
   const state = () => {
     if (pose) return pose.state();
-    const h = game.hero, b = game.room.enemies.filter((e) => (e.boss || e.name) && !isDead(e));
-    return `hp ${Math.max(0, Math.round(h.hp))}/${h.maxHp} ${h.act}${b.length ? ' | ' + b.map((e) => `${e.name ?? e.kind} ${Math.round((100 * e.hp) / e.maxHp)}%${e.attack ? ' ' + (e.attack.boss ?? e.attack.kind) : ''}`).join(', ') : ''}`;
+    const h = game.hero, b = game.room.enemies.filter((e) => (e.boss || e.name || e.champ) && !isDead(e));
+    return `hp ${Math.max(0, Math.round(h.hp))}/${h.maxHp} ${h.act}${b.length ? ' | ' + b.map((e) => `${e.name ?? (e.champ ? 'champion ' + e.champ.id : e.kind)} ${Math.round((100 * e.hp) / e.maxHp)}%${e.attack ? ' ' + (e.attack.boss ?? e.attack.champ ?? e.attack.kind) : ''}`).join(', ') : ''}`;
   };
-  Object.assign(window, { __selfplay: { ready, at, state, done: () => play.done, report: () => play.report(), acting: () => (pose ? pose.acting : true), time: () => game.room.time } });
+  Object.assign(window, { __selfplay: { ready, at, state, done: () => play.done, report: () => play.report(), acting: () => (pose ? pose.acting : true), time: () => game.room.time, /** A champion called into the room (scripts/watch.cjs --from=champion). */ champ: () => game.room.champ?.callAt !== undefined } });
   // (Under the loading page the bot stands still, its presses so far kept, so none fires again.)
   let last: Intent | null = null;
   return (live) => {

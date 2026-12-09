@@ -16,6 +16,7 @@ import { hitHero } from './combat';
 import { damage, isDead } from './damage';
 import { afflict, type World } from './elements';
 import { hasAffix } from './elite';
+import { lastKeg } from './champmove';
 import { blastProps } from './props';
 import { blastSurvivors } from './survivorhits';
 import { shove } from './bodies';
@@ -39,6 +40,8 @@ export function shotKeg(e: Enemy, now: number, ev: FightEvent[]): void {
 
 /** What lights a goblin's fuse this tick, if anything. */
 function due(e: Enemy, now: number): BlastKind | null {
+  // A keg champion's kegs are its own to light (sim/champmove.ts): only its last, as it dies, is lit here.
+  if (e.champ?.id === 'keg') return !e.escaped && lastKeg(e) ? 'keg' : null;
   if (e.blast || e.escaped || e.under) return null;
   const dead = isDead(e), alight = !dead && e.burnUntil > now;
   if (e.variant === 'kegman' && (dead || alight)) return 'keg';

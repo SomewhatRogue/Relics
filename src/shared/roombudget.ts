@@ -11,6 +11,7 @@ import { BUDGET, LEVEL_CROWD, SCREEN, THREAT_TIER, threatOf } from './threat.js'
 import { eliteThreat, type Affix } from './elites.js';
 import { bandOf, deepGrow } from './deepbands.js';
 import { areaShare } from './deepshapes.js';
+import { hasChampion } from './champions.js';
 
 export const difficultyOf = (job: Job): keyof typeof BUDGET.difficulty =>
   job.deep ? 'deep' : job.place.ruin >= 3 ? 'hard' : job.place.ruin >= 2 ? 'normal' : 'easy';
@@ -63,7 +64,7 @@ export function beatsFor(n: number, index: number, rng: Rng, big = false): Beat[
 
 /**
  * The rooms of a job that keep a BIG ONE for their closer: one in a job of three rooms or fewer, two in a
- * longer one; never the first room, nor a last room with a named butcher in it. On the job's own stream.
+ * longer one (one fewer in a job with a champion); never the first room, nor a last room with a named butcher or a champion (shared/champions.ts) in it. On the job's own stream.
  */
 export function bigRooms(job: Job): number[] {
   // A Deep floor: one room, laid out as its band's; a BIG ONE every `big`th floor that isn't a hunt (shared/deepbands.ts).
@@ -72,7 +73,8 @@ export function bigRooms(job: Job): number[] {
     // (Never the floor straight after a boss: a breather. Kyle, 2026-11-11.)
     return b.big && !job.boss && job.floor % b.big === 0 && (job.floor - 1) % 5 !== 0 ? [b.room] : [];
   }
-  const rng = new Rng(job.seed * 389 + 23), named = !!job.boss || !!job.deep || job.objective === 'hunt';
+  const rng = new Rng(job.seed * 389 + 23), champ = hasChampion(job), named = !!job.boss || !!job.deep || job.objective === 'hunt' || champ;
   const can = Array.from({ length: job.rooms }, (_, i) => i).filter((i) => i >= 1 && !(named && i === job.rooms - 1));
-  return rng.shuffle(can).slice(0, job.rooms >= 4 ? 2 : 1).sort((a, b) => a - b);
+  // (A job with a champion keeps one fewer: its champion is one.)
+  return rng.shuffle(can).slice(0, (job.rooms >= 4 ? 2 : 1) - (champ ? 1 : 0)).sort((a, b) => a - b);
 }

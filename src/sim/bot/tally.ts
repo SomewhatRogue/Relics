@@ -8,6 +8,7 @@ import { WEAPONS } from '../../shared/tuning';
 import { isDead } from '../damage';
 import type { ArenaRoom } from '../room';
 import type { Enemy, FightEvent, Hero } from '../types';
+import { heldLine, holdOf, type Held } from './held';
 
 export interface Report {
   scenario: string; cls: string; kit: string; skill: string; party: number; level: number; seed: number;
@@ -27,13 +28,15 @@ export interface Report {
   moves: Record<string, { n: number; secs: number }>;
   /** Who was met: elites (kind and affixes), named mini-bosses, bosses of the boss kit. */
   met: { elites: Record<string, number>; minis: string[]; bosses: string[] };
+  /** What each room of a job held as the bot came into it, and how long it took (sim/bot/held.ts). */
+  held: Held[];
   /** Anything the reader should know: a room the bot was moved on from, and why. */
   notes: string[];
 }
 
 /** How long after the skill is used a blow that isn't the kit's own counts as the skill's. */
 const SKILL_WINDOW: Record<string, number> = { horn: 1, stamp: 0, bash: 1.5, net: 2, volley: 4.5, sic: 2, vanish: 0, knives: 1.2, smoke: 0, grasp: 2, firering: 5.5, tether: 5, sanctuary: 9, chain: 2, light: 1.2 };
-const label = (e: Enemy) => e.name ?? (e.elite?.length ? 'elite ' : '') + (e.kind === 'scrapper' && e.bow ? 'archer' : e.kind);
+const label = (e: Enemy) => e.name ?? (e.champ ? `champion ${e.champ.id}` : (e.elite?.length ? 'elite ' : '') + (e.kind === 'scrapper' && e.bow ? 'archer' : e.kind));
 
 export class Tally {
   r: Report;
@@ -44,9 +47,15 @@ export class Tally {
   private skillAt = -99;
   private skillId = '';
   private last = -1;
+  private at?: Held;
 
   constructor(head: Pick<Report, 'scenario' | 'cls' | 'kit' | 'skill' | 'party' | 'level' | 'seed' | 'undying'>, private ids: string[]) {
-    this.r = { ...head, cleared: false, how: '', secs: 0, rooms: 1, forced: 0, downs: 0, taken: { total: 0, by: {} }, blocked: 0, dodged: 0, countered: 0, perfects: 0, staggers: 0, skills: {}, dealt: { total: 0, taps: 0, held: 0, counter: 0, skill: 0, bleed: 0, ticks: 0, other: 0, bySrc: {} }, kills: {}, moves: {}, met: { elites: {}, minis: [], bosses: [] }, notes: [] };
+    this.r = { ...head, cleared: false, how: '', secs: 0, rooms: 1, forced: 0, downs: 0, taken: { total: 0, by: {} }, blocked: 0, dodged: 0, countered: 0, perfects: 0, staggers: 0, skills: {}, dealt: { total: 0, taps: 0, held: 0, counter: 0, skill: 0, bleed: 0, ticks: 0, other: 0, bySrc: {} }, kills: {}, moves: {}, met: { elites: {}, minis: [], bosses: [] }, held: [], notes: [] };
+  }
+
+  /** A room of the job come into (not a house inside one): what it holds, once. */
+  entered(room: ArenaRoom, index: number): void {
+    this.at = this.r.held.find((h) => h.room === index + 1) ?? (room.indoors ? undefined : this.r.held[this.r.held.push(holdOf(room, index)) - 1]);
   }
 
   /** Just before a step: who is winding up what, who is in sight, and the clocks of the bots' skills. */
@@ -54,20 +63,24 @@ export class Tally {
     const dt = this.last < 0 || room.time < this.last ? 0 : room.time - this.last;
     this.last = room.time;
     this.r.secs += dt;
+    if (this.at) this.at.secs += dt;
     this.winding = [];
     const mine = room.heroes.filter((h) => this.ids.includes(h.id));
     for (const e of room.enemies) {
       if (isDead(e)) continue;
       const a = e.attack;
-      if (a) this.winding.push({ x: e.x, y: e.y, kind: a.kind, who: `${label(e)} ${a.boss ?? a.kind}` });
-      if (e.boss && a) {
-        const m = (this.r.moves[`${label(e)} ${a.boss ?? a.kind}`] ??= { n: 0, secs: 0 });
+      const move = a?.boss ?? a?.champ ?? a?.kind;
+      if (a) this.winding.push({ x: e.x, y: e.y, kind: a.kind, who: `${label(e)} ${move}` });
+      if (e.champ && this.at) this.at.champSecs = +((this.at.champSecs ?? 0) + dt).toFixed(3);
+      if ((e.boss || e.champ) && a) {
+        const m = (this.r.moves[`${label(e)} ${move}`] ??= { n: 0, secs: 0 });
         if (!this.seenAttack.has(a)) this.seenAttack.add(a), m.n++;
         m.secs = +(m.secs + dt).toFixed(3);
       }
       if (this.seenFoe.has(e) || !(e.alert || mine.some((h) => Math.hypot(h.x - e.x, h.y - e.y) < 10))) continue;
       this.seenFoe.add(e);
       if (e.boss) this.r.met.bosses.push(label(e));
+      else if (e.champ) this.r.met.minis.push(`champion ${e.champ.id}`);
       else if (e.elite?.length) bump(this.r.met.elites, `${e.kind} ${e.elite.join('+')}`);
       else if (e.name) this.r.met.minis.push(e.name);
     }
@@ -135,6 +148,7 @@ export function line(r: Report): string {
     `  blocked ${r.blocked}, dodged ${r.dodged}, countered ${r.countered}, perfect holds ${r.perfects}, boss staggers ${r.staggers}; used: ${top(r.skills, 6)}`,
     `  dealt ${d.total}: taps ${d.taps}, held ${d.held}, counter ${d.counter}, skill ${d.skill}, bleed ${d.bleed}, ticks ${d.ticks}, other ${d.other}`,
     `  moves: ${Object.entries(r.moves).map(([k, m]) => `${k} x${m.n} ${m.secs.toFixed(1)}s`).join(', ') || 'none'}`,
+    ...(r.held.length > 1 ? [`  rooms: ${r.held.map(heldLine).join(' | ')}`] : []),
     ...r.notes.map((n) => `  note: ${n}`),
     `  met: bosses ${r.met.bosses.join(', ') || 'none'}; minis ${r.met.minis.join(', ') || 'none'}; elites ${top(r.met.elites, 8)}; kills ${top(r.kills, 8)}`,
   ].join('\n');

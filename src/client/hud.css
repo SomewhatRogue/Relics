@@ -150,6 +150,11 @@ body.touch #banner span { justify-content: flex-start; }
 #boss .poise i { display: block; height: 100%; background: #e8c060; }
 #boss .pb.stag .poise i { animation: stagflash 0.25s steps(2) infinite; }
 @keyframes stagflash { 50% { background: #fff4c0; } }
+/* A champion's plate (bossplate.ts): narrower, a smaller name, its one line under it. */
+#boss.champ { width: min(240px, 26vw); }
+body.touch #boss.champ { width: min(230px, calc(100vw - 120px)); }
+#boss.champ b { font-size: 15px; color: #ff9a6a; }
+#boss small { display: block; margin-top: 2px; font: 400 10px/1.1 var(--font-body); color: #c8b8a8; text-shadow: 1px 1px 0 #000; }
 #boss .pips { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
 #boss .pips i { display: inline-block; width: 7px; height: 7px; border: 1px solid #e8a090; transform: rotate(45deg); }
 #boss .pips i.on { background: #e8a090; }

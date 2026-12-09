@@ -12,6 +12,7 @@ import type { Fx } from './fx';
 import { sfx } from './sfx';
 import { butcher } from './voices';
 import { haulFx, haulSound } from './fxhaul';
+import { champFx, champSound } from './champdraw';
 
 /** True if it was one of these (and has been drawn). */
 export function bossFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
@@ -46,7 +47,7 @@ export function bossFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
     return true;
   }
   if (ev.k === 'growl') return fx.burst(x, y - 30, 5, ['#e8401f', '#a01810'], 40, true), true;
-  return ev.k === 'doorswap' || haulFx(fx, ev, x, y);
+  return ev.k === 'doorswap' || haulFx(fx, ev, x, y) || champFx(fx, ev, x, y);
 }
 
 /** Their sounds, from the kit we have. True when it was one of theirs. */
@@ -59,6 +60,6 @@ export function bossSound(ev: FightEvent): boolean {
     case 'doorslam': return sfx.slam(), sfx.boom(), butcher.roar(true), true;
     case 'doorswap': return sfx.thud(), true;
     case 'growl': return butcher.growl(), true;
-    default: return haulSound(ev);
+    default: return haulSound(ev) || champSound(ev);
   }
 }
