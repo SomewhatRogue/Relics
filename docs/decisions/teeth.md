@@ -474,3 +474,16 @@ the red wedge: a bot fault to read next), bows 6/6 (44 to 181 taken). Doorkeeper
 6 of 6 and the Mage 5 of 6, which is harsh for the first boss if a player meets it ungeared; Kyle's call.
 
 Claude Opus 5.5
+
+## 2026-12-09: the Leechman's teeth, dea1680e (melee on target; dodgers and bows not)
+
+Found: its striped peat lane kept turning toward its hero for 70% of its wind-up (the shared trackAim rule in
+sim/bosskit.ts), so even a perfect bot ate it 3 to 5 times a fight, most of what melee lost; nothing reached a far hero
+(the longbow won in 17 s taking 2). Now: the lane aimed once; an entrance out of the pool; THE DIVE, drawn by a hero 5
+tiles off (under the water, untouchable, up under that hero: striped 1.5 s, 24, a ring of mud, then the wade); clear the
+wade and the line is thrown; phase 2 dives at the furthest hero every 5 s unless the windlass has drained the pool; it
+sinks to die. Health 720. Level 10, good: Warrior 5, leap 6, Cleric 5, Mage 6, Rogue 6 (26 taken), bows 6 (0 to 14).
+Average: Warrior and leap 3 of 6. Left: the bot can't turn the windlass; the dive's circle not confirmed on screen; a
+green lump stays above the water while it is under.
+
+Claude Opus 5.5
