@@ -423,3 +423,27 @@ No new words. Open: mashing now earns a little; the town board's best shift scor
 against about 1217 now), so new ones can't reach them; the shift doesn't run its own lag check.
 
 Claude Opus 5.5
+
+## 2026-12-09: the self-play bot reacts like a person, 39b3729e
+
+`--player=good|average|new|machine` (src/sim/bot/react.ts, numbers in PLAYERS): every new floor, circle, rope, rail,
+cart path, fire and wind-up pose is noticed only after a seeded delay (good 0.22 s mean, average 0.30, new 0.42; later
+while mid-swing), with misreads (good 4%, average 10%, new 22%) on top of slip.ts's timing. `machine` keeps the old
+first-frame eyes. Measured, no boss changed (level gear, 6 seeds; wins of 6 and damage taken, good / average):
+
+| Class | Doorkeepers L3 | Hempen L5 | Haulier L8 |
+| --- | --- | --- | --- |
+| Warrior | 4 377 / 4 363 | 6 267 / 5 328 | 2 515 / 1 564 |
+| Warrior, leap | 4 328 / 5 340 | 6 171 / 6 299 | 2 548 / 1 552 |
+| Rogue | 6 4 / 6 40 | 6 161 / 6 123 | 6 137 / 5 277 |
+| Cleric | 6 187 / 6 203 | 6 223 / 6 233 | 4 491 / 5 375 |
+| Mage | 6 252 / 5 292 | 5 186 / 6 237 | 3 465 / 1 484 |
+| Longbow | 6 14 / 6 21 | 6 8 / 6 30 | 6 40 / 6 168 |
+| Shortbow | 6 5 / 6 16 | 6 34 / 6 25 | 6 128 / 6 111 |
+
+Read: Hempen is now about right. The Haulier is too hard for the Warrior and the Mage at a person's speed. The
+Doorkeepers are right for blockers but still leave a Rogue or a bow untouched even at a person's speed, so that is the
+boss's design, not the bot. A `new` player loses in level gear (the leap Warrior 1 of 6 at the Doorkeepers, 0 at the
+Haulier). Every boss from here is judged at `--player=good` and `average`.
+
+Claude Opus 5.5
