@@ -17,6 +17,7 @@ import type { FoeFig } from './goblins3d';
 import { poseFoe } from './foepose3d';
 import { sprinting } from '../../sim/chase';
 import { recoil } from './gobhit3d';
+import { jolt } from './bossjolt3d';
 import { hurt, thrown } from './gobhurt3d';
 import { cleave, eyes, eyesOut, lunge, stab } from './gobthreat3d';
 
@@ -48,7 +49,9 @@ export function poseGob(f: FoeFig, e: Enemy, t: number, now: number, walked: num
   if (a && e.act === 'attack' && (a.kind === 'cleave' || a.kind === 'swing')) cleave(f, a, HUNCH);
   if (a && e.act === 'attack' && a.kind === 'stab' && a.arc <= 40) lunge(f, a, HUNCH);
   if (a && e.act === 'attack' && ((a.kind === 'stab' && a.arc > 40) || a.kind === 'pounce' || a.kind === 'bite')) stab(f, a, HUNCH);
-  recoil(f, e, t, HUNCH);
+  // A boss or a champion jolts along the blow instead of a goblin's snap (bossjolt3d.ts); its cuts still show.
+  if (e.boss || e.champ) recoil(f, e, t, HUNCH, true), jolt(f, e, t);
+  else recoil(f, e, t, HUNCH);
   return true;
 }
 

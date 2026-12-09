@@ -69,3 +69,32 @@ export function K(hex: number): THREE.MeshLambertMaterial {
 export const KV_HIT = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true });
 KV_HIT.onBeforeCompile = (sh) => void (sh.fragmentShader = pix(sh.fragmentShader, BANDS.replace('outgoingLight = shade * lit * tint;', 'outgoingLight = nl > 0.5 ? vec3(1.0) : (nl > -0.1 ? vec3(0.95, 0.92, 0.82) : vec3(0.6, 0.62, 0.74));')));
 KV_HIT.customProgramCacheKey = () => 'pixmat-vc-hit';
+
+/**
+ * Any other lit part struck (a boss's or a champion's own pieces, built from K, M or the like): KV_HIT's white bands
+ * on that part's own shape, still a character's pixel so the outline stays. (A flat unlit white made the big ones a blob.)
+ */
+export const K_HIT = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
+K_HIT.onBeforeCompile = KV_HIT.onBeforeCompile;
+K_HIT.customProgramCacheKey = () => 'pixmat-hit';
+
+/**
+ * A boss or a champion struck: its own shades pushed most of the way to white, not replaced by it, so a big body keeps
+ * its parts, its straps and its face through the frame (all-white, the Haulier read as one pale blob: Kyle, 2026-12-08).
+ */
+const BIG = BANDS.replace('outgoingLight = shade * lit * tint;', 'outgoingLight = mix(shade * lit * tint, vec3(1.0, 0.97, 0.9), 0.62);');
+export const KV_BIG = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true });
+KV_BIG.onBeforeCompile = (sh) => void (sh.fragmentShader = pix(sh.fragmentShader, BIG));
+KV_BIG.customProgramCacheKey = () => 'pixmat-vc-big';
+const bigs = new Map<number, THREE.MeshLambertMaterial>();
+/** A lit part of this colour struck on a boss (one per colour, shared). */
+export function K_BIG(hex: number): THREE.MeshLambertMaterial {
+  let m = bigs.get(hex);
+  if (!m) {
+    m = new THREE.MeshLambertMaterial({ color: hex, flatShading: true });
+    m.onBeforeCompile = (sh) => void (sh.fragmentShader = pix(sh.fragmentShader, BIG));
+    m.customProgramCacheKey = () => 'pixmat-big';
+    bigs.set(hex, m);
+  }
+  return m;
+}

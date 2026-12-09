@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { FLASH, FLASH_FLAT, G, M } from './mats';
-import { KV, KV_HIT } from './pixmat';
+import { K_BIG, K_HIT, KV, KV_BIG, KV_HIT } from './pixmat';
 
 export const BOX = new THREE.BoxGeometry(1, 1, 1);
 const DISC = new THREE.CylinderGeometry(0.5, 0.5, 0.02, 10);
@@ -88,13 +88,21 @@ export const HIT_FLASH = 0.05;
  * White for a hit (or back), or any other material over every part (burned black, ice). The hit's white keeps to the
  * body's own shape (Kyle, 2026-12-08: a hit turned the whole figure into "a solid white blob", bigger and softer than
  * itself): a fused figure takes pixmat's KV_HIT (its shading kept in white, its outline kept), its eyes and anything
- * else unlit stay lit as they are, and a plain lit part goes flat white without the glow.
+ * else unlit stay lit as they are, and a lit part takes the same white bands (pixmat K_HIT). `big`: a boss or a champion,
+ * its own shades pushed toward white instead (KV_BIG), so a big body keeps its parts through the frame.
  */
-export function flash(f: Figure, on: boolean, mat: THREE.Material = FLASH): void {
+export function flash(f: Figure, on: boolean, mat: THREE.Material = FLASH, big = false): void {
   if (on === f.flashed && !on) return;
-  for (const [m, own] of f.parts) m.material = !on ? own : mat !== FLASH ? mat : own === KV ? KV_HIT : (own as THREE.MeshBasicMaterial).isMeshBasicMaterial ? own : FLASH_FLAT;
+  for (const [m, own] of f.parts) m.material = !on ? own : mat !== FLASH ? mat : own === KV ? (big ? KV_BIG : KV_HIT) : (own as THREE.MeshBasicMaterial).isMeshBasicMaterial ? own : litHit(own, big);
   f.flashed = on;
 }
+
+/** A lit part's white: the banded white on its own shape (pixmat K_HIT), or flat white for a see-through or odd one. */
+const litHit = (own: THREE.Material, big: boolean): THREE.Material => {
+  const l = own as THREE.MeshLambertMaterial;
+  if (!(l.isMeshLambertMaterial || (own as THREE.MeshStandardMaterial).isMeshStandardMaterial) || own.transparent) return FLASH_FLAT;
+  return big ? K_BIG(l.color.getHex()) : K_HIT;
+};
 
 /** A walk: legs and the free arm swing, the body bobs. */
 export function walk(f: Figure, phase: number, amt: number): void {

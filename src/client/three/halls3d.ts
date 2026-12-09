@@ -10,6 +10,7 @@ import { doorAt, type Block } from '../../shared/arena';
 import { Boxes, Seed, jit } from './boxes';
 import { asLamp } from './lamps3d';
 import { G } from './mats';
+import { spireFlue } from './towerroof3d';
 import { asFront, turnOf, turned } from './turn3d';
 
 /** The roof's span (x) left open: the counting house's fallen-in end. */
@@ -20,8 +21,8 @@ export function flueAt(b: Block, h: number): [number, number, number] {
   // (A hall turned to face its door, turn3d.ts: its flue where it ends up.)
   if (turnOf(b)) return turned(b, flueAt(asFront(b), h));
   if (b.door === 'forge') return [b.x + b.w - 1.0, h + 2.32, b.y + 0.6];
-  const half = Math.max(b.w, b.h) / 2 + 0.25;
-  return [b.x + b.w / 2 + half * 0.66, h + half * 2.4 * 0.5 + 0.1, b.y + b.h / 2];
+  // (Through the slate spire's east slope: towerroof3d.ts.)
+  return spireFlue(b.x, b.x + b.w, b.y, b.y + b.h, h);
 }
 
 /** The tower's cone of slates, its tip bent over, a vane on it. Returns its top. */
@@ -55,8 +56,8 @@ export function dressHall(W: Boxes, b: Block, H: number, group: THREE.Group, r: 
       const cols = [0xc9a8ff, 0x9fe8ff, 0x8aff7a, 0xc9a8ff];
       [[0.24, 0.8], [0.7, 0.62], [0.46, 0.45], [0.22, 0.3]].forEach(([fx, fy], i) => glow(x0 + b.w * fx, H * fy, f - 0.02, 0.1, 0.36, 0.06, cols[i], 0.1));
       // Its flue, out through the slates (exterior.ts), the coloured smoke off it.
-      const [fx, fy, fz] = flueAt(b, H), half = Math.max(b.w, b.h) / 2 + 0.25;
-      W.b(fx, fy - half * 2.4 * 0.2 - 0.1, fz, 0.3, half * 2.4 * 0.2, 0.3, 0x57525e), W.b(fx, fy - 0.06, fz, 0.34, 0.06, 0.34, 0x2a2733);
+      const [fx, fy, fz] = flueAt(b, H);
+      W.b(fx, fy - 1.1, fz, 0.3, 1.0, 0.3, 0x57525e), W.b(fx, fy - 0.06, fz, 0.34, 0.06, 0.34, 0x2a2733);
       return;
     }
     case 'hall':

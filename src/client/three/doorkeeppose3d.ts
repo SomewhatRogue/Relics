@@ -19,6 +19,7 @@ import type { FoeFig } from './goblins3d';
 import type { KeeperFig } from './doorkeep3d';
 import { CHAR, FLASH, ICE } from './mats';
 import { HIT_FLASH, flash, rest, walk } from './rig';
+import { jolt } from './bossjolt3d';
 import { guard, keeperMove, put } from './doorkeepmoves3d';
 import { enterPose, roarPose, sitPose } from './doorkeepteeth3d';
 
@@ -56,7 +57,7 @@ export function poseKeeper(fig: FoeFig, e: Enemy, t: number, now: number, walked
   if (e.alert === false || entering) {
     if (entering) enterPose(f, DOORKEEPERS.enter.time - (b.enterUntil! - t), now);
     else sitPose(f, now);
-    return flash(f, t - e.hitAt < HIT_FLASH, FLASH), true;
+    return flash(f, t - e.hitAt < HIT_FLASH, FLASH, true), true;
   }
   const down = b.downUntil > t, shut = doorShut(e, t), stunned = e.act === 'stunned', flinch = e.act === 'flinch' || b.stagUntil > t;
   // Walking: a heavy plod, the wall slow, the mover quicker.
@@ -102,7 +103,8 @@ export function poseKeeper(fig: FoeFig, e: Enemy, t: number, now: number, walked
   // Flying through the air (knocked hard): tumbling.
   if ((e.air ?? 0) > 0 && !a) f.root.position.y = 0.3;
   const frozen = e.frozenUntil > t;
-  flash(f, frozen || t - e.hitAt < HIT_FLASH, frozen ? ICE : FLASH);
+  flash(f, frozen || t - e.hitAt < HIT_FLASH, frozen ? ICE : FLASH, true);
+  jolt(f, e, t);
   return true;
 }
 

@@ -14,6 +14,7 @@ import { LEECH, wetAt } from '../leechstate';
 import type { FoeFig } from './goblins3d';
 import { poseFoe } from './foepose3d';
 import { poseFx } from './leechfx3d';
+import { jolt } from './bossjolt3d';
 import { HALF } from './leechgear3d';
 import { ARM, HIP, U, type LeechParts } from './leechman3d';
 
@@ -40,6 +41,7 @@ export function poseLeechman(f: FoeFig, e: Enemy, t: number, now: number, walked
   else stand(f, e, u, p, now, walked, lv);
   if (dead) u.clusters.forEach((c) => c.scale.setScalar(clamp(1 - e.actT / Math.max(0.1, e.actDur), 0.15)));
   poseFx(f, e, u, p, now);
+  if (!dead) jolt(f, e, t);
   return true;
 }
 

@@ -21,6 +21,7 @@ import { asLamp, lampMeshes } from './lamps3d';
 import { REDRAW } from '../tilelook';
 import { gradeHex } from '../darkgold';
 import { drawHouse } from './redraw3d';
+import { drawSpire, spireVane } from './towerroof3d';
 import { blockCut, CardSheet, isCardBlock } from './propcards';
 import { doorGlow, shutDoor } from './shut3d';
 import { dress3d } from './darkdress3d';
@@ -211,7 +212,7 @@ function buildFront(b: Block, kin?: Kindling | null, turn = 0): Built {
     }
     const thatch = home && asBuilt(b, home).thatch && b.kind === 'house';
     const holes = b.fate === 'wrecked' ? 0.25 : alight ? 0.12 : 0, worn = home?.broken || b.worn ? 0.05 : 0;
-    const ridge = b.kind === 'tower' ? cone(R, x0, x1, z0, z1, H, r) : gable(R, x0, x1, z0, z1, H, { col: shade(hex(hc?.roof ?? L.roof), k), ridge: shade(hex(hc?.line ?? L.ridge), k), gable: wallC, thatch: !!thatch, holes, worn, gap: roofGap(b) }, r);
+    const ridge = b.kind === 'tower' ? (drawn ? spireVane(R, x0, x1, z0, z1, H) : cone(R, x0, x1, z0, z1, H, r)) : gable(R, x0, x1, z0, z1, H, { col: shade(hex(hc?.roof ?? L.roof), k), ridge: shade(hex(hc?.line ?? L.ridge), k), gable: wallC, thatch: !!thatch, holes, worn, gap: roofGap(b) }, r);
     if (lw) {
       // The lean-to: lower, rough boards, a plank roof falling away from the house.
       const lx0 = lean < 0 ? b.x : x1, lh = H * 0.68, lc = lx0 + lw / 2;
@@ -240,6 +241,11 @@ function buildFront(b: Block, kin?: Kindling | null, turn = 0): Built {
   if (drawn) {
     const thatch = !!home && !!asBuilt(b, home).thatch && b.kind === 'house';
     drawHouse(group, roof, { x0, x1, z0, z1, H, stone, thatch, door, dw, dh, wins, angle: 0.62, slope: b.kind !== 'tower' && !roofGap(b), turn, cx: b.x + b.w / 2, cz: b.y + b.h / 2, wall: gradeHex(wallC, 'wall'), roof: gradeHex(shade(hex(hc?.roof ?? L.roof), k), 'roof') }, Math.round(b.x * 31 + b.y * 17 + 3));
+    // The Mage Tower's slate spire, drawn (towerroof3d.ts), mapped to the screen as drawHouse maps a turned building's.
+    if (b.kind === 'tower' && roof) {
+      const cx = b.x + b.w / 2, cz = b.y + b.h / 2, cs = Math.cos(turn), sn = Math.sin(turn);
+      drawSpire(roof, x0, x1, z0, z1, H, Math.round(b.x * 31 + b.y * 17 + 5), ([x, y, z]) => [cx + (x - cx) * cs + (z - cz) * sn, y, cz - (x - cx) * sn + (z - cz) * cs]);
+    }
   }
   return { group, roof, fires, top: H + 1, lamps: lampMeshes(group) };
 }

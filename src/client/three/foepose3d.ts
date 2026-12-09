@@ -76,7 +76,7 @@ export function poseFoe(f: FoeFig, e: Enemy, t: number, now: number, walked: num
   // Flying through the air (thrown, knocked hard): tumbling end over end.
   if (Math.hypot(e.kvx, e.kvy) > 6 || (e.air ?? 0) > 0) (f.mid.rotation.x = now * 18), (f.root.position.y = 0.3);
   const frozen = e.frozenUntil > t;
-  flash(f, frozen || t - e.hitAt < HIT_FLASH, frozen ? ICE : FLASH);
+  flash(f, frozen || t - e.hitAt < HIT_FLASH, frozen ? ICE : FLASH, !!(e.boss || e.champ));
   return true;
 }
 

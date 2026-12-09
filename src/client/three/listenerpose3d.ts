@@ -15,6 +15,7 @@ import { listenPose, type LPose } from '../listenpose';
 import type { FoeFig } from './goblins3d';
 import { poseFoe } from './foepose3d';
 import { ARM, HIP, LSCALE, U, type ListenParts } from './listener3d';
+import { jolt } from './bossjolt3d';
 
 const REST = 0.34, HALF = Math.PI / 2, HEAD_Y = 0.4, HEAD_Z = 0.1;
 /** The card is drawn at 1.6 goblins; how much bigger it is now (the sink and the hole are measured in card pixels). */
@@ -45,6 +46,7 @@ export function poseListener(f: FoeFig, e: Enemy, t: number, now: number, walked
   if (p.lie === 'down') lieDown(f, u, dead, now);
   else if (p.lie === 'sit') sitUp(f, u, now);
   else stand(f, e, u, p, now, walked);
+  jolt(f, e, t);
   return true;
 }
 
