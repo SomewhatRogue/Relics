@@ -5,7 +5,8 @@
  * - beheaded: the head itself flies off and rolls, the body drops to its knees and falls on its face;
  * - cut down: a limb off, the sword arm flying with its weapon still in the hand (a wolf's or a spider's leg), and
  *   down on its face (Kyle, 2026-12-06: no red line, "actually separated, like missing limbs or cut in half");
- * - run through, or anything else: knees, then down on its face. Burned: the same, slower, charred.
+ * - run through, or anything else: thrown over backward along the blow, flat on its back, and still (2026-12-08: a
+ *   death drops, it does not deflate). Burned: to its knees and down on its face, slower, charred.
  * The killing blow's way (../deathways.ts) turns the body to face it, so what comes off goes away from the blade.
  * - burst (a mace, a flail, a big overkill): the figure itself flies apart, head, arms, legs, the trunk and the
  *   weapon each its own way, the blood over it from the gore (its flat flesh bits are skipped in 3D: overlay3d.ts).
@@ -20,8 +21,9 @@ import type { Enemy } from '../../sim/types';
 import type { FoeFig } from './goblins3d';
 import { deathWay } from '../deathways';
 import { CHAR } from './mats';
-import { flash } from './rig';
+import { HIT_FLASH, flash } from './rig';
 import { clutch, crawl, dyingOf, halfCrawl, type Dying } from './dying3d';
+import { crumple, dropBack } from './deathfall3d';
 
 interface Cut { part: THREE.Object3D; parent: THREE.Object3D; p: THREE.Vector3; q: THREE.Quaternion; p0: THREE.Vector3; r0: THREE.Euler }
 /** A piece flying free of a burst: which way (root space, away from the blow is -z), how far, how high, how long, its spin. */
@@ -53,8 +55,11 @@ function off(f: FoeFig, part: THREE.Object3D | undefined): Cut | undefined {
   return { ...c, p0: part.position.clone(), r0: part.rotation.clone() };
 }
 
-/** A goblin's death, `u` seconds in (room time). False: nothing to draw. */
-export function deathPose(f: FoeFig, e: Enemy): boolean {
+/**
+ * A goblin's death, `u` seconds in (its own act's time). False: nothing to draw. `t`: the room's clock, for the killing
+ * blow's white (the act's time stands still through the room's hitstop, so timed by it the white held three frames).
+ */
+export function deathPose(f: FoeFig, e: Enemy, t?: number): boolean {
   if (e.death === 'shatter' || e.death === 'drown') return false;
   const left = e.actDur - e.actT, u = e.actDur >= LAID ? 9 : e.actT;
   if (left <= 0) return false;
@@ -86,11 +91,15 @@ export function deathPose(f: FoeFig, e: Enemy): boolean {
   // (Some take a moment: clutching the stump, or dragging themselves a little way: dying3d.ts.)
   else if (d.dying === 'clutch') clutch(f, u);
   else if (d.dying === 'crawl') crawl(f, u);
-  else crumple(f, u, e.death === 'burn' ? 0.25 : 0.05);
+  // (Cut down where it stood: over backward along the blow, flat on the ground, and still. Burned: to its knees and down.)
+  else if (e.death === 'burn' || e.death === 'opened') crumple(f, u, e.death === 'burn' ? 0.25 : 0.03);
+  else dropBack(f, u, d.spin);
   if (fall === 'face') for (const c of d.arms) dropped(c, u, d.spin);
   // (What flies free last, so the body's own pose never moves a piece already off it.)
   for (const b of [...d.bits, ...d.lost]) flown(b, u);
-  flash(f, e.death === 'burn', CHAR);
+  // (The killing blow's white, on the body's own shape, as any hit's: rig.ts.)
+  if ((t !== undefined ? t - e.hitAt < HIT_FLASH : u < HIT_FLASH) && e.death !== 'burn') flash(f, true);
+  else flash(f, e.death === 'burn', CHAR);
   // (Sinking away at the end, as before.)
   if (left < 0.8) f.root.position.y = -0.5 * (1 - left / 0.8);
   return true;
@@ -121,17 +130,6 @@ function headOff(c: Cut, u: number, spin: number): void {
   const k = clamp(u / 0.6), r = ease((u - 0.6) / 0.6), h = c.part;
   h.position.set(c.p0.x + spin * 0.15 * k, lerp(c.p0.y, 0.1, k) + 0.5 * Math.sin(Math.PI * k), c.p0.z - 0.75 * k - 0.2 * r);
   h.rotation.set(c.r0.x - 7 * k - 2 * r, c.r0.y + spin * 1.2 * k, c.r0.z);
-}
-
-/** Knees, then down on its face, `wait` seconds after the blow. */
-function crumple(f: FoeFig, u: number, wait: number): void {
-  const knees = ease((u - wait) / 0.25), down = ease((u - wait - 0.2) / 0.3), my = f.mid.userData.y as number;
-  for (const L of f.legs) L.rotation.x = -1.2 * knees * (1 - down);
-  f.mid.position.y = lerp(my * (1 - 0.45 * knees), 0.14, down);
-  f.mid.rotation.x = 1.5 * down;
-  f.aR.rotation.x = f.aL.rotation.x = -0.5 * down;
-  f.aR.rotation.z = -0.4 * down;
-  f.aL.rotation.z = 0.4 * down;
 }
 
 /** The weapon: out of the hand, down beside the body with a clatter (one small bounce), lying flat. */

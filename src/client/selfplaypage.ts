@@ -5,7 +5,7 @@
  * button does it. scripts/watch.cjs opens the page, steps its clock, takes the pictures and reads
  * `window.__selfplay` for the report.
  * Address: selfplay=<scenario>, kit=, skill=, party=, level=, seed=, most= (seconds), undying, daylight,
- * pose=<leap|counter|pounce|claws|a boss move's name> (selfplaypose.ts).
+ * pose=<leap|counter|pounce|claws|a boss move's name> (selfplaypose.ts), pose=gob-<what>&foe=<sort> (selfplaygob.ts).
  */
 import type { RelicId, WeaponId } from '../shared/tuning';
 import { isDead } from '../sim/damage';
@@ -14,6 +14,7 @@ import type { Game } from './game';
 import { loading } from './loadpage';
 import { SelfPlay } from './selfplay';
 import { HERO_POSES, Pose } from './selfplaypose';
+import { GobPose, isGobPose } from './selfplaygob';
 
 const SEQS = ['attackSeq', 'rollSeq', 'grabSeq', 'relicSeq', 'signSeq', 'potionSeq'] as const;
 
@@ -27,15 +28,17 @@ function merge(live: Intent, bot: Intent): Intent {
 /** Start the scenario the address asks for; returns what main.ts calls each frame with the Intent it read. */
 export function startSelfplay(game: Game): (live: Intent) => Intent {
   const q = new URLSearchParams(location.search), num = (k: string, d: number) => Number(q.get(k) ?? d) || d;
-  const poseName = q.get('pose') ?? '', heroPose = HERO_POSES.includes(poseName);
+  const poseName = q.get('pose') ?? '', gob = isGobPose(poseName), heroPose = gob || HERO_POSES.includes(poseName);
   const play = new SelfPlay(game, {
     scenario: heroPose ? 'job:short' : q.get('selfplay') || 'doorkeepers', kit: (q.get('kit') || undefined) as WeaponId | undefined, skill: (q.get('skill') || undefined) as RelicId | undefined,
     party: heroPose ? 1 : Math.max(1, Math.min(4, num('party', 1))), level: num('level', 1), seed: num('seed', 1), most: num('most', 600), undying: q.has('undying') || !!poseName, daylight: q.has('daylight'),
   });
-  const pose = poseName ? new Pose(poseName, game) : null;
+  // (A goblin's own strip, selfplaygob.ts: `foe=<kind>:<variant>:<affixes>`.)
+  const pose = gob ? new GobPose(poseName, q.get('foe') || 'scrapper', game, q.get('way') ?? '') : poseName ? new Pose(poseName, game) : null;
   const step = game.step.bind(game);
   game.step = (dt, intent) => {
     const ev = step(dt, intent);
+    if (pose instanceof GobPose && ready()) pose.after();
     play.heard(ev, dt);
     return ev;
   };

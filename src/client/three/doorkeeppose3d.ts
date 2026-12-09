@@ -18,7 +18,7 @@ import { doorShut } from '../../sim/doorwall';
 import type { FoeFig } from './goblins3d';
 import type { KeeperFig } from './doorkeep3d';
 import { CHAR, FLASH, ICE } from './mats';
-import { flash, rest, walk } from './rig';
+import { HIT_FLASH, flash, rest, walk } from './rig';
 import { guard, keeperMove, put } from './doorkeepmoves3d';
 import { enterPose, roarPose, sitPose } from './doorkeepteeth3d';
 
@@ -50,13 +50,13 @@ export function poseKeeper(fig: FoeFig, e: Enemy, t: number, now: number, walked
   f.heat.visible = two;
   if (two) f.heat.scale.set(1, 0.7 + 0.4 * Math.abs(Math.sin(now * 9)), 1);
   strapsShow(f, b.straps);
-  if (e.act === 'dead') return dead(f, e);
+  if (e.act === 'dead') return dead(f, e, t);
   // Sat down with the stores till it sees you; then up, the door overhead, and down (the entrance).
   const entering = (b.enterUntil ?? -9) > t;
   if (e.alert === false || entering) {
     if (entering) enterPose(f, DOORKEEPERS.enter.time - (b.enterUntil! - t), now);
     else sitPose(f, now);
-    return flash(f, t - e.hitAt < 0.09, FLASH), true;
+    return flash(f, t - e.hitAt < HIT_FLASH, FLASH), true;
   }
   const down = b.downUntil > t, shut = doorShut(e, t), stunned = e.act === 'stunned', flinch = e.act === 'flinch' || b.stagUntil > t;
   // Walking: a heavy plod, the wall slow, the mover quicker.
@@ -102,7 +102,7 @@ export function poseKeeper(fig: FoeFig, e: Enemy, t: number, now: number, walked
   // Flying through the air (knocked hard): tumbling.
   if ((e.air ?? 0) > 0 && !a) f.root.position.y = 0.3;
   const frozen = e.frozenUntil > t;
-  flash(f, frozen || t - e.hitAt < 0.09, frozen ? ICE : FLASH);
+  flash(f, frozen || t - e.hitAt < HIT_FLASH, frozen ? ICE : FLASH);
   return true;
 }
 
@@ -116,10 +116,10 @@ function strapsShow(f: KeeperFig, cut: number): void {
  * Dead: as the blow killed it (death3d.ts: in two, the head off, an arm off, burst, or down on its face), the eyes and
  * heat out. With no blow to show (died by other means): down on its side, the door dropped beside it, sinking away.
  */
-function dead(f: KeeperFig, e: Enemy): boolean {
+function dead(f: KeeperFig, e: Enemy, t: number): boolean {
   f.calm.visible = f.mad.visible = f.heat.visible = false;
   if (e.death === 'shatter' || e.death === 'drown') return false;
-  if (e.death !== '') return rest(f), deathPose(f, e);
+  if (e.death !== '') return rest(f), deathPose(f, e, t);
   const left = e.actDur - e.actT;
   if (left <= 0) return false;
   f.mid.rotation.z = Math.PI / 2;

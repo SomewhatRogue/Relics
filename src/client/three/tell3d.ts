@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { isRound, type Enemy } from '../../sim/types';
-import { KV, KV_FLASH } from './pixmat';
+import { KV, KV_FLASH, KV_HIT } from './pixmat';
 
 const BIG = new Set(['heavy', 'stoker']);
 
@@ -19,7 +19,8 @@ export function flashFig(root: THREE.Object3D, on: boolean): void {
   if (!!u.lit === on) return;
   u.kv ??= (() => {
     const out: THREE.Mesh[] = [];
-    root.traverse((o) => (o as THREE.Mesh).material === KV && out.push(o as THREE.Mesh));
+    // (A figure white from a hit this very frame is still one of these: rig.ts flash.)
+    root.traverse((o) => ((o as THREE.Mesh).material === KV || (o as THREE.Mesh).material === KV_HIT) && out.push(o as THREE.Mesh));
     return out;
   })();
   for (const m of u.kv) m.material = on ? KV_FLASH : KV;

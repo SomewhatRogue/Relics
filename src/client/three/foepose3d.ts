@@ -6,7 +6,7 @@
 import type { Enemy } from '../../sim/types';
 import type { FoeFig } from './goblins3d';
 import { CHAR, FLASH, ICE } from './mats';
-import { flash, rest, walk } from './rig';
+import { HIT_FLASH, flash, rest, walk } from './rig';
 import { boardOut } from '../../sim/board';
 import { deathPose, revive } from './death3d';
 
@@ -21,7 +21,7 @@ export function poseFoe(f: FoeFig, e: Enemy, t: number, now: number, walked: num
   f.root.position.y = 0;
   f.head.visible = true;
   // (Pinned to a wall by a javelin: hanging there. Otherwise the death the room rolled: death3d.ts.)
-  if (e.act === 'dead') return e.corpse ? dead(f, e) : deathPose(f, e);
+  if (e.act === 'dead') return e.corpse ? dead(f, e) : deathPose(f, e, t);
   const spider = e.kind === 'spider' || e.kind === 'brood';
   if (e.moving && e.act === 'chase') {
     walk(f, walked * (f.big ? 3 : 5.5), 1);
@@ -76,7 +76,7 @@ export function poseFoe(f: FoeFig, e: Enemy, t: number, now: number, walked: num
   // Flying through the air (thrown, knocked hard): tumbling end over end.
   if (Math.hypot(e.kvx, e.kvy) > 6 || (e.air ?? 0) > 0) (f.mid.rotation.x = now * 18), (f.root.position.y = 0.3);
   const frozen = e.frozenUntil > t;
-  flash(f, frozen || t - e.hitAt < 0.09, frozen ? ICE : FLASH);
+  flash(f, frozen || t - e.hitAt < HIT_FLASH, frozen ? ICE : FLASH);
   return true;
 }
 

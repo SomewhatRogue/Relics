@@ -60,3 +60,12 @@ export function K(hex: number): THREE.MeshLambertMaterial {
   }
   return m;
 }
+
+/**
+ * KV struck: a hit's white on the body's own shape (rig.ts flash). The three bands kept, as white, bone and a cool
+ * grey, so the form still reads; still a character's pixel, so the outline stays and nothing blooms. (It was an unlit
+ * glowing white: the outline went, the glow bled out a pixel all round, and the figure was a soft white blob.)
+ */
+export const KV_HIT = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true });
+KV_HIT.onBeforeCompile = (sh) => void (sh.fragmentShader = pix(sh.fragmentShader, BANDS.replace('outgoingLight = shade * lit * tint;', 'outgoingLight = nl > 0.5 ? vec3(1.0) : (nl > -0.1 ? vec3(0.95, 0.92, 0.82) : vec3(0.6, 0.62, 0.74));')));
+KV_HIT.customProgramCacheKey = () => 'pixmat-vc-hit';

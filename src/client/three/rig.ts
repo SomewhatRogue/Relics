@@ -3,7 +3,8 @@
  * figure faces +z at no turn. Shared by heroes, goblins, the freed and the hound.
  */
 import * as THREE from 'three';
-import { FLASH, G, M } from './mats';
+import { FLASH, FLASH_FLAT, G, M } from './mats';
+import { KV, KV_HIT } from './pixmat';
 
 export const BOX = new THREE.BoxGeometry(1, 1, 1);
 const DISC = new THREE.CylinderGeometry(0.5, 0.5, 0.02, 10);
@@ -80,10 +81,18 @@ export function collect(f: Omit<Figure, 'parts' | 'flashed'>): Figure {
   return { ...f, parts, flashed: false };
 }
 
-/** White for a hit (or back), or any other material over every part (burned black). */
+/** How long a hit's white lasts (s): two or three frames, on the body's own shape. */
+export const HIT_FLASH = 0.05;
+
+/**
+ * White for a hit (or back), or any other material over every part (burned black, ice). The hit's white keeps to the
+ * body's own shape (Kyle, 2026-12-08: a hit turned the whole figure into "a solid white blob", bigger and softer than
+ * itself): a fused figure takes pixmat's KV_HIT (its shading kept in white, its outline kept), its eyes and anything
+ * else unlit stay lit as they are, and a plain lit part goes flat white without the glow.
+ */
 export function flash(f: Figure, on: boolean, mat: THREE.Material = FLASH): void {
   if (on === f.flashed && !on) return;
-  for (const [m, own] of f.parts) m.material = on ? mat : own;
+  for (const [m, own] of f.parts) m.material = !on ? own : mat !== FLASH ? mat : own === KV ? KV_HIT : (own as THREE.MeshBasicMaterial).isMeshBasicMaterial ? own : FLASH_FLAT;
   f.flashed = on;
 }
 

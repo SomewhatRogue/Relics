@@ -7,6 +7,8 @@ import { HOP } from './three/hop';
 import { startClimb } from './climbanim';
 import { sfx } from './sfx';
 import { cutFx } from './fxcut';
+import { hitFx } from './fxhit';
+import { noteHit } from './hitways';
 import { RAISEW } from './raisewords';
 import { foeFx } from './fxfoes';
 import { staitheFx } from './fxstaithe';
@@ -286,16 +288,15 @@ export class Fx {
         break;
       case 'hit':
         if (ev.tick) {
+          if (ev.on === 'enemy') noteHit(ev.x, ev.y, 0, 0, false, true);
           // (A storm stream ticks ten times a second: its sparks, and only some of its numbers.)
           const venom = ev.src === 'poison', spark = ev.src === 'spark';
           this.burst(x, y - 10, spark ? 2 : 3, venom ? ['#9be040', '#6ab82a'] : spark ? ['#fff27a', '#ffffff'] : ['#ffd27a', '#ff9a3c'], 30, true);
           if (!spark || Math.random() < 0.3) this.say(x, y - 20, String(shown(ev.n)), venom ? '#9be040' : spark ? '#fff27a' : '#ff9a3c');
           break;
         }
-        this.burst(x, y - 8, ev.heavy ? 12 : 7, ['#ffffff', '#fff1b0', '#ffd27a'], ev.heavy ? 70 : 50, true);
-        // On a board (a shield-bearer's, the Planker's door): sparks and splinters off the wood, no blood.
-        if (ev.boarded) this.burst(x, y - 10, 6, ['#ffffff', '#ffd27a', '#c8b090'], 60, true), this.burst(x, y - 8, 3, ['#8a6a40', '#6a5030'], 35, false);
-        else this.burst(x, y - 6, ev.heavy ? 10 : 5, ['#7a1d1d', '#5a1414', '#9a2a2a'], 45, false, 160, true);
+        // Sparks and blood thrown along the blow, a tooth off a heavy one; on a board, sparks and splinters (fxhit.ts).
+        hitFx(this, ev, x, y);
         this.say(x, y - 22, String(shown(ev.n)), ev.on === 'hero' ? '#ff6a5a' : ev.marked ? '#ffc23a' : ev.counter ? '#ffa040' : ev.heavy ? '#ffe070' : '#ffffff');
         if (ev.marked) {
           // MARK biting (shared/signs.ts): a gold ring and sparks, bigger on a heavy, and a touch more weight.

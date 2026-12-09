@@ -14,7 +14,8 @@ const { sheets } = require('./watchsheet.cjs');
 
 const argv = process.argv.slice(2), flag = (k, d = '') => (argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d, has = (k) => argv.includes('--' + k);
 const HERO_POSE = { leap: ['WARRIOR', 'sword', 'horn'], counter: ['WARRIOR', 'sword', 'stamp'], pounce: ['ROGUE', 'rapier', ''], claws: ['ROGUE', 'rapier', ''] };
-const pose = flag('pose'), heroPose = HERO_POSE[pose];
+// (A goblin's own strip, src/client/selfplaygob.ts: --pose=gob-idle|walk|windup|tap|heavy|stagger|knock|die|dieheavy --foe=butcher|scrapper:heavy|scrapper::quick [--way=ne|nw|e|w|n|s] [--crop=96] [--text].)
+const pose = flag('pose'), gobPose = pose.startsWith('gob-'), heroPose = HERO_POSE[pose] || (gobPose ? ['WARRIOR', 'sword', ''] : undefined);
 const scenario = argv.find((a) => !a.startsWith('--')) || (heroPose ? 'job:short' : '');
 if (!scenario) {
   console.error('usage: node scripts/watch.cjs <scenario> [--class=] [--kit=] [--skill=] [--party=] [--level=] [--seed=] [--undying] [--secs=60] [--every=2] [--view=3d|flat] [--device=phone|laptop] [--follow=hero|boss] [--pose=] [--out=]\nscenarios: doorkeepers, haulier, hempen, listener, leechman, job:short|medium|long, deep:<floor>, land[:<id>]');
@@ -22,18 +23,19 @@ if (!scenario) {
 }
 const cls = flag('class', heroPose ? heroPose[0] : 'WARRIOR').toUpperCase(), kit = flag('kit', heroPose ? heroPose[1] : ''), skill = flag('skill', heroPose ? heroPose[2] : '');
 const fps = Number(flag('fps', pose ? '30' : '20')), secs = Number(flag('secs', pose ? '2' : '60')), every = Number(flag('every', pose ? String(2 / 30) : '2'));
-const view = flag('view', '3d'), device = flag('device', 'phone'), follow = flag('follow', pose && !heroPose ? 'boss' : 'hero'), out = flag('out', 'shots/selfplay');
-const name = flag('name', (pose ? `pose-${pose}` : scenario.replace(/[^a-z0-9]+/gi, '-')) + `-${cls.toLowerCase()}${kit ? '-' + kit : ''}${skill ? '-' + skill : ''}`);
+const view = flag('view', '3d'), device = flag('device', 'phone'), follow = flag('follow', pose && (!heroPose || gobPose) ? 'boss' : 'hero'), out = flag('out', 'shots/selfplay');
+const name = flag('name', (gobPose ? `${pose}-${flag('foe', 'scrapper').replace(/[^a-z0-9]+/gi, '-')}` : pose ? `pose-${pose}` : scenario.replace(/[^a-z0-9]+/gi, '-')) + `-${cls.toLowerCase()}${kit ? '-' + kit : ''}${skill ? '-' + skill : ''}`);
 const base = flag('url', 'http://localhost:4173').replace(/\/$/, '');
 const q = new URLSearchParams({ hero: cls, selfplay: scenario, look: view === 'flat' ? 'flat' : '3d', seed: flag('seed', '1'), level: flag('level', '1'), party: flag('party', '1'), most: String(secs + 600) });
 if (kit) q.set('kit', kit);
 if (skill) q.set('skill', skill);
 if (pose) q.set('pose', pose);
+if (gobPose) q.set('foe', flag('foe', 'scrapper')), q.set('way', flag('way', 'ne'));
 if (has('undying')) q.set('undying', '1');
 if (!has('night')) q.set('daylight', '1');
 const DEVICES = { phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, laptop: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } };
 /** A close-up's size round the figure, in CSS pixels. */
-const CROP = heroPose ? 110 : pose ? 170 : 230;
+const CROP = Number(flag('crop', gobPose ? '96' : heroPose ? '110' : pose ? '170' : '230'));
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -75,6 +77,8 @@ const CROP = heroPose ? 110 : pose ? 170 : 230;
   cost.length = 0;
   for (let n = 0; pose ? n < total : n <= total; n++) {
     if (n % per === 0) {
+      // (A goblin's strip is looked at for the figure: the words and numbers over it are left out unless --text.)
+      if (gobPose && !has('text')) await page.evaluate(() => window.__fx && (window.__fx.texts.length = 0));
       const info = await page.evaluate((who) => ({ t: window.__selfplay.time(), state: window.__selfplay.state(), at: who !== 'none' ? window.__selfplay.at(who) : null }), follow);
       const f = { label: `${(info.t - t0).toFixed(pose ? 2 : 1)} s`, state: info.state, full: await page.screenshot({ type: 'jpeg', quality: 82 }) };
       if (info.at) {
@@ -97,7 +101,7 @@ const CROP = heroPose ? 110 : pose ? 170 : 230;
   fs.writeFileSync(path.join(out, `${name}-report.json`), JSON.stringify(report, null, 1));
   await browser.close();
   const top = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ${v}`).join(', ') || 'none';
-  console.log(heroPose ? `pose ${pose}: ${frames.length} frames from the moment it begins` : `${scenario}${pose ? ' pose ' + pose : ''}: ${report.cleared ? 'CLEARED' : report.how} at ${report.secs} s, downs ${report.downs}${report.undying ? ' (undying)' : ''}`);
+  console.log(heroPose ? `pose ${pose}${gobPose ? ' ' + flag('foe', 'scrapper') : ''}: ${frames.length} frames from the moment it begins` : `${scenario}${pose ? ' pose ' + pose : ''}: ${report.cleared ? 'CLEARED' : report.how} at ${report.secs} s, downs ${report.downs}${report.undying ? ' (undying)' : ''}`);
   if (!heroPose) console.log(`  taken ${report.taken.total}: ${top(report.taken.by)}`);
   if (!heroPose) console.log(`  dealt ${report.dealt.total}: taps ${report.dealt.taps}, held ${report.dealt.held}, counter ${report.dealt.counter}, skill ${report.dealt.skill}, bleed ${report.dealt.bleed}; blocked ${report.blocked}, dodged ${report.dodged}, countered ${report.countered}; used: ${top(report.skills)}`);
   console.log(`  frames ${frames.length}, a frame costs ${mid} ms here (p90 ${report.frameMs.p90}); page errors: ${report.errors.length ? report.errors.join(' | ').slice(0, 400) : 'none'}`);

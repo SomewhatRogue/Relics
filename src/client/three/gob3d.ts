@@ -6,10 +6,12 @@
  * at the waist; a narrow angular skull pushed forward on a thin neck, a hooked nose and a pointed chin, long thin ears
  * out and back, black sunken sockets with a red glow in them, a grimace of fangs; long claws and a jagged rusty knife.
  * Sickly grey-olive. Built from thin tubes and points, not round blobs (blobs read chunky at this size).
+ * Sharper (Kyle, 2026-12-08: "not sharp enough or dangerous enough ... squishy"): the head cut hard (gobhead3d.ts),
+ * dark clothes under pale skin so the figure is not one mid-green mass, bone points at the elbows, knees and
+ * shoulders, a rake of pale claws on each hand, and cuts that show where it has been hit (gobhit3d.ts).
  * On the box goblins' pivots, so foepose3d.ts poses it.
  */
 import * as THREE from 'three';
-import { G } from './mats';
 import { K as M } from './pixmat';
 import { bake } from './bake3d';
 import { blob, collect, middle, pivot, stars } from './rig';
@@ -21,11 +23,15 @@ import { extras } from './gobextra3d';
 import { KITS2, gear2, weapon2 } from './gobkits2_3d';
 import { hempenKit, hook, isHempen } from './hempen3d';
 import { MEATY_DRAW, MEATY_SORTS, meatySort } from '../../shared/meaty';
+import { gobHead } from './gobhead3d';
+import { addWounds } from './gobhit3d';
 
 // (Greyer, Kyle 2026-11-29: "almost too green": a sick grey-olive, the green only a cast.)
-const SKIN = M(0x5c6048), SKIN_D = M(0x35392a), BONE = M(0x7e8068), RAG = M(0x3a2a1e), RAG_D = M(0x22180f), RUST = M(0x6a4028), FANG = M(0xd8d0b0);
-const JERKIN = M(0x4a3a2a), PATCH = M(0x5a4836), BELT = M(0x2a2018), SOOT = M(0x1c1a1c);
-const VOID = G(0x050404), EYE = G(0xff3a20), WOOD = M(0x3e2a1a), IRON = M(0x4a4e58), HIDE = M(0x8a7a58), APRON = M(0x6e6452), BLOOD = M(0x5a1410);
+// (Three hard tones, 2026-12-08: the skin a shade deeper so daylight does not bleach it, the shadow skin near black-green,
+// the joints pale bone, the clothes dark so the head and hands stand off them.)
+const SKIN = M(0x465234), SKIN_D = M(0x2b3022), BONE = M(0x9a9a78), RAG = M(0x2c1f15), RAG_D = M(0x1c130c), RUST = M(0x6a4028), FANG = M(0xe4dcb8);
+const JERKIN = M(0x34271b), PATCH = M(0x4c3a28), BELT = M(0x1e1610), SOOT = M(0x1c1a1c);
+const WOOD = M(0x3e2a1a), IRON = M(0x4a4e58), HIDE = M(0x8a7a58), APRON = M(0x6e6452), BLOOD = M(0x5a1410);
 
 /**
  * The goblins route 1 draws (route1.ts route1Foe): every scrapper but the special armoured and meaty sorts and the
@@ -47,6 +53,7 @@ export function makeGob(e: Enemy): FoeFig {
   for (const L of legs) {
     tube(L, 0.032 * j, 0.026 * j, 0.19, SKIN, 0, -0.09, 0.03, 1, 0.35);
     lump(L, [0.036 * j, 0.036 * j, 0.036 * j], BONE, 0, -0.18, 0.06);
+    spike(L, 0.03 * j, 0.07 * j, BONE, 0, -0.18, 0.1, Math.PI / 2, 0, 4);
     tube(L, 0.025 * j, 0.02 * j, 0.17, SKIN_D, 0, -0.27, 0.01, 1, -0.3);
     // (Sinewy, Kyle 2026-11-29: "skinnier but more muscular": a hard knot of thigh and calf on the thin bone.)
     if (!big) (lump(L, [0.036, 0.05, 0.036], SKIN, 0, -0.07, 0.035), lump(L, [0.028, 0.045, 0.03], SKIN, 0, -0.24, -0.01));
@@ -68,36 +75,18 @@ export function makeGob(e: Enemy): FoeFig {
   } else tube(tor, 0.12, 0.075, 0.26, SKIN, 0, 0.22, 0, 0.75);
   if (!brute) for (const y of [0.15, 0.21, 0.27]) tube(tor, 0.1 - (y - 0.15) * 0.2, 0.1 - (y - 0.15) * 0.2, 0.014, BONE, 0, y, 0.004, 0.78);
   for (const y of [0.1, 0.17, 0.24, 0.31]) spike(tor, 0.018, 0.04, BONE, 0, y, -0.075, -1.3, 0, 4);
+  // (The butcher wrong-looking: spurs of bone grown out through its humped back, and the cleaver arm the bigger of the two.)
+  if (butcher && !hempen) for (const [y, h] of [[0.16, 0.14], [0.27, 0.2], [0.38, 0.16]] as const) spike(tor, 0.05, h, BONE, 0, y, -0.2, -1.1, 0, 4);
   // A thin neck, the head thrust forward: a narrow skull, a hooked nose, a pointed chin; long thin ears out and back;
   // black sunken sockets with a red glow in them; a grimace of fangs.
   tube(tor, 0.03, 0.03, 0.12, SKIN_D, 0, 0.38, 0.04, 1, 0.5);
   const head = pivot(tor, 0, 0.44, 0.08);
   // (Big, as the pixel goblin's: the head and ears carry him; the body under them stays thin.)
   head.rotation.x = -0.4;
-  // (Not under the Hempen Man's hood: the sacking is his head, hempen3d.ts.)
-  if (!hempen) {
-    tube(head, 0.17, 0.12, 0.24, SKIN, 0, 0.07, 0, 0.88);
-    spike(head, 0.17, 0.12, SKIN, 0, 0.25, -0.01, 0, 0, 5);
-    spike(head, 0.035, 0.12, SKIN_D, 0, 0.0, 0.17, 2.0, 0, 4);
-    spike(head, 0.07, 0.15, SKIN_D, 0, -0.08, 0.07, 2.6, 0, 4);
-  }
-  for (const s of hempen ? [] : [1, -1]) {
-    // (Swept out and back, a little up: thin as blades, as the pixel goblin's.)
-    // (Out to the sides and only a little back: swept back, this high camera turns them up into antennae.)
-    // (Shorter and set lower, Kyle 2026-11-29: "way too high": out from the sides of the skull, tips a little down.)
-    const ear = spike(head, 0.06, 0.32, SKIN, s * 0.3, 0.04, -0.04, 0, -s * 1.75, 4);
-    ear.rotation.order = 'YXZ';
-    ear.rotation.y = s * 0.15;
-    // (Out on the face, in front of the skull, so the sockets and the glow read from the front.)
-    lump(head, [0.07, 0.05, 0.04], VOID, s * 0.08, 0.1, 0.16).castShadow = false;
-    if (v !== 'blind') lump(head, [0.045, 0.03, 0.03], EYE, s * 0.085, 0.1, 0.19).castShadow = false;
-  }
-  if (!hempen) {
-    lump(head, [0.11, 0.03, 0.04], VOID, 0, -0.06, 0.16).castShadow = false;
-    // A mouthful of fangs: a row down from above, a row up from below, the corners longest.
-    for (const x of [-0.085, -0.055, -0.025, 0.005, 0.035, 0.065]) spike(head, 0.015, Math.abs(x) > 0.06 ? 0.08 : 0.055, FANG, x + 0.01, -0.035, 0.18, Math.PI, 0, 4);
-    for (const x of [-0.07, -0.03, 0.01, 0.05]) spike(head, 0.014, 0.05, FANG, x + 0.01, -0.09, 0.175, 0, 0, 4);
-  }
+  // (Not under the Hempen Man's hood: the sacking is his head, hempen3d.ts. The head itself: gobhead3d.ts.)
+  const eyes = hempen ? [] : gobHead(head, SKIN, SKIN_D, { butcher, blind: v === 'blind' });
+  // Shoulders hunched up to the ears: a point of bone on each, the butcher's a hump.
+  for (const s of [1, -1]) spike(tor, brute ? 0.09 : 0.05, brute ? 0.16 : 0.1, brute ? SKIN_D : BONE, s * (brute ? 0.24 : 0.13), brute ? 0.44 : 0.4, -0.03, -0.2, -s * 0.5, 4);
   // Long thin arms, knobbed elbows, long claws; the knife in the right.
   const sh = butcher ? 0.27 : meaty ? 0.22 : 0.13, aR = pivot(tor, -sh, 0.33, 0.02), aL = pivot(tor, sh, 0.33, 0.02);
   for (const A of [aR, aL]) {
@@ -107,11 +96,15 @@ export function makeGob(e: Enemy): FoeFig {
     // The small ones: a knot of shoulder, a hard little bicep, a ropy forearm; still thin as a rail.
     else if (!big) (lump(A, [0.042, 0.038, 0.042], SKIN, 0, -0.01, 0), lump(A, [0.03, 0.05, 0.034], SKIN, 0, -0.12, 0.018), lump(A, [0.028, 0.06, 0.028], SKIN_D, 0, -0.36, 0.022));
     lump(A, [0.032 * j, 0.032 * j, 0.032 * j], BONE, 0, -0.27, 0);
+    spike(A, 0.028 * j, 0.08 * j, BONE, 0, -0.27, -0.045 * j, -Math.PI / 2, 0, 4);
     tube(A, 0.022 * j * 1.15, 0.018 * j, 0.25, SKIN_D, 0, -0.4, 0.02);
     lump(A, [0.035 * j, 0.03 * j, 0.035 * j], SKIN, 0, -0.53, 0.03);
-    for (const x of [-0.025, 0, 0.025]) spike(A, 0.009, 0.11, FANG, x, -0.6, 0.06, 2.6, 0, 4);
+    // (A rake of three claws, one flat piece: three hair-thin spikes were less than a pixel.)
+    const c = brute ? 1.5 : 1;
+    slab(A, [[-0.045 * c, 0], [0.045 * c, 0], [0.05 * c, -0.12 * c], [0.022 * c, -0.035 * c], [0, -0.13 * c], [-0.022 * c, -0.035 * c], [-0.05 * c, -0.12 * c]], 0.024, FANG, 0, -0.55, 0.05, 0.45);
   }
   const wpn = pivot(aR, 0, -0.55, 0.03), off = pivot(aL, 0, -0.52, 0.04);
+  if (butcher && !hempen) aR.scale.setScalar(1.2);
   // The gear: a big one's crude plates; the butcher's apron, bloodied; a looter's sack; a drum on a drummer's belly;
   // a hexer's bone mask; an archer's hood.
   if (big && !brute) for (const s of [1, -1]) lump(tor, [0.09, 0.06, 0.09], IRON, s * 0.14, 0.34, -0.02, 0, -s * 0.4, true);
@@ -135,18 +128,20 @@ export function makeGob(e: Enemy): FoeFig {
   if (v === 'oiler') (tube(off, 0.06, 0.07, 0.1, RUST, 0, -0.06, 0.04), tube(off, 0.035, 0.035, 0.03, SOOT, 0, 0.0, 0.04));
   if (v === 'netter') lump(off, [0.09, 0.07, 0.07], HIDE, 0, -0.05, 0.05);
   if (v === 'drummer') (tube(tor, 0.12, 0.12, 0.14, WOOD, 0, 0.08, 0.17, 1, Math.PI / 2), tube(tor, 0.125, 0.125, 0.01, HIDE, 0, 0.08, 0.245, 1, Math.PI / 2));
-  if (v === 'hexer') slab(head, [[-0.12, 0.08], [0.12, 0.08], [0.1, -0.06], [0, -0.12], [-0.1, -0.06]], 0.02, FANG, 0, 0.1, 0.17);
+  if (v === 'hexer') slab(head, [[-0.13, 0.1], [0.13, 0.1], [0.11, -0.03], [0.06, 0.0], [0, -0.1], [-0.06, 0.0], [-0.11, -0.03]], 0.02, FANG, 0, 0.16, 0.2);
   if (e.bow) lump(head, [0.18, 0.12, 0.17], RAG, 0, 0.17, -0.02, 0, 0, true);
   // The weapon (gobgear3d.ts): the butcher's cleaver, a heavy's club, the poles and staffs, else a knife.
   const kit = meaty || v === 'ironhide' ? null : hempen ? hook : butcher ? cleaver : v === 'heavy' ? club : v === 'stoker' ? pole : v === 'lunger' ? spear : v === 'hexer' ? hexStaff : v === 'banner' ? banner : v === 'torch' ? torch : v === 'sapper' ? pick : weapon2(v) ?? (v === 'drummer' || e.bow ? null : knife);
   if (kit) kit(wpn);
+  // (The knife held out ahead of the fist, point first, where it can be seen: hanging straight down it read as a leg.)
+  if (kit === knife) wpn.rotation.x = -1.1;
   gear2(v, tor, head, off, body);
   // The meaty sorts' gear, the ironhide's plate, a named one's trophies, an elite's mark (gobextra3d.ts).
   if (hempen) hempenKit(e, tor, head, body);
   else extras(e, tor, head, wpn, off, body);
-  if (v === 'drummer') (tube(wpn, 0.012, 0.012, 0.28, WOOD, 0, -0.1, 0.05), tube(off, 0.012, 0.012, 0.28, WOOD, 0, -0.1, 0.05));
+  if (v === 'drummer') (tube(wpn, 0.034, 0.034, 0.3, WOOD, 0, -0.1, 0.05), tube(off, 0.034, 0.034, 0.3, WOOD, 0, -0.1, 0.05));
   if (e.bow) {
-    for (const s of [-1, 1]) tube(off, 0.014, 0.012, 0.32, WOOD, 0, s * 0.14, 0.08, 1, s * 0.45);
+    for (const s of [-1, 1]) tube(off, 0.036, 0.03, 0.34, WOOD, 0, s * 0.14, 0.08, 1, s * 0.45);
     tube(off, 0.004, 0.004, 0.5, FANG, 0, 0, -0.02);
   }
   if (v === 'shield') (slab(off, [[-0.24, 0.42], [0.24, 0.42], [0.26, -0.3], [-0.26, -0.3]], 0.04, WOOD, 0, 0.12, 0.1), tube(off, 0.27, 0.27, 0.04, IRON, 0, 0.5, 0.12, 0.2), lump(off, [0.06, 0.06, 0.04], IRON, 0, 0.18, 0.14));
@@ -154,5 +149,7 @@ export function makeGob(e: Enemy): FoeFig {
   const st = stars(root, 1.3);
   // (The Hempen Man tall and lean, not the butcher's bulk: about the card's height.)
   root.scale.setScalar((hempen ? 1.65 : butcher ? 2.1 : meaty ? 1.35 * MEATY_DRAW : big ? 1.75 : v === 'looter' || v === 'thief' ? 1.05 : 1.35) * (e.name ? 1.2 : 1));
-  return { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), wpn, off, tor, big };
+  // (The cuts a blow leaves, hidden till it is hit: gobhit3d.ts. After the bake and the collecting, so no flash takes them.)
+  const fig = { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), wpn, off, tor, big, gobEyes: eyes };
+  return { ...fig, wounds: hempen ? [] : addWounds(tor, brute ? 0.2 : 0.105, brute ? 1.8 : 1) };
 }

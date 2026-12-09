@@ -18,6 +18,9 @@ export interface FoeFig extends Figure {
   off: THREE.Group;
   tor: THREE.Group;
   big: boolean;
+  /** A jointed goblin's eyes, to narrow and flare (gobface3d.ts), and the cuts a blow leaves on it (gobhit3d.ts). */
+  gobEyes?: THREE.Mesh[];
+  wounds?: THREE.Mesh[];
 }
 
 const EYE = G(0xff4818), EYE_BIG = G(0xff3a10), EYE_HEX = G(0x9be040);

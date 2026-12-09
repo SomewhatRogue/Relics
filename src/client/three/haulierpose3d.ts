@@ -16,7 +16,7 @@ import type { FoeFig } from './goblins3d';
 import { HAUL_SCALE, HUNCH, type HaulFig } from './haulier3d';
 import { CARRY, clamp, ease, floorAt, grip, haulMove, pick, squat } from './hauliermoves3d';
 import { FLASH, ICE } from './mats';
-import { flash, rest } from './rig';
+import { HIT_FLASH, flash, rest } from './rig';
 
 const HALF = Math.PI / 2, HEAD = -0.2;
 
@@ -38,7 +38,7 @@ export function poseHaulier(fig: FoeFig, e: Enemy, t: number, now: number, walke
   if (dead) {
     // (The pick is set down in its hand once, before the death takes it off the figure and drops it.)
     if (!f.root.userData.death) carry(f, 0, 0);
-    return deathPose(f, e);
+    return deathPose(f, e, t);
   }
   const down = (b.downUntil ?? -9) - t, a = e.attack, reel = (b.stagUntil ?? -9) > t || e.act === 'stunned';
   if (down > 0) fallen(f, down, now);
@@ -59,7 +59,7 @@ export function poseHaulier(fig: FoeFig, e: Enemy, t: number, now: number, walke
   if (e.act === 'flinch') f.mid.rotation.x = -0.25;
   f.chain.rotation.z = Math.sin(now * 2.4 + e.id) * 0.12 + f.legs[0].rotation.x * 0.4;
   const frozen = e.frozenUntil > t;
-  flash(f, frozen || t - e.hitAt < 0.09, frozen ? ICE : FLASH);
+  flash(f, frozen || t - e.hitAt < HIT_FLASH, frozen ? ICE : FLASH);
   return true;
 }
 

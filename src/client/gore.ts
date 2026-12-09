@@ -5,6 +5,7 @@
  */
 import type { FightEvent } from '../sim/types';
 import type { Fx } from './fx';
+import { spray } from './fxhit';
 import { DEEP, DRY } from './waterfield';
 import { OX, OY, PX } from './world';
 
@@ -104,7 +105,9 @@ export class Gore {
     } else if (ev.how === 'shatter') {
       fx.burst(x, y - 8, 12, BLOOD, 60, false, 200, true);
     } else {
-      fx.burst(x, y - 10, 26, [...BLOOD, '#3a4a1f'], 80, false, 160, true);
+      // (Thrown on along the killing blow, not a round puff: fxhit.ts.)
+      spray(fx, x, y, neck * 0.7, dx, dy, 16, BLOOD, 110, 80, 0.9);
+      spray(fx, x, y, neck * 0.5, dx, dy, 4, ['#3a4a1f', ...BLOOD], 70, 60, 1.2, 2);
       if (now(0.25)) fx.say(x, y - 34, 'SLAIN', '#ffe070');
       fx.shake = Math.max(fx.shake, 4);
     }

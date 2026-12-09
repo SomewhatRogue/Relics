@@ -28,6 +28,8 @@ export function G(hex: number | string, a = 0): THREE.MeshBasicMaterial {
 
 export const VCOL = toonize(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
 export const FLASH = new THREE.MeshBasicMaterial({ color: 0xffffff, opacity: 0.55, blending: THREE.NoBlending });
+/** A hit's white on a part that is not a fused figure's (rig.ts flash): plain white, no glow, so the outline pass still edges it. */
+export const FLASH_FLAT = new THREE.MeshBasicMaterial({ color: 0xf4f0e6 });
 /** Burned black (a goblin that burned to death, a charred beam). */
 export const CHAR = toonize(new THREE.MeshLambertMaterial({ color: 0x1a1614, flatShading: true }));
 

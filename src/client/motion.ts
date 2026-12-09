@@ -40,8 +40,9 @@ export const MOTION = {
     /** The blow going out: the weapon arm out along it (pixels), leaning in. */
     release: { reach: 2, lean: 2 },
     recover: { time: 0.25 },
-    /** Hit: a white flash this long (and all through the hitstop after it), a snap back, squashed. */
-    hit: { flash: 0.09, shift: 2, time: 0.14, crouch: 0.14, lean: 2 },
+    /** Hit: a white flash this long (and all through the hitstop after it), a snap back along the blow. Not squashed
+     *  (Kyle, 2026-12-08: hits looked "squishy"): a shorter flash, a harder shove and lean, no crouch. */
+    hit: { flash: 0.05, shift: 3, time: 0.14, crouch: 0, lean: 3 },
     /** A small goblin hit this hard goes head over heels once, with a hop, and lands squashed. */
     tumble: { speed: 4.5, time: 0.32, hop: 4 },
     /** A heavy flinch (the butcher's): thrown back on its heels, then righting itself. */
