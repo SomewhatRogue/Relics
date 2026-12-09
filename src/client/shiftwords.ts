@@ -23,8 +23,6 @@ export const SHIFTW = {
   back: 'BACK',
   /** At the anvil. */
   greet: 'Here.',
-  hintTouch: 'TAP TO STRIKE WHEN THE PIECE GLOWS BRIGHTEST',
-  hintMouse: 'CLICK OR PRESS SPACE TO STRIKE WHEN THE PIECE GLOWS BRIGHTEST',
   score: 'SCORE',
   time: 'TIME',
   stop: 'STOP',

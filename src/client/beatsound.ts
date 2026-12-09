@@ -1,24 +1,22 @@
 /**
  * The forge's beat heard (docs/design/forge-on-the-beat.md): the bellows' low thump on every beat, louder
  * on a bar's first, and Halvard's hand hammer ringing his call. Scheduled a little ahead on the audio clock
- * from the rules' own list (forgebeat.ts `cues`), the rules' time pinned to that clock and the speakers'
+ * from the rules' own list (forgebeat.ts `cues`, forgeshift.ts `shiftCues`), the rules' time pinned to that clock and the speakers'
  * known lag taken off, so a sound comes out when the rules say it happens. Silent with the sound off; the
  * picture carries the beat then.
  */
-import { cues, type ForgeState } from '../shared/forgebeat';
+import type { Cue } from '../shared/forgebeat';
 import { INSTRUMENTS } from './instruments';
 import { sfxOut } from './sfx';
 
 const AHEAD = 0.25, SLIP = 0.04;
 
 export class BeatSound {
-  private list: ReturnType<typeof cues>;
   private next = 0;
   private a0 = NaN;
 
-  constructor(private s: ForgeState) {
-    this.list = cues(s);
-  }
+  /** `s.t`: the time the cues are on, now (the rules', or the shift's clock). */
+  constructor(private s: { readonly t: number }, private list: readonly Cue[]) {}
 
   /** Each frame: schedule what falls in the next moment. */
   tick(): void {

@@ -47,7 +47,7 @@ export class AnvilStrike extends OneButton {
     g.keep();
     const lag = loadLag();
     this.s = newForge(strikeSeed(pr.id, this.n), plusOf(item), familyOf(item.kit, item.slot), pr.cls === 'WARRIOR', { check: lag === null, lag: lag ?? 0 });
-    this.sound = new BeatSound(this.s);
+    this.sound = new BeatSound(this.s, cues(this.s));
     this.taps = cues(this.s).filter((c) => c.k === 'tap').map((c) => c.t);
     this.hud.hint(this.s.check ? BEATW.checkHint : this.touch ? BEATW.hintTouch : BEATW.hintMouse);
     this.hud.cue(ANVILW.greet, performance.now() / 1000, 1.4, 'small');

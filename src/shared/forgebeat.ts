@@ -28,6 +28,10 @@ export type BeatEvent = { k: 'strike'; mark: StrikeMark; at: number; part: numbe
   | { k: 'tune'; lag: number; taps: number } | { k: 'over' };
 /** The lag check's window and the taps made in it (each one's distance from its beat); `done` once settled. */
 export interface LagCheck { t0: number; t1: number; taps: number[]; done: boolean }
+/** A sound the rules schedule: the bellows on a beat (`strong` on a bar's first) or Halvard's tap. */
+export interface Cue { t: number; k: 'beat' | 'strong' | 'tap' }
+/** What judging needs (the forge's state, and the shift's: shared/forgeshift.ts). `quench`: -1 for none. */
+export interface Beats { phrases: Phrase[]; blows: Blow[]; clean: number; fair: number; quench: number; events: BeatEvent[] }
 export interface ForgeState {
   seed: number; family: FamilyId; plus: number; parts: PartId[]; kinds: Kind[]; weights: number[]; quench: number;
   /** Seconds taken off a blow's time before it's judged (the phone's measured offset). */
@@ -69,25 +73,35 @@ export function newForge(seed: number, plus = 1, family: FamilyId = 'blade', str
 export const phraseAt = (s: ForgeState, t = s.t) => s.phrases.find((p) => t >= p.t0 && t < p.t1);
 
 /** What is heard, in time order: the bellows on every beat (`strong` on a bar's first), Halvard's taps. */
-export function cues(s: ForgeState): { t: number; k: 'beat' | 'strong' | 'tap' }[] {
-  const out: { t: number; k: 'beat' | 'strong' | 'tap' }[] = [];
+export function cues(s: ForgeState): Cue[] {
+  const out: Cue[] = [];
   const last = s.phrases[s.phrases.length - 1].t1;
   for (let i = 0; s.start + i * s.beat < last - 1e-6; i++) out.push({ t: s.start + i * s.beat, k: i % BEAT.bar ? 'beat' : 'strong' });
   for (const p of s.phrases) if (p.call) for (const h of p.hits) out.push({ t: p.t0 + (h * s.beat) / 2, k: 'tap' });
   return out.sort((a, b) => a.t - b.t);
 }
 
-function judge(s: ForgeState, t: number): void {
+/** A blow at `t`: judged against the nearest one owed in the answer going on; false if none is (no strike). */
+export function judge(s: Beats, t: number): boolean {
   const p = s.phrases.find((x) => !x.call && t >= x.t0 - s.fair && t < x.t1 + s.fair);
-  if (!p) return;
+  if (!p) return false;
   let best: Blow | undefined;
   for (const b of s.blows) if (b.part === p.part && !b.mark && (!best || Math.abs(b.at - t) < Math.abs(best.at - t))) best = b;
-  if (!best) return;
+  if (!best) return false;
   const d = Math.abs(t - best.at), stray = d > s.fair;
   const mark: StrikeMark = d <= s.clean ? 'clean' : p.part === s.quench || d <= s.fair ? 'fair' : 'cold';
   best.mark = mark;
   best.struck = t;
   s.events.push({ k: 'strike', mark, at: t, part: p.part, stray });
+  return true;
+}
+
+/** Blows let go by at `t` are cold (the quench's only once its bar is out). */
+export function sweep(s: Beats, t: number): void {
+  for (const b of s.blows) if (!b.mark && t > b.at + s.fair && (b.part !== s.quench || t >= s.phrases.find((p) => !p.call && p.part === b.part)!.t1)) {
+    b.mark = 'cold';
+    s.events.push({ k: 'miss', part: b.part });
+  }
 }
 
 const clampLag = (v: number) => Math.max(-LAG.most, Math.min(LAG.most, v));
@@ -114,10 +128,7 @@ export function stepForge(s: ForgeState, hit: boolean): void {
   // Judged on the time the blow was meant for: the phone's offset taken off.
   const tj = t - s.lag;
   if (hit) judge(s, tj);
-  for (const b of s.blows) if (!b.mark && tj > b.at + s.fair && (b.part !== s.quench || tj >= s.phrases.find((p) => !p.call && p.part === b.part)!.t1)) {
-    b.mark = 'cold';
-    s.events.push({ k: 'miss', part: b.part });
-  }
+  sweep(s, tj);
   s.frame++;
   if (t >= s.end) (s.over = true), s.events.push({ k: 'over' });
 }

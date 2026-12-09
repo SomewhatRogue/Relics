@@ -1,10 +1,10 @@
 /**
- * A shift at Halvard's forge (docs/DECISIONS.md 2026-11-06, "WORK A SHIFT"): the run of pieces and the
- * rising pace, scoring (clean, near, the streak, pieces done), the pay and its cap and rest, the seed a
+ * A shift at Halvard's forge (docs/DECISIONS.md 2026-11-06, "WORK A SHIFT"; on the beat since 2026-12-09): the run of
+ * pieces and the rising pace, scoring (clean, near, the streak, pieces done), the pay and its cap and rest, the seed a
  * refresh can't roll again, and the town's board, which takes only a shift played again from its strikes.
  */
 import { describe, expect, it } from 'vitest';
-import { newShift, replayShift, shiftGlow, stepShift, SHIFT_MOST, type ShiftState } from '../src/shared/forgeshift';
+import { newShift, pieceBlows, replayShift, shiftCues, stepShift, SHIFT_MOST, type ShiftState } from '../src/shared/forgeshift';
 import { SHIFT, SHIFT_PAY, PIECE_KINDS } from '../src/shared/shifttune';
 import { cleanShiftClaim, shiftClaimScore, shiftSeed } from '../src/shared/shiftboard';
 import { fitShiftRecord, paidNow, restLeft, settleShift, shiftGold, startShift, type ShiftRecord } from '../src/shared/shiftpay';
@@ -13,63 +13,58 @@ import { contribute } from '../src/shared/worldsync';
 import { newWorld } from '../src/shared/story';
 import { clean, memoryWorldStore } from '../api/_world';
 
-/** Strike `late` s after each glow's peak, give or take `noise` (its own steady numbers, not the shift's). */
+/** Strike `late` s after each blow's beat, give or take `noise` (its own steady numbers, not the shift's). */
 function play(seed: number, late = 0, noise = 0): ShiftState {
   const s = newShift(seed);
-  let x = (seed % 9973) + 7, plan = -1;
+  let x = (seed % 9973) + 7;
   const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
-  while (!s.over) {
-    const p = s.piece;
-    if (p && plan < 0) {
-      const i = p.peaks.findIndex((_, k) => !p.used[k] && !p.passed[k]);
-      if (i >= 0) plan = p.peaks[i] + late + (rnd() * 2 - 1) * noise;
-    }
-    const hit = plan >= 0 && s.frame / SHIFT.fps + 1e-9 >= plan;
-    if (hit) plan = -1;
-    stepShift(s, hit);
-    if (s.events.some((e) => e.k === 'made' || e.k === 'spoiled' || e.k === 'pass')) plan = -1;
-  }
+  const at = new Set(s.beats.blows.map((b) => Math.round((b.at + late + (rnd() * 2 - 1) * noise) * SHIFT.fps)));
+  while (!s.over) stepShift(s, at.has(s.frame));
   return s;
 }
 const seeds = (n: number, tag = 'hshift') => Array.from({ length: n }, (_, i) => shiftSeed(tag + i, 0));
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const to = (s: ShiftState, t: number) => { while (s.frame < Math.round(t * SHIFT.fps)) stepShift(s, false); };
 
 describe('the shift', () => {
-  it('runs to the bell, piece after piece, every kind turning up, the pace rising', () => {
-    const s = newShift(shiftSeed('hrun01', 0)), laid: { kind: string; t: number; gap: number }[] = [];
-    while (!s.over) {
-      stepShift(s, false);
-      const p = s.piece;
-      if (s.events.some((e) => e.k === 'lay') && p) laid.push({ kind: p.kind, t: p.t0, gap: p.peaks[1] - p.peaks[0] });
-    }
+  it('runs to the bell on the beat, piece after piece, every kind turning up, quicker and busier as it goes', () => {
+    const s = newShift(shiftSeed('hrun01', 0)), laid: string[] = [];
+    while (!s.over) if ((stepShift(s, false), s.events.some((e) => e.k === 'lay'))) laid.push(s.pieces[s.at].kind);
     expect(s.t).toBeGreaterThanOrEqual(SHIFT.length - 1 / SHIFT.fps);
+    expect(laid).toEqual(s.pieces.map((p) => p.kind));
     expect(s.score).toBe(0);
-    expect(s.made).toBe(0);
-    expect(s.spoiled).toBeGreaterThanOrEqual(laid.length - 1);
-    for (const k of PIECE_KINDS) expect(laid.some((l) => l.kind === k), k).toBe(true);
-    const early = mean(laid.filter((l) => l.t < 20).map((l) => l.gap)), late = mean(laid.filter((l) => l.t > 55).map((l) => l.gap));
-    expect(early).toBeGreaterThan(1);
-    expect(late).toBeLessThan(0.8);
-    // The glow peaks at each peak and is dull between pieces.
-    const t = newShift(shiftSeed('hrun01', 0));
-    while (!t.piece) stepShift(t, false);
-    expect(shiftGlow(t, t.piece.peaks[0])).toBe(1);
-    expect(shiftGlow(t, t.piece.peaks[0] - SHIFT.rise)).toBeLessThan(0.05);
+    expect(s.spoiled).toBe(s.pieces.length);
+    expect(s.pieces[s.pieces.length - 1].t1).toBeLessThan(SHIFT.length);
+    const all = seeds(10).flatMap((sd) => newShift(sd).pieces);
+    for (const k of PIECE_KINDS) expect(all.some((p) => p.kind === k), k).toBe(true);
+    // The beat quickens; the first third's patterns are all on the beat, the last third's have off-beats.
+    const early = all.filter((p) => p.t0 < SHIFT.length / 3), late = all.filter((p) => p.t0 > (SHIFT.length * 2) / 3);
+    expect(mean(early.map((p) => p.beat))).toBeGreaterThan(mean(late.map((p) => p.beat)) * 1.25);
+    expect(early.every((p) => p.pat.every((h) => h % 2 === 0))).toBe(true);
+    expect(late.some((p) => p.pat.some((h) => h % 2 === 1))).toBe(true);
+    // Heard: the bellows on every beat, and Halvard taps each blow before it's owed.
+    const c = shiftCues(s);
+    expect(c.filter((x) => x.k === 'tap').length).toBe(s.beats.blows.length);
+    expect(c.filter((x) => x.k === 'strong').length).toBeGreaterThan(s.pieces.length * 2);
   });
 
-  it('a clean strike scores 10, a near one 4, a cold one nothing and ends the streak; the streak adds up to +10', () => {
-    const s = newShift(shiftSeed('hscore1', 0));
-    while (!s.piece) stepShift(s, false);
-    const at = (t: number) => { while (s.frame < Math.round(t * SHIFT.fps)) stepShift(s, false); stepShift(s, true); return s.events.find((e) => e.k === 'strike'); };
-    const p = s.piece!;
-    expect(at(p.peaks[0])).toMatchObject({ mark: 'clean', pts: 10, streak: 1 });
-    if (p.need > 1) expect(at(p.peaks[1] + 0.12)).toMatchObject({ mark: 'fair', pts: 4 + SHIFT.streak.per, streak: 2 });
-    // Whole shifts: a perfect one is all clean, one long streak, nothing spoiled; its per-strike bonus caps.
+  it('a clean blow scores 10, a fair one 4, a cold one nothing and ends the streak; the streak adds up to +10', () => {
+    const s = newShift(shiftSeed('hscore1', 0)), bs = pieceBlows(s, 0);
+    // A press while Halvard taps is no strike.
+    to(s, s.pieces[0].t0 + 0.05);
+    expect(stepShift(s, true)).toBe(false);
+    to(s, bs[0].at);
+    expect(stepShift(s, true)).toBe(true);
+    expect(s.events.find((e) => e.k === 'strike')).toMatchObject({ mark: 'clean', pts: 10, streak: 1 });
+    to(s, bs[1].at + 0.12);
+    stepShift(s, true);
+    expect(s.events.find((e) => e.k === 'strike')).toMatchObject({ mark: 'fair', pts: 4 + SHIFT.streak.per, streak: 2 });
+    // Whole shifts: a perfect one is all clean, one long streak, every piece done; its per-blow bonus caps.
     const best = play(shiftSeed('hscore1', 1));
     expect(best.cold + best.fair + best.spoiled).toBe(0);
+    expect(best.made).toBe(best.pieces.length);
     expect(best.bestStreak).toBe(best.clean);
-    const pieces = best.score - best.clean * SHIFT.points.clean;
-    expect(pieces).toBeLessThanOrEqual(best.clean * SHIFT.streak.per * SHIFT.streak.cap + best.made * SHIFT.pieces.blank.pts);
+    expect(best.score).toBeLessThanOrEqual(best.clean * (SHIFT.points.clean + SHIFT.streak.per * SHIFT.streak.cap) + best.made * SHIFT.pieces.blank.pts);
     expect(best.score).toBeLessThan(SHIFT_MOST);
   });
 
@@ -85,16 +80,15 @@ describe('the shift', () => {
     expect(shiftGold(fair)).toBeLessThan(SHIFT_PAY.cap);
   });
 
-  it('a glow let go by ends the streak; a piece with its glows gone is spoiled', () => {
-    const s = newShift(shiftSeed('hpass1', 0));
-    while (!s.piece) stepShift(s, false);
-    while (s.frame < Math.round(s.piece!.peaks[0] * SHIFT.fps)) stepShift(s, false);
+  it('a blow let go by ends the streak; a piece with too few blows landed is spoiled', () => {
+    const s = newShift(shiftSeed('hpass1', 0)), bs = pieceBlows(s, 0);
+    to(s, bs[0].at);
     stepShift(s, true);
     expect(s.streak).toBe(1);
-    if (s.piece) {
-      while (s.piece && !s.events.some((e) => e.k === 'pass')) stepShift(s, false);
-      expect(s.streak).toBe(0);
-    }
+    while (!s.events.some((e) => e.k === 'pass')) stepShift(s, false);
+    expect(s.streak).toBe(0);
+    while (!s.pieces[0].out) stepShift(s, false);
+    expect(s.pieces[0].out).toBe(bs.length <= 1 ? 'made' : 'spoiled');
   });
 
   it('the same seed is the same shift; the next shift is another', () => {
@@ -166,8 +160,8 @@ describe('the town board', () => {
     const id = 'hboard01', s = play(shiftSeed(id, 0), 0.03, 0.08);
     expect(replayShift(shiftSeed(id, 0), s.record)?.score).toBe(s.score);
     expect(shiftClaimScore(id, 'MAGE', { n: 0, hits: s.record })).toBe(s.score);
-    // A strike the rules wouldn't take (inside the lock, between pieces) makes it no shift.
-    expect(replayShift(shiftSeed(id, 0), [s.record[0], s.record[0] + 1])).toBeNull();
+    // A strike the rules wouldn't take (while Halvard taps, before the first piece) makes it no shift.
+    expect(replayShift(shiftSeed(id, 0), [Math.round((s.pieces[0].t0 + 0.05) * SHIFT.fps)])).toBeNull();
     expect(replayShift(shiftSeed(id, 0), [0])).toBeNull();
     // The same strikes under another shift's seed score another (lower) shift, or none.
     expect(shiftClaimScore(id, 'MAGE', { n: 1, hits: s.record })).toBeLessThan(s.score);
