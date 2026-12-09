@@ -69,8 +69,11 @@ which runs it with builder agents, two at a time, each slice judged by the self-
 10. **The forge on the beat:** docs/design/forge-on-the-beat.md.
 11. **The Mage Tower's roof** redrawn the tile way and kept off the gate's east tower.
 
-12. **The Doorkeepers, a second pass** (Kyle, 2026-12-08: "ya do it"): a second blinding inside a few seconds is
-    shrugged off (the longbow ends the fight in 43 s on blinds alone); the charge's end softened for a blocker pinned
+12. **The Doorkeepers, a second pass** (Kyle, 2026-12-08: "ya do it"): **a blinded boss is not stunned** (Kyle:
+    "blind can make bosses just swing wildly or have a chance to miss or just go in a random direction for a few
+    seconds, not a true stun"): for a few seconds it keeps attacking but aims wrong, its blows thrown off the hero by
+    a seeded angle (so some miss), its charge and its walk veering, the floors still drawn true where the blow will
+    really land; for every boss (the Listener stays ALREADY BLIND). The longbow ended the fight in 43 s on blinds alone; the charge's end softened for a blocker pinned
     on a post or a wall; the Rogue's and the Ranger's easy ride looked at again once the bot's frame-perfect dodge is
     given a human's error; close-up poses for the two roars.
 13. **Goblins with an edge** (Kyle, 2026-12-08: "goblins still don't look sharp enough or dangerous enough, especially
