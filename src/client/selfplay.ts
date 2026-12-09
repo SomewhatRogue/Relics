@@ -19,10 +19,11 @@ import { newSeq, think, type Seq } from '../sim/bot/brain';
 import { chore } from '../sim/bot/chores';
 import { scenarioOf, type Scenario } from '../sim/bot/scenarios';
 import { dressFor, gearKind, type GearKind } from '../sim/bot/gearbot';
+import type { PlayerKind } from '../sim/bot/react';
 import { Tally, rounded, type Report } from '../sim/bot/tally';
 import type { Game } from './game';
 
-export interface PlayOpts { scenario: string; kit?: WeaponId; skill?: RelicId; party: number; level: number; /** The kit worn (sim/bot/gearbot.ts); left out, `level` above level 1. */ gear?: GearKind; seed: number; most: number; undying: boolean; /** By daylight, whatever hour the job was posted for (pictures read better). */ daylight?: boolean }
+export interface PlayOpts { scenario: string; kit?: WeaponId; skill?: RelicId; party: number; level: number; /** The kit worn (sim/bot/gearbot.ts); left out, `level` above level 1. */ gear?: GearKind; /** Who the bot plays as (sim/bot/react.ts): good (left out), average or new. */ player?: PlayerKind; seed: number; most: number; undying: boolean; /** By daylight, whatever hour the job was posted for (pictures read better). */ daylight?: boolean }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Loose = any;
 
@@ -56,7 +57,7 @@ export class SelfPlay {
     this.sc = scenarioOf(o.scenario, o.seed);
     if (o.daylight) this.sc.job = { ...this.sc.job, time: 'day', twist: 'none' };
     this.ids = [g.hero.id, ...Array.from({ length: Math.max(0, o.party - 1) }, (_, i) => 'bot' + (i + 1))];
-    this.tally = new Tally({ scenario: o.scenario, cls: p.cls, kit, skill, party: this.ids.length, level: p.level, gear, seed: o.seed, undying: o.undying }, this.ids);
+    this.tally = new Tally({ scenario: o.scenario, cls: p.cls, kit, skill, party: this.ids.length, level: p.level, gear, player: o.player ?? 'good', seed: o.seed, undying: o.undying }, this.ids);
     g.startJob(this.sc.job, this.ids.length);
   }
 
@@ -101,7 +102,7 @@ export class SelfPlay {
     return { ...NO_INTENT, attackSeq: s.a, rollSeq: s.r, ...presses(s) };
   }
   private seq(id: string): Seq {
-    return this.seqs.get(id) ?? (this.seqs.set(id, newSeq(true)), this.seqs.get(id)!);
+    return this.seqs.get(id) ?? (this.seqs.set(id, newSeq(true, this.o.player, this.o.seed + this.seqs.size * 1000)), this.seqs.get(id)!);
   }
 
   private drive(room: ArenaRoom, h: Hero, foes: Enemy[]): Intent {

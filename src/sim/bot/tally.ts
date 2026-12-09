@@ -14,6 +14,8 @@ export interface Report {
   scenario: string; cls: string; kit: string; skill: string; party: number; level: number; seed: number;
   /** What the bots wore (sim/bot/gearbot.ts): starter, level or good. */
   gear: string;
+  /** Who the bot played as (sim/bot/react.ts): good, average or new. */
+  player: string;
   /** Did it clear, and how it ended: cleared, lost, time, or stuck (and on what). */
   cleared: boolean; how: string; secs: number; rooms: number; forced: number;
   /** Times a hero went down (the bot's heroes); `undying`: they were stood up again each time, so the fight ran on. */
@@ -51,7 +53,7 @@ export class Tally {
   private last = -1;
   private at?: Held;
 
-  constructor(head: Pick<Report, 'scenario' | 'cls' | 'kit' | 'skill' | 'party' | 'level' | 'gear' | 'seed' | 'undying'>, private ids: string[]) {
+  constructor(head: Pick<Report, 'scenario' | 'cls' | 'kit' | 'skill' | 'party' | 'level' | 'gear' | 'player' | 'seed' | 'undying'>, private ids: string[]) {
     this.r = { ...head, cleared: false, how: '', secs: 0, rooms: 1, forced: 0, downs: 0, taken: { total: 0, by: {} }, blocked: 0, dodged: 0, countered: 0, perfects: 0, staggers: 0, skills: {}, dealt: { total: 0, taps: 0, held: 0, counter: 0, skill: 0, bleed: 0, ticks: 0, other: 0, bySrc: {} }, kills: {}, moves: {}, met: { elites: {}, minis: [], bosses: [] }, held: [], notes: [] };
   }
 

@@ -16,6 +16,7 @@ import { chargeFull } from '../hero';
 import type { ArenaRoom } from '../room';
 import type { Enemy, EnemyAttack, Hero, Intent } from '../types';
 import { rollsNow } from './slip';
+import { PLAYERS } from './react';
 import type { Seq } from './brain';
 
 /** The bot's presses so far, as the counters an Intent carries. */
@@ -64,7 +65,7 @@ export function answerFloor(h: Hero, e: Enemy, a: EnemyAttack, left: number, out
   if (r === 'horn' && a.unblockable && left <= WARRIOR_LEAP.air && left > WARRIOR_LEAP.windup + 0.04) return pressSkill(s, i, now, { sax: e.x - h.x, say: e.y - h.y });
   // A dodger at the last moment: through it, a Ranger's jump aimed the way out.
   // (With a human's timing error: sim/bot/slip.ts.)
-  if (CLASS_DODGES[w.cls] && rollsNow(h, e, a, left, w.dodge.iTo, now) && h.act !== 'roll' && h.stamina >= w.dodge.stamina && !h.winded) return { ...i, mx: out[0], my: out[1], rdx: out[0], rdy: out[1], rollSeq: ++s.r };
+  if (CLASS_DODGES[w.cls] && rollsNow(h, e, a, left, w.dodge.iTo, now, s.eyes ? PLAYERS[s.eyes.kind].slip : 1) && h.act !== 'roll' && h.stamina >= w.dodge.stamina && !h.winded) return { ...i, mx: out[0], my: out[1], rdx: out[0], rdy: out[1], rollSeq: ++s.r };
   return null;
 }
 

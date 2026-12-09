@@ -12,7 +12,7 @@ drawn wrong.
 
 ```
 npx tsx scripts/selfplay.ts <scenario> [--class=WARRIOR|RANGER|ROGUE|HEALER|MAGE] [--kit=<weapon id>]
-    [--skill=<skill id>] [--party=1..4] [--level=N] [--gear=starter|level|good] [--seeds=N] [--seed=1] [--most=240] [--undying] [--json]
+    [--skill=<skill id>] [--party=1..4] [--level=N] [--gear=starter|level|good] [--player=good|average|new|machine] [--seeds=N] [--seed=1] [--most=240] [--undying] [--json]
 ```
 
 Prints one JSON line a seed, then a short table. Light enough to run without the heavy lock.
@@ -37,6 +37,8 @@ Left out, the class's first kit and first skill.
 - `--gear=`: what the bots wear (`src/sim/bot/gearbot.ts`, seeded by the run's seed and the level, so a run repeats).
   `level` (the default above level 1) is a typical hero of that level, `good` a strong but plausible one for the top
   of the range, `starter` the new hero's kit (the default at level 1). See "Gear" below.
+- `--player=good|average|new` (left out, `good`): who the bot plays as, its reaction time and how often it misreads a
+  floor (see "Reaction" below). `--skill=` was already the hero's skill, hence the other name.
 - `--party=N`: N bots with the same kit. A boss arena and a Deep floor are built for N; on a board job only the first
   room is (the rest are built for one).
 
@@ -68,6 +70,26 @@ and `scripts/rarity.ts` (a few FINE and one or two FORGED a job, a PRE-WAR every
   weapon TOUCHED one time in three, with its trait and cost), the rest FORGED or PRE-WAR (one in three). A plus every
   two levels on the weapon (at most +4), every three on the body (at most +3), every four on the rest (at most +2).
 - Left out of both: uniques, hungry gear, Merren's edges, perks and drills.
+
+### Reaction
+
+The bot does not see a floor on its first frame (`src/sim/bot/react.ts`, its numbers in `PLAYERS` in one place). Each
+new floor (a telegraph, a quake circle, a rope, a rail, a cart's way, a burning floor) and each boss's wind-up pose is
+noticed only after a delay drawn for that one event, seeded by the run's seed, the hero and the event, so a run
+repeats. Till then the bot fights on as if it were not there. Mid-swing, mid-draw or mid-throw it notices a little
+later (`busy`). Once noticed, a floor is now and then misread (`misread`): the bot steps the wrong way for `wrongFor`,
+then the right way. The roll's own timing error (`src/sim/bot/slip.ts`) stays on top, scaled by `slip`.
+
+| `--player=` | Who | Reaction (mean, spread, floor) | Busy | Slip | Misread |
+| --- | --- | --- | --- | --- | --- |
+| `good` | a practised player on a phone (a simple visual reaction is about 0.2 s; the touch screen adds a little) | 0.22, 0.06, 0.15 s | +0.06 s | x1 | 4%, 0.2 s |
+| `average` | a regular who has played a few evenings | 0.30, 0.08, 0.18 s | +0.10 s | x1.5 | 10%, 0.25 s |
+| `new` | someone in their first hour | 0.42, 0.10, 0.22 s | +0.15 s | x2.2 | 22%, 0.35 s |
+| `machine` | the old bot: every floor on its first frame (only to compare with numbers from before 2026-12-09's reaction pass) | 0 | 0 | x1 | never |
+
+Judge a boss at `good` (can a good player be touched by it?) and `average` (is it fair to most?); `new` should lose to
+a boss now and then even in level gear. The boss tests' plain fighter (`bossfight.ts`) keeps its instant eyes, so the
+numbers those tests hold do not move.
 
 ### Reading the report
 
@@ -131,6 +153,7 @@ Frame cost is one frame of sim and drawing on this machine's software GL: good f
 | The boss tests' plain fighter (no skills; `tests/bossbot.ts` re-exports it) | `src/sim/bot/bossfight.ts` |
 | The scenarios | `src/sim/bot/scenarios.ts` |
 | The bots' gear for a level | `src/sim/bot/gearbot.ts` |
+| Its reaction time, by player (`--player=`) | `src/sim/bot/react.ts`; the roll's timing error `slip.ts` |
 | The report | `src/sim/bot/tally.ts` |
 | The driver over the client's Game (Node and page) | `src/client/selfplay.ts` |
 | The page's side, behind `?selfplay=` (a dynamic import) | `src/client/selfplaypage.ts`, `selfplaypose.ts` |
@@ -142,7 +165,7 @@ to press it in `botkit.ts` (one line in `useKit`, or a hold in `HOLD_EVERY`).
 
 ## 4. What the bot is and is not
 
-It reads every floor telegraph (a boss's charge for as long as it is being run, a Doorkeeper's quake circles; on a lane
+It reads every floor telegraph, a human's reaction time after it shows (a boss's charge for as long as it is being run, a Doorkeeper's quake circles; on a lane
 that turns with it, it keeps to the side it set off for), blocks red blows late (a Warrior or Healer), dodges through them (the others), walks
 out of striped ones, taps, holds to the full draw and lets go on the flash, uses its skill when it is ready and a goblin
 is in reach, drinks under 40% health, mends itself or marks its target. It breaks cages and larder racks, burns nests,

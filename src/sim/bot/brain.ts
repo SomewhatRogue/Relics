@@ -19,13 +19,15 @@ import { doorShut } from '../doorwall';
 import type { ArenaRoom } from '../room';
 import { NO_INTENT, isRound, type Enemy, type EnemyAttack, type Hero, type Intent } from '../types';
 import { rollsNow } from './slip';
+import { blink, newEyes, sees, PLAYERS, type Eyes, type PlayerKind } from './react';
 import { haulFloors, roundAbout } from './haulsee';
 import { CLEAR, unstick, unstuck, wary } from './clear';
 import { answerFloor, holdOver, kitPlan, presses, useKit } from './botkit';
 
 /** A bot's own counters and clocks (its presses, so a tap is never lost; what it is holding). `full`: the self-play bot. */
-export type Seq = { a: number; r: number; g: number; next: number; hold: number; side?: number; full?: boolean; rel?: number; sign?: number; pot?: number; relAt?: number; signAt?: number; potAt?: number; reload?: boolean; sax?: number; say?: number; px?: number; py?: number; slide?: number; stuck?: number };
-export const newSeq = (full = false): Seq => ({ a: 0, r: 0, g: 0, next: 0, hold: -1, ...(full ? { full, rel: 0, sign: 0, pot: 0, relAt: -9, signAt: -9, potAt: -9 } : {}) });
+export type Seq = { a: number; r: number; g: number; next: number; hold: number; side?: number; full?: boolean; rel?: number; sign?: number; pot?: number; relAt?: number; signAt?: number; potAt?: number; reload?: boolean; sax?: number; say?: number; px?: number; py?: number; slide?: number; stuck?: number; eyes?: Eyes };
+/** `player`, `seed`: the self-play bot's eyes (sim/bot/react.ts: its reaction time, seeded by the run). */
+export const newSeq = (full = false, player: PlayerKind = 'good', seed = 1): Seq => ({ a: 0, r: 0, g: 0, next: 0, hold: -1, ...(full ? { full, rel: 0, sign: 0, pot: 0, relAt: -9, signAt: -9, potAt: -9, eyes: newEyes(player, seed) } : {}) });
 
 /** Is `h` on this attack's floor (a charge's whole lane, while it winds up and while it is run: nobody walks back under one coming)? */
 export function onFloor(a: EnemyAttack, h: Hero, pad = 0.15): boolean {
@@ -75,21 +77,27 @@ export function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
   if ((h.netUntil ?? -9) > now) return { ...i, attackSeq: ++s.a };
   // The floor first: any blow showing under me. (The self-play bot fights on through the start of a wind-up.)
   // (The self-play bot keeps a step clear of a boss's circle, and round a wall: sim/bot/clear.ts.)
-  const shown = floors(foes, now), clear = (q: { e: Enemy; a: EnemyAttack }) => full && !!q.e.boss && isRound(q.a.kind);
+  // (The self-play bot sees a floor only once it has noticed it, a human's reaction time later: sim/bot/react.ts.)
+  const eyes = full ? s.eyes : undefined, read = new Map<EnemyAttack, string>();
+  if (eyes) blink(eyes, now);
+  const shown = floors(foes, now).filter((q) => !eyes || (read.set(q.a, sees(eyes, h, q.e, q.a, now)), read.get(q.a) !== 'no')), clear = (q: { e: Enemy; a: EnemyAttack }) => full && !!q.e.boss && isRound(q.a.kind);
+  // (A boss's wind-up pose, too: noticed before the bot holds off for it.)
+  const posed = eyes ? foes.filter((e) => !e.attack || sees(eyes, h, e, e.attack, now, true) !== 'no') : foes;
   const threats = shown.filter((q) => onFloor(q.a, h, clear(q) ? CLEAR : 0.15) && (!full || q.a.unblockable || !!q.e.boss || q.a.windup - q.a.t < 0.5));
   // (The self-play bot answers the one landing soonest first.)
   if (full) threats.sort((p, q) => p.a.windup - p.a.t - (q.a.windup - q.a.t));
   if (!threats.length) (s.side = 0), unstuck(s);
   for (const { e, a } of threats) {
     const left = a.windup - a.t, round = isRound(a.kind), out = round ? roundAbout(e, a, h.x, h.y, ...outOf(a, h, s)) : outOf(a, h, s);
-    const [ox, oy] = clear({ e, a }) ? unstick(h, s, ...out) : out;
+    // (Misread: a moment's step the wrong way, then the right one.)
+    const [ox, oy] = (clear({ e, a }) ? unstick(h, s, ...out) : out).map((v) => (read.get(a) === 'wrong' ? -v : v));
     (i.ax = e.x - h.x), (i.ay = e.y - h.y);
     // The self-play bot's own answers first: the COUNTER stance, the LEAP over it, a roll out at the last moment.
     const own = full ? answerFloor(h, e, a, left, [ox, oy], s, i, now) : null;
     if (own) return own;
     if (!a.unblockable && blocker) return { ...i, block: true };
     // A dodger left it to the last moment: through it.
-    if (dodger && rollsNow(h, e, a, left, w.dodge.iTo, now) && h.act !== 'roll' && h.stamina >= w.dodge.stamina && !h.winded) return { ...i, mx: ox, my: oy, rollSeq: ++s.r };
+    if (dodger && rollsNow(h, e, a, left, w.dodge.iTo, now, eyes ? PLAYERS[eyes.kind].slip : 1) && h.act !== 'roll' && h.stamina >= w.dodge.stamina && !h.winded) return { ...i, mx: ox, my: oy, rollSeq: ++s.r };
     return { ...i, mx: ox, my: oy };
   }
   // A friend hoisted close by: cut them down.
@@ -124,7 +132,7 @@ export function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
   const used = full ? useKit(room, h, tgt, td, foes, s, i) : null;
   if (used) return used;
   // (The self-play bot starts no blow, and goes no nearer, just outside a boss's circle or as a boss near it rises.)
-  if (full && wary(h, shown, foes)) return { ...i, mx: 0, my: 0 };
+  if (full && wary(h, shown, posed)) return { ...i, mx: 0, my: 0 };
   if ((plan ? plan.strike(td, now, s) : td <= reach + 0.3 && now >= s.next && h.act !== 'roll')) {
     s.a++;
     i.attackSeq = s.a;
