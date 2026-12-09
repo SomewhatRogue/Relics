@@ -10,6 +10,7 @@
  */
 import { DOORKEEPERS } from '../shared/tuning';
 import { isDead } from './damage';
+import { shrugAfter, shrugging } from './poise';
 import type { Bolt, Enemy, FightEvent } from './types';
 
 /** Its door is up and covering its front. */
@@ -40,9 +41,12 @@ export function doorTake(e: Enemy, n: number, dx: number, dy: number, now: numbe
 export function shotAtDoor(e: Enemy, s: Pick<Bolt, 'dx' | 'dy' | 'el' | 'charged' | 'perfect'>, now: number, ev: FightEvent[]): void {
   const b = e.boss;
   if (!b || s.el === 'storm' || !doorShut(e, now) || !atFront(e, s.dx, s.dy)) return;
+  // (The Haulier just over a stagger or a fall: shrugged off, sim/poise.ts.)
+  if (shrugging(e, now)) return void ((s.charged || s.perfect) && ev.push({ k: 'shrug', x: e.x, y: e.y }));
   b.straps += s.charged || s.perfect ? 2 : 1;
   if (b.straps < DOORKEEPERS.straps) return;
   b.straps = 0;
   b.downUntil = now + DOORKEEPERS.down;
+  shrugAfter(e, b.downUntil);
   ev.push({ k: 'doordown', x: e.x, y: e.y });
 }

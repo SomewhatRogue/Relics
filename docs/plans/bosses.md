@@ -232,6 +232,38 @@ bot or the overhead's turn, unsettled), and a Haulier that shrugs off a bow's se
 **Next for the Haulier:** watcher strips of the entrance, the one-two and the fall on a phone (not taken in this
 pass); the two above; a cart it rides down the rails itself in the second half.
 
+**Second pass, 2026-12-09 (Claude Opus 5.5): still short of the aim for melee, the bows no longer free.**
+- *Why melee ate the overhead: the bot, not the boss.* The circle is fair: 1.2 s showing after the 0.2 s pose, and
+  it stays where it was thrown (only the boss turns), so a hero hugging it has about 2.1 tiles to walk sideways, half
+  the time. The bot lost it three ways: it backed straight off the boss, which from where it stands runs through the
+  circle's middle first; it walked out to the very edge, swung, and the lunge carried it back in; and against a wall it
+  pushed on till it landed. Mended in `sim/bot/haulsee.ts` (round the body sideways) and `sim/bot/clear.ts` (a step
+  clear till it lands, no swing just outside one or while a boss near it rises, round a wall). Overhead hits on a
+  Warrior went from every one to one or two a fight.
+- *The shrug:* for 10 s after a stagger ends, or after its front is shot DOWN, its POISE fills nothing and a shot cuts
+  no strap ("SHRUGS IT OFF", `HAULIER.teeth.shrug`, `sim/poise.ts`). Self-play showed the front shot DOWN (the
+  Doorkeepers' straps, which every boss but Hempen has) was the bigger hole: a bow kept it on its back about a third
+  of the fight. Blinding neither staggers it nor clears the shrug.
+- *Eased:* the overhead 26 to 22, the crank's sparks 16 to 12 and burning 4 s to 3, the tracks every 9 s (5 in phase
+  2); the range answer now waits 0.8 s, not 1.2.
+
+| Bot (6 seeds) | First pass: cleared, downs, taken | Second pass: cleared, downs, taken |
+|---|---|---|
+| Warrior, sword and bash | 2/6, 2.7, 397 | 2/6, 2.3, 359 |
+| Warrior, sword and the leap | 1/6, 2.8, 397 | 3/6, 1.7, 293 |
+| Cleric, mace | 1/6, 2.8, 458 | 2/6, 2.7, 430 |
+| Mage, wand | 1/6, 2.8, 380 | 0/6, 3.0, 390 |
+| Rogue, daggers | 3/6, 1.5, 272 | 3/6, 1.0, 212 |
+| Ranger, longbow | 6/6, 0, 20 | 6/6, 0.3, 86 |
+| Ranger, shortbow | 6/6, 0.2, 81 | 6/6, 0.5, 115 |
+
+Plainly: melee still wins half or less. What is left is not the overhead: the Cleric and the Mage lose most to the red
+pick (170 to 190 a fight: the Mage's dodges and the Cleric's blocks of a quick red wedge at level 1), the Warrior to
+everything a little (sparks, fire, carts, the hurl), and the fights run over two minutes. Next: read the pick against
+a Mage and a Cleric the way the overhead was read here; then, if the bot is right, a melee-only easing (the pick's
+wedge or the boss's health) rather than cutting what the bows now meet. Strips (phone): the entrance reads only as
+standing up at this size, the one-two's wrench reads, and the fall was not caught (the watcher stops at the kill).
+
 ### Antlers†: the mobile skirmisher
 
 Greyhollow, the Old Park, chapter 2 or 3. A lean named butcher in an antlered skull, quick rather than big. 520 health.

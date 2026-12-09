@@ -36,12 +36,15 @@ export function haulFloors(e: Enemy, now: number): EnemyAttack[] {
 }
 
 /**
- * A way out of a circle that runs into the boss's own body (the overhead, thrown just ahead of it, turning with its hero
- * till BOSS.aimLock): straight back from the boss, the only way out of one that follows you round.
+ * A way out of a circle whose short way out runs into the boss's own body (the overhead, thrown just ahead of it onto
+ * where its hero stood; the circle stays where it was thrown, only the boss turns). Square across the line to the boss,
+ * on the side of the circle's middle the hero is already on. (The first pass backed straight off the boss, which from
+ * a hero hugging it runs through the circle's middle first: the long way out, and the overhead's hits.)
  */
 export function roundAbout(e: Enemy, a: EnemyAttack, hx: number, hy: number, ox: number, oy: number): [number, number] {
   if (a.cx === e.x && a.cy === e.y) return [ox, oy];
   const bx = e.x - hx, by = e.y - hy, bl = Math.hypot(bx, by) || 1;
   if ((ox * bx + oy * by) / bl < 0.3 || bl > e.radius + 2.2) return [ox, oy];
-  return [-bx / bl, -by / bl];
+  const ux = bx / bl, uy = by / bl, side = uy * (hx - a.cx) - ux * (hy - a.cy) >= 0 ? 1 : -1;
+  return [uy * side, -ux * side];
 }

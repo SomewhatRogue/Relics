@@ -27,6 +27,8 @@ export interface BossOn {
   poise: number;
   poiseMax: number;
   stagUntil: number;
+  /** Till when a stagger is shrugged off (its POISE fills nothing): the Haulier's, HAULIER.teeth.shrug after one. */
+  shrugUntil?: number;
   roarUntil: number;
   /** Where it is in its rotation, and since when it's been trying that one. */
   rot: number;

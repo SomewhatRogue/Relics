@@ -20,10 +20,11 @@ import type { ArenaRoom } from '../room';
 import { NO_INTENT, isRound, type Enemy, type EnemyAttack, type Hero, type Intent } from '../types';
 import { rollsNow } from './slip';
 import { haulFloors, roundAbout } from './haulsee';
+import { CLEAR, unstick, unstuck, wary } from './clear';
 import { answerFloor, holdOver, kitPlan, presses, useKit } from './botkit';
 
 /** A bot's own counters and clocks (its presses, so a tap is never lost; what it is holding). `full`: the self-play bot. */
-export type Seq = { a: number; r: number; g: number; next: number; hold: number; side?: number; full?: boolean; rel?: number; sign?: number; pot?: number; relAt?: number; signAt?: number; potAt?: number; reload?: boolean; sax?: number; say?: number };
+export type Seq = { a: number; r: number; g: number; next: number; hold: number; side?: number; full?: boolean; rel?: number; sign?: number; pot?: number; relAt?: number; signAt?: number; potAt?: number; reload?: boolean; sax?: number; say?: number; px?: number; py?: number; slide?: number; stuck?: number };
 export const newSeq = (full = false): Seq => ({ a: 0, r: 0, g: 0, next: 0, hold: -1, ...(full ? { full, rel: 0, sign: 0, pot: 0, relAt: -9, signAt: -9, potAt: -9 } : {}) });
 
 /** Is `h` on this attack's floor (a charge's whole lane, while it winds up and while it is run: nobody walks back under one coming)? */
@@ -32,6 +33,8 @@ export function onFloor(a: EnemyAttack, h: Hero, pad = 0.15): boolean {
     const px = h.x - a.ox, py = h.y - a.oy, along = px * a.dx + py * a.dy, across = Math.abs(px * a.dy - py * a.dx);
     return along > -0.6 && along < a.range + 0.6 && across < a.radius + HERO.radius + pad;
   }
+  // (A wider pad on a circle: the self-play bot keeps a step clear of a boss's, so a swing's lunge doesn't carry it back in.)
+  if (pad > 0.15 && isRound(a.kind)) return Math.hypot(h.x - a.cx, h.y - a.cy) <= a.radius + HERO.radius + pad;
   return attackCovers(a, { ...h, x: h.x, y: h.y });
 }
 
@@ -71,10 +74,15 @@ export function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
   // Netted: struggle out, as a player mashes (sim/netter.ts); a blow taken while held keeps the net on.
   if ((h.netUntil ?? -9) > now) return { ...i, attackSeq: ++s.a };
   // The floor first: any blow showing under me. (The self-play bot fights on through the start of a wind-up.)
-  const threats = floors(foes, now).filter((q) => onFloor(q.a, h) && (!full || q.a.unblockable || !!q.e.boss || q.a.windup - q.a.t < 0.5));
-  if (!threats.length) s.side = 0;
+  // (The self-play bot keeps a step clear of a boss's circle, and round a wall: sim/bot/clear.ts.)
+  const shown = floors(foes, now), clear = (q: { e: Enemy; a: EnemyAttack }) => full && !!q.e.boss && isRound(q.a.kind);
+  const threats = shown.filter((q) => onFloor(q.a, h, clear(q) ? CLEAR : 0.15) && (!full || q.a.unblockable || !!q.e.boss || q.a.windup - q.a.t < 0.5));
+  // (The self-play bot answers the one landing soonest first.)
+  if (full) threats.sort((p, q) => p.a.windup - p.a.t - (q.a.windup - q.a.t));
+  if (!threats.length) (s.side = 0), unstuck(s);
   for (const { e, a } of threats) {
-    const left = a.windup - a.t, [ox, oy] = isRound(a.kind) ? roundAbout(e, a, h.x, h.y, ...outOf(a, h, s)) : outOf(a, h, s);
+    const left = a.windup - a.t, round = isRound(a.kind), out = round ? roundAbout(e, a, h.x, h.y, ...outOf(a, h, s)) : outOf(a, h, s);
+    const [ox, oy] = clear({ e, a }) ? unstick(h, s, ...out) : out;
     (i.ax = e.x - h.x), (i.ay = e.y - h.y);
     // The self-play bot's own answers first: the COUNTER stance, the LEAP over it, a roll out at the last moment.
     const own = full ? answerFloor(h, e, a, left, [ox, oy], s, i, now) : null;
@@ -115,7 +123,9 @@ export function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
   // The self-play bot: the skill carried, the class's button, the belt, a crossbow to wind (sim/bot/botkit.ts).
   const used = full ? useKit(room, h, tgt, td, foes, s, i) : null;
   if (used) return used;
-  if (plan ? plan.strike(td, now, s) : td <= reach + 0.3 && now >= s.next && h.act !== 'roll') {
+  // (The self-play bot starts no blow, and goes no nearer, just outside a boss's circle or as a boss near it rises.)
+  if (full && wary(h, shown, foes)) return { ...i, mx: 0, my: 0 };
+  if ((plan ? plan.strike(td, now, s) : td <= reach + 0.3 && now >= s.next && h.act !== 'roll')) {
     s.a++;
     i.attackSeq = s.a;
     const both = foes.filter((e) => e.boss && d(e) < 2.6).length >= 2;

@@ -6,12 +6,21 @@
  * stunned bonus). A relic's stun lands in full and fills half the bar. BRACED: a held block of a boss's
  * red blow rebounds it (untimed) and fills the bar; the blocker isn't shoved (by BOSS_FLAGS.braced).
  */
-import { BOSS_FLAGS, BRACED_KIT, POISE_KIT } from '../shared/tuning';
+import { BOSS_FLAGS, BRACED_KIT, HAULIER, POISE_KIT } from '../shared/tuning';
 import { shove } from './bodies';
 import { isDead } from './damage';
 import type { Enemy, EnemyAttack, FightEvent, Hero } from './types';
 
 export type PoiseBy = keyof typeof POISE_KIT.fill | 'relic';
+
+/**
+ * The Haulier just over a stagger, or its front shot DOWN (sim/doorwall.ts): it shrugs the next one off for
+ * HAULIER.teeth.shrug s after (its POISE fills nothing, a shot cuts no strap), so a bow meets its answer to range.
+ */
+export const shrugging = (e: Enemy, now: number) => (e.boss?.shrugUntil ?? -9) > now;
+export function shrugAfter(e: Enemy, until: number): void {
+  if (e.boss?.who === 'haulier') e.boss.shrugUntil = until + HAULIER.teeth.shrug;
+}
 
 /** A boss can't have its turn taken by an ordinary stun. */
 export const immune = (e: Enemy) => !!e.boss;
@@ -27,6 +36,8 @@ export function addPoise(e: Enemy, by: PoiseBy, now: number, ev: FightEvent[]): 
   if (!b || isDead(e) || b.stagUntil > now || b.roarUntil > now) return;
   // (A last-second dodge through a Doorkeeper's jab fills nothing, as a held block of one doesn't: it's the big blows that pay.)
   if (by === 'slip' && e.attack?.boss === 'jab') return;
+  // Just over a stagger, the Haulier shrugs the next off (shared/haultune.ts HAULIER.teeth.shrug), and the screen says so.
+  if (shrugging(e, now)) return void ev.push({ k: 'shrug', x: e.x, y: e.y });
   b.poise = Math.min(b.poiseMax, b.poise + (by === 'relic' ? Math.round(b.poiseMax * POISE_KIT.relic) : POISE_KIT.fill[by]));
   if (b.poise >= b.poiseMax) stagger(e, now, ev);
 }
@@ -36,6 +47,7 @@ export function stagger(e: Enemy, now: number, ev: FightEvent[]): void {
   const b = e.boss!;
   b.poise = 0;
   b.stagUntil = now + POISE_KIT.stagger;
+  shrugAfter(e, b.stagUntil);
   bossStun(e, POISE_KIT.stagger);
   ev.push({ k: 'staggered', x: e.x, y: e.y });
 }
