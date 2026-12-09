@@ -218,7 +218,16 @@ export const ANVILW = {
 
 /** The forge on the beat (beatview.ts, anvilmode.ts): the parts' names, and the hint. Not yet through the lore keeper or the line editor. */
 export const BEATW = {
-  parts: { draw: 'DRAW IT OUT', shape: 'SHAPE IT', edge: 'THE EDGE', point: 'THE POINT', quench: 'THE QUENCH' } as Record<string, string>,
+  parts: {
+    draw: 'DRAW IT OUT', shape: 'SHAPE IT', edge: 'THE EDGE', point: 'THE POINT', quench: 'THE QUENCH',
+    head: 'DRAW THE HEAD', eye: 'PUNCH THE EYE', flange: 'THE FLANGES', crown: 'THE CROWN',
+    plate: 'DRAW THE PLATE', nock: 'THE NOCKS', arrows: 'THE ARROWHEADS', barb: 'THE BARBS',
+    ferrule: 'DRAW THE FERRULE', cage: 'BEND THE CAGE', claws: 'THE CLAWS', stone: 'SET THE STONE',
+    sheet: 'BEAT IT FLAT', dish: 'DISH IT', rivets: 'THE RIVETS', rim: 'ROLL THE RIM',
+  } as Record<string, string>,
+  /** The lag check, over the beat marks, and the hint under it. */
+  check: 'TAP WITH THE BELLOWS',
+  checkHint: 'TAP TWICE ON THE BEAT, OR WAIT TO SKIP',
   hintTouch: 'HALVARD TAPS A RHYTHM. TAP IT BACK ON THE BEAT',
   hintMouse: 'HALVARD TAPS A RHYTHM. TAP IT BACK ON THE BEAT (CLICK OR SPACE)',
 };

@@ -1,40 +1,59 @@
 /**
- * The parts of a weapon at Halvard's anvil, and the patterns he taps for each (docs/design/forge-on-the-beat.md).
- * A pattern is where the blows fall in its phrase, in half-beats from its start (a bar is 8: 0, 2, 4, 6 are
- * the beats, the odd ones the off-beats between). Each part is one call and its answer; the seed picks a
- * pattern from the part's list. Slice 1: the blade's parts; every other kind of piece borrows them for now.
+ * The parts of a piece at Halvard's anvil, by family (docs/design/forge-on-the-beat.md). Each family has
+ * five parts, one of each kind in the same order (forgeladder.ts: draw, shape, edge, point, quench), so the
+ * patterns and the judging are the same for all; what differs is the part's name and the picture
+ * (client/forgeart.ts). Each part is one call and its answer; the point and the quench count double.
  */
 import type { WeaponId } from './weapons.js';
+import type { Kind } from './forgeladder.js';
 
-export type PartId = 'draw' | 'shape' | 'edge' | 'point' | 'quench';
-export type FamilyId = 'blade';
+export type { Kind } from './forgeladder.js';
+export type FamilyId = 'blade' | 'head' | 'bow' | 'staff' | 'armour';
+export type PartId =
+  | 'draw' | 'shape' | 'edge' | 'point' | 'quench'
+  | 'head' | 'eye' | 'flange' | 'crown'
+  | 'plate' | 'nock' | 'arrows' | 'barb'
+  | 'ferrule' | 'cage' | 'claws' | 'stone'
+  | 'sheet' | 'dish' | 'rivets' | 'rim';
 
 export interface Part {
   id: PartId;
-  /** Patterns to pick from, in half-beats from the phrase's start. */
-  pats: readonly (readonly number[])[];
-  /** Bars a phrase of this part lasts (the call and the answer each). */
-  bars: number;
+  kind: Kind;
   /** How much its blows count toward the temper (the point and the quench double). */
   w: number;
   /** The quench: no taps in the call (the piece goes back in the fire), one blow as it fades to the colour. */
   quench?: boolean;
 }
 
-/**
- * 1. Draw it out: one a beat, even. 2. Shape it: a rest in the bar (strike on it and you hit the tongs).
- * 3. The edge: two a beat, one side then the other. 4. The point: three heavy blows, silence before each.
- * 5. The quench: one tap as it fades to the right colour.
- */
-export const BLADE: readonly Part[] = [
-  { id: 'draw', pats: [[0, 2, 4, 6]], bars: 1, w: 1 },
-  { id: 'shape', pats: [[0, 2, 6], [0, 4, 6], [0, 2, 4]], bars: 1, w: 1 },
-  { id: 'edge', pats: [[0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 6, 7], [2, 3, 4, 5, 6, 7]], bars: 1, w: 1 },
-  { id: 'point', pats: [[0, 8, 12], [0, 4, 12]], bars: 2, w: 2 },
-  { id: 'quench', pats: [[2], [4], [6]], bars: 1, w: 2, quench: true },
+const five = (draw: PartId, shape: PartId, edge: PartId, point: PartId): readonly Part[] => [
+  { id: draw, kind: 'draw', w: 1 },
+  { id: shape, kind: 'shape', w: 1 },
+  { id: edge, kind: 'edge', w: 1 },
+  { id: point, kind: 'point', w: 2 },
+  { id: 'quench', kind: 'quench', w: 2, quench: true },
 ];
 
-export const FAMILIES: Record<FamilyId, readonly Part[]> = { blade: BLADE };
+/**
+ * Blades: draw it out, shape the tang and shoulders, the edge, the point. Hafted heads: draw the head, punch
+ * the eye for the haft, the flanges, the crown. Bows: draw the grip's plate, the nocks, the arrowheads, their
+ * barbs. Staves and wands: draw the ferrule, bend the cage, its claws, set the stone. Armour: beat the plate
+ * flat, dish it, the rivets, roll the rim.
+ */
+export const FAMILIES: Record<FamilyId, readonly Part[]> = {
+  blade: five('draw', 'shape', 'edge', 'point'),
+  head: five('head', 'eye', 'flange', 'crown'),
+  bow: five('plate', 'nock', 'arrows', 'barb'),
+  staff: five('ferrule', 'cage', 'claws', 'stone'),
+  armour: five('sheet', 'dish', 'rivets', 'rim'),
+};
 
-/** The kind of piece a weapon is (slice 1: all of them the blade's). */
-export const familyOf = (_kit?: WeaponId): FamilyId => 'blade';
+const KIT_FAMILY: Record<WeaponId, FamilyId> = {
+  sword: 'blade', greatsword: 'blade', daggers: 'blade', rapier: 'blade', poisoner: 'blade', spellblade: 'blade',
+  spear: 'head', mace: 'head', flail: 'head',
+  shortbow: 'bow', longbow: 'bow', crossbow: 'bow',
+  staff: 'staff', wand: 'staff', censer: 'staff',
+};
+
+/** The kind of piece on the anvil: a weapon by its kit (the claws are `rapier`), anything worn is armour. */
+export const familyOf = (kit?: WeaponId, slot?: string): FamilyId =>
+  slot && slot !== 'weapon' ? 'armour' : (kit && KIT_FAMILY[kit]) || 'blade';

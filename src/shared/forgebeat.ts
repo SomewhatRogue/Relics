@@ -7,20 +7,31 @@
  * one blow: on time is clean, any other time in its bar only fair. The marks, weighted by part, make the
  * same quality the strikes did, and the temper comes from it exactly as before (forgestrike.ts temperFrom).
  * Pure and in fixed steps; the patterns come from the seed, so a refresh can't deal new ones.
+ * The patterns by kind of part and plus: forgeladder.ts. The lag check ("tap with the bellows", slice 2):
+ * when asked for, two bars of the bellows before the count-in; the first two taps near a beat give the
+ * phone's offset, which is then taken off every blow's time before it is judged.
  */
 import { Rng } from './rng.js';
 import { STRIKE, temperFor, type StrikeMark } from './forgestrike.js';
 import { SHIFT } from './shifttune.js';
-import { FAMILIES, type FamilyId, type PartId } from './forgeparts.js';
+import { FAMILIES, type FamilyId, type Kind, type PartId } from './forgeparts.js';
+import { barsOf, patsFor } from './forgeladder.js';
 
 /** `bpm` at +1, `perPlus` quicker a plus; `lead`: before the count-in bar; `tail`: after the last phrase (s). */
 export const BEAT = { fps: 60, bpm: 84, perPlus: 6, lead: 1.2, tail: 0.6, bar: 4 } as const;
+/** The lag check: bars of it, taps it takes, how far from a beat a tap still counts, the most it will take off (s). */
+export const LAG = { bars: 2, taps: 2, near: 0.3, most: 0.25 } as const;
 
 export interface Phrase { part: number; call: boolean; t0: number; t1: number; hits: number[] }
 export interface Blow { at: number; part: number; mark?: StrikeMark; struck?: number }
-export type BeatEvent = { k: 'strike'; mark: StrikeMark; at: number; part: number; stray: boolean } | { k: 'miss'; part: number } | { k: 'over' };
+export type BeatEvent = { k: 'strike'; mark: StrikeMark; at: number; part: number; stray: boolean } | { k: 'miss'; part: number }
+  | { k: 'tune'; lag: number; taps: number } | { k: 'over' };
+/** The lag check's window and the taps made in it (each one's distance from its beat); `done` once settled. */
+export interface LagCheck { t0: number; t1: number; taps: number[]; done: boolean }
 export interface ForgeState {
-  seed: number; family: FamilyId; parts: PartId[]; weights: number[]; quench: number;
+  seed: number; family: FamilyId; plus: number; parts: PartId[]; kinds: Kind[]; weights: number[]; quench: number;
+  /** Seconds taken off a blow's time before it's judged (the phone's measured offset). */
+  lag: number; check: LagCheck | null;
   /** Seconds a beat; when the count-in starts; when it's done. */
   beat: number; start: number; end: number;
   clean: number; fair: number;
@@ -31,13 +42,15 @@ export interface ForgeState {
   events: BeatEvent[];
 }
 
-export function newForge(seed: number, plus = 1, family: FamilyId = 'blade', strong = false): ForgeState {
-  const rng = new Rng(seed), defs = FAMILIES[family];
-  const beat = 60 / (BEAT.bpm + BEAT.perPlus * (Math.max(1, Math.min(5, plus)) - 1)), half = beat / 2, start = BEAT.lead;
+/** `check`: run the lag check first; `lag`: an offset already known for this device. */
+export function newForge(seed: number, plus = 1, family: FamilyId = 'blade', strong = false, o: { check?: boolean; lag?: number } = {}): ForgeState {
+  const rng = new Rng(seed), defs = FAMILIES[family], rung = Math.max(1, Math.min(5, plus));
+  const beat = 60 / (BEAT.bpm + BEAT.perPlus * (rung - 1)), half = beat / 2, start = BEAT.lead;
   const phrases: Phrase[] = [], blows: Blow[] = [];
-  let t = start + BEAT.bar * beat;
+  const check = o.check ? { t0: start, t1: start + LAG.bars * BEAT.bar * beat, taps: [], done: false } : null;
+  let t = (check ? check.t1 : start) + BEAT.bar * beat;
   defs.forEach((d, i) => {
-    const pat = [...rng.pick(d.pats)], len = d.bars * BEAT.bar * beat;
+    const pat = [...rng.pick(patsFor(d.kind, rung))], len = barsOf(pat) * BEAT.bar * beat;
     phrases.push({ part: i, call: true, t0: t, t1: t + len, hits: d.quench ? [] : pat });
     t += len;
     phrases.push({ part: i, call: false, t0: t, t1: t + len, hits: pat });
@@ -46,7 +59,7 @@ export function newForge(seed: number, plus = 1, family: FamilyId = 'blade', str
   });
   const wide = strong ? SHIFT.knight : 1;
   return {
-    seed, family, parts: defs.map((d) => d.id), weights: defs.map((d) => d.w), quench: defs.findIndex((d) => d.quench),
+    seed, family, plus: rung, parts: defs.map((d) => d.id), kinds: defs.map((d) => d.kind), lag: clampLag(o.lag ?? 0), check, weights: defs.map((d) => d.w), quench: defs.findIndex((d) => d.quench),
     beat, start, end: t + BEAT.tail, clean: STRIKE.clean * wide, fair: STRIKE.fair * wide,
     frame: 0, t: 0, over: false, phrases, blows, events: [],
   };
@@ -77,13 +90,31 @@ function judge(s: ForgeState, t: number): void {
   s.events.push({ k: 'strike', mark, at: t, part: p.part, stray });
 }
 
+const clampLag = (v: number) => Math.max(-LAG.most, Math.min(LAG.most, v));
+
+/** A tap in the lag check: how far it is from the nearest beat, kept if near one; settled after enough. */
+function tune(s: ForgeState, c: LagCheck, t: number, hit: boolean): void {
+  if (hit && t >= c.t0 - LAG.near && t < c.t1) {
+    const d = t - (s.start + Math.round((t - s.start) / s.beat) * s.beat);
+    if (Math.abs(d) <= LAG.near) c.taps.push(d);
+  }
+  if (c.taps.length >= LAG.taps || t >= c.t1) {
+    c.done = true;
+    if (c.taps.length) s.lag = clampLag(c.taps.reduce((a, b) => a + b, 0) / c.taps.length);
+    s.events.push({ k: 'tune', lag: s.lag, taps: c.taps.length });
+  }
+}
+
 /** One fixed step; `hit`: the sledge comes down now. */
 export function stepForge(s: ForgeState, hit: boolean): void {
   s.events = [];
   if (s.over) return;
   const t = (s.t = s.frame / BEAT.fps);
-  if (hit) judge(s, t);
-  for (const b of s.blows) if (!b.mark && t > b.at + s.fair && (b.part !== s.quench || t >= s.phrases.find((p) => !p.call && p.part === b.part)!.t1)) {
+  if (s.check && !s.check.done) tune(s, s.check, t, hit), (hit = false);
+  // Judged on the time the blow was meant for: the phone's offset taken off.
+  const tj = t - s.lag;
+  if (hit) judge(s, tj);
+  for (const b of s.blows) if (!b.mark && tj > b.at + s.fair && (b.part !== s.quench || tj >= s.phrases.find((p) => !p.call && p.part === b.part)!.t1)) {
     b.mark = 'cold';
     s.events.push({ k: 'miss', part: b.part });
   }
@@ -97,6 +128,12 @@ const MARKS: Record<StrikeMark, number> = { clean: 1, fair: 0.5, cold: 0 };
 export function partDone(s: ForgeState, part: number): { landed: number; clean: number; n: number } {
   const bs = s.blows.filter((b) => b.part === part), n = bs.length || 1;
   return { landed: bs.filter((b) => b.mark && b.mark !== 'cold').length / n, clean: bs.filter((b) => b.mark === 'clean').length / n, n: bs.length };
+}
+
+/** How a part came out, for the end card: clean, fair or cold on the mean of its blows. */
+export function partMark(s: ForgeState, part: number): StrikeMark {
+  const bs = s.blows.filter((b) => b.part === part), m = bs.reduce((a, b) => a + (b.mark ? MARKS[b.mark] : 0), 0) / (bs.length || 1);
+  return m >= 0.75 ? 'clean' : m >= 0.35 ? 'fair' : 'cold';
 }
 
 /** How well it went, 0 to 1, weighted by part (blows not made count as cold). */

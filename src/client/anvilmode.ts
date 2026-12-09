@@ -6,7 +6,8 @@
  * the beat (shared/forgebeat.ts, beatview.ts, beatsound.ts; docs/design/forge-on-the-beat.md): Halvard
  * taps each part of the piece, you strike it back. The seed is the hero and their count of strikes, counted
  * before the first comes down. What it adds goes on the piece (Game.temper) by the strikes' own rule
- * (forgestrike.ts temperFor), and the card says so.
+ * (forgestrike.ts temperFor), and the card says so. The first time on a device, "tap with the bellows" measures
+ * the phone's offset (forgelag.ts); the end card shows each part clean, fair or cold (forgecard.ts).
  */
 import { BEAT, cues, forgeQuality, forgeTemper, newForge, stepForge, type ForgeState } from '../shared/forgebeat';
 import { familyOf } from '../shared/forgeparts';
@@ -18,7 +19,9 @@ import { sfx } from './sfx';
 import { sfxTown } from './sfxtown';
 import { BeatView, BLADE, type BeatFx } from './beatview';
 import { BeatSound } from './beatsound';
-import { blowX } from './swordart';
+import { pieceX } from './forgeart';
+import { forgeCard } from './forgecard';
+import { loadLag, saveLag } from './forgelag';
 import { OneButton } from './pastimeloop';
 import { ANVILW, BEATW } from './pastimewords';
 import { card } from './card';
@@ -42,10 +45,11 @@ export class AnvilStrike extends OneButton {
     this.n = pr.strikes ?? 0;
     pr.strikes = this.n + 1;
     g.keep();
-    this.s = newForge(strikeSeed(pr.id, this.n), plusOf(item), familyOf(item.kit), pr.cls === 'WARRIOR');
+    const lag = loadLag();
+    this.s = newForge(strikeSeed(pr.id, this.n), plusOf(item), familyOf(item.kit, item.slot), pr.cls === 'WARRIOR', { check: lag === null, lag: lag ?? 0 });
     this.sound = new BeatSound(this.s);
     this.taps = cues(this.s).filter((c) => c.k === 'tap').map((c) => c.t);
-    this.hud.hint(this.touch ? BEATW.hintTouch : BEATW.hintMouse);
+    this.hud.hint(this.s.check ? BEATW.checkHint : this.touch ? BEATW.hintTouch : BEATW.hintMouse);
     this.hud.cue(ANVILW.greet, performance.now() / 1000, 1.4, 'small');
   }
 
@@ -60,13 +64,15 @@ export class AnvilStrike extends OneButton {
     while (this.taps.length && this.taps[0] <= t) {
       const at = this.taps.shift()!, ph = s.phrases.find((x) => x.call && at >= x.t0 - 1e-6 && at < x.t1);
       const i = ph ? ph.hits.findIndex((h) => Math.abs(ph.t0 + (h * s.beat) / 2 - at) < 1e-6) : 0;
-      this.fx.tap = { t0: now, x: ph ? blowX(BLADE.x, shape, s.parts[ph.part], Math.max(0, i), ph.hits.length) : 40 };
+      this.fx.tap = { t0: now, x: ph ? pieceX(s, BLADE.x, shape, ph.part, Math.max(0, i), ph.hits.length) : 40 };
     }
+    if (press && s.check && s.t < s.check.t1) this.fx.swing = 1, sfxTown.anvil();
     for (const e of s.events) {
+      if (e.k === 'tune') saveLag(e.lag), this.hud.hint(this.touch ? BEATW.hintTouch : BEATW.hintMouse);
       if (e.k !== 'strike') continue;
       const bs = s.blows.filter((b) => b.part === e.part), i = bs.findIndex((b) => b.struck === e.at), quench = e.part === s.quench;
       this.fx.swing = 1;
-      this.fx.struck = { mark: e.mark, t0: now, x: blowX(BLADE.x, shape, s.parts[e.part], Math.max(0, i), bs.length), quench };
+      this.fx.struck = { mark: e.mark, t0: now, x: pieceX(s, BLADE.x, shape, e.part, Math.max(0, i), bs.length), quench };
       sfxTown.anvil();
       if (quench) sfx.steam();
       else if (e.mark === 'clean') sfx.perfect();
@@ -91,7 +97,7 @@ export class AnvilStrike extends OneButton {
     add > 0 ? sfx.fanfare() : sfx.loot();
     const pct = Math.round(add * 100), q = forgeQuality(this.s);
     const said = q >= 0.7 ? ANVILW.halvard.good : add > 0 ? ANVILW.halvard.fair : ANVILW.halvard.none;
-    this.panel.show(ANVILW.title, p(`<b>Halvard:</b> ${line(`"${said}"`, 'Halvard')}`) + p(add > 0 ? ANVILW.well(Math.max(1, pct)) : ANVILW.plain) + card(this.item, this.g.hero, true),
+    this.panel.show(ANVILW.title, forgeCard(this.s) + p(`<b>Halvard:</b> ${line(`"${said}"`, 'Halvard')}`) + p(add > 0 ? ANVILW.well(Math.max(1, pct)) : ANVILW.plain) + card(this.item, this.g.hero, true),
       [{ label: ANVILW.done, primary: true, act: () => this.close() }], true);
   }
 }
