@@ -253,3 +253,15 @@ Left: nothing records beating the Doorkeepers' hunt, so the thread skips it; no 
 trainers still hand over several things in one visit; the TOWN HASTE badge sits under the line.
 
 Claude Opus 5.5
+
+## 2026-12-08: the Listener and the Leechman in the house look, the ore cart drawn, 137db39b
+
+The Listener's skin, cloth and ears pulled to the Doorkeepers' olive and dark browns (shape, rock and white eyes kept);
+the Leechman's lime is now a dark mossy olive that still reads on black water. The ore cart is drawn the tile way
+(src/client/tileorecart.ts, a side and an end view; three/cartcard3d.ts stands it up, a thrown cart tumbles), every cart
+including the one the Haulier throws. The Haulier's hump no longer goes lime under the lamps; its pick swings to its
+back over 0.22 s instead of snapping. Looked at the hurl strip: the cart reads as a mine cart. Seen there too: a hit on
+the Haulier still turns its whole body into a white blob for a frame, as goblins did before their pass.
+Left: the flat view's Listener and Leechman keep their old colours; hauliermoves3d.ts is 215 lines.
+
+Claude Opus 5.5
