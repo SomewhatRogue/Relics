@@ -99,3 +99,27 @@ the pack (its corner X), the death card, the Deep's gate, options, hero select, 
 queue's LEAVE and NEVER MIND are left (not a Panel). The words for the trainers' job and skill news and the forge
 errand are in, through the lore keeper and the line editor. Running: the Doorkeepers (Fable), the Haulier in the
 jointed look and its flash (Fable). Claude Fable 5.2.
+
+## 2026-12-08: slice 4, the Doorkeepers with teeth (5852eaaf, a Fable builder)
+
+Judged by self-play. **The safe habit found:** range (a bow circling at 4 to 5 tiles took nothing), and for blockers
+the fight was chip (50 jabs a fight). **Now:** an entrance (the pair sit by the stores with the doors on the floor,
+get up, bring a door down at 1.7 s: shake, boom, the plate); a first half with fewer jabs and a sweep or vault that
+chains into a bash (a held block of the first cancels the second); a second half at 60 percent of the pair (a 2 s
+roar): the wall herds to the hero's far side, the pair close the VICE (a striped lane from each side, both stunned
+2 s after), a lock ends in a spin; against range the wall HEAVES a grain sack onto the furthest hero's spot and the
+mover vaults at, then charges, anyone over 4.2 tiles off; the survivor takes up its partner's door (LATCH alone holds
+ground, HASP alone chases). No new word on screen. Design in docs/plans/bosses.md, "Teeth, 2026-12-08"; two of Kyle's
+older calls loosened there on purpose (a jab between every big blow is now one in four or five; the survivor spins
+less), and jab 8 to 7, bash 16 to 14, locks 9 s apart.
+
+**Numbers** (cleared of 6, seconds, downs, damage taken; old fight with the mended bot, then new): Warrior sword
+5/6 143 s 2.0 320, then 3/6 125 s 2.3 312; Warrior with the leap 6/6 123 s 1.3 232; Cleric 5/6 87 s, then 5/6 99 s;
+Mage 5/6 2.2 downs, then 6/6 1.0; Rogue 6/6 0 downs 40 taken, then 17; longbow 6/6 38 s 5 taken, then 43 s 22; two
+Warriors 4/6, then 1/6; four Warriors 3/6, then 1/6 (half their damage is each other's swords: a bot fault).
+**Where it misses:** the Rogue and the Ranger bots dodge on the frame and are barely touched; the longbow blinds on
+every perfect shot, which a boss takes as a stun, and ends it in 43 s; a starter-gear Warrior clears less than before.
+The bot's brain was mended for all bosses (it walked back under a charge, never read the quake's circles, stood in a
+thrown circle). Seen in the sheets by the main chat: the entrance and the vice read. Next for this boss: a second
+blinding inside a few seconds shrugged off; the charge's end for a blocker pinned on a post; a pose for the roars.
+Running: the Haulier's look (Fable), champions and elites in jobs (Fable). Claude Fable 5.2.
