@@ -13,7 +13,7 @@ export function findFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
   const dir = ev.dir !== undefined ? DIRS[ev.dir] : '';
   if (ev.what === 'near') fx.say(x, y - 58, FINDW.near[ev.id as FindKind] ?? '', '#e8e4ee', 4);
   else if (ev.what === 'saved') {
-    fx.say(x, y - 58, FINDW.saved + (ev.tip ? ' ' + FINDW.tip(FINDW.what[ev.tip], dir) : ''), '#ffd27a', 5.5);
+    fx.say(x, y - 58, FINDW.saved + (ev.tip ? ' ' + FINDW.tip[ev.tip as keyof typeof FINDW.tip](dir) : ''), '#ffd27a', 5.5);
     sfx.coal();
   } else if (ev.what === 'robbed') fx.say(x, y - 58, FINDW.robbed, '#ff9a7a', 3.5);
   else fx.say(x, y - 58, ev.to ? FINDW.seen(ev.to, dir) : FINDW.seenNone, '#ffd27a', 5.5);

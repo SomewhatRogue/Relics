@@ -224,3 +224,17 @@ reads "Pounce on 5 bleeds: rupture". Looked at the strip: the burst reads; the w
 BACKSTAB and others in one spot), and a "1,000" shows on the strip's held goblin (likely the pose stage's, not the game).
 
 Claude Opus 5.5
+
+## 2026-12-08: the land outside the gate, finds (slice 5a), 72e3e6fa
+
+Three finds on the North Fields, laid last on their own seeded Rng (shared/finds.ts; the room's record sim/finds.ts,
+sent to the party; any player settles one for all): a cart on its side with three looters (kill them and the carter
+sets down a chest and tells you where another find lies); goblins asleep by a fire (keep clear past half sight and
+they sleep; open their hoard for a chest and they wake); an old watchtower (stand at its stair and it names the
+nearest shelter, and the land's map shows the shelters and the finds). New each trip (the day seed). Self-play land:
+nothing broken, downs 0.5 to 0. Words through lore-keeper and line-editor (the carter swears "Burn me" and calls
+goblins the hungry; "stash" became "hoard"). Lore notes for the bible: the carter is a townsman or camp trader, never
+bringing goods in; the camps are separate from dens and never explained; the watchtower is old, blank, never "the tower".
+Left: finds on the Fen and the High Wood; the flat view's tower is a slab; the carter stays crouched; no board rumour.
+
+Claude Opus 5.5
