@@ -187,6 +187,9 @@ body.hp-low::after { content: ''; position: fixed; inset: 0; z-index: 1; pointer
 #banner.small { padding: 1px 6px 2px; max-width: min(300px, 46vw); }
 #banner.small .ln { display: flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; color: var(--bone); }
 #banner.small .ln em { margin: 0; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
+/* The thread (threadline.ts): what to do, then why, small, under it. */
+#banner.small .ln.thread { flex-direction: column; align-items: flex-start; gap: 1px; white-space: normal; }
+#banner.small .ln.thread i { font-style: normal; font-size: var(--fs-s); opacity: 0.75; }
 #banner.small .rooms { margin: 0; vertical-align: 0; flex: none; }
 #banner.fold::after { content: '+'; position: absolute; right: 3px; top: 0; font-size: var(--fs-text); color: var(--gold); }
 #banner.fold:not(.small)::after { content: '-'; }

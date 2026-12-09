@@ -66,7 +66,7 @@ import { targets } from '../sim/targets';
 import type { Npc } from '../shared/arena';
 import { knows, type Hero, type Intent } from '../sim/types';
 import { isCleric } from '../sim/mercy';
-import { Game, ME } from './game';
+import { Game, ME, device } from './game';
 import { Panel } from './panels';
 import { openSpot } from './townui';
 import { shelterLink, shelterTick, shelterUp } from './shelterui';
@@ -159,6 +159,7 @@ import { BannerFold, calm } from './bannerfold';
 import { ObjFlash } from './objflash';
 import { GoalPulse, goalHtml } from './goalpulse';
 import { errandLine } from './errandline';
+import { threadHtml, threadLine } from './threadline';
 import { bountyBanner } from './bountyui';
 import { errandTargets, yardTargets } from './errandmarks';
 import { runner } from './runner';
@@ -586,13 +587,15 @@ function hud(now: number): void {
     if (roam && !me.out) g.text = [zone ? titleCase(zone) : '', bountyBanner(game.profile)].filter(Boolean).join(' | ');
     const x = game.fightRoom.exped, rooms = x || roam ? '' : roomsHtml(run.index, run.job.rooms), left = x ? x.goals.filter((q) => !q.done).length : 0;
     const full = objFlash.show(`<b>${titleCase(roam ? run.job.title : run.job.place.name)}${rooms}</b> ${x && !me.out && x.phase === 'shut' ? expedRows(x, goalWords(run.job), run.job.boss ?? '') : `<div class="obj">${g.text}</div>`}<span><i class="coin"></i>+${run.gold}${run.rescued ? `<em>SAVED ${run.rescued}</em>` : ''}</span>`, now);
-    const small = smallLine(x && !me.out && x.phase === 'shut' ? TRACKW.jobsLeft(left, x.goals.length) : g.text, rooms);
+    // On the land, folded: the thread, this player's own next thing and why (threadline.ts).
+    const thread = roam && !me.out ? threadLine(game.profile, game.world, device()) : null;
+    const small = thread ? threadHtml(thread) : smallLine(x && !me.out && x.phase === 'shut' ? TRACKW.jobsLeft(left, x.goals.length) : g.text, rooms);
     // (On an expedition the named butcher's bar shows only once you're near it.)
     // (A boss of the kit: its plate, sim/bossplate.ts. While it's up the tracker stays tucked to its line under it.)
     // (On an instance's one map, only this stretch's named ones: sim/stretches.ts.)
     const st = stretchOf(run, room.map);
     const plate = plateOf(room.enemies, room.time, (e) => (st ? st.keep.includes(e.name ?? '') : !room.exped || Math.hypot(e.x - me.x, e.y - me.y) < 14));
-    fold.render(full, small, run.job.place.name + run.index + ':' + (x && !me.out && x.phase === 'shut' ? 'jobs' + left : calm(g.text)), now, objFlash.holding(now), !!plate);
+    fold.render(full, small, run.job.place.name + run.index + ':' + (x && !me.out && x.phase === 'shut' ? 'jobs' + left : calm(g.text)) + (thread?.key ?? ''), now, objFlash.holding(now), !!plate);
     showPlate($('#boss'), plate);
     // (A boss's plate up and no expedition's jobs to count: the plate is the goal, the tracker steps aside.)
     toggle(document.body, 'bossfight', !!plate && !x);
@@ -604,14 +607,16 @@ function hud(now: number): void {
     // A new hero's errands, and the trainer's word on a new skill, are the town's goal (errandline.ts).
     // (Not while the runner's still saying it: the strip first, then the rows.)
     const errands = game.mode === 'town' && !runner.caption(now) ? errandLine(pr) : null;
+    // The thread: the single next thing and why, always the folded line in town (threadline.ts, shared/thread.ts).
+    const thread = game.mode === 'town' && !game.outside && !runner.caption(now) ? threadLine(pr, game.world, device()) : null;
     const full = game.outside
       ? `<b>${titleCase(room.map.name)}</b> ${errands ? errands.rows : 'Walk out at the bottom'}<span><i class="coin"></i>${pr.gold}</span>`
       : game.mode === 'town'
-      ? `<b>Wickhold</b> ${errands ? errands.rows : `DAY ${game.world.day}`}<span><i class="coin"></i>${pr.gold}${pr.picks ? '<em>(A KNACK TO PICK)</em>' : ''}<em>${game.world.rescued} HOME</em>${link.online ? '<em>WORLD ' + link.group.toUpperCase() + '</em>' : ''}</span>`
+      ? `<b>Wickhold</b> ${errands ? errands.rows : thread ? `<div class="obj">${thread.what}<br><i>${thread.why}</i></div>` : `DAY ${game.world.day}`}<span><i class="coin"></i>${pr.gold}${thread ? `<em>DAY ${game.world.day}</em>` : ''}${pr.picks ? '<em>(A KNACK TO PICK)</em>' : ''}<em>${game.world.rescued} HOME</em>${link.online ? '<em>WORLD ' + link.group.toUpperCase() + '</em>' : ''}</span>`
       : `<b>Training Yard</b> ${game.drill?.line ?? 'Walk out at the bottom for town'}`;
     // Folded: the place in one line (town: the day too).
     const where = errands ? errands.small : game.outside ? room.map.name.toUpperCase() : game.mode === 'town' ? TRACKW.town(game.world.day) : (game.drill?.line ?? 'TRAINING YARD');
-    fold.render(full, smallLine(where), game.mode + where + (errands?.key ?? ''), now);
+    fold.render(full, thread ? threadHtml(thread) : smallLine(where), game.mode + where + (errands?.key ?? '') + (thread?.key ?? ''), now);
   }
   // (A drop of yours at your feet comes before petting the hound: LOOK.)
   const near = game.near(), spot = near?.pet && game.mode === 'run' && card.near >= 0 ? null : near, busy = panel.open || title.open;
