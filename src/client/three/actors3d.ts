@@ -34,7 +34,7 @@ import { makeWolf, poseWolf } from './wolf3d';
 import { isKeeper3d, keeperLook, makeKeeper } from './doorkeep3d';
 import { poseKeeper } from './doorkeeppose3d';
 import { isHaulier, makeHaulier } from './haulier3d';
-import { poseHaulier } from './haulierpose3d';
+import { cartHeld, poseHaulier } from './haulierpose3d';
 import { isListener, makeListener } from './listener3d';
 import { poseListener } from './listenerpose3d';
 import { isLeechman, makeLeechman } from './leechman3d';
@@ -199,8 +199,9 @@ export class Actors {
       // THE LEECHMAN's log is the gangway block's trunk (client/staithebox.ts): nothing more to stand here.
       if (p.kind === 'log') continue;
       const carrier = p.lifted ? room.heroes.find((h) => h.lifting === p.id) : undefined, o = this.things.get('p' + p.id, p.kind, () => ({ root: makeProp(p.kind) })).root;
-      const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : [p.x, p.y];
-      o.position.set(x, carrier ? 1.3 : (p.air ?? 0) > 0 ? 0.3 : isLand(room.map) ? groundLv(room.map, x, y) * LEDGE_H : lift(p.z), y);
+      const hauled = p.heldBy === 'haulier' ? cartHeld(room.enemies, p.x, p.y) : undefined;
+      const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : hauled ?? [p.x, p.y];
+      o.position.set(x, carrier ? 1.3 : hauled ? hauled[2] : (p.air ?? 0) > 0 ? 0.3 : isLand(room.map) ? groundLv(room.map, x, y) * LEDGE_H : lift(p.z), y);
       o.rotation.set(0, p.spin, (p.air ?? 0) > 0 ? p.spin * 2 : 0);
       if (!carrier) shakeProp(o, p, t);
     }

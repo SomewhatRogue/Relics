@@ -81,7 +81,8 @@ job: run it under the heavy lock, one at a time.
 close round the figure at three device pixels to one, each stamped with what the room says the hero and the goblin
 are doing, to judge a single animation. The four hero poses are done against one plain goblin held in place (it
 cannot die); a boss move's strip starts the moment the bot's fight reaches that move (`--secs=1.2 --every=0.2` is
-plenty), and `--full` adds the whole screen.
+plenty), and `--full` adds the whole screen. A boss's move that shares a hero pose's name takes `boss-` in front
+(`--pose=boss-leap` is the Haulier's leap; it only leaps at a hero 3.5 tiles off, which a melee bot seldom is).
 
 Frame cost is one frame of sim and drawing on this machine's software GL: good for comparing two runs, not a phone's rate.
 

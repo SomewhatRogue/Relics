@@ -64,6 +64,12 @@ function propGeo(kind: GeoKind): THREE.BufferGeometry {
     for (const s of [-1, 1]) B.b(s * 0.55, 0, 0, 0.1, 1.5, 0.1, 0x4a3420);
     B.b(0, 1.45, 0, 1.25, 0.08, 0.08, 0x4a3420);
     for (let i = 0; i < 4; i++) B.b(-0.38 + i * 0.25, 0.75 + r.next() * 0.2, 0, 0.16, 0.42 + r.next() * 0.2, 0.14, jit(0x7a2420, 0.15, r));
+  } else if (kind === 'cart') {
+    // The Haulier's ore cart (the flat view's: client/sumpdraw.ts): an iron-banded tub on four wheels, heaped with ore.
+    B.b(0, 0.2, 0, 1.0, 0.5, 0.7, 0x4a3a2a);
+    for (const y of [0.26, 0.6]) B.b(0, y, 0, 1.04, 0.08, 0.74, 0x4a4652);
+    B.b(0, 0.7, 0, 0.84, 0.12, 0.54, 0x6a4632), B.b(0.1, 0.8, 0.04, 0.44, 0.1, 0.3, 0x8a5a3a);
+    for (const sx of [-0.34, 0.34]) for (const sz of [-0.37, 0.37]) B.b(sx, 0, sz, 0.28, 0.28, 0.08, 0x2c2a33);
   }
   if (kind === 'windlass') {
     // THE LEECHMAN's old windlass: two black timbers, a wooden drum with iron bands between them, a crank on one end, a chain running out.

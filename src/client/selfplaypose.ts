@@ -31,13 +31,16 @@ export class Pose {
   private let = false;
   private struck = false;
 
+  /** A boss's move by name; `boss-leap` is the boss's leap, not the Warrior's. */
+  private get move(): string { return this.name.replace(/^boss-/, ''); }
+
   constructor(private name: string, private g: Game) {}
 
   /** This frame's Intent for the hero, or null to let the bot play (a boss's move: the fight goes on till it comes). */
   intent(): Intent | null {
     const room = this.g.room, h = this.g.hero, now = room.time;
     if (!HERO_POSES.includes(this.name)) {
-      const e = room.enemies.find((x) => x.attack && (x.attack.boss === this.name || x.attack.kind === this.name));
+      const e = room.enemies.find((x) => x.attack && (x.attack.boss === this.move || x.attack.kind === this.move));
       if (e && !this.acting) (this.acting = true), (this.focus = e);
       return null;
     }
