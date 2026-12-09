@@ -27,6 +27,16 @@ import { STAITHE, STAITHE_KEEPER, WAY_IN, layChapel, layCountry, layReeds, laySt
 import { FEN_PACKS, layFenFoes } from './fenroamfoes.js';
 import { FEN_GATHERS, layFenGather } from './fenroamgather.js';
 import { NOOK_PACKS, layNooks } from './fenroamnooks.js';
+import { layFinds, type FindArea } from './finds.js';
+
+/** Where the Fen's finds may lie (shared/finds.ts): the rest is water, so the camp on the dry bog edge; the cart by the
+ *  track south of the Staithe, sunk in the shallows if it must; the watchtower anywhere south of the chapel, standing in
+ *  the reeds if it must. Laid last, so the rest of the map is as it was. */
+export const FEN_FINDS: FindArea[] = [
+  { kind: 'camp', box: [5, 120, 85, 149], road: [6, 30] },
+  { kind: 'cart', box: [5, 100, 85, 149], road: [3, 12], wade: true },
+  { kind: 'rise', box: [5, 50, 85, 149], road: [3, 16], wade: true },
+];
 
 export { FENROAM };
 /** The map's name and its shelter's, as the banner and the keeper's panel show them. */
@@ -49,15 +59,18 @@ export function fenRoamPlan(job: Job): TerrPlan {
   k.water = ground.water;
   layTrack(k), layFenFoes(k), layStaithe(k), layChapel(k), layFenGather(k), layNooks(k), layReeds(k), layCountry(k);
   k.blocks.push(...ground.boards);
-  const s0: Stretch = { name: FEN_ROAM, keep: [], packs: [...FEN_PACKS, ...NOOK_PACKS] };
+  // (Nothing hostile within ten tiles of the way in: docs/design/the-fen.md.)
+  const finds = layFinds(k, FEN_FINDS, new Rng(job.seed * 3571 + 11), [{ x: WAY_IN.x - 11, y: WAY_IN.y - 11, w: 22, h: 22 }]);
+  const s0: Stretch = { name: FEN_ROAM, keep: [], packs: [...FEN_PACKS, ...NOOK_PACKS, ...finds.flatMap((f) => (f.pack ? [f.pack] : []))] };
   const map: GameMap = {
     name: FEN_ROAM, w: FENROAM.w, h: FENROAM.h, wallFace: 3, rounds: k.rounds, blocks: k.blocks, braziers: k.braziers, torches: [],
     // (No way on yet: the exit is a speck out in the east mere, where nobody stands and no way out is drawn.)
     hero: { ...WAY_IN }, exit: { x: 87, y: 75, w: 0.5, h: 0.5 }, theme: { ...lightFor(THEMES.marsh, 'marsh', 'day'), floor: 'grass', back: 'trees' },
     mist: layFenBanks(job.seed), water: k.water, soil: k.soil, marks: k.marks, stretches: [s0], grim: k.grim,
     grounds: [{ look: 'mossy', x: 0, y: 135, w: 90, h: 15 }, { look: 'reedmoor', x: 0, y: 123, w: 90, h: 12 }, { look: 'drowned', x: 0, y: 78, w: 90, h: 45 }, { look: 'reedmoor', x: 0, y: 51, w: 90, h: 27 }, { look: 'drowned', x: 0, y: 24, w: 90, h: 27 }, { look: 'reedmoor', x: 0, y: 0, w: 90, h: 24 }],
-    npcs: [{ ...STAITHE_KEEPER, name: 'KEEPER', talk: 'station:staithe', look: 'villager' }],
+    npcs: [{ ...STAITHE_KEEPER, name: 'KEEPER', talk: 'station:staithe', look: 'villager' }, ...finds.flatMap((f) => (f.carter ? [{ ...f.carter, name: '', talk: '', look: 'villager', mute: true, sneak: true }] : []))],
     stations: [{ name: STAITHE_NAME, ...STAITHE }], gathers: FEN_GATHERS.map((g) => ({ ...g })),
+    finds, sleepers: k.sleepers.length ? k.sleepers : undefined,
     trails: k.roads.map((l) => l.map((p) => ({ x: p.x, y: p.y }))),
   };
   return { map, foes: k.foes, props: k.props, chests: k.chests, zones: FEN_ZONES.map((z) => ({ ...z })) };

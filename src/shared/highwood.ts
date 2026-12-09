@@ -25,6 +25,7 @@ import { HIGHWOOD, highWoodGround, highWoodLedges } from './highwoodground.js';
 import { WOOD_PACKS, layWoodFoes } from './highwoodfoes.js';
 import { WOOD_GATHERS, layWoodGather } from './highwoodgather.js';
 import { WOOD_NOOK_PACKS, layWoodNooks } from './highwoodnooks.js';
+import { layFinds, type FindArea } from './finds.js';
 import { HILD, LODGE, WAY_IN, layEdges, layLodge, layRoads, layStruck, layTrees } from './highwoodland.js';
 
 export { HIGHWOOD };
@@ -35,6 +36,14 @@ export const LODGE_NAME = "THE WOODWARD'S LODGE";
 export const WOOD_STORM = { chance: 0.35, strikeIn: { x: 3, y: 70, w: 90, h: 34 } };
 /** Whether the day's job brings the storm: from the seed alone, so every screen agrees. */
 export const stormyWood = (job: Job): boolean => new Rng(job.seed * 4421 + 13).next() < WOOD_STORM.chance;
+
+/** Where the wood's finds may lie (shared/finds.ts): the cart by a lane in the root stair or the sunk lanes, the camp
+ *  among the struck oaks or the old trees, the watchtower anywhere past the lanes. Off the banks, ridge and rise. */
+export const WOOD_FINDS: FindArea[] = [
+  { kind: 'cart', box: [4, 112, 92, 158], road: [4, 10] },
+  { kind: 'camp', box: [4, 38, 92, 108], road: [7, 30] },
+  { kind: 'rise', box: [4, 20, 92, 110], road: [4, 16] },
+];
 
 /** The zones and the scape, south to north. */
 export const HIGH_ZONES: TerrZone[] = [
@@ -52,16 +61,18 @@ export function highWoodPlan(job: Job): TerrPlan {
   k.water = ground.water;
   layRoads(k), layLodge(k), layStruck(k), layWoodFoes(k), layWoodGather(k), layWoodNooks(k), layTrees(k), layEdges(k);
   k.blocks.push(...ground.boards);
-  const s0: Stretch = { name: HIGH_WOOD, keep: [], packs: [...WOOD_PACKS, ...WOOD_NOOK_PACKS] };
+  const ledges = highWoodLedges(), finds = layFinds(k, WOOD_FINDS, new Rng(job.seed * 3571 + 13), ledges);
+  const s0: Stretch = { name: HIGH_WOOD, keep: [], packs: [...WOOD_PACKS, ...WOOD_NOOK_PACKS, ...finds.flatMap((f) => (f.pack ? [f.pack] : []))] };
   const map: GameMap = {
     name: HIGH_WOOD, w: HIGHWOOD.w, h: HIGHWOOD.h, wallFace: 3, rounds: k.rounds, blocks: k.blocks, braziers: k.braziers, torches: [],
     // (No way on yet: the exit is a speck out in the north rock, where nobody stands and no way out is drawn.)
     hero: { ...WAY_IN }, exit: { x: 94, y: 0.4, w: 0.5, h: 0.5 }, theme: woodSky(job),
-    water: k.water, soil: k.soil, marks: k.marks, ledges: highWoodLedges(), stretches: [s0], grim: k.grim,
+    water: k.water, soil: k.soil, marks: k.marks, ledges, stretches: [s0], grim: k.grim,
     // (The Coin Oak's ground first: the wood's set takes its landmark from the first part of wood, client/sets.ts.)
     grounds: [{ look: 'mossy', x: 0, y: 0, w: 96, h: 36 }, { look: 'mossy', x: 0, y: 36, w: 96, h: 34 }, { look: 'charcoal', x: 0, y: 70, w: 96, h: 27 }, { look: 'mossy', x: 0, y: 97, w: 96, h: 63 }],
-    npcs: [{ ...HILD, name: 'HILD', talk: 'station:lodge', look: 'villager' }],
+    npcs: [{ ...HILD, name: 'HILD', talk: 'station:lodge', look: 'villager' }, ...finds.flatMap((f) => (f.carter ? [{ ...f.carter, name: '', talk: '', look: 'villager', mute: true, sneak: true }] : []))],
     stations: [{ name: LODGE_NAME, ...LODGE }], gathers: WOOD_GATHERS.map((g) => ({ ...g })),
+    finds, sleepers: k.sleepers.length ? k.sleepers : undefined,
     trails: k.roads.map((l) => l.map((p) => ({ x: p.x, y: p.y }))),
     strikeIn: { ...WOOD_STORM.strikeIn },
   };

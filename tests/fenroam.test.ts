@@ -81,12 +81,14 @@ describe('the Fen', () => {
       expect(fenRoamAt(f.x, f.y), at).not.toBe(2);
       expect(Math.hypot(f.x - s.x, f.y - s.y), at).toBeGreaterThan(9);
       expect(Math.hypot(f.x - m.hero.x, f.y - m.hero.y), at).toBeGreaterThan(10);
-      expect(f.y, at).toBeLessThan(132);
+      // (The finds' packs may lie on the bog edge's south, still well clear of the way in.)
+      if (m.finds?.some((x) => x.pack === f.pack)) expect(Math.hypot(f.x - m.hero.x, f.y - m.hero.y), at).toBeGreaterThan(11);
+      else expect(f.y, at).toBeLessThan(132);
       const q = { x: f.x, y: f.y };
       collide(q, 0.4);
       expect(Math.hypot(q.x - f.x, q.y - f.y), at).toBeLessThan(0.05);
     }
-    expect(new Set(p.foes.map((f) => f.pack)).size).toBe(20);
+    expect(new Set(p.foes.map((f) => f.pack)).size).toBe(20 + (m.finds?.filter((x) => x.pack).length ?? 0));
     expect([...new Set(p.foes.map((f) => f.pack!))].sort()).toEqual([...p.map.stretches![0].packs!].sort());
   });
 

@@ -16,6 +16,7 @@ import { put } from './gatefieldsfoes.js';
 
 export type FindKind = 'cart' | 'camp' | 'rise';
 type P = { x: number; y: number };
+type Box = { x: number; y: number; w: number; h: number };
 
 export interface Find {
   id: string; kind: FindKind; x: number; y: number;
@@ -36,8 +37,8 @@ export interface Find {
  */
 export const FIND = { near: 7, climb: 1.2, top: 1.2, clear: 7, packs: { cart: 420, camp: 421 } };
 
-/** Where each kind may lie: a box, and how far from the road (min, max). */
-export interface FindArea { kind: FindKind; box: [number, number, number, number]; road: [number, number] }
+/** Where each kind may lie: a box, and how far from the road (min, max); `wade`: it may stand in shallow water (the Fen's reeds). */
+export interface FindArea { kind: FindKind; box: [number, number, number, number]; road: [number, number]; wade?: boolean }
 
 /** Cover a find may clear a space in (it is the land's loose scatter); anything else keeps it off. */
 const SOFT = new Set(['bush', 'tree', 'pine', 'deadtree', 'stump', 'hay', 'rock', 'reed', 'crows']);
@@ -48,11 +49,12 @@ const allClaims = (k: Kit) => [...k.claims.values()].flat();
  * fire and fixed round thing, and every big claim (a nook, a shelter's ring, the den, the pond; not the road's, which
  * the area's distance keeps)?
  */
-function roomy(k: Kit, x: number, y: number, r: number): boolean {
+function roomy(k: Kit, x: number, y: number, r: number, off: Box[] = [], wade = false): boolean {
   if (x < r + 3 || y < r + 3 || x > (k.mw ?? 0) - r - 3 || y > (k.mh ?? 0) - r - 3) return false;
-  if (!k.water.every((w) => x < w.x - r - 1 || x > w.x + w.w + r + 1 || y < w.y - r - 1 || y > w.y + w.h + r + 1)) return false;
+  if (!k.water.every((w) => (wade && !w.deep) || x < w.x - r - 1 || x > w.x + w.w + r + 1 || y < w.y - r - 1 || y > w.y + w.h + r + 1)) return false;
   const gap = (bx: number, by: number, bw: number, bh: number) => Math.hypot(Math.max(bx - x, 0, x - bx - bw), Math.max(by - y, 0, y - by - bh));
   if (k.blocks.some((b) => gap(b.x, b.y, b.w, b.h) < r + 0.6)) return false;
+  if (off.some((b) => gap(b.x, b.y, b.w, b.h) < r + 1)) return false;
   if ([...k.chests, ...k.props, ...k.braziers].some((p) => Math.hypot(p.x - x, p.y - y) < r + 1)) return false;
   if (k.rounds.some((o) => !SOFT.has(o.kind) && Math.hypot(o.x - x, o.y - y) < r + o.r + 0.5)) return false;
   return allClaims(k).every((c) => c.r < 2.4 || Math.hypot(c.x - x, c.y - y) >= c.r + r);
@@ -64,13 +66,13 @@ function clearing(k: Kit, s: P, r: number): void {
 }
 
 /** A seeded spot for one find, or null: in its box, its distance from the road, clear of claims, foes and the others. */
-export function spotFor(k: Kit, a: FindArea, r: number, taken: P[]): P | null {
+export function spotFor(k: Kit, a: FindArea, r: number, taken: P[], off: Box[] = []): P | null {
   const [x0, y0, x1, y1] = a.box;
-  for (let t = 0; t < 120; t++) {
+  for (let t = 0; t < 400; t++) {
     const x = k.rng.range(x0 + r, x1 - r), y = k.rng.range(y0 + r, y1 - r), d = Math.min(...k.roads.map((l) => offLine(l, x, y)));
     if (d < a.road[0] || d > a.road[1]) continue;
     if (k.foes.some((f) => Math.hypot(f.x - x, f.y - y) < FIND.clear) || taken.some((o) => Math.hypot(o.x - x, o.y - y) < FIND.clear * 2)) continue;
-    if (roomy(k, x, y, r)) return { x, y };
+    if (roomy(k, x, y, r, off, a.wade)) return { x, y };
   }
   return null;
 }
@@ -115,13 +117,13 @@ const LAY: Record<FindKind, { r: number; lay: (k: Kit, s: P) => Find }> = { cart
 
 /**
  * Lay one of each kind the areas name (where there's room), in order, on their own `rng` (so the rest of the map is as
- * it was without them). The finds laid.
+ * it was without them), kept a tile clear of anything in `off` the kit doesn't hold (a land's banks and rises). The finds laid.
  */
-export function layFinds(k: Kit, areas: FindArea[], rng: Rng): Find[] {
+export function layFinds(k: Kit, areas: FindArea[], rng: Rng, off: Box[] = []): Find[] {
   const out: Find[] = [], was = k.rng;
   k.rng = rng;
   for (const a of areas) {
-    const L = LAY[a.kind], s = spotFor(k, a, L.r, out);
+    const L = LAY[a.kind], s = spotFor(k, a, L.r, out, off);
     if (s) clearing(k, s, L.r), claim(k, s.x, s.y, L.r), out.push(L.lay(k, s));
   }
   k.rng = was;
