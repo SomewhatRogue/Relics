@@ -131,6 +131,7 @@ The Deep chat, until it finishes (then the general chat).
   clearing), real scenes, and bigger rooms laid as beats: say if any of that is yours to build or to refuse.
 
 - **For the Gear chat (Graphics sweep, 2026-11-24):** tests/rarity.test.ts "leans up only a little with the level"
+- **For the Gear chat (General, 2026-12-09):** tests/rarity.test.ts "leans up only a little with the level" now fails on its own too: 1.30 against 1.25 since tonight's champions (better chests in the last room of medium and long jobs) and more elites (one meaty goblin in four from room 2). Not loosened; yours to call. Log: docs/decisions/teeth.md.
   failed once in a full run (1.261 against 1.25) and passes alone every time; it was fine in three full runs earlier
   the same day. Something in the measure moves under load, or the margin is thin.
 
