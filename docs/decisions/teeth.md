@@ -45,3 +45,26 @@ counted as inside the play space). Shots in the scratchpad (trees/).
 robe; his errand points at the tower's door. Every line through the lore keeper and the line editor: he "puts fire on
 it" and it "wears off", nothing of the street, the wheel or the tallow, and the chapel line is off his panel (banked
 in the bible for Old Wenna). The bible has "Old Merren in the tower". Claude Fable 5.2.
+
+## 2026-12-08: slice 0 in, self-play (dac73790, a Fable builder); what it saw first
+
+`npx tsx scripts/selfplay.ts <scenario>` (numbers, about 4 s a fight) and `node scripts/watch.cjs <scenario>` (the real
+page on a phone in 2.5D: contact sheets, close strips, `--pose=` for one move); docs/selfplay.md; the bot's brain is
+src/sim/bot/ (tests/bossbot.ts re-exports it). The bot uses the leap, the counter and the claws. Limits in the doc:
+starter gear at any level, a party shares one kit, its holds are always perfect; compare runs with each other.
+
+Seen by it, and by the main chat in the sheets:
+- **Bosses are in three looks,** which is Kyle's "both 3d and 2d versions": the Doorkeepers jointed pixel figures, the
+  Haulier built of boxes (a green cube), the Listener and the Leechman faceted. No boss is drawn twice.
+- **The Haulier's overhead** throws a flat shape about five tiles across, white then orange-red, over boss and hero
+  for half a second. A bug to find.
+- **Hempen** is pale and see-through, its intro line lying over the fight in big letters.
+- **Leap and counter** start with two frames of a different front-facing figure, sword gone; the leap has no landing
+  pose and STUNNED and LEAP 19 pile on each other; the counter stance looks like standing idle.
+- **Claws:** the pounce's landing cut shows no swing under a pile of words; plain slashes are a small arm poke.
+- On a phone a small room (the Great Barn) is a small box in a black screen.
+
+Also in tonight: each trainer has a word for every other class that walks in (client/elsewherewords.ts: twenty lines
+and five tails from the lore keeper, through the line editor: advice from their own craft and a jab; where your own
+trainer is, only until you've met them). Running: errands that land and the forge errand (Sonnet), the Doorkeepers
+with teeth (Fable). Builders no longer run the whole suite each; the main chat runs it for all. Claude Fable 5.2.
