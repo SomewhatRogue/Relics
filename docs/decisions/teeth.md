@@ -238,3 +238,18 @@ bringing goods in; the camps are separate from dens and never explained; the wat
 Left: finds on the Fen and the High Wood; the flat view's tower is a slab; the carter stays crouched; no board rumour.
 
 Claude Opus 5.5
+
+## 2026-12-08: a thread to follow (item 6), 7a5f3447
+
+One line in the goal line's folded spot, in town and on the land: the single next thing worth doing in capitals and why
+under it, picked by a pure rule (src/shared/thread.ts) from the hero's own progress in a fixed order (report a quest,
+hand in a bounty, the first chain, the trainer's word, town errands, the north fields, the quest in hand, bounties,
+the council vote, the first descent, Barrowby's Bell, the dens that open the grate, the board toward the next level).
+tests/thread.test.ts walks a fresh hero of every class along it, every step reachable. The audit
+(scratchpad/thread/audit.md) found dead ends after the first job, the forge, Merren, q3 to q5, bounties and chapter 1's
+vote; two "next"s at once at levels 3 and 5; the Deep pointed at while the grate was shut. Words through the lore
+keeper: gold never coin, recharge never fill. The line got a dark backing; it sat bare over the town's art.
+Left: nothing records beating the Doorkeepers' hunt, so the thread skips it; no thread before the runner comes; the
+trainers still hand over several things in one visit; the TOWN HASTE badge sits under the line.
+
+Claude Opus 5.5
