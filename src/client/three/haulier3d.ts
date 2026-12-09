@@ -53,7 +53,8 @@ export function makeHaulier(_e: Enemy): HaulFig {
   tor.rotation.x = HUNCH;
   lump(tor, [0.24, 0.18, 0.2], C.skin, 0, 0.1, 0.05);
   tube(tor, 0.28, 0.22, 0.3, C.skin, 0, 0.25, 0.02, 0.75);
-  lump(tor, [0.27, 0.2, 0.17], C.skinLo, 0, 0.33, -0.09);
+  // (The hump in the legs' darker olive: bent, its top faces the lamps and went lime.)
+  lump(tor, [0.27, 0.2, 0.17], C.leg, 0, 0.33, -0.09);
   lump(tor, [0.21, 0.14, 0.14], C.leg, 0, 0.12, -0.08);
   for (const s of [1, -1]) lump(tor, [0.11, 0.1, 0.1], C.skin, s * 0.17, 0.43, -0.02);
   const { whole, split, crack } = buildPlate(tor, plates, bare);

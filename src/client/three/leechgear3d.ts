@@ -12,7 +12,8 @@ import { pivot } from './rig';
 
 export const HALF = Math.PI / 2;
 export const C = {
-  skin: M(0x86a64e), skinLo: M(0x5e7c34), skinHi: M(0xb4d072), skinDk: M(0x3a5222),
+  // (The Doorkeepers' olive, a touch mossier for the fen; was a bright lime that read as another game, 2026-12-08.)
+  skin: M(0x4a5622), skinLo: M(0x38421a), skinHi: M(0x5e6c2c), skinDk: M(0x242c12),
   wader: M(0x2c2834), waderHi: M(0x5a566a), waderLo: M(0x16141c), strap: M(0x6a5236), strapLo: M(0x3e2e1e),
   mud: M(0x5a4630), mudLo: M(0x34281a), cord: M(0xc8b480), cordLo: M(0x8a7a50), iron: M(0xd6dde2), bone: M(0xe8e4c8),
   leech: M(0x3c2040), leechHi: M(0xb898b8), leechBelly: M(0x8a2e44), gold: M(0xc8a050), mouth: M(0x2a0f10), tongue: M(0x7a2a28),

@@ -28,8 +28,9 @@ export const LSCALE = (31 * (LISTENER.size / 1.6)) / 16 / 0.88;
 export const isListener = (e: Enemy) => e.boss?.who === 'listener';
 
 export const C = {
-  skin: K(0x7a8870), skinLo: K(0x56644f), skinHi: K(0xa4b298), skinDk: K(0x3c4636), belly: K(0x92a086),
-  rag: K(0x4d4034), ragLo: K(0x2f2822), ragHi: K(0x6e5e4a), bone: K(0xd8d6c0), ear: K(0x8a6f68), earLo: K(0x5c4540),
+  // (The Doorkeepers' olive family, a shade paler and greyer: it lives in the dark. Was a pale grey-green, 2026-12-08.)
+  skin: K(0x626c3e), skinLo: K(0x4a542e), skinHi: K(0x7c8650), skinDk: K(0x30381f), belly: K(0x6e7648),
+  rag: K(0x4a3a2a), ragLo: K(0x2a2018), ragHi: K(0x5e4a36), bone: K(0xd8d0b8), ear: K(0x6e5848), earLo: K(0x46382c),
   rock: K(0x7c7a8c), rockHi: K(0xa8a6ba), rockLo: K(0x4a4858), void: K(0x16181a), maw: K(0x2a0f10), tongue: K(0x7a2a28), pit: K(0x08070b), rim: K(0x34303c),
 };
 const EYE = G(0xf2f8ff), HOT = G(0xffffff);

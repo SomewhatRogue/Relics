@@ -63,6 +63,7 @@ import { LISTENER } from '../../shared/listentune';
 import { caveLook } from '../cavedraw';
 import { blastShape } from '../../sim/blastshape';
 import { shakeProp } from './prophit3d';
+import { makeCart, poseCart } from './cartcard3d';
 import { makeChest, makeCoal, makeHole, makePickup, makeProp, poseChest, type ChestFig } from './props3d';
 import { makeMatCard } from './matcards';
 import { makeBottle, makeCoins, makeLoot } from './loot3d';
@@ -198,11 +199,12 @@ export class Actors {
       if (p.kind === 'column') { this.column(p, t); continue; }
       // THE LEECHMAN's log is the gangway block's trunk (client/staithebox.ts): nothing more to stand here.
       if (p.kind === 'log') continue;
-      const carrier = p.lifted ? room.heroes.find((h) => h.lifting === p.id) : undefined, o = this.things.get('p' + p.id, p.kind, () => ({ root: makeProp(p.kind) })).root;
+      const carrier = p.lifted ? room.heroes.find((h) => h.lifting === p.id) : undefined, o = this.things.get('p' + p.id, p.kind, () => ({ root: p.kind === 'cart' ? makeCart() : makeProp(p.kind) })).root;
       const hauled = p.heldBy === 'haulier' ? cartHeld(room.enemies, p.x, p.y) : undefined;
       const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : hauled ?? [p.x, p.y];
       o.position.set(x, carrier ? 1.3 : hauled ? hauled[2] : (p.air ?? 0) > 0 ? 0.3 : isLand(room.map) ? groundLv(room.map, x, y) * LEDGE_H : lift(p.z), y);
-      o.rotation.set(0, p.spin, (p.air ?? 0) > 0 ? p.spin * 2 : 0);
+      if (p.kind === 'cart') poseCart(o, p);
+      else o.rotation.set(0, p.spin, (p.air ?? 0) > 0 ? p.spin * 2 : 0);
       if (!carrier) shakeProp(o, p, t);
     }
     (room.map.holes ?? []).forEach((h, i) => this.things.get('hole' + i, '', () => ({ root: makeHole() })).root.position.set(h.x, 0, h.y));

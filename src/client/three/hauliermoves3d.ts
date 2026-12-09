@@ -19,6 +19,7 @@ import { ARM, HAUL_SCALE, HUNCH, LINKS, type HaulFig } from './haulier3d';
 export const clamp = (k: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, k));
 export const ease = (k: number) => 1 - (1 - clamp(k)) ** 2;
 const HALF = Math.PI / 2, V = new THREE.Vector3(), Q = new THREE.Quaternion(), DOWN = new THREE.Vector3(0, -1, 0), X = new THREE.Vector3(1, 0, 0);
+const P0 = new THREE.Vector3(), Q0 = new THREE.Quaternion();
 const SLUNG = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.2, -HALF, 0, 'YXZ'));
 
 /** A place for the pick: its butt at (x, y, z) in the body's space, the haft pitched (0 level ahead, -HALF up), turned and rolled. */
@@ -35,10 +36,16 @@ export function pick(f: HaulFig, p: Hold, lift = 0): void {
   f.wpn.rotation.set(p[3], p[4], p[5]);
 }
 
-/** The pick slung across its back under the yoke (both hands free). Call once the trunk is leaned. */
-export function sling(f: HaulFig): void {
+/**
+ * The pick slung across its back under the yoke (both hands free), `k` of the way from the shoulder (so it swings
+ * there, never snaps). Call once the trunk is leaned.
+ */
+export function sling(f: HaulFig, k = 1): void {
+  pick(f, CARRY);
+  P0.copy(f.wpn.position), Q0.copy(f.wpn.quaternion);
   f.wpn.position.set(0.18, 0.1, -0.28).applyQuaternion(f.tor.quaternion).add(f.tor.position);
   f.wpn.quaternion.copy(f.tor.quaternion).multiply(SLUNG);
+  if (k < 1) f.wpn.position.copy(P0.lerp(f.wpn.position, k)), f.wpn.quaternion.copy(Q0.slerp(f.wpn.quaternion, k));
 }
 
 /** Close the hands on the haft: the near hand `r` along it from the butt, the far hand `l` (null leaves that arm as posed). */
@@ -89,6 +96,8 @@ export function haulMove(f: HaulFig, e: Enemy, a: EnemyAttack, move: HaulMove, n
   const w = a.windup, ac = a.active + 0.1, t = a.t, wk = clamp(t / w), h = clamp((t - w) / ac), r = clamp((t - w - ac) / Math.max(0.05, a.recover - 0.1));
   const winding = t < w, hit = !winding && t < w + ac, left = w + a.active + a.recover - t, k = ease(wk), s = ease(h), back = ease((r - 0.6) / 0.4);
   if (winding && w - t < 0.25) f.mid.position.x += Math.sin(now * 50) * 0.012;
+  // (The pick goes to its back over the first fifth of a second and comes back over the last.)
+  const slung = ease(Math.min(t, left) / 0.22);
   let glint = 0;
   switch (move) {
     case 'pick': {
@@ -169,7 +178,7 @@ export function haulMove(f: HaulFig, e: Enemy, a: EnemyAttack, move: HaulMove, n
       f.tor.rotation.x = HUNCH + (winding ? 0.45 * grab * (1 - up) - 0.45 * up : hit ? -0.45 + 1.0 * s : 0.55 * (1 - ease(r)));
       f.head.rotation.x -= winding ? 0.3 * up : 0;
       f.mid.position.z += hit ? 0.12 * s : !winding ? 0.12 * (1 - ease(r)) : 0;
-      sling(f);
+      sling(f, slung);
       f.aR.rotation.set(arm, 0, -0.25), f.aL.rotation.set(arm, 0, 0.25);
       f.elbows.forEach((E) => (E.rotation.x = -0.35 * (winding ? 1 - up : hit ? 0 : ease(r))));
       break;
@@ -180,7 +189,7 @@ export function haulMove(f: HaulFig, e: Enemy, a: EnemyAttack, move: HaulMove, n
       squat(f, (0.35 + 0.25 * Math.abs(p)) * on);
       f.tor.rotation.x = HUNCH - (0.4 + 0.08 * Math.abs(p)) * on;
       f.head.rotation.x -= 0.35 * on;
-      sling(f);
+      sling(f, slung);
       f.aR.rotation.set((-2.45 + 0.55 * p) * on - 0.3 * (1 - on), 0, -0.12), f.aL.rotation.set((-2.45 - 0.55 * p) * on - 0.3 * (1 - on), 0, 0.12);
       f.elbows[0].rotation.x = -0.5 + 0.4 * p * on, f.elbows[1].rotation.x = -0.5 - 0.4 * p * on;
       if (winding || r < 0.5) hang(f, winding ? ph * 0.07 : ph * 0.07 - (t - w) * 3, winding ? 0 : Math.sin(now * 14) * 0.03);
@@ -194,7 +203,7 @@ export function haulMove(f: HaulFig, e: Enemy, a: EnemyAttack, move: HaulMove, n
       f.tor.rotation.x = HUNCH - 0.2;
       f.mid.rotation.y = Math.sin(lead) * 0.25;
       f.mid.position.x += Math.cos(lead) * 0.03, f.mid.position.z += Math.sin(lead) * 0.03;
-      sling(f);
+      sling(f, slung);
       f.aR.rotation.set(-2.75 + 0.2 * Math.cos(lead), 0, -0.2 + 0.2 * Math.sin(lead)), f.elbows[0].rotation.x = -0.3;
       f.aL.rotation.set(-0.5, 0, 0.55), f.elbows[1].rotation.x = -1.2;
       f.chain.visible = false;

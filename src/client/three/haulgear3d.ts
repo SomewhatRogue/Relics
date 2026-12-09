@@ -15,7 +15,7 @@ import { pivot } from './rig';
 
 export const HALF = Math.PI / 2;
 export const C = {
-  skin: M(0x54632a), skinLo: M(0x435222), leg: M(0x35431e), iron: M(0x4a4652), ironHi: M(0x7a7684), ironLo: M(0x2c2a33),
+  skin: M(0x4c5a26), skinLo: M(0x3d4a1f), leg: M(0x33401c), iron: M(0x4a4652), ironHi: M(0x7a7684), ironLo: M(0x2c2a33),
   rust: M(0x6a4632), rivet: M(0x8a8696), wood: M(0x5a3d22), leather: M(0x3a2716), belt: M(0x2a2018), rag: M(0x4a3a2a),
   bone: M(0xe8e0cc), steel: M(0xb4b2c0), mouth: M(0x2a0a0a), wound: M(0x6a2a20), void: G(0x050404),
 };
