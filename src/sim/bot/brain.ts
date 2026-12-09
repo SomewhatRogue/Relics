@@ -10,6 +10,7 @@
  * button and the belt (sim/bot/botkit.ts).
  */
 import { ropeBlow } from '../hempenbook';
+import { quakeShapes } from '../quakeshape';
 import { HERO, SPELL, WEAPONS, CLASS_DODGES, guardOf } from '../../shared/tuning';
 import { attackCovers } from '../combat';
 import { wayTo } from '../pathing';
@@ -19,33 +20,36 @@ import { NO_INTENT, isRound, type Enemy, type EnemyAttack, type Hero, type Inten
 import { answerFloor, holdOver, kitPlan, presses, useKit } from './botkit';
 
 /** A bot's own counters and clocks (its presses, so a tap is never lost; what it is holding). `full`: the self-play bot. */
-export type Seq = { a: number; r: number; g: number; next: number; hold: number; full?: boolean; rel?: number; sign?: number; pot?: number; relAt?: number; signAt?: number; potAt?: number; reload?: boolean; sax?: number; say?: number };
+export type Seq = { a: number; r: number; g: number; next: number; hold: number; side?: number; full?: boolean; rel?: number; sign?: number; pot?: number; relAt?: number; signAt?: number; potAt?: number; reload?: boolean; sax?: number; say?: number };
 export const newSeq = (full = false): Seq => ({ a: 0, r: 0, g: 0, next: 0, hold: -1, ...(full ? { full, rel: 0, sign: 0, pot: 0, relAt: -9, signAt: -9, potAt: -9 } : {}) });
 
-/** Is `h` on this attack's floor (a charge's whole lane, while it winds up)? */
+/** Is `h` on this attack's floor (a charge's whole lane, while it winds up and while it is run: nobody walks back under one coming)? */
 export function onFloor(a: EnemyAttack, h: Hero, pad = 0.15): boolean {
-  if (a.kind === 'charge' && a.t < a.windup) {
+  if (a.kind === 'charge' && a.t < a.windup + a.active) {
     const px = h.x - a.ox, py = h.y - a.oy, along = px * a.dx + py * a.dy, across = Math.abs(px * a.dy - py * a.dx);
     return along > -0.6 && along < a.range + 0.6 && across < a.radius + HERO.radius + pad;
   }
   return attackCovers(a, { ...h, x: h.x, y: h.y });
 }
 
-/** The way out of it: square off a lane or a sweep, straight out of a ring. */
-function outOf(a: EnemyAttack, h: Hero): [number, number] {
+/** The way out of it: square off a lane or a sweep, straight out of a ring. On a lane's very middle (one that turns with you), the side set off for is kept to (`s.side`). */
+function outOf(a: EnemyAttack, h: Hero, s?: Seq): [number, number] {
   if (isRound(a.kind)) {
-    const dx = h.x - a.cx, dy = h.y - a.cy, l = Math.hypot(dx, dy) || 1;
-    return [dx / l, dy / l];
+    const dx = h.x - a.cx, dy = h.y - a.cy, l = Math.hypot(dx, dy);
+    // (Dead on its middle, a circle thrown onto the spot stood on: any way out is as good, so sideways of the throw.)
+    return l < 0.05 ? [a.dy, -a.dx] : [dx / l, dy / l];
   }
-  const px = h.x - a.ox, py = h.y - a.oy, side = px * a.dy - py * a.dx >= 0 ? 1 : -1;
+  const px = h.x - a.ox, py = h.y - a.oy, across = px * a.dy - py * a.dx, side = s?.side && Math.abs(across) < 0.4 ? s.side : across >= 0 ? 1 : -1;
+  if (s) s.side = side;
   return [a.dy * side, -a.dx * side];
 }
 
-/** Every floor showing now: each blow wound up, and Hempen's ropes coming down (as the blows they'll be). */
+/** Every floor showing now: each blow wound up, a Doorkeeper's quake circles still to land, and Hempen's ropes coming down (as the blows they'll be). */
 export function floors(foes: Enemy[], now: number): { e: Enemy; a: EnemyAttack }[] {
   const out: { e: Enemy; a: EnemyAttack }[] = [];
   for (const e of foes) {
-    if (e.attack && e.attack.t >= (e.attack.tell ?? 0) && e.attack.t < e.attack.windup + 0.02) out.push({ e, a: e.attack });
+    if (e.attack && e.attack.t >= (e.attack.tell ?? 0) && e.attack.t < e.attack.windup + (e.attack.kind === 'charge' && e.boss ? e.attack.active : 0.02)) out.push({ e, a: e.attack });
+    if (e.attack && e.attack.t >= (e.attack.tell ?? 0)) for (const a of quakeShapes(e)) out.push({ e, a });
     for (const r of e.boss?.ropes ?? []) {
       const a = ropeBlow(e, r);
       a.t = a.windup - (r.at - now);
@@ -64,8 +68,9 @@ export function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
   if ((h.netUntil ?? -9) > now) return { ...i, attackSeq: ++s.a };
   // The floor first: any blow showing under me. (The self-play bot fights on through the start of a wind-up.)
   const threats = floors(foes, now).filter((q) => onFloor(q.a, h) && (!full || q.a.unblockable || !!q.e.boss || q.a.windup - q.a.t < 0.5));
+  if (!threats.length) s.side = 0;
   for (const { e, a } of threats) {
-    const left = a.windup - a.t, [ox, oy] = outOf(a, h);
+    const left = a.windup - a.t, [ox, oy] = outOf(a, h, s);
     (i.ax = e.x - h.x), (i.ay = e.y - h.y);
     // The self-play bot's own answers first: the COUNTER stance, the LEAP over it, a roll out at the last moment.
     const own = full ? answerFloor(h, e, a, left, [ox, oy], s, i, now) : null;

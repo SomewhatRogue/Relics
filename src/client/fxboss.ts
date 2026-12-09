@@ -2,7 +2,8 @@
  * The boss kit as effects and sounds (sim/poise.ts, doorwall.ts, doorpair.ts): STAGGERED in gold with a
  * flash and a shake, BRACED over the blocker as the boss rebounds, DOOR DOWN with splinters, a phase's
  * roar shaking the screen, a dull knock as the pair swap their doors, an ENRAGED one's growl into each big
- * blow. The words are shared/bosswords.ts's.
+ * blow, and the doors brought down or together (the entrance, the one left alone, the VICE shut: `doorslam`)
+ * with dust, splinters, a hard shake and a boom. The words are shared/bosswords.ts's.
  * Cosmetic only.
  */
 import { BOSS_CALLS } from '../shared/bosswords';
@@ -38,6 +39,12 @@ export function bossFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
     fx.shake = Math.max(fx.shake, 6);
     return true;
   }
+  if (ev.k === 'doorslam') {
+    fx.burst(x, y - 4, 16, ['#c8b090', '#8a6a40', '#e8dcc0'], 95, false, 240, true);
+    fx.flashes.push({ x, y: y - 10, r: 50, i: 0.9, c: [1, 0.8, 0.55], life: 0.2, max: 0.2 });
+    fx.shake = Math.max(fx.shake, 7);
+    return true;
+  }
   if (ev.k === 'growl') return fx.burst(x, y - 30, 5, ['#e8401f', '#a01810'], 40, true), true;
   return ev.k === 'doorswap' || haulFx(fx, ev, x, y);
 }
@@ -49,6 +56,7 @@ export function bossSound(ev: FightEvent): boolean {
     case 'rebound': return sfx.block(), sfx.thud(), true;
     case 'doordown': return sfx.propbreak(), sfx.thud(), true;
     case 'roar': return butcher.roar(true), true;
+    case 'doorslam': return sfx.slam(), sfx.boom(), butcher.roar(true), true;
     case 'doorswap': return sfx.thud(), true;
     case 'growl': return butcher.growl(), true;
     default: return haulSound(ev);

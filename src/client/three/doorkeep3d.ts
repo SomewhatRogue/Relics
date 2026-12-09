@@ -4,7 +4,8 @@
  * them the Doorkeepers is the barn door each carries: planks, a dark edge and two iron straps (bare wood where a shot
  * has cut one). The two tell apart by the face of the door: LATCH a bar and a ring, HASP a hasp plate and a gold lock.
  * Each figure has two doors (the second shows only in phase 2, when the survivor carries both), a door lying flat for
- * when one is knocked DOWN, and, for phase 2, burning red eyes and heat rising off the shoulders (shown by the pose).
+ * when one is knocked DOWN, a grain sack for the HEAVE (doorkeepteeth3d.ts), and, for phase 2, burning red eyes and heat
+ * rising off the shoulders (shown by the pose).
  * Which of the pair is the wall or the mover is read live (it can swap), so one figure serves both jobs.
  */
 import * as THREE from 'three';
@@ -18,6 +19,7 @@ import { lump, slab, spike, tube } from './roundparts';
 
 const SKIN = M(0x5b6b2a), SKIN_D = M(0x4a5a22), LEG = M(0x3a4a1f), APRON = M(0x8a7a66), STRAP = M(0x6a4a40), BELT = M(0x2a2018), FANG = M(0xe8e0cc), RAG = M(0x4a3a2a);
 const WOOD = M(0x5a3d22), GRAIN = M(0x6c4c2c), SEAM = M(0x3a2716), EDGE = M(0x24180e), IRON = M(0x4a4652), BARE = M(0x7a6a58), NAIL = M(0x8a8696), GOLD = M(0xa89040), BAR = M(0x7a7684), RING = M(0x9a96a4);
+const SACK = M(0xa8966c), SACK_D = M(0x7c6c4a), TIE = M(0x4a3a2a);
 const VOID = G(0x050404), EYE = G(0xff4a3a), MAD = G(0xff2a1a), HEAT = G(0xc0281a);
 
 /** Which door face a keeper carries: the figure key (a new figure is built when it changes). */
@@ -37,6 +39,8 @@ export interface KeeperFig extends FoeFig {
   floor: THREE.Group;
   floorIron: THREE.Group[];
   floorBare: THREE.Group[];
+  /** The grain sack it heaves (in the figure's own space, set by the pose). */
+  sack: THREE.Group;
   /** Phase 2: eyes burning red, and the heat off the shoulders. */
   calm: THREE.Group;
   mad: THREE.Group;
@@ -134,6 +138,13 @@ export function makeKeeper(e: Enemy): KeeperFig {
   const fl = makeDoor(who), floor = pivot(root, 0, 0.04, 0);
   floor.add(fl.g);
   floor.visible = false;
+  // A grain sack: a fat body, a darker belly, the neck tied off.
+  const sack = pivot(root, 0, 0.5, 0);
+  lump(sack, [0.15, 0.19, 0.14], SACK, 0, 0, 0);
+  lump(sack, [0.13, 0.1, 0.12], SACK_D, 0, -0.09, 0);
+  spike(sack, 0.06, 0.1, SACK, 0, 0.2, 0, 0, 0, 5);
+  tube(sack, 0.035, 0.035, 0.03, TIE, 0, 0.16, 0);
+  sack.visible = false;
   // Heat off the shoulders (phase 2), flickering.
   const heat = pivot(tor, 0, 0.5, 0);
   for (let i = 0; i < 5; i++) spike(heat, 0.03, 0.18, HEAT, (i - 2) * 0.12, (i % 2) * 0.06, -0.02, 0, 0, 3).castShadow = false;
@@ -142,5 +153,5 @@ export function makeKeeper(e: Enemy): KeeperFig {
   const st = stars(root, 1.45);
   // (The butcher's 2.1 and the card's 1.15 on top of it.)
   root.scale.setScalar(2.1 * 1.15);
-  return { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), wpn, off, tor, big: true, doors, ironOn, bare, floor, floorIron: fl.iron, floorBare: fl.bare, calm, mad, heat, hunch: 0.3 };
+  return { ...collect({ root, mid, body, legs, aR, aL, head, stars: st }), wpn, off, tor, big: true, doors, ironOn, bare, floor, floorIron: fl.iron, floorBare: fl.bare, sack, calm, mad, heat, hunch: 0.3 };
 }

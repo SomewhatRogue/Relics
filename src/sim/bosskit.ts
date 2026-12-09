@@ -10,7 +10,7 @@
  *   blows while it winds up;
  * - whom it faces: a taunt, a block held in its face, else whoever hurt it most in the last BOSS.aggro s.
  */
-import { BOSS, DOORKEEPERS, HERO, POISE_KIT, WEAPONS, type DoorMove, type EnemyAttackSpec } from '../shared/tuning';
+import { BOSS, DOORKEEPERS, HERO, POISE_KIT, WEAPONS, type DoorMove, type DoorStage, type EnemyAttackSpec } from '../shared/tuning';
 import { begin } from './enemies';
 import { isDead } from './damage';
 import { tauntTarget } from './taunt';
@@ -38,6 +38,9 @@ export interface BossOn {
   straps: number;
   /** Players in the room when it was made (the plan's scaling table). */
   party: number;
+  /** The Doorkeepers' teeth (sim/doorteeth.ts): getting up and taking up the doors until; the second half begun. */
+  enterUntil?: number;
+  half?: boolean;
   /** The Haulier (sim/haulier.ts): the move under way (the screen poses on it: client/hauldraw.ts), and its plate gone for good (phase 2). */
   move?: import('../shared/haultune').HaulMove;
   bare?: boolean;
@@ -80,6 +83,19 @@ export interface BossBook {
   /** The phase the pair is in (for the adds). */
   phase: number;
   party: number;
+  /**
+   * The Doorkeepers' teeth (sim/doorteeth.ts): the second half begun; the doors coming down together at; the next
+   * VICE not before, and the one under way over at; the mover whose lock ends in a spin; the wall's next HEAVE not
+   * before; since when the mover's hero has kept far off, and how many far blows so far.
+   */
+  half?: boolean;
+  slamAt?: number;
+  viceAt?: number;
+  viceEnd?: number;
+  spinBy?: number;
+  heaveAt?: number;
+  farAt?: number;
+  farN?: number;
   /** Whose book: the Doorkeepers' (none said) or Hempen's (sim/hempenbook.ts). */
   of?: 'hempen' | 'haulier' | 'listener' | 'leechman';
 }
@@ -98,16 +114,19 @@ export function newBoss(who: BossOn['who'], party: number): BossOn {
   return { who, job: who === 'latch' ? 'wall' : 'move', phase: 1, poise: 0, poiseMax: Math.round(POISE_KIT.bar * k), stagUntil: -9, roarUntil: -9, rot: 0, rotAt: -9, backUntil: -9, openUntil: -9, downUntil: -9, straps: 0, party };
 }
 
-/** The rotation for a phase: the plan's, one seeded swap, and one more for a party of four. */
-export function rotation(phase: 1 | 2, party: number, swap: number): DoorMove[] {
-  const r = [...DOORKEEPERS.rotation[phase]];
+/** Which rotation a Doorkeeper is on: the first half, the second, or alone (LATCH's or HASP's own). */
+export const stageOf = (b: BossOn): DoorStage => (b.phase === 2 ? (b.who === 'hasp' ? 'hasp' : 'latch') : b.half ? 'half' : 1);
+
+/** The rotation for a stage: the plan's, one seeded swap, and one more for a party of four. */
+export function rotation(stage: DoorStage, party: number, swap: number): DoorMove[] {
+  const r = [...DOORKEEPERS.rotation[stage]];
   const i = ((swap % r.length) + r.length) % r.length, j = (i + 1) % r.length;
   [r[i], r[j]] = [r[j], r[i]];
   if (party >= 4) r.push(DOORKEEPERS.more);
   return r;
 }
 
-const KIND: Record<DoorMove, AttackKind> = { jab: 'stab', sweep: 'cleave', charge: 'charge', lock: 'charge', spin: 'slam', vault: 'slam', bash: 'cleave', quake: 'slam' };
+const KIND: Record<DoorMove, AttackKind> = { jab: 'stab', sweep: 'cleave', charge: 'charge', lock: 'charge', spin: 'slam', vault: 'slam', bash: 'cleave', quake: 'slam', vice: 'charge', heave: 'slam' };
 const E = DOORKEEPERS.enrage;
 
 /** ENRAGED: a Doorkeeper whose partner is dead (phase 2). */
@@ -175,12 +194,12 @@ export function bossTarget(e: Enemy, heroes: Hero[], now: number): Hero | null {
   return best ?? live.reduce((a, b) => (d(b) < d(a) ? b : a));
 }
 
-/** In the wind-up: its blow turns with its hero until BOSS.aimLock of it, then holds (a spin is round itself; a lock is braced, aimed once). */
+/** In the wind-up: its blow turns with its hero until BOSS.aimLock of it, then holds (a spin is round itself; a lock, a vice and a heave are aimed once). */
 export function trackAim(e: Enemy, heroes: Hero[]): void {
   if (e.boss?.who === 'hempen') return hempenAim(e, heroes);
   if (e.boss?.who === 'leechman') leechAim(e, heroes);
   const a = e.attack;
-  if (!a?.boss || a.boss === 'spin' || a.boss === 'lock' || a.t >= a.windup * BOSS.aimLock) return;
+  if (!a?.boss || a.boss === 'spin' || a.boss === 'lock' || a.boss === 'vice' || a.boss === 'heave' || a.t >= a.windup * BOSS.aimLock) return;
   const h = heroes.find((x) => x.id === a.aimed);
   if (!h || !up(h)) return;
   const dx = h.x - a.ox, dy = h.y - a.oy, l = Math.hypot(dx, dy);

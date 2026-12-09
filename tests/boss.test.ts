@@ -70,14 +70,17 @@ describe('POISE', () => {
 });
 
 describe('the boss plate', () => {
-  it('the pair: one name, a bar each with its name, POISE under each, two phase pips going to one', () => {
+  it('the pair: one name, a bar each with its name, POISE under each, three pips (the first half, the second, the one left alone) going to one', () => {
     const b = barn(['sword']);
+    // (No plate while they sit: it comes up as their doors come down, the entrance. Teeth, 2026-12-08.)
+    expect(plateOf(b.room.enemies, b.room.time)).toBe(null);
+    wake(b);
     let p = plateOf(b.room.enemies, b.room.time)!;
-    expect(p).toMatchObject({ name: 'THE DOORKEEPERS', pips: 2, lit: 2 });
+    expect(p).toMatchObject({ name: 'THE DOORKEEPERS', pips: 3, lit: 3 });
     expect(p.bars.map((x) => x.name)).toEqual(['LATCH', 'HASP']);
     expect(p.bars.every((x) => x.poiseMax > 0 && x.hp === x.max)).toBe(true);
     Object.assign(b.latch, { hp: 0, act: 'dead' });
-    wake(b);
+    b.room.step();
     p = plateOf(b.room.enemies, b.room.time)!;
     expect(p.lit).toBe(1);
     expect(p.bars[0].dead).toBe(true);

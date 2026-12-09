@@ -86,13 +86,13 @@ export const DOORKEEPERS = {
    * How long after a blow lands its door stays swung aside (the punish), at most its recover: the big ones
    * only. A jab goes round the door's edge and the door stays shut.
    */
-  aside: { jab: 0, sweep: 0, charge: 0.8, lock: 1.0, spin: 2.0, vault: 0.8, bash: 0.7, quake: 1.2 } as Record<DoorMove, number>,
+  aside: { jab: 0, sweep: 0, charge: 0.8, lock: 1.0, spin: 2.0, vault: 0.8, bash: 0.7, quake: 1.2, vice: 0, heave: 0.5 } as Record<DoorMove, number>,
   /** The gap between one blow and the next (in place of the butcher's own). */
   /** (0.2 before Kyle's 2026-11-11 "attack more often".) */
   pause: 0.08,
   swap: 20,
   lockIn: 2.5,
-  lockCool: 7,
+  lockCool: 9,
   apart: 7,
   apartFor: 4,
   back: 3,
@@ -104,14 +104,14 @@ export const DOORKEEPERS = {
   hear: 4.5,
   /** The wall stands this far off its hero (in its face, not on top of it). */
   stand: 1.5,
-  /** The wall jabs at whoever's in its face, this long apart at most (after the jab's own time). */
-  wallJab: 1.4,
+  /** The wall jabs at whoever's in its face, this long apart at most (after the jab's own time). (1.4 till the teeth pass, 2026-12-08: fewer jabs, more shape.) */
+  wallJab: 2.6,
   /** A rotation entry it can't get to for this long is skipped (so a hero hugging it can't stall it). */
   skip: 3,
   /** A party of two: the wall swings at a second hero this long after the mover's blow begins. */
   split: 0.6,
   /** The Door Jab: a quick red blow round the door's edge, mixed in between the big ones (keeps you on your toes). */
-  jab: spec({ windup: 0.6, active: 0.1, recover: 0.35, dmg: 8, knock: 5, range: 2.2, arc: 50, unblockable: false }),
+  jab: spec({ windup: 0.6, active: 0.1, recover: 0.35, dmg: 7, knock: 5, range: 2.2, arc: 50, unblockable: false }),
   sweep: spec({ windup: 0.95, active: 0.12, recover: 1.0, dmg: 24, knock: 9, range: 2.6, arc: 120, unblockable: false }),
   charge: spec({ windup: 1.2, active: 0.7, recover: 0.8, dmg: 30, knock: 16, range: 8, radius: 0.8, unblockable: true }),
   /** Locked Doors: both together, a shove 3 wide (on the mover, the partner carried with it); both stand open its recover after. */
@@ -128,7 +128,7 @@ export const DOORKEEPERS = {
   vaultFrom: 3.5,
   /** The last `air` s of the vault's wind-up it's in the air (drawn: client/doordraw.ts). */
   air: 0.4,
-  bash: spec({ windup: 0.45, active: 0.1, recover: 0.8, dmg: 16, knock: 8, range: 3.1, arc: 120, unblockable: false }),
+  bash: spec({ windup: 0.45, active: 0.1, recover: 0.8, dmg: 14, knock: 8, range: 3.1, arc: 120, unblockable: false }),
   quake: spec({ windup: 1.05, active: 0.6, recover: 1.4, dmg: 20, knock: 10, radius: 1.2, ahead: 0, unblockable: true }),
   quakeN: 3,
   quakeStep: 1.7,
@@ -144,15 +144,52 @@ export const DOORKEEPERS = {
    */
   /** (Floors 0.9 red, 1.1 striped till Kyle's 2026-11-11 "faster tells".) */
   enrage: { pace: 1.25, windup: 0.8, dmg: 1.25, floor: { red: 0.75, striped: 0.95, jab: 0.55 }, heal: 0.25 },
-  /** From where it charges (it backs off to get it), and the rotations by phase (one seeded swap each; a party of four one more). */
+  /**
+   * Teeth (docs/plans/bosses.md, "Teeth, 2026-12-08"; the rules sim/doorteeth.ts).
+   * `enter`: they get up from where they sat, take up the doors and bring them down together (`slam` s in, the
+   * plate and the shake); nothing lands either way for `time`. `half`: the second half begins (a roar, BOSS.roar)
+   * with the pair's health together at `at` of its full, or either under `either` of its own. From then the wall
+   * HERDS (it walks to the far side of its hero from the mover, `stand` off, at `pace`), the two close the VICE
+   * (when it is due both leave off their blows up to `wait` s to take their hero between them, the mover `hold`
+   * off; from opposite sides, each `from` to `to` off, squarely enough: `square`, the cosine; they meet in the
+   * middle and stand stunned `open`; not again for `cool`), and a lock ends in a spin. `far`: a hero who keeps over `from`
+   * tiles off the mover for `wait` s is vaulted at (twice), then charged; the wall HEAVES a grain sack at the
+   * hero furthest off (over `heaveFrom`, within `heaveTo`), `heaveCool` apart; the sack flies at `sackSpeed` tiles
+   * a second (a thrown thing is seen coming: 12 at most), so it leaves the hands that long before it lands.
+   */
+  enter: { time: 2.4, rise: 0.9, slam: 1.7 },
+  half: { at: 0.6, either: 0.45 },
+  herd: { stand: 2.6, pace: 2.7 },
+  viceRule: { from: 1.5, to: 5.5, square: -0.72, open: 2.0, cool: 8, first: 1.5, wait: 2.5, hold: 3 },
+  far: { from: 4.2, wait: 1.0 },
+  heaveFrom: 3.6,
+  /** A blow with a bash next in the rotation is a one-two: its own recover is cut to this (block the first and there is no second: BRACED). */
+  chain: 0.3,
+  heaveTo: 10,
+  heaveCool: 2.6,
+  sackSpeed: 12,
+  /** The VICE: a lane each from either side of the hero, run together (the room sets each one's `range` to its own way there). */
+  vice: spec({ windup: 1.15, active: 0.4, recover: 0.3, dmg: 26, knock: 14, range: 4, radius: 0.9, unblockable: true }),
+  /** The HEAVE: a grain sack lobbed onto the spot its hero stood on as it began (a striped circle; step off it). */
+  heave: spec({ windup: 1.15, active: 0.1, recover: 0.6, dmg: 16, knock: 8, radius: 1.25, ahead: 0, unblockable: true }),
+  /** From where it charges (it backs off to get it), and the rotations by stage (one seeded swap each; a party of four one more). */
   chargeFrom: 3,
+  /**
+   * 1: the first half. `half`: the second, both still up (the chains: a vault into a bash, a sweep into a bash into
+   * a charge). Alone and ENRAGED, by who is left: LATCH holds its ground (the quake, the spin), HASP comes after
+   * you (the charge, the vault).
+   */
   rotation: {
-    1: ['jab', 'sweep', 'bash', 'jab', 'vault', 'jab', 'charge', 'jab', 'sweep', 'bash', 'jab', 'charge'],
-    2: ['jab', 'spin', 'jab', 'quake', 'jab', 'spin', 'jab', 'sweep', 'bash', 'jab', 'spin', 'vault', 'jab', 'spin', 'jab', 'spin'],
-  } as Record<1 | 2, DoorMove[]>,
+    1: ['jab', 'sweep', 'bash', 'jab', 'vault', 'bash', 'charge', 'jab', 'sweep', 'bash', 'charge'],
+    half: ['sweep', 'bash', 'charge', 'jab', 'vault', 'bash', 'jab', 'sweep', 'jab', 'vault'],
+    latch: ['quake', 'sweep', 'bash', 'jab', 'spin', 'quake', 'vault', 'bash', 'jab', 'spin', 'charge', 'spin', 'jab', 'quake', 'spin'],
+    hasp: ['charge', 'sweep', 'bash', 'jab', 'vault', 'bash', 'charge', 'jab', 'spin', 'vault', 'quake', 'jab', 'charge', 'spin'],
+  } as Record<DoorStage, DoorMove[]>,
   more: 'sweep' as DoorMove,
 };
-export type DoorMove = 'jab' | 'sweep' | 'charge' | 'lock' | 'spin' | 'vault' | 'bash' | 'quake';
+export type DoorMove = 'jab' | 'sweep' | 'charge' | 'lock' | 'spin' | 'vault' | 'bash' | 'quake' | 'vice' | 'heave';
+/** Which rotation: the first half, the second, or the one left alone (by its name). */
+export type DoorStage = 1 | 'half' | 'latch' | 'hasp';
 
 /** The barn hunt on the board (shared/bossjobs.ts): posted once the chapter's well on (this many brought home), or the bell rung. */
 export const BARN_HUNT = { from: 3 };

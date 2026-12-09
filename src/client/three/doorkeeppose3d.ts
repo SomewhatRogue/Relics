@@ -8,6 +8,8 @@
  *    red heat flickering off its shoulders; a roar (roarUntil) throws the head back, arms wide.
  *  - Stunned: stars, swaying, head hung, the door lowered open. Dead: down on its side, the door dropped beside it,
  *    sinking away. A burst, shatter or drown death returns false (nothing to show).
+ *  - The teeth (doorkeepteeth3d.ts): sat down before the fight, the entrance, the second half's roar and the one left
+ *    alone taking up both doors.
  */
 import { deathPose } from './death3d';
 import type { Enemy } from '../../sim/types';
@@ -18,6 +20,7 @@ import type { KeeperFig } from './doorkeep3d';
 import { CHAR, FLASH, ICE } from './mats';
 import { flash, rest, walk } from './rig';
 import { guard, keeperMove, put } from './doorkeepmoves3d';
+import { enterPose, roarPose, sitPose } from './doorkeepteeth3d';
 
 export function poseKeeper(fig: FoeFig, e: Enemy, t: number, now: number, walked: number): boolean {
   const f = fig as KeeperFig, b = e.boss;
@@ -25,6 +28,7 @@ export function poseKeeper(fig: FoeFig, e: Enemy, t: number, now: number, walked
   rest(f);
   for (const d of f.doors) d.visible = false;
   f.floor.visible = false;
+  f.sack.visible = false;
   f.head.visible = true;
   f.root.position.y = 0;
   f.tor.rotation.set(f.hunch, 0, 0);
@@ -47,6 +51,13 @@ export function poseKeeper(fig: FoeFig, e: Enemy, t: number, now: number, walked
   if (two) f.heat.scale.set(1, 0.7 + 0.4 * Math.abs(Math.sin(now * 9)), 1);
   strapsShow(f, b.straps);
   if (e.act === 'dead') return dead(f, e);
+  // Sat down with the stores till it sees you; then up, the door overhead, and down (the entrance).
+  const entering = (b.enterUntil ?? -9) > t;
+  if (e.alert === false || entering) {
+    if (entering) enterPose(f, DOORKEEPERS.enter.time - (b.enterUntil! - t), now);
+    else sitPose(f, now);
+    return flash(f, t - e.hitAt < 0.09, FLASH), true;
+  }
   const down = b.downUntil > t, shut = doorShut(e, t), stunned = e.act === 'stunned', flinch = e.act === 'flinch' || b.stagUntil > t;
   // Walking: a heavy plod, the wall slow, the mover quicker.
   if (e.moving && e.act === 'chase') {
@@ -77,14 +88,8 @@ export function poseKeeper(fig: FoeFig, e: Enemy, t: number, now: number, walked
     f.aR.rotation.set(-0.2, 0, two ? -1.3 : -0.2);
   }
   if (a && e.act === 'attack') keeperMove(f, a, now, two);
-  if (b.roarUntil > t) {
-    // A roar: the head thrown back, arms flung wide, the chest out, shaking.
-    f.head.rotation.x = 0.5;
-    f.tor.rotation.x = f.hunch - 0.5;
-    f.aL.rotation.set(-0.3, 0, 1.2);
-    f.aR.rotation.set(-0.3, 0, -1.2);
-    f.mid.position.x += Math.sin(now * 40) * 0.015;
-  }
+  // A roar: the head thrown back, shaking; the second half's beats its door, the one left alone takes up both.
+  if (b.roarUntil > t) roarPose(f, e, t, now);
   if (flinch && e.act !== 'attack') (f.mid.rotation.x = -0.3), (f.head.rotation.x = 0.3);
   if (stunned) {
     f.stars.visible = true;

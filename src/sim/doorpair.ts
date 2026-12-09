@@ -6,9 +6,11 @@
  * with it, both stood open after); over DOORKEEPERS.apart apart for DOORKEEPERS.apartFor, the mover walks back
  * to its partner with its back open; in a party of two the wall swings at a second hero just after the
  * mover's blow begins. One down: phase 2, the survivor roars (nothing lands either way), carries both
- * doors and spins.
+ * doors and spins. The entrance, the second half (the herd, the VICE, a lock ending in a spin) and the heave are
+ * sim/doorteeth.ts.
  */
 import { leapLand } from './bossleap';
+import { enter, halfBegins, lockSpin, slam, vice, viceShut } from './doorteeth';
 import { inQuake, quakeAt } from './quakeshape';
 import { downIfDead, hitHero } from './combat';
 import { TICK } from '../shared/tuning';
@@ -35,13 +37,18 @@ export function stepPair(bk: BossBook, w: World, spawn: (x: number, y: number) =
     if (!live.some((e) => e.alert !== false)) return;
     bk.started = now;
     bk.swapAt = now + D.swap;
-    for (const e of live) (e.alert = true), (e.boss!.rotAt = now);
+    for (const e of live) (e.alert = true), (e.boss!.rotAt = now + D.enter.time);
+    enter(bk, live, now);
     adds(bk, spawn);
   }
+  slam(bk, live, now, w.ev);
   if (live.length === 1 && bk.phase === 1 && keepers.length > 1) return phaseTwo(bk, live[0], w, spawn);
   if (live.length < 2) return;
+  if (halfBegins(bk, live, now, w.ev)) return;
   const mover = live.find((e) => e.boss!.job === 'move') ?? live[0], wall = live.find((e) => e !== mover)!;
   carry(bk, mover, wall, now);
+  lockSpin(bk, live, w.heroes, now, w.ev);
+  viceShut(bk, live, now, w.ev);
   const d = Math.hypot(mover.x - wall.x, mover.y - wall.y);
   // The swap, once neither is mid-blow.
   if (now >= bk.swapAt && !mover.attack && !wall.attack && bk.lockBy < 0) {
@@ -57,6 +64,7 @@ export function stepPair(bk: BossBook, w: World, spawn: (x: number, y: number) =
     if (bk.apartAt < 0) bk.apartAt = now;
     else if (now - bk.apartAt >= D.apartFor && free(mover, now)) (mover.boss!.backUntil = now + D.back), (bk.apartAt = -1);
   } else bk.apartAt = -1;
+  if (free(mover, now) && free(wall, now) && bk.lockBy < 0 && vice(bk, mover, wall, w.heroes, w.enemies, now, w.ev)) return;
   if (d <= D.lockIn) lock(bk, mover, wall, w.heroes, w.enemies, now, w.ev);
   splitSwing(bk, wall, w.heroes, w.enemies, now, w.ev);
 }
@@ -84,6 +92,8 @@ function carry(bk: BossBook, m: Enemy, p: Enemy, now: number): void {
   if (now >= bk.lockUntil || by.attack?.boss !== 'lock') {
     bk.lockBy = -1;
     other.boss!.openUntil = now + D.lock.recover;
+    // The second half: the shove ends in a spin (sim/doorteeth.ts lockSpin).
+    if (bk.half && by.attack?.boss === 'lock') bk.spinBy = by.id;
     return;
   }
   if (by.attack.t >= by.attack.windup) (other.kvx = by.kvx), (other.kvy = by.kvy);
@@ -105,6 +115,8 @@ function phaseTwo(bk: BossBook, s: Enemy, w: World, spawn: (x: number, y: number
   bk.phase = 2;
   bk.lockBy = -1;
   bk.split = null;
+  // It takes up its partner's door and brings the two together as the roar ends (the `doorslam`).
+  Object.assign(bk, { viceEnd: undefined, spinBy: undefined, slamAt: w.now + BOSS.roar - 0.3 });
   Object.assign(s, { attack: null, act: 'chase', actT: 0, kvx: 0, kvy: 0 });
   Object.assign(s.boss!, { phase: 2, job: 'move', rot: 0, rotAt: w.now + BOSS.roar, roarUntil: w.now + BOSS.roar, backUntil: -9, openUntil: -9, downUntil: -9, straps: 0 });
   w.ev.push({ k: 'roar', x: s.x, y: s.y });

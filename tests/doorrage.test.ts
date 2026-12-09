@@ -26,14 +26,14 @@ describe('the Door Jab: quick, light, red', () => {
     const ev = run(b, 1.4, say);
     return { b, a, ev };
   };
-  it('a 0.55 to 0.65 s floor, light, red; a mover mixes it in between every big one', () => {
+  it('a 0.55 to 0.65 s floor, light, red; a mover mixes it in (one blow in four or five since the teeth pass, 2026-12-08: fewer jabs, more shape)', () => {
     expect(D.jab.windup).toBeGreaterThanOrEqual(0.55);
     expect(D.jab.windup).toBeLessThanOrEqual(0.65);
     expect(D.jab.unblockable).toBe(false);
     expect(D.jab.dmg).toBeLessThan(D.sweep.dmg / 2);
-    for (const p of [1, 2] as const) {
+    for (const p of [1, 'half', 'latch', 'hasp'] as const) {
       const r = D.rotation[p];
-      expect(r.filter((m) => m === 'jab').length).toBeGreaterThanOrEqual(r.length / 2 - 1);
+      expect(r.filter((m) => m === 'jab').length).toBeGreaterThanOrEqual(r.length / 5);
     }
   });
   it('lands; a held block takes it (no rebound: it fills no POISE); a dodge goes through it (and fills none)', () => {
@@ -128,8 +128,11 @@ describe('ENRAGED: one dead, the other quicker and harder', () => {
         expect((s.radius! + HERO.radius) / slowest).toBeLessThanOrEqual(w * 0.6 + 1e-9);
       }
     }
-    const share = (p: 1 | 2) => D.rotation[p].filter((m) => m === 'spin').length / D.rotation[p].filter((m) => m !== 'jab').length;
-    expect(share(2)).toBeGreaterThan(0.5);
+    // (Since the teeth pass each has its own fight alone: LATCH holds its ground and spins a third of its big blows, HASP comes after you.)
+    const share = (p: 'latch' | 'hasp') => D.rotation[p].filter((m) => m === 'spin').length / D.rotation[p].filter((m) => m !== 'jab').length;
+    expect(share('latch')).toBeGreaterThanOrEqual(0.3);
+    expect(share('hasp')).toBeGreaterThan(0);
+    expect(share('latch')).toBeGreaterThan(share('hasp'));
   });
   it('the survivor: roars, then its blows come quicker and harder with a growl, and it rests less', () => {
     const b = barn(['sword'], [[6, 7]]);

@@ -103,7 +103,8 @@ to press it in `botkit.ts` (one line in `useKit`, or a hold in `HOLD_EVERY`).
 
 ## 4. What the bot is and is not
 
-It reads every floor telegraph, blocks red blows late (a Warrior or Healer), dodges through them (the others), walks
+It reads every floor telegraph (a boss's charge for as long as it is being run, a Doorkeeper's quake circles; on a lane
+that turns with it, it keeps to the side it set off for), blocks red blows late (a Warrior or Healer), dodges through them (the others), walks
 out of striped ones, taps, holds to the full draw and lets go on the flash, uses its skill when it is ready and a goblin
 is in reach, drinks under 40% health, mends itself or marks its target. It breaks cages and larder racks, burns nests,
 and leads the freed out. It does not go into houses, read a puzzle, use found relics or the Deep skill, or aim a skill

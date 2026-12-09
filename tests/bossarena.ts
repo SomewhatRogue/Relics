@@ -23,10 +23,13 @@ export function barn(kits: WeaponId[] = ['sword'], at: [number, number][] = [], 
   return { room, latch, hasp, heroes };
 }
 
-/** Awake and fighting from now (as if they'd seen you), the room's clocks started. */
-export function wake(b: Barn): void {
+/** Awake and fighting from now (as if they'd seen you), the room's clocks started; the entrance over (`entrance`: left to play). */
+export function wake(b: Barn, entrance = false): void {
   for (const e of [b.latch, b.hasp]) e.alert = true;
   b.room.step();
+  if (entrance) return;
+  for (const e of [b.latch, b.hasp]) Object.assign(e.boss!, { roarUntil: -9, enterUntil: -9, rotAt: b.room.time });
+  b.room.bosses!.slamAt = undefined;
 }
 
 /** Stood still where it is and out of it (open, so it neither acts nor locks): for a test of the other one alone. */

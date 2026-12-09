@@ -33,6 +33,9 @@ describe('the Doorkeepers in the Deep', () => {
     expect(r.map.blocks.filter((b) => b.kind === 'log')).toHaveLength(2);
     expect(r.props.some((p) => p.kind === 'oil')).toBe(true);
     expect(r.enemies.filter((e) => e.boss).map((e) => e.boss!.who).sort()).toEqual(['hasp', 'latch']);
+    // (No plate while they sit: it comes up as their doors come down, the entrance.)
+    expect(plateOf(r.enemies, 0)).toBe(null);
+    for (const e of r.enemies) if (e.boss) e.alert = true;
     expect(plateOf(r.enemies, 0)?.bars).toHaveLength(2);
     expect(goal(run, r)).toMatchObject({ done: false });
     expect(goal(run, r).text).toContain('DOORKEEPERS');

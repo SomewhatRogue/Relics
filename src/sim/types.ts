@@ -981,6 +981,8 @@ export type FightEvent =
   | { k: 'sparks'; x: number; y: number }
   /** A Doorkeeper's quake circle landing (sim/doorpair.ts). */
   | { k: 'quake'; x: number; y: number }
+  /** The Doorkeepers' doors brought down or together (sim/doorteeth.ts): the entrance, the one left taking up both, the VICE meeting. */
+  | { k: 'doorslam'; x: number; y: number }
   /** Boss loot (sim/lootroll.ts): a unique piece dropped and up for the group's roll (`id`), and the roll settled (`winner`, or none if all passed). */
   | { k: 'lootroll'; what: 'open' | 'done'; id: number; x: number; y: number; winner?: string }
   | { k: 'cutfree'; x: number; y: number; id: string; by: string }

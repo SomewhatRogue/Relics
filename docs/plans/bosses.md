@@ -86,10 +86,72 @@ Barrowfields, the great barn at Lowfurrow Fields; a hunt from late in chapter 1.
 | Locked Doors (both) | striped shove 3 wide, 1.4 s | split them first | 1.5 s |
 
 - **Together:** they swap jobs every 20 s. Within 2.5 tiles of each other they lock doors. More than 7 tiles apart for 4 s, the far one walks back to its partner with its back open for 3 s.
-- **Phase 2:** the survivor carries both doors and does a Door Spin (a striped ring of 2.4, 1.5 s, then dizzy 2 s).
+- **Phase 2:** the survivor carries both doors and does a Door Spin (a striped ring of 2.4, 1.5 s, then dizzy 2 s). (More since: "Teeth, 2026-12-08" below.)
 - **The skill check:** prise them apart, and read which one is the mover.
 - **Roles:** the holder keeps Hasp at one end, dodgers bait its charge into a stack, and range cuts Latch's straps (DOOR DOWN† for 4 s).
 - **Loot:** shields and plate.
+
+#### Teeth, 2026-12-08
+
+Kyle: "bosses being scarier... big bosses can be a lot more nuanced, including the ones from the job board." Built and
+judged with self-play (docs/selfplay.md), not by hand. Numbers `shared/bosstune.ts` DOORKEEPERS; rules
+`sim/doorteeth.ts`; poses `client/three/doorkeepteeth3d.ts`. Written by Claude Fable 5.2.
+
+**What self-play found first.** The pair could not answer range (a bow circling at four or five tiles took nothing: the
+wall never reached it, the mover's blows were all short) and a dodger never had to answer two things running. For
+blockers the fight was chip: fifty jabs a fight, a third of all the health lost. Three faults were the bot's, not the
+boss's, and are mended in `sim/bot/brain.ts`: it walked back under a charge while it was being run, it never read the
+quake's circles, and it stood still dead in the middle of a circle thrown onto its own spot.
+
+**The fight now, in four beats** (three pips on the plate):
+
+| Beat | When | What is new |
+|---|---|---|
+| The entrance | they see or hear you | They are sat down with the stores, doors on the floor. Up in 0.9 s, the door hauled overhead, brought down on the threshing floor at 1.7 s (the shake, the boom, the plate comes up), 2.4 s in all. Nothing lands either way. |
+| The first half | to 60% of the pair together, or either under 45% | As before, with fewer jabs (one blow in four; the wall's 2.6 s apart) and two one-twos: a sweep or a vault with a bash next has its own recover cut to 0.3 s. A held block of the first rebounds it, so there is no second. |
+| The second half | a roar, 2 s, each beating its door | The wall HERDS: it works round to the far side of its hero from the mover. The VICE: both leave off their blows (up to 2.5 s) to take their hero between them, each bangs its door down twice, then a striped lane from either side, 1.15 s, met in the middle; whoever is between is caught once (26); both stand stunned 2 s after, doors aside. A lock ends in a spin (the mover whirls as the shove ends; its partner stands open inside the ring). |
+| One left | its partner falls | As before (ENRAGED, a quarter of its health back, both doors), and now it stoops for its partner's door and claps the two together as the roar ends. Who is left changes the fight: LATCH holds its ground (the quake and the spin, a third of its big blows), HASP comes after you (the charge and the vault). |
+
+**Range answered, in every beat.** The wall HEAVES a grain sack onto the spot the hero furthest off stands on (over
+3.6 tiles; a striped circle of 1.25, 1.15 s, 16; the sack flies at 12 tiles a second; 2.6 s apart). The mover, with
+its hero over 4.2 tiles off for a second, drops what was next and vaults (twice), then charges. One clock a hero
+still holds: the heave and the mover's blow never wind up at the same hero together.
+
+**Kept:** health, POISE, BRACED, the straps, the hay, the scaling by party, every old wind-up. New floors obey the
+old rule (striped at least 1.1 s, walked out of from the middle in 60% of it). No new words on screen.
+
+**Changed on purpose** (two of Kyle's earlier calls, loosened): "a jab between every big one" is now one blow in four
+or five, and the one left alone no longer spins for more than half its big blows (LATCH a third, HASP under a fifth).
+Jab 8 to 7, bash 16 to 14, the lock 7 s apart to 9.
+
+**Self-play, six seeds a class (three different fights), a starter hero at level 1.** "Before" is the old fight with
+the mended bot, so the two columns differ only by the boss.
+
+| Bot | Before: cleared, secs, downs, taken | After: cleared, secs, downs, taken | Hurt most by (after) |
+|---|---|---|---|
+| Warrior, sword and bash | 5/6, 143, 2.0, 320 | 3/6, 125, 2.3, 312 | charge 72, lock 62, bash 55, jab 51 |
+| Warrior, sword and the leap | (not run) | 6/6, 123, 1.3, 232 | bash 51, jab 50, charge 38 |
+| Cleric, mace | 5/6, 87, 1.3, 286 | 5/6, 99, 1.3, 298 | jab 77, sweep 62, bash 51, vice 27 |
+| Mage, wand | 5/6, 99, 2.2, 352 | 6/6, 96, 1.0, 229 | jab 62, sweep 57, bash 48 |
+| Rogue, daggers | 6/6, 104, 0, 40 | 6/6, 95, 0, 17 | lock 15 |
+| Ranger, longbow | 6/6, 38, 0, 5 | 6/6, 43, 0, 22 | vault 8, charge 6 |
+| Ranger, shortbow | 6/6, 52, 0, 7 | 6/6, 57, 0, 13 | quake 8, bash 5 |
+| Two Warriors | 4/6, 88, 2.7, 369 | 1/6, 110, 3.5, 390 | each other 99, charge 71, lock 45 |
+| Four Warriors | 3/6, 90, 6.5, 752 | 1/6, 101, 7.7, 795 | each other 443, charge 66, vice 43, heave 41 |
+
+Every move shows in every fight of a melee class but the vault (half of them) and, alone, the quake; a bow sees the
+heave five to seven times a fight.
+
+**What the numbers say plainly.** Blockers and the Mage are hurt in both halves and go down once or twice. The two
+dodging bots are still barely touched: they dodge on the frame, every time, and every tell is honest, so nothing new
+lands on them; the longbow's bot also lets go on the flash every shot (a sure crit that blinds, which a boss takes as
+a stun) and ends the fight in 43 s. That is the bot and the longbow, not the pair, and is left for Kyle. A party of
+Warrior bots clears less than it did: half of what they lose is each other's swords, but the charge and the vice do
+find a crowd.
+
+**Next for this pair:** a boss that shrugs off a second blinding inside a few seconds; the hay set alight by the
+quake (a changed floor for the last beat); a thrown door for HASP alone; a look at the charge's last 0.4 s for
+blockers pinned on a post or a wall.
 
 ### The Haulier†: the non-butcher heavy
 

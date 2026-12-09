@@ -6,12 +6,14 @@
  * charge stuck in a hay stack, the dizzy after a spin), always at whoever it faces (sim/bosskit.ts bossTarget), and never at a
  * hero another boss is already winding up at. The wall jabs round its door at whoever's in its face. ENRAGED
  * (phase 2), it closes on you and turns DOORKEEPERS.enrage.pace times as fast, and pauses less between blows. The pair's own rules (the swap, the lock, walking back,
- * phase 2) are once a tick in sim/doorpair.ts.
+ * phase 2) are once a tick in sim/doorpair.ts. The teeth (sim/doorteeth.ts): the wall heaves at a hero far off and, in
+ * the second half, herds; the mover vaults at or charges a hero who keeps far off.
  */
 import { DOORKEEPERS } from '../shared/tuning';
 import { walk } from './enemies';
 import { isDead } from './damage';
-import { bossBegin, bossTarget, clocked, enraged, rotation, theBook, turnTo, type BossOn } from './bosskit';
+import { bossBegin, bossTarget, clocked, enraged, rotation, stageOf, theBook, turnTo, type BossOn } from './bosskit';
+import { farMove, heave, herdSpot, setting } from './doorteeth';
 import { stepHempen } from './hempenboss';
 import { stepHaulier } from './haulier';
 import { stepListener } from './listener';
@@ -53,11 +55,16 @@ export function stepKeeper(e: Enemy, heroes: Hero[], now: number, dt: number, ev
   if (b.job === 'wall') {
     // Slow to turn: a flanker gets round it. In its face, a jab round the door's edge now and then.
     const facing = turnTo(e, ux, uy, D.turn.wall, dt);
-    if (bk && now >= (bk.jabAt ?? -9) && d <= D.jab.range! && facing > 0.85 && !clocked(t.id, foes, e) && bossBegin(e, 'jab', t, ev)) {
+    const vice = setting(bk, now);
+    if (!vice && heave(e, heroes, foes, now, ev)) return;
+    if (!vice && bk && now >= (bk.jabAt ?? -9) && d <= D.jab.range! && facing > 0.85 && !clocked(t.id, foes, e) && bossBegin(e, 'jab', t, ev)) {
       bk.jabAt = now + e.attack!.windup + e.attack!.active + e.attack!.recover + D.wallJab;
       return;
     }
-    if (d > D.stand) walk(e, ux, uy, D.walk.wall * Math.max(0.2, facing), dt);
+    // The second half: it herds, working round to the far side of its hero from the mover, its door kept to them.
+    const p = b.half ? partnerOf(e, foes) : undefined, s = p && herdSpot(p, t), sd = s ? Math.hypot(s.x - e.x, s.y - e.y) : 0;
+    if (s && sd > 0.5 && d > D.stand * 0.8) walk(e, s.x - e.x, s.y - e.y, D.herd.pace, dt);
+    else if (d > D.stand) walk(e, ux, uy, D.walk.wall * Math.max(0.2, facing), dt);
     return;
   }
   mover(e, b, t, d, ux, uy, heroes, foes, now, dt, ev);
@@ -65,22 +72,34 @@ export function stepKeeper(e: Enemy, heroes: Hero[], now: number, dt: number, ev
 
 /** The next blow of its rotation, once it's in place for it. */
 function mover(e: Enemy, b: BossOn, t0: Hero, d0: number, ux0: number, uy0: number, heroes: Hero[], foes: Enemy[], now: number, dt: number, ev: FightEvent[]): void {
-  const rot = rotation(b.phase, b.party, theBook()?.swaps[b.phase - 1] ?? 0), next = rot[b.rot % rot.length];
+  const bk = theBook();
+  // The VICE is due: it leaves off its blows and stands off its hero, turned to them, while its partner works round.
+  if (setting(bk, now) && partnerOf(e, foes)) {
+    const f = turnTo(e, ux0, uy0, D.turn.move, dt), R = D.viceRule;
+    if (e.cooldown <= 0 && Math.abs(d0 - R.hold) > 0.6) walk(e, d0 > R.hold ? ux0 : -ux0, d0 > R.hold ? uy0 : -uy0, D.walk.move * Math.max(0.3, f), dt);
+    return;
+  }
+  const rot = rotation(stageOf(b), b.party, (bk?.swaps[b.phase - 1] ?? 0) + (b.half ? 3 : 0));
+  // A hero who keeps far off is closed with (a vault, a charge, turn about), whatever was next.
+  const closing = farMove(bk, d0, now), next = closing ?? rot[b.rot % rot.length];
   // One it can't get to in time is passed over (a hero hugging it can't stall its charge for ever).
   if (now - b.rotAt > D.skip) return void advance(b, now, 0);
   // Its hero already has a boss blow coming: another, else it waits its turn.
   const t = clocked(t0.id, foes, e) ? heroes.find((h) => h.act !== 'down' && !h.out && h.id !== 'squire' && !clocked(h.id, foes, e)) : t0;
-  if (!t) return;
+  // (Nobody else to go for: it closes on its own hero while it waits its turn.)
+  if (!t) return void (d0 > D.jab.range! && walk(e, ux0, uy0, D.walk.move * Math.max(0.2, turnTo(e, ux0, uy0, D.turn.move, dt)), dt));
   const d = t === t0 ? d0 : Math.hypot(t.x - e.x, t.y - e.y) || 1, ux = t === t0 ? ux0 : (t.x - e.x) / d, uy = t === t0 ? uy0 : (t.y - e.y) / d;
   const k = enraged(e) ? D.enrage.pace : 1, facing = turnTo(e, ux, uy, D.turn.move * k, dt), pace = D.walk.move * k;
   if (e.cooldown > 0) return void (d > D.jab.range! * 0.8 && walk(e, ux, uy, pace * Math.max(0.2, facing), dt));
-  const go = (ok: boolean, at = t) => ok && bossBegin(e, next, at, ev) && advance(b, now, e.attack!.windup + e.attack!.active + e.attack!.recover);
+  const go = (ok: boolean, at = t) => ok && bossBegin(e, next, at, ev) && (closing ? !!bk && ((bk.farN = (bk.farN ?? 0) + 1), (bk.farAt = undefined), (b.rotAt = now + e.attack!.windup + e.attack!.active + e.attack!.recover), true) : advance(b, now, e.attack!.windup + e.attack!.active + e.attack!.recover));
+  // A one-two: with a bash next, this blow's own recover is cut short (the bash's opening comes after it).
+  const chain = () => void (!closing && e.attack && rot[b.rot % rot.length] === 'bash' && (e.attack.recover = Math.min(e.attack.recover, D.chain)));
   // The VAULT: up and over to the hero furthest off; with nobody far enough, passed over (boss-threat.md step 3).
   if (next === 'vault') {
     const far = furthest(e, heroes);
     if (!far) return void advance(b, now, 0);
     const fu = Math.hypot(far.x - e.x, far.y - e.y) || 1, fface = far === t ? facing : turnTo(e, (far.x - e.x) / fu, (far.y - e.y) / fu, D.turn.move * k, dt);
-    if (go(fface > 0.6, far)) Object.assign(e.attack!, { aimed: '', cx: far.x, cy: far.y });
+    if (go(fface > 0.6, far)) Object.assign(e.attack!, { aimed: '', cx: far.x, cy: far.y }), chain();
     return;
   }
   // The BASH: the door swung back straight after the sweep, at whoever's still close; else passed over.
@@ -93,7 +112,7 @@ function mover(e: Enemy, b: BossOn, t0: Hero, d0: number, ux0: number, uy0: numb
   }
   if (next === 'jab' || next === 'sweep') {
     const reach = next === 'jab' ? D.jab.range! : D.sweep.range!;
-    if (go(d <= reach + 0.1 && facing > (next === 'jab' ? 0.85 : 0.8))) return split(e, b, t, now);
+    if (go(d <= reach + 0.1 && facing > (next === 'jab' ? 0.85 : 0.8))) return next === 'sweep' && chain(), split(e, b, t, now);
     return walk(e, ux, uy, pace * Math.max(0.2, facing), dt);
   }
   if (next === 'spin') {

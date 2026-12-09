@@ -6,6 +6,7 @@
  */
 import type { KeeperFig } from './doorkeep3d';
 import type { EnemyAttack } from '../../sim/types';
+import { teethMove } from './doorkeepteeth3d';
 
 export const clamp = (k: number) => Math.min(1, Math.max(0, k));
 export const ease = (k: number) => 1 - (1 - clamp(k)) ** 2;
@@ -42,6 +43,8 @@ export function keeperMove(f: KeeperFig, a: EnemyAttack, now: number, two: boole
   const w = a.windup, wk = clamp(a.t / w), tell = clamp(a.t / Math.max(0.05, a.tell ?? 0.2)), h = clamp((a.t - w) / Math.max(0.05, a.active)), r = clamp((a.t - w - a.active) / Math.max(0.05, a.recover));
   const winding = a.t < w, hit = !winding && a.t < w + a.active, shake = winding && wk > 0.8 ? Math.sin(now * 50) * 0.012 : 0;
   f.mid.position.x += shake;
+  // The VICE and the HEAVE are posed with the rest of the teeth (doorkeepteeth3d.ts).
+  if (teethMove(f, a, now, two)) return;
   switch (a.boss) {
     case 'jab': {
       // The door stays square; the fist drawn back low, then driven round the door's edge, the body behind it.

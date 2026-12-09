@@ -11,7 +11,7 @@ const next = (b: ReturnType<typeof barn>, move: DoorMove, phase: 1 | 2 = 1) => {
   const e = b.hasp, bo = e.boss!;
   if (phase === 2) Object.assign(b.latch, { hp: 0, act: 'dead' }), Object.assign(bo, { phase: 2 }), (b.room.bosses!.phase = 2);
   else still(b.latch);
-  Object.assign(bo, { job: 'move', rot: rotation(phase, bo.party, b.room.bosses!.swaps[phase - 1]).indexOf(move), rotAt: b.room.time, roarUntil: -9 });
+  Object.assign(bo, { job: 'move', rot: rotation(phase === 2 ? (bo.who as 'latch' | 'hasp') : 1, bo.party, b.room.bosses!.swaps[phase - 1]).indexOf(move), rotAt: b.room.time, roarUntil: -9 });
   e.cooldown = 0;
   return e;
 };
