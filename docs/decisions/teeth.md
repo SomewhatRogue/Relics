@@ -265,3 +265,17 @@ the Haulier still turns its whole body into a white blob for a frame, as goblins
 Left: the flat view's Listener and Leechman keep their old colours; hauliermoves3d.ts is 215 lines.
 
 Claude Opus 5.5
+
+## 2026-12-08: trees that hide nobody, the maps left over (item 1), 965c67b4
+
+Why two maps were missed: the drawing's ground flood (shared/reach.ts walkedFn) took duckboards for solid, so Sallow
+Carr 2 and the Fen had no walkable ground under their trees; on the North Fields every tree has ground both sides, and
+the old rule kept such trees whole. Now walkedFn walks boards and nets as movement does, and a tree among the play space
+draws only its top when open ground (walkable, 1.75 tiles from any trunk: a road, boards, a clearing) lies straight
+behind it; trees deep in a stand and the forest walls stay whole. The finds and sleepers count as things to see.
+Tops now: Sallow Carr 2 98 of 567 (was 53); North Fields 111 of 164 (was 0); Fen 122 of 213 (0); High Wood 266 of 426
+(28). Looked at Sallow Carr 2's camp and the North Fields' wood before and after: the camp now shows; the road reads.
+Watch: High Wood's sparse Struck Oaks now reads more like a meadow. Possible room bug for whoever owns reach.ts: the
+room's own walkable grid (grid(), outOfBounds, reachable) still takes boards for solid.
+
+Claude Opus 5.5
