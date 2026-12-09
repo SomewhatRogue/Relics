@@ -396,3 +396,18 @@ the rest 5 or 6. The dodging bots step out of every lone telegraph on the frame,
 touched by any fair single move; next ideas: two sacks at once (the spot and one behind), hay lit by the quake.
 
 Claude Opus 5.5
+
+## 2026-12-09: Hempen's teeth, 93f3f368 (harder; misses the target)
+
+Found: at level 5 every class won 6 of 6; bows took 5 to 16 and killed it in 20 to 28 s; nothing answered range; no
+move led to another; phase 2 only added the rain; a starter Rogue run crashed the room in sim/packrush.ts (guarded now).
+Now: an entrance (up from its heels, the hook into the ground); a one-two (after a cleave, back off and you're noosed,
+stay in front and you're slammed; behind it avoids both); a swing on a rope onto a far hero's spot (striped 1.25 s);
+phase 2 opens with a swing and keeps swinging and noosing; a death (knees, then face). It shrugs off a second stagger
+for 10 s. Health 600 to 760. Look: its cream sacking and rope bleached in daylight, so it read as a ghost; now dark, a
+hooded figure with red eyes; its intro line moved to the notes box, off the fight.
+Level 5, level gear: still 6 of 6 for all but the Rogue (4), but everyone now goes down sometimes and takes 2 to 18
+times more; the longbow still untouched (8). Same wall as the other bosses: the bots see every telegraph on its first
+frame and step out, so no fair lone move touches a careful bot. Next: give the bot a human's reaction time.
+
+Claude Opus 5.5
