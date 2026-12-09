@@ -17,6 +17,7 @@ import { wayTo } from '../pathing';
 import { doorShut } from '../doorwall';
 import type { ArenaRoom } from '../room';
 import { NO_INTENT, isRound, type Enemy, type EnemyAttack, type Hero, type Intent } from '../types';
+import { rollsNow } from './slip';
 import { answerFloor, holdOver, kitPlan, presses, useKit } from './botkit';
 
 /** A bot's own counters and clocks (its presses, so a tap is never lost; what it is holding). `full`: the self-play bot. */
@@ -77,7 +78,7 @@ export function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
     if (own) return own;
     if (!a.unblockable && blocker) return { ...i, block: true };
     // A dodger left it to the last moment: through it.
-    if (dodger && left < w.dodge.iTo * 0.8 && h.act !== 'roll' && h.stamina >= w.dodge.stamina && !h.winded) return { ...i, mx: ox, my: oy, rollSeq: ++s.r };
+    if (dodger && rollsNow(h, e, a, left, w.dodge.iTo, now) && h.act !== 'roll' && h.stamina >= w.dodge.stamina && !h.winded) return { ...i, mx: ox, my: oy, rollSeq: ++s.r };
     return { ...i, mx: ox, my: oy };
   }
   // A friend hoisted close by: cut them down.

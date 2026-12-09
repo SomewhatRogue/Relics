@@ -52,7 +52,7 @@ describe('the longbow', () => {
     expect(long.e.blindUntil).toBeUndefined();
   });
 
-  it('let go on the white flash: a sure crit, and the goblin is blinded and goes for nobody', () => {
+  it('let go on the white flash: a sure crit, and the goblin is blinded and swings wild', () => {
     const a = arena('longbow', [4]);
     const ev = a.loose(WEAPONS.longbow.draw! + 0.08, 0.6);
     expect(ev.some((x) => x.k === 'perfect')).toBe(true);
@@ -62,22 +62,15 @@ describe('the longbow', () => {
     expect(lost(a.e)).toBeGreaterThanOrEqual(lo - 1);
     expect(lost(a.e)).toBeLessThanOrEqual(hi + 1);
     expect(a.e.blindUntil! - a.room.time).toBeGreaterThan(BLIND.time - 0.8);
-    // Right next to the Ranger and free to swing, it still never starts a blow while blind.
+    // Right next to the Ranger and free to swing, it lashes out blind: aimed wild (sim/confuse.ts).
     Object.assign(a.e, { x: 9, y: 8.2, cooldown: 0 });
-    let swung = false;
+    let aimed = '';
     a.room.setIntent('me', { ...NO_INTENT });
-    while (a.room.time < a.e.blindUntil! - TICK) (a.room.step(), (swung ||= !!a.e.attack));
-    expect(swung).toBe(false);
-    // Once it can see again, it goes for you.
-    for (let k = 0; k < 90 && !a.e.attack; k++) a.room.step();
-    expect(a.e.attack).toBeTruthy();
+    while (a.room.time < a.e.blindUntil! - TICK) (a.room.step(), (aimed ||= a.e.attack?.aimed ?? ''));
+    expect(aimed).toBe('wild');
   });
 
-  it('blinding stops a blow mid swing', () => {
-    const e = Object.assign(newEnemy(1, 'scrapper', 5, 5), { act: 'attack', attack: { kind: 'swing' } as EnemyAttack });
-    blind(e, 'me', 10, []);
-    expect(e.attack).toBeNull();
-    expect(e.act).toBe('chase');
+  it('a butcher is blinded for less', () => {
     const big = newEnemy(2, 'butcher', 5, 5);
     blind(big, 'me', 10, []);
     expect(big.blindUntil).toBeCloseTo(10 + BLIND.time * BLIND.big);

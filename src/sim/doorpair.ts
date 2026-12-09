@@ -140,6 +140,8 @@ function quake(e: Enemy, w: World): void {
   const a = e.attack;
   if (!a || (a.boss as string | undefined) !== 'quake') return;
   for (let i = 0; i < D.quakeN; i++) {
+    // (A circle's blow can end the quake: a hero's rebound, a fall.)
+    if (e.attack !== a) return;
     const q = quakeAt(e, i), tag = 'q' + i;
     if (a.t + TICK * 1.5 < q.at || a.hit?.includes(tag)) continue;
     (a.hit ??= []).push(tag);

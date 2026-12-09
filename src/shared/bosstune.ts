@@ -100,6 +100,9 @@ export const DOORKEEPERS = {
   down: 4,
   /** A charge into a hay stack, a post or a wall: stunned this long (the punish). */
   stuck: 2.5,
+  /** A charge that meets a hero with a wall or post close behind them (`probe` tiles): it lands at `dmg` of
+   *  itself and the charge ends there, the boss stopped short, no grinding them into the wall (sim/pinned.ts). */
+  pinned: { dmg: 0.6, probe: 0.6 },
   /** At their post they hear anyone not creeping this near (creep up for an ambush). */
   hear: 4.5,
   /** The wall stands this far off its hero (in its face, not on top of it). */

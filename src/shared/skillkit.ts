@@ -72,4 +72,4 @@ export const CHAIN = { cooldown: 14, windup: 0.15, recover: 0.2, range: 8, speed
 /** The Cleric's lantern light: the censer opened, the coal's light flooding out to `radius` after
  *  `windup`. Goblins in it take `dmg` and are thrown back, small ones blinded for `blind`; friends in it
  *  (you too) mend `heal`. Both grow with the coals in the censer, like every heal. */
-export const LIGHT = { cooldown: 18, windup: 0.3, recover: 0.3, radius: 3, dmg: 12, knock: 8, blind: 1, heal: 12 };
+export const LIGHT = { cooldown: 18, windup: 0.3, recover: 0.3, radius: 3, dmg: 12, knock: 8, blind: 1.5, heal: 12 };

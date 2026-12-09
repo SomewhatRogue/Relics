@@ -198,7 +198,8 @@ describe('three skills a class', () => {
     };
     const none = lit(0), full = lit(10);
     expect(none.dealt).toBe(LIGHT.dmg);
-    expect(none.s.act).toBe('stunned');
+    // (Small ones blinded: confused, not stunned: sim/confuse.ts.)
+    expect(none.s.blindUntil ?? -9).toBeGreaterThan(none.s.hitAt ?? 0);
     expect(none.mended).toBeGreaterThan(0);
     expect(full.dealt).toBeGreaterThan(none.dealt);
     expect(full.mended).toBeGreaterThan(none.mended);

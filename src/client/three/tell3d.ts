@@ -10,8 +10,9 @@ import { KV, KV_FLASH, KV_HIT } from './pixmat';
 
 const BIG = new Set(['heavy', 'stoker']);
 
-/** This blow is told by a flash, not a floor shape. (Never the Haulier's: an ironhide by kind, but its pick's wedge is a boss's blow to read off the floor.) */
-export const quietTell = (e: Enemy) => !!e.attack && e.boss?.who !== 'haulier' && e.kind === 'scrapper' && !e.bow && !BIG.has(e.variant ?? '') && !e.attack.unblockable && !isRound(e.attack.kind);
+/** This blow is told by a flash, not a floor shape. (Never the Haulier's: an ironhide by kind, but its pick's wedge is a boss's blow to read off the floor.
+ *  Never a champion's signature move, OLD TINES' lane and the rest; never a blow thrown blind, so you can stand clear: sim/confuse.ts.) */
+export const quietTell = (e: Enemy) => !!e.attack && e.boss?.who !== 'haulier' && !e.champ && e.attack.aimed !== 'wild' && e.kind === 'scrapper' && !e.bow && !BIG.has(e.variant ?? '') && !e.attack.unblockable && !isRound(e.attack.kind);
 
 /** The figure's fused meshes whitened (or back). */
 export function flashFig(root: THREE.Object3D, on: boolean): void {

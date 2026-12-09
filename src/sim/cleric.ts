@@ -16,6 +16,7 @@ import { heals } from './hungry';
 import { healMult } from './lantern';
 import type { Body, Hero, Intent } from './types';
 import { stun } from './stuns';
+import { blind } from './confuse';
 import { gave } from './score';
 
 /** The friend a chain means: nearest the pointer (a laptop), else the most hurt; never yourself. */
@@ -82,6 +83,7 @@ export function lanternLight(h: Hero, w: World, el: Augment): void {
     if (damage(e, Math.round(LIGHT.dmg * k * rollOf(h)), w.now, w.ev, { heavy: true, dx: ux, dy: uy, how: 'burn', src: 'smite' })) continue;
     shove(e, ux, uy, LIGHT.knock, e.weight);
     afflict(w, e, el, LIGHT.dmg);
-    if (e.weight <= 1 && !held(e, w.now) && !isDummy(e) && stun(e, h.id, w.now, LIGHT.blind, w.ev)) w.ev.push({ k: 'stunned', x: e.x, y: e.y });
+    // Small ones blinded: confused, not stunned (sim/confuse.ts).
+    if (e.weight <= 1 && !held(e, w.now) && !isDummy(e)) blind(e, h.id, w.now, w.ev, LIGHT.blind);
   }
 }

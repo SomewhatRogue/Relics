@@ -570,8 +570,11 @@ export interface Enemy extends Body {
   venomNext?: number;
   venomHard?: boolean;
   pukeUntil?: number;
-  /** Blinded by a longbow's perfect arrow until (sim/rangershots.ts): it can't pick out a hero. */
+  /** Blinded (confused) until, and free to be blinded again from (sim/confuse.ts); its aim's skew and when it rolls it again. */
   blindUntil?: number;
+  blindFree?: number;
+  blindSkew?: number;
+  blindRoll?: number;
   /** When it last retched (once every VENOM.pukeEvery seconds at most). */
   pukeAt?: number;
   /** When each hero last took its turn (a stun, pin, blind and so on: sim/stuns.ts), and when it last said it shrugged one off. */

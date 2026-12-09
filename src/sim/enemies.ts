@@ -2,6 +2,8 @@
 import { afoot } from './afoot';
 import { stepTask } from './tasks';
 import { blinded, stumble } from './rangershots';
+import { decoy, wildHits, WILD } from './confuse';
+import { pinnedBehind } from './pinned';
 import { lure, seenFrom } from './lantern';
 import { visible } from './flasks';
 import { HUNGRY_FX, wears } from './hungry';
@@ -182,7 +184,9 @@ function runAttack(e: Enemy, heroes: Hero[], now: number, dt: number, ev: FightE
     if (e.attack === null) return true;
     // Their own get in the way: a missed arrow takes the first goblin in its line; a butcher's blow
     // lands on any small goblin under it. (An arrow waiting on a friend's word went to them: sim/latelist.ts.)
-    if (a.kind === 'hex') hexFriendly(e, a, others, now, ev);
+    // (A blow begun blind lands on any goblin under it: sim/confuse.ts.)
+    if (a.aimed === WILD) wildHits(e, a, others, now, ev, covers);
+    else if (a.kind === 'hex') hexFriendly(e, a, others, now, ev);
     else friendly(e, a, others, heroes.some((h, i) => h.hp < before[i]) || lateCount() > waiting, now, ev);
   }
   return a.t >= a.windup + a.active + a.recover;
@@ -198,7 +202,15 @@ function runCharge(e: Enemy, a: EnemyAttack, heroes: Hero[], now: number, ev: Fi
   if (going) {
     a.cx = e.x + a.dx * 0.4 + (a.mid?.[0] ?? 0);
     a.cy = e.y + a.dy * 0.4 + (a.mid?.[1] ?? 0);
-    for (const h of heroes) if (!(a.hit ??= []).includes(h.id) && (h.z ?? 0) === (e.z ?? 0) && attackCovers(a, h)) (a.hit.push(h.id), hitHero(e, a, h, now, ev, heroes));
+    for (const h of heroes) if (!(a.hit ??= []).includes(h.id) && (h.z ?? 0) === (e.z ?? 0) && attackCovers(a, h)) {
+      a.hit.push(h.id);
+      // A boss's charge into a hero held against a wall or post: softer, and it stops there (sim/pinned.ts).
+      const pin = !!e.boss && a.boss === 'charge' && pinnedBehind(h, a.dx, a.dy), full = a.dmg;
+      if (pin) a.dmg = Math.round(full * DOORKEEPERS.pinned.dmg);
+      hitHero(e, a, h, now, ev, heroes);
+      if (pin && e.attack === a) (a.dmg = full), (a.t = a.windup + a.active), (e.kvx = e.kvy = 0);
+    }
+    if (a.aimed === WILD) wildHits(e, a, others, now, ev, covers);
     // Its own in the way go flying.
     if (a.kind === 'charge') for (const o of others) if (o !== e && o.kind === 'scrapper' && !isDead(o) && !a.hit!.includes('g' + o.id) && attackCovers(a, o as unknown as Hero)) a.hit!.push('g' + o.id), damage(o, Math.round(a.dmg * FRIENDLY.blow), now, ev, { heavy: true, how: 'burst' }), shove(o, a.dx, a.dy, a.knock, o.weight);
     if (e.attack === null) return true;
@@ -211,6 +223,8 @@ function runCharge(e: Enemy, a: EnemyAttack, heroes: Hero[], now: number, ev: Fi
   }
   return a.t >= a.windup + a.active + a.recover;
 }
+
+const covers = (a: EnemyAttack, o: Enemy) => attackCovers(a, o as unknown as Hero);
 
 /** Goblins hit by their own: an arrow that missed you, or a butcher's sweep, slam or charge. */
 function friendly(e: Enemy, a: EnemyAttack, others: Enemy[], landed: boolean, now: number, ev: FightEvent[]): void {
@@ -299,10 +313,16 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
   // A champion come in, holding its beat (sim/champmove.ts).
   if (entering(e, now)) return standCall(e, heroes);
   // Blinded by a longbow's perfect arrow: it gropes about and goes for nobody (sim/rangershots.ts).
-  if (blinded(e, now)) return void (spec && stumble(e, spec.speed, now, dt));
+  // Blinded: confused, not stunned (sim/confuse.ts). It fights on at a stand-in where it thinks the nearest
+  // one is, hero or goblin, and the blow lands on whoever is truly under its floor. Nobody near: it gropes about.
+  if (blinded(e, now) && e.act !== 'attack') {
+    const d = decoy(e, heroes, others, rng, now);
+    if (!d) return void (spec && stumble(e, spec.speed, now, dt));
+    heroes = [d];
+  }
   if (e.act === 'attack') {
     // A boss's blow turns with its hero for the first part of its wind-up (sim/bosskit.ts).
-    if (e.boss) trackAim(e, heroes);
+    if (e.boss && e.attack?.aimed !== WILD) trackAim(e, heroes);
     const over = runAttack(e, heroes, now, dt, ev, others);
     // A whirl turns as it goes (sim/foethrow.ts).
     spinOn(e, dt);

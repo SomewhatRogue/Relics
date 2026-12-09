@@ -6,9 +6,14 @@
  * further shot. The room judges with these numbers and the client draws from the same ones.
  */
 
-/** The longbow's perfect release: what it strikes is blinded `time` s (a butcher `big` as long). A
- *  blinded goblin drops its blow, can't pick out a hero, and blunders about at `pace` of its speed. */
-export const BLIND = { time: 2, big: 0.5, pace: 0.45, turn: 0.7 };
+/** The longbow's perfect release: what it strikes is blinded `time` s (a butcher, champion or BIG ONE `big`
+ *  as long, a boss `boss` s). Blind is confusion (sim/confuse.ts, docs/design/teeth.md item 14): it goes for
+ *  the nearest thing within `near` tiles, hero or goblin, its aim thrown off by up to `skew` degrees (a boss
+ *  `bossSkew`, any range), rolled again every `turn` s; its blows land on goblins at `foe` of their damage
+ *  (a small one flinching `flinch` s; a boss's on its partner `bossFoe`, and a boss turns on a partner only
+ *  within `bossNear`). With nobody near it blunders about at `pace` of its speed. Another
+ *  blind lands only `rest` s after one runs out (a boss `bossRest`). */
+export const BLIND = { time: 2.5, big: 0.6, boss: 2, near: 4, skew: 55, bossSkew: 35, foe: 1, flinch: 0.3, bossNear: 2.5, bossFoe: 0.5, rest: 4, bossRest: 10, pace: 0.45, turn: 0.7 };
 
 /**
  * The crossbow. A reload is `reload` s of winding (it keeps what you've wound if you let go or move). A
