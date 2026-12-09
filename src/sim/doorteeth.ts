@@ -14,6 +14,7 @@ import { BOSS, DOORKEEPERS, type DoorMove } from '../shared/tuning';
 import { currentMap } from '../shared/arena';
 import { bossBegin, bossTarget, clocked, theBook, type BossBook } from './bosskit';
 import { bossStun } from './poise';
+import { secondSpot } from './sackshape';
 import type { Enemy, FightEvent, Hero } from './types';
 
 const D = DOORKEEPERS;
@@ -102,11 +103,15 @@ export function heave(e: Enemy, heroes: Hero[], foes: Enemy[], now: number, ev: 
   const bk = theBook();
   if (!bk || now < (bk.heaveAt ?? 0)) return false;
   // (The second half: at its hero however near, and with the mover's blow coming too: the pair working together.)
-  const half = !!bk.half, own = half ? foes.filter((o) => o.boss?.job !== 'move') : foes;
+  // (And in the first half at a hero kept far off the mover too: the sacks and the mover's answer to range together.)
+  const half = !!bk.half, pair = foes.filter((o) => o.boss?.job !== 'move'), mv = foes.find((o) => o !== e && o.boss?.job === 'move' && o.hp > 0);
+  const own = (h: Hero) => (half || (D.pair.farToo && mv && far(mv, h) >= D.far.from) ? pair : foes);
   let t: Hero | undefined, td = half ? D.pair.heaveFrom : D.heaveFrom;
-  for (const h of heroes) if (up(h) && far(e, h) >= td && far(e, h) <= D.heaveTo && !clocked(h.id, own, e)) (t = h), (td = far(e, h));
+  for (const h of heroes) if (up(h) && far(e, h) >= td && far(e, h) <= D.heaveTo && !clocked(h.id, own(h), e)) (t = h), (td = far(e, h));
   if (!t || ((t.x - e.x) * e.fx + (t.y - e.y) * e.fy) / Math.max(0.1, td) < 0.5 || !bossBegin(e, 'heave', t, ev)) return false;
-  Object.assign(e.attack!, { cx: t.x, cy: t.y });
+  // The second sack: behind the spot from the wall; in the second half, on the side away from the mover.
+  const s = secondSpot(t, (half && mv) || e);
+  Object.assign(e.attack!, { cx: t.x, cy: t.y, sx: s.x, sy: s.y });
   bk.heaveAt = now + e.attack!.windup + e.attack!.active + e.attack!.recover + (half ? D.pair.heaveCool : D.heaveCool);
   return true;
 }

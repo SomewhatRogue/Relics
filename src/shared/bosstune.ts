@@ -114,7 +114,7 @@ export const DOORKEEPERS = {
   /** A party of two: the wall swings at a second hero this long after the mover's blow begins. */
   split: 0.6,
   /** The Door Jab: a quick red blow round the door's edge, mixed in between the big ones (keeps you on your toes). */
-  jab: spec({ windup: 0.6, active: 0.1, recover: 0.35, dmg: 7, knock: 5, range: 2.2, arc: 50, unblockable: false }),
+  jab: spec({ windup: 0.6, active: 0.1, recover: 0.35, dmg: 6, knock: 5, range: 2.2, arc: 50, unblockable: false }),
   sweep: spec({ windup: 0.95, active: 0.12, recover: 1.0, dmg: 24, knock: 9, range: 2.6, arc: 120, unblockable: false }),
   charge: spec({ windup: 1.2, active: 0.7, recover: 0.8, dmg: 30, knock: 16, range: 8, radius: 0.8, unblockable: true }),
   /** Locked Doors: both together, a shove 3 wide (on the mover, the partner carried with it); both stand open its recover after. */
@@ -164,7 +164,7 @@ export const DOORKEEPERS = {
   half: { at: 0.6, either: 0.45 },
   herd: { stand: 2.6, pace: 2.7 },
   viceRule: { from: 1.5, to: 5.5, square: -0.72, open: 2.0, cool: 8, first: 1.5, wait: 2.5, hold: 3 },
-  far: { from: 4.2, wait: 1.0 },
+  far: { from: 3.6, wait: 0.7 },
   heaveFrom: 3.6,
   /** A blow with a bash next in the rotation is a one-two: its own recover is cut to this (block the first and there is no second: BRACED). */
   chain: 0.3,
@@ -174,9 +174,17 @@ export const DOORKEEPERS = {
    * The pair working together (the third pass, Claude Opus 5.5): in the second half the wall heaves at its hero
    * however near (`heaveFrom`), `heaveCool` apart, and a heave and the mover's blow may wind up at one hero together
    * (the one clock lifted between the two of them); and one shot DOWN through its straps sends its partner after
-   * the shooter at once (`down`: the mover vaults with no wait, the wall heaves).
+   * the shooter at once (`down`: the mover vaults with no wait, the wall heaves). `farToo` (the fourth pass): in the
+   * first half too, for a hero kept `far.from` off the mover, so a bow meets the sacks and the mover's vault together.
+   * `downShrug`: up from a DOWN, a keeper shrugs off shots at its straps and POISE this long (sim/poise.ts), as the Haulier does.
    */
-  pair: { heaveFrom: 0, heaveCool: 1.6, down: true },
+  pair: { heaveFrom: 0, heaveCool: 1.6, down: true, farToo: true, downShrug: 8 },
+  /**
+   * The SECOND SACK (the fourth pass, Claude Opus 5.5; sim/sackshape.ts): every heave lobs two, the second `apart`
+   * beyond the first spot (behind it from the wall; in the second half, on the side away from the mover), landing
+   * `gap` s after the first. Its own striped floor (the heave's wind-up and the gap) and its own way out: sideways.
+   */
+  sack: { apart: 2.1, gap: 0.4 },
   sackSpeed: 12,
   /** The VICE: a lane each from either side of the hero, run together (the room sets each one's `range` to its own way there). */
   vice: spec({ windup: 1.15, active: 0.4, recover: 0.3, dmg: 26, knock: 14, range: 4, radius: 0.9, unblockable: true }),

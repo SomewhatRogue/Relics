@@ -44,15 +44,15 @@ export const HAULIER = {
   pauseBetween: 0.35,
   rotation: { 1: ['pick', 'overhead', 'pick', 'leap', 'hurl', 'crank'], 2: ['leap', 'pick', 'overhead', 'wrench', 'crank', 'drag', 'hurl', 'pick'] } as Record<1 | 2, HaulMove[]>,
   more: 'drag' as HaulMove,
-  pick: { windup: 0.85, active: 0.12, recover: 0.9, dmg: 22, knock: 8, range: 2.4, arc: 100, unblockable: false } as EnemyAttackSpec,
-  overhead: { windup: 1.2, active: 0.12, recover: 2.2, dmg: 22, knock: 10, radius: 1.8, ahead: 1.6, unblockable: true } as EnemyAttackSpec,
+  pick: { windup: 1.0, active: 0.12, recover: 0.9, dmg: 15, knock: 8, range: 2.4, arc: 100, unblockable: false } as EnemyAttackSpec,
+  overhead: { windup: 1.2, active: 0.12, recover: 2.2, dmg: 17, knock: 10, radius: 1.7, ahead: 1.6, unblockable: true } as EnemyAttackSpec,
   hurl: { windup: 1.2, active: 0.2, recover: 1.0, dmg: 0, knock: 0, unblockable: true } as EnemyAttackSpec,
   drag: { windup: 1.3, active: 0.15, recover: 1.5, dmg: 18, knock: 8, radius: 2.6, ahead: 0, unblockable: true } as EnemyAttackSpec,
-  leap: { windup: 0.95, active: 0.15, recover: 0.8, dmg: 26, knock: 12, radius: 1.7, ahead: 0, unblockable: true } as EnemyAttackSpec,
+  leap: { windup: 1.1, active: 0.15, recover: 0.8, dmg: 26, knock: 12, radius: 1.7, ahead: 0, unblockable: true } as EnemyAttackSpec,
   leapFrom: 3.5,
   /** The last `air` s of the leap's wind-up it's in the air (drawn; it lands as the wind-up ends). */
   air: 0.45,
-  wrench: { windup: 0.45, active: 0.1, recover: 1.4, dmg: 18, knock: 8, range: 2.6, arc: 150, unblockable: false } as EnemyAttackSpec,
+  wrench: { windup: 0.45, active: 0.1, recover: 1.4, dmg: 15, knock: 8, range: 2.6, arc: 150, unblockable: false } as EnemyAttackSpec,
   crank: { windup: 1.2, active: 0.1, recover: 0.8, dmg: 0, knock: 0, unblockable: true } as EnemyAttackSpec,
   sparks: { r: 1.1, dmg: 12, knock: 4, burn: 3, extra: 2, apart: 2.4, most: 4 },
   chain: ['leap', 'overhead'] as HaulMove[],
@@ -70,7 +70,7 @@ export const HAULIER = {
    * not again for `again` s after (a shrug). `width` is the lane drawn (and the cart's body); a hurled one goes
    * `speed` tiles a second, at most `most` tiles.
    */
-  cart: { speed: 9, dmg: 20, knock: 10, down: 2, width: 1.2, most: 14, again: 10, addDmg: 30 },
+  cart: { speed: 9, dmg: 15, knock: 10, down: 2, width: 1.2, most: 14, again: 10, addDmg: 30 },
   /**
    * The tracks (shared/sumparena.ts `map.tracks`): every `every[phase]` s one is picked (sim/trackshape.ts: the
    * room's seeded Rng, leaning to one within `near` of the Haulier by `lean` times over, and not the last one
@@ -78,7 +78,7 @@ export const HAULIER = {
    * then one cart bursts out of a mouth, rolls the track at `speed` and goes into the far mouth. Never two at once.
    * `first`: the wait after the fight begins.
    */
-  track: { every: { 1: 9, 2: 5 } as Record<1 | 2, number>, warn: 1.6, lane: 1.2, speed: 12, first: 2.5, near: 4, lean: 3 },
+  track: { every: { 1: 9, 2: 6 } as Record<1 | 2, number>, warn: 1.6, lane: 1.2, speed: 12, first: 2.5, near: 4, lean: 3 },
   gear: { reach: 1.4, r: 1.8 },
   /**
    * Teeth (docs/plans/bosses.md, the Haulier's "Teeth, 2026-12-09"; rules sim/haulteeth.ts):

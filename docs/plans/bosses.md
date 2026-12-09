@@ -174,6 +174,32 @@ of every telegraph on the frame, and the bows end it in 37 to 49 s, so a frighte
 that leaves no single clean step: tried here and not kept, its straps 4 and DOWN 2.5 s (no change). Next: two sacks
 at once (the spot and one behind, as the Haulier's sparks now do), or the hay lit by the quake to shrink the floor.
 
+**Fourth pass, 2026-12-09 (Claude Opus 5.5): two sacks; judged with the bot at a person's speed.** Measured at level 3,
+level gear, 6 seeds, `--player=good` / `average` (wins, taken). Now: every heave lobs TWO sacks (`DOORKEEPERS.sack`,
+`sim/sackshape.ts`): the spot, and 2.1 tiles beyond it 0.4 s later, behind it from the wall in the first half, on the
+side away from the mover in the second (step out sideways; backing off or out of the mover's blow walks under the
+second). Both striped 1.15 s or more; from the middle, out in well under 60% of it. In the first half too, a hero kept
+3.6 tiles off the mover (was 4.2, after 0.7 s not 1.0) meets the mover's vault and the sacks together (`pair.farToo`).
+Up from a DOWN a keeper shrugs off shots at its straps for 8 s (`pair.downShrug`), so a bow's fight runs long enough to
+meet them (longbow 31 s to 43). The jab 7 to 6 (blockers' chip). No new words.
+
+| Bot | Before (good / average) | After (good / average) | After, starter gear, average |
+|---|---|---|---|
+| Warrior, bash | 4 377 / 4 363 | 3 348 (a first run 4 327) / 4 415 | 0 358 |
+| Warrior, leap | 4 328 / 5 340 | 6 325 (5 339) / 4 345 | 0 370 |
+| Rogue | 6 4 / 6 40 | 6 17 / 6 41 | 6 58 |
+| Cleric | 6 187 / 6 203 | 6 192 / 6 235 | 6 289 |
+| Mage | 6 252 / 5 292 | 6 262 / 6 246 | 1 369 |
+| Longbow | 6 14 / 6 21 | 6 39 / 6 53 | 6 116 |
+| Shortbow | 6 5 / 6 16 | 6 13 / 6 84 | 6 82 |
+
+Plainly: short of the aim for dodgers. The bows take two to five times more and the sacks are now what hits them, but
+a good Rogue or shortbow still takes 13 to 17. A starter Warrior or Mage played at an average person's speed loses
+nearly every fight (jabs, bashes, the lock); the old table had no such row, so whether this pass made that worse is
+unmeasured. Next: a third sack to one side (an L, read for its open side), the hay lit by the quake, and the
+starter-gear blockers. The second sack is drawn only as its circle and its landing; no sack is seen flying to it.
+Strip: the heave's two circles on a phone, `teeth4/heave-two-sacks-hero-1.png` (scratchpad).
+
 ### The Haulier†: the non-butcher heavy
 
 Copperdeep, the Open Cut at Rakehead, chapter 2. The biggest of the ironhides, in plate from the smelt mill, hauling ore for Coldscar. 700 health; the plate takes a fifth until broken.
@@ -307,6 +333,29 @@ straight back). Level 8, level gear, 6 seeds:
 Plainly: bows now take real damage and go down sometimes. The Mage lost ground (the red pick 160 to 190 a fight, up
 from 75): its wand's shots meet the same straps and shorter fall, and it stands in front longer; look at it before
 easing anything (a wand could keep the old straps). Strips of the chase not taken in this pass.
+
+**Fourth pass, 2026-12-09 (Claude Opus 5.5): eased in reach, judged at a person's speed.** What killed the Warrior and
+the Mage (level 8, level gear, good): the red pick (126 to 189 a fight), then the overhead for the Warrior (about 100)
+and the leap and wrench for the Mage (leap up to 220 in a lost fight); in phase 2 the rails' carts (the unnamed
+"charge" in the tally, 60 to 110: the track leans to its hero, and a hero pinned at the boss can't leave the lane).
+Bows meet none of these much. Eased: the pick 22 to 15 and its wind-up 0.85 to 1.0; the wrench 18 to 15; the overhead
+22 to 17, its circle 1.8 to 1.7; the leap's wind-up 0.95 to 1.1 (it was under the game's own 1.1 s striped floor); a
+cart 20 to 15; the tracks in phase 2 every 5 s to 6. The far answers (the chase, the crank, the shrug) untouched.
+
+| Bot (6 seeds) | Before (good / average) | After (good / average) |
+|---|---|---|
+| Warrior, bash | 2 515 / 1 564 | 4 438 / 2 475 |
+| Warrior, leap | 2 548 / 1 552 | 3 459 / 3 514 |
+| Rogue | 6 137 / 5 277 | 6 90 / 6 188 (average: the overhead still 20) |
+| Cleric | 4 491 / 5 375 | 6 215 / 5 353 (average: the overhead still 20) |
+| Mage | 3 465 / 1 484 | 3 431 / 1 464 |
+| Longbow | 6 40 / 6 168 | 6 59 / 6 181 |
+| Shortbow | 6 128 / 6 111 | 6 44 / 6 113 (average: the overhead still 20) |
+
+Plainly: the Warrior is up a win or two, still under the aim at an average person's speed; the Mage did not move. It
+takes as many pick hits at 15 as at 22 (about five a fight, over half of the picks thrown at it): the wand bot holds
+its cast in reach of a red wedge, which is the bot's play or the Mage's kit, not the pick's size. Next: read the Mage
+bot against a red wedge mid-cast before easing more. The bows still win every fight and take 44 to 181.
 
 ### Antlers†: the mobile skirmisher
 

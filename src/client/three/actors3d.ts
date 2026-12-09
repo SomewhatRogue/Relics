@@ -58,6 +58,7 @@ import { strikeShape } from '../../sim/stormshape';
 import { sparkShapes } from '../../sim/sparkshape';
 import { trackShapes } from '../../sim/trackshape';
 import { quakeShapes } from '../../sim/quakeshape';
+import { sackShapes } from '../../sim/sackshape';
 import { columnShapes } from '../../sim/columnshape';
 import { LISTENER } from '../../shared/listentune';
 import { caveLook } from '../cavedraw';
@@ -159,7 +160,7 @@ export class Actors {
       m.visible = shapeTele(m, a, now, 0);
     }
     // The Haulier's sparks coming down (sim/sparkshape.ts, the circles the room judges) and its next cart's lane (sim/trackshape.ts).
-    for (const e of room.enemies) [...sparkShapes(e), ...quakeShapes(e), ...trackShapes(e, t)].forEach((a, i) => {
+    for (const e of room.enemies) [...sparkShapes(e), ...quakeShapes(e), ...sackShapes(e), ...trackShapes(e, t)].forEach((a, i) => {
       const m = this.teles.get('s' + e.id + ':' + i, '', () => ({ root: makeTele() })).root;
       m.visible = shapeTele(m, a, now, 0);
     });

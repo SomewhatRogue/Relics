@@ -52,6 +52,7 @@ export function shotAtDoor(e: Enemy, s: Pick<Bolt, 'dx' | 'dy' | 'el' | 'charged
   // (The Haulier is down shorter, and gets up into its chase: sim/haulteeth.ts.)
   b.downUntil = now + (b.who === 'haulier' ? strapDown(e) : DOORKEEPERS.down);
   shrugAfter(e, b.downUntil);
-  if (pair) downAnswered();
+  // (The pair shrug off the next fall a while after getting up, the fourth pass: a bow's fight runs long enough to meet the sacks.)
+  if (pair) (b.shrugUntil = b.downUntil + DOORKEEPERS.pair.downShrug), downAnswered();
   ev.push({ k: 'doordown', x: e.x, y: e.y });
 }

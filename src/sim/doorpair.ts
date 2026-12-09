@@ -12,6 +12,7 @@
 import { leapLand } from './bossleap';
 import { enter, halfBegins, lockSpin, slam, vice, viceShut } from './doorteeth';
 import { inQuake, quakeAt } from './quakeshape';
+import { inSack, sackAt } from './sackshape';
 import { downIfDead, hitHero } from './combat';
 import { TICK } from '../shared/tuning';
 import { BOSS, DOORKEEPERS } from '../shared/tuning';
@@ -32,7 +33,7 @@ export function stepPair(bk: BossBook, w: World, spawn: (x: number, y: number) =
   forget(bk, now);
   const live = keepers.filter((e) => !isDead(e));
   // A vault coming down, a quake's crack running (boss-threat.md step 3).
-  for (const e of live) leapLand(e, 'vault', w.ev), quake(e, w);
+  for (const e of live) leapLand(e, 'vault', w.ev), quake(e, w), sack(e, w);
   if (bk.started < 0) {
     if (!live.some((e) => e.alert !== false)) return;
     bk.started = now;
@@ -152,4 +153,19 @@ function quake(e: Enemy, w: World): void {
     }
     w.ev.push({ k: 'quake', x: q.x, y: q.y });
   }
+}
+
+/** A heave's second sack landing (sim/sackshape.ts), once, catching whoever's in it (a striped blow: step out sideways). */
+function sack(e: Enemy, w: World): void {
+  const a = e.attack;
+  if (!a || (a.boss as string | undefined) !== 'heave' || a.sx === undefined || a.hit?.includes('s2')) return;
+  const q = sackAt(e);
+  if (a.t + TICK * 1.5 < q.at) return;
+  (a.hit ??= []).push('s2');
+  for (const h of w.heroes) {
+    if (h.act === 'down' || h.out || (h.z ?? 0) !== 0 || !inSack(q, h)) continue;
+    hitHero(e, { ...a, kind: 'slam', aimed: h.id, ox: q.x, oy: q.y, cx: q.x, cy: q.y, radius: D.heave.radius!, hit: [], done: true }, h, w.now, w.ev, w.heroes);
+    downIfDead(h, w.ev);
+  }
+  w.ev.push({ k: 'impact', x: q.x, y: q.y, kind: 'slam' });
 }

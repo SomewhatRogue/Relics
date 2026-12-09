@@ -12,6 +12,7 @@
  */
 import { ropeBlow } from '../hempenbook';
 import { quakeShapes } from '../quakeshape';
+import { sackShapes } from '../sackshape';
 import { HERO, SPELL, WEAPONS, CLASS_DODGES, guardOf } from '../../shared/tuning';
 import { attackCovers } from '../combat';
 import { wayTo } from '../pathing';
@@ -57,7 +58,7 @@ export function floors(foes: Enemy[], now: number): { e: Enemy; a: EnemyAttack }
   const out: { e: Enemy; a: EnemyAttack }[] = [];
   for (const e of foes) {
     if (e.attack && e.attack.t >= (e.attack.tell ?? 0) && e.attack.t < e.attack.windup + (e.attack.kind === 'charge' && e.boss ? e.attack.active : 0.02)) out.push({ e, a: e.attack });
-    if (e.attack && e.attack.t >= (e.attack.tell ?? 0)) for (const a of quakeShapes(e)) out.push({ e, a });
+    if (e.attack && e.attack.t >= (e.attack.tell ?? 0)) for (const a of [...quakeShapes(e), ...sackShapes(e)]) out.push({ e, a });
     for (const a of haulFloors(e, now)) out.push({ e, a });
     for (const r of e.boss?.ropes ?? []) {
       const a = ropeBlow(e, r);

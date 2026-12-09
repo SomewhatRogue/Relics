@@ -513,6 +513,9 @@ export interface EnemyAttack {
   land?: number;
   rcx?: number;
   rcy?: number;
+  /** The Doorkeepers' heave: where its second sack lands (sim/sackshape.ts). */
+  sx?: number;
+  sy?: number;
   /** A boss's blow (sim/bosskit.ts): its move, and the pose before the floor shows (`tell` s, inside the wind-up). */
   boss?: import('../shared/bosstune').DoorMove | import('../shared/hangtune').HempenMove;
   /** A champion's signature move (sim/champmove.ts): the flail's ring, the leap, the fork's lane. */

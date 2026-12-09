@@ -5,6 +5,7 @@
  */
 import type { ArenaRoom } from '../sim/room';
 import { quakeShapes } from '../sim/quakeshape';
+import { sackShapes } from '../sim/sackshape';
 import type { Ctx } from './draw';
 import { drawTelegraph } from './foes';
 import { OX, OY, PX } from './world';
@@ -17,6 +18,8 @@ const hash = (n: number) => {
 /** Under everyone: each circle still to come, and the crack running out to the furthest. */
 export function drawQuakeMarks(c: Ctx, room: ArenaRoom, cx: number, cy: number): void {
   for (const e of room.enemies) {
+    // (A Doorkeeper's second sack: its striped circle, sim/sackshape.ts.)
+    for (const s of sackShapes(e)) drawTelegraph(c, s, cx, cy);
     const shapes = quakeShapes(e), a = e.attack;
     if (!shapes.length || !a) continue;
     for (const s of shapes) drawTelegraph(c, s, cx, cy);
