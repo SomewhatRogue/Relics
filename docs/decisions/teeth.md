@@ -142,3 +142,16 @@ wrench's rip, the roar, stagger and death not judged; the pick snaps to its back
 reads as another game (palette and a darker read). Also seen: a hit turns a whole figure into a solid white blob for
 several frames, which is part of Kyle's "squishy": in the goblin slice. Running: champions and elites in jobs (Fable),
 goblins with an edge (Fable). Queued: blind as confusion with the Doorkeepers' second pass. Claude Fable 5.2.
+
+## 2026-12-08: goblins with an edge (item 13) landed, 8cafadb9
+
+Started on Fable, finished on Opus after Fable's limit. Harder heads, darker clothes, bone points and claws, weapons
+with a pale edge; wind-ups snap and hold, then one arc; a hit is one white frame on the body's own shape (no more
+solid blob), a snap back along the blow, cuts that stay, sparks and blood thrown the blow's way; deaths drop. The
+killing blow's white was timed on the death clock that hitstop freezes, so it lasted three frames; now room time.
+Looked at the before and after strips myself (scrapper tap): the blob is gone and the goblin reads darker and meaner.
+Left: a goblin cut in two crawls and can read as standing from this camera; damage numbers clear a frame late.
+Watcher stage: `node scripts/watch.cjs --pose=gob-tap --foe=scrapper` (also idle, walk, windup, heavy, stagger,
+knock, die, dieheavy).
+
+Claude Opus 5.5
