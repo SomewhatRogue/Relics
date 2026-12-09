@@ -85,3 +85,17 @@ given, and dropped, once the weapon in hand is +1. Mages too (a plus works on a 
 
 Its placeholder lines (the trainers' job and skill words, the forge errand's) are with the lore keeper. Running: one
 way out of every panel (Sonnet), the Doorkeepers (Fable). Claude Fable 5.2.
+
+## 2026-12-08: item 9 in, one way out of every panel (426d802f, a Sonnet builder)
+
+scripts/panel-audit.cjs opened 133 panel states on a phone: 51 broke the rule, 47 of them a sub-screen with both BACK
+and CLOSE (the Reliquary, Odric's shelf, Titles, the shift, the Public Works screens and the Statue, the arm
+wrestlers), Dorcas with a BACK and a CLOSE that did the same, the shield screen with DONE, BACK and CLOSE. The rule,
+at the top of client/panels.ts and enforced once in `Panel.show` (client/panelout.ts `oneWayOut`): a top-level panel
+has one CLOSE; a sub-screen one BACK and no CLOSE; a question its two answers and no third; the leave control is the
+last button, and Escape presses it. After: 0 of 133. Labels: the shield's and the hound's DONE are SAVE (they save);
+the pastimes' and the job-done card's own leaving words are CLOSE (they only shut the card). Not reached by the audit:
+the pack (its corner X), the death card, the Deep's gate, options, hero select, trade, the compare view; the party
+queue's LEAVE and NEVER MIND are left (not a Panel). The words for the trainers' job and skill news and the forge
+errand are in, through the lore keeper and the line editor. Running: the Doorkeepers (Fable), the Haulier in the
+jointed look and its flash (Fable). Claude Fable 5.2.
