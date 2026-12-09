@@ -57,5 +57,17 @@ which runs it with builder agents, two at a time, each slice judged by the self-
    finishing one names the next. First an audit of what the errands already say (Town quests' five slices), then the
    chains. Through the lore keeper and the line editor.
 
+## Added the same evening (Kyle, 2026-12-08)
+
+7. **The enchanter in the Mage's tower:** Old Merren stands inside THE TOWER, on the left by the witchfire, as a
+   wizard; every line of his redone (no chapel talk); the errand and its pin point there.
+8. **Errands that land:** whenever an errand sends you to a trainer, the trainer says something about it (found by
+   walking every such errand for every class in the page); and an early errand that says a weapon can be made
+   better and leads to Halvard's forge.
+9. **One way out of a panel:** no panel shows two closes, or a close and a back that do the same thing; the same
+   word in the same place everywhere.
+10. **The forge on the beat:** docs/design/forge-on-the-beat.md.
+11. **The Mage Tower's roof** redrawn the tile way and kept off the gate's east tower.
+
 Order: 0 and 1 now; then 2 and 3; then 4 (a boss at a time) beside 5; then 6. Each slice ends with self-play
 numbers or sheets in its log entry (docs/decisions/teeth.md).
