@@ -56,6 +56,7 @@ import { ERRAND_PAY, trainerGift } from '../shared/errandpay';
 import { paidToast } from './errandpaid';
 import { backFromYard } from '../shared/errands';
 import { openMerren } from './merrenui';
+import { ELSEWHERE, ELSE_TAIL } from './elsewherewords';
 
 
 const p = (s: string) => `<p>${s}</p>`;
@@ -103,8 +104,9 @@ export function openSpot(id: SpotId, g: Game, panel: Panel, arg = 0, key = ''): 
     const cls = CLASS_ORDER[arg] ?? 'WARRIOR', t = TRAINERS[cls], who = t.name.split(' ').slice(-1)[0];
     const name = who.charAt(0) + who.slice(1).toLowerCase();
     if (cls !== pr.cls) {
-      const yours = TRAINERS[pr.cls];
-      return panel.show(t.name, say(name, ELSEWHERE[cls].replace('{who}', title(yours.name)).replace('{where}', yours.where)));
+      // A line for the class that walked in (elsewherewords.ts); where their own trainer is, only till they've met them.
+      const yours = TRAINERS[pr.cls], tail = pr.errands?.trainer ? '' : ' ' + ELSE_TAIL[cls].replace('{who}', title(yours.name)).replace('{where}', yours.where);
+      return panel.show(t.name, say(name, (ELSEWHERE[cls][pr.cls] ?? '') + tail));
     }
     // Your own trainer: the first errand's done, and they've heard you've a new skill open (shared/errands.ts).
     // (The first meeting waits for the church; back from the yard, the board's word: shared/errands.ts.)
@@ -217,14 +219,6 @@ export function openSpot(id: SpotId, g: Game, panel: Panel, arg = 0, key = ''): 
 }
 
 const title = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
-/** What each trainer says to a hero not of their class ({who}, {where}: that hero's own trainer). */
-const ELSEWHERE: Record<string, string> = {
-  WARRIOR: 'Not mine. {who}, {where}.',
-  RANGER: "You're not one of mine, and I've a dog with better manners waiting. {who} has your sort: {where}.",
-  ROGUE: 'Lovely to see you. Wrong shop. {who} takes your sort, {where}. That one was free.',
-  MAGE: "No, no, you're not, you can't be. {who}. {where}. Go. Mind the door.",
-  HEALER: "You're not mine to stitch, more's the pity. {who}, {where}. Off you go.",
-};
 /** What each class's trainer says when you've grown, and when you haven't. */
 const TEACH: Record<string, [string, string]> = {
   WARRIOR: ['Again. Better. Pick one.', 'Again.'],
