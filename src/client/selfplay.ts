@@ -29,7 +29,7 @@ type Loose = any;
 
 /** Nothing to fight for this long with the way on still shut (longer while there are cages, racks or nests to see to): move on (a job), or call it stuck. */
 const QUIET = 8, CHORES = 45;
-const hostile = (e: Enemy) => !isDead(e) && !e.escaped && !e.respawns && e.kind !== 'dummy' && e.kind !== 'nest' && e.act !== 'carried';
+const hostile = (e: Enemy) => !isDead(e) && !e.escaped && !e.respawns && e.kind !== 'dummy' && e.kind !== 'nest' && (e.act !== 'carried' || !!(e.boss?.under && e.attack));
 
 export class SelfPlay {
   readonly tally: Tally;

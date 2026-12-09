@@ -16,29 +16,33 @@ import { forget, type BossBook } from './bosskit';
 import { hear, listenState, loudest, nearestHole, type ListenState } from './listennoise';
 import { stepColumns } from './columns';
 import { listenBegin } from './listener';
+import { begun, hushEnd, hushFrom, listenEnter, listenFall, listenSlam, pounceFlight, sweepEnd } from './listenteeth';
 import type { World } from './elements';
 import type { Enemy } from './types';
 
 export function stepListenBook(bk: BossBook, w: World, spawn: (x: number, y: number) => Enemy): void {
   const now = w.now, e = w.enemies.find((x) => x.boss?.who === 'listener'), st = listenState(bk);
   hear(st, w.heroes);
-  if (!e || isDead(e)) return;
+  // (Dead: its fall, the shake as it lands.)
+  if (!e || isDead(e)) return void (e && listenFall(st, e, now, w.ev));
   const b = e.boss!;
   forget(bk, now);
   if (bk.started < 0 && e.alert) {
     bk.started = now;
     st.nextAdds = now + L.adds.first;
     b.rotAt = now;
-    // (Its first blow when it has heard you, not a goblin's slow start.)
+    // (Its first blow when it has heard you, not a goblin's slow start: after its entrance, sim/listenteeth.ts.)
     e.cooldown = Math.min(e.cooldown, 0.6);
+    listenEnter(st, e, now);
   }
+  listenSlam(st, e, now, w.ev);
   stepColumns(e, w);
   // (Shield goblins out of the holes, under the floor or not: LISTENER.adds.)
   if (now >= st.nextAdds && bk.started >= 0) adds(st, w, spawn, now, b.phase === 2);
   if (b.under) return void underground(e, st, w);
   // Its rest between blows is its own: straight on after a rise (the sweep), else LISTENER.pauseBetween.
   if (e.attack) st.was = true;
-  else if (st.was) (st.was = false), (e.cooldown = b.lmove && L.chain.includes(b.lmove) ? L.chainPause : L.pauseBetween / (b.phase === 2 ? L.faster : 1));
+  else if (st.was) (st.was = false), (e.cooldown = st.follow && b.lmove === 'pounce' ? L.teeth.pounceRest : st.follow || (b.lmove && L.chain.includes(b.lmove)) ? L.chainPause : L.pauseBetween / (b.phase === 2 ? L.faster : 1));
   // Below the line: phase 2 (not through a stagger, a knock down, nor as a blow lands).
   if (b.phase === 1 && e.hp <= e.maxHp * L.phase2 && b.stagUntil <= now && b.downUntil <= now && !(e.attack && e.attack.t >= e.attack.windup)) {
     bk.phase = 2;
@@ -46,8 +50,13 @@ export function stepListenBook(bk: BossBook, w: World, spawn: (x: number, y: num
     Object.assign(b, { phase: 2, rot: 0, rotAt: now + BOSS.roar, roarUntil: now + BOSS.roar, dark: true, lmove: undefined });
     w.ev.push({ k: 'roar', x: e.x, y: e.y });
     adds(st, w, spawn, now, true);
+    hushFrom(st, now, BOSS.roar);
+    st.follow = undefined;
   }
   dropPose(e, st, w);
+  hushEnd(st, e, w.heroes);
+  sweepEnd(st, e, w.heroes);
+  pounceFlight(e);
 }
 
 /** A drop whose pose is about to end: it goes under (the blow itself does nothing), to come up LISTENER.under s on. */
@@ -69,7 +78,7 @@ function underground(e: Enemy, st: ListenState, w: World): void {
     if (!t || !hole) return;
     // (Still under, now at the hole: its circle shows there; the pose of rising is the kit's BOSS.tell.)
     Object.assign(e, { x: hole.x, y: hole.y });
-    if (listenBegin(e, 'rise', t, w.ev, w.heroes, hole)) e.act = 'carried';
+    if (listenBegin(e, 'rise', t, w.ev, w.heroes, hole)) (e.act = 'carried'), begun(st, 'rise', w.now);
     return;
   }
   a.t += TICK;

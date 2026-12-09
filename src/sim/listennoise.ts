@@ -21,12 +21,19 @@ export interface ListenState {
   was: boolean;
   nextAdds: number;
   riseAt: number;
+  /** Its teeth (sim/listenteeth.ts): the blow it goes straight on to; since when its hero has been far off and unanswered; its last pounce; its next hush; the shake to come (the entrance, the fall); fallen. */
+  follow?: import('../shared/listentune').ListenMove;
+  farAt: number;
+  pouncedAt: number;
+  hushAt: number;
+  slamAt?: number;
+  fell?: boolean;
 }
 
 const states = new WeakMap<BossBook, ListenState>();
 export function listenState(bk: BossBook): ListenState {
   let s = states.get(bk);
-  if (!s) states.set(bk, (s = { noise: new Map(), seen: new Map(), rings: new Map(), hp: new Map(), was: false, nextAdds: Infinity, riseAt: -1 }));
+  if (!s) states.set(bk, (s = { noise: new Map(), seen: new Map(), rings: new Map(), hp: new Map(), was: false, nextAdds: Infinity, riseAt: -1, farAt: 0, pouncedAt: -99, hushAt: Infinity }));
   return s;
 }
 

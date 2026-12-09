@@ -14,12 +14,13 @@ import { currentMap } from '../shared/arena';
 import { begin, walk } from './enemies';
 import { turnTo, theBook, type BossOn } from './bosskit';
 import { hearable, listenState, loudest, nearestHole } from './listennoise';
+import { begun, teethNext } from './listenteeth';
 import { wayTo } from './pathing';
 import type { AttackKind, Enemy, FightEvent, Hero } from './types';
 import type { ListenMove } from '../shared/listentune';
 
-const KIND: Record<ListenMove, AttackKind> = { rock: 'slam', drop: 'slam', rise: 'slam', sweep: 'cleave', charge: 'charge' };
-const SPEC: Record<ListenMove, EnemyAttackSpec> = { rock: L.rock, drop: L.drop, rise: L.rise, sweep: L.sweep, charge: L.charge };
+const KIND: Record<ListenMove, AttackKind> = { rock: 'slam', drop: 'slam', rise: 'slam', sweep: 'cleave', charge: 'charge', pounce: 'slam', hush: 'slam' };
+const SPEC: Record<ListenMove, EnemyAttackSpec> = { rock: L.rock, drop: L.drop, rise: L.rise, sweep: L.sweep, charge: L.charge, pounce: L.teeth.pounce, hush: L.teeth.hush };
 /** Local numbers: how fast it turns, and how long it tries one blow before passing it over. */
 const TURN = 3.5, SKIP = 6;
 /** The slowest kit's pace (a striped floor is walked out of from its middle in 60% of it at this: as bosskit.ts). */
@@ -58,9 +59,11 @@ export function listenBegin(e: Enemy, move: ListenMove, t: Hero, ev: FightEvent[
   const a = e.attack;
   if (!a) return false;
   if (move === 'rock') Object.assign(a, { aimed: '', cx: t.x, cy: t.y });
-  if (move === 'drop') Object.assign(a, { aimed: '', cx: e.x, cy: e.y, radius: 0, hit: heroes.map((h) => h.id) });
+  if (move === 'drop' || move === 'hush') Object.assign(a, { aimed: '', cx: e.x, cy: e.y, radius: 0, hit: heroes.map((h) => h.id) });
+  // (The pounce: onto where `t` stands now, from here; sim/listenteeth.ts carries it through the air.)
+  if (move === 'pounce') Object.assign(a, { aimed: '', cx: t.x, cy: t.y, ox: e.x, oy: e.y });
   if (move === 'rise') Object.assign(a, { aimed: '', cx: at?.x ?? e.x, cy: at?.y ?? e.y });
-  quicken(a, spec, k);
+  if (move !== 'hush') quicken(a, spec, k);
   Object.assign(a, { boss: move, tell: BOSS.tell, windup: +(a.windup + BOSS.tell).toFixed(3) });
   b.lmove = move;
   return true;
@@ -82,9 +85,10 @@ export function stepListener(e: Enemy, heroes: Hero[], now: number, dt: number, 
   if (b.roarUntil > now) return void turnTo(e, t.x - e.x, t.y - e.y, 6, dt);
   if (b.stagUntil > now || b.downUntil > now) return;
   const k = b.phase === 2 ? L.faster : 1;
-  const rot = listenRotation(b.phase, b.party, bk.swaps[b.phase - 1] ?? 0), next = rot[b.rot % rot.length];
+  // (Its teeth first, sim/listenteeth.ts: the blow it goes straight on to, a hush, a pounce at a far hero.)
+  const rot = listenRotation(b.phase, b.party, bk.swaps[b.phase - 1] ?? 0), tooth = e.cooldown <= 0 ? teethNext(st, e, t, now) : st.follow ?? null, next = tooth ?? rot[b.rot % rot.length];
   // A move it can't get to in time is passed over (a hero keeping off can't stall it for ever).
-  if (e.cooldown <= 0 && now - b.rotAt > SKIP) return void advance(b, now, 0);
+  if (e.cooldown <= 0 && now - b.rotAt > SKIP) return void ((st.follow = undefined), advance(b, now, 0));
   const holes = currentMap().holes ?? [];
   const hole = next === 'drop' ? nearestHole(holes, e) : null;
   if (next === 'drop' && !hole) return void advance(b, now, 0);
@@ -93,8 +97,13 @@ export function stepListener(e: Enemy, heroes: Hero[], now: number, dt: number, 
   if (e.cooldown > 0) return void (d > L.walk.close && toward(e, who, facing, k, dt));
   const s = SPEC[next];
   if (next === 'sweep' && b.lmove !== 'rise' && d > s.range! + 0.5) return void advance(b, now, 0);
-  const ok = next === 'drop' ? d <= L.reach : next === 'sweep' ? true : facing > 0.6;
-  if (ok && listenBegin(e, next, t, ev, heroes)) return void advance(b, now, e.attack!.windup + e.attack!.active + e.attack!.recover);
+  const ok = next === 'drop' ? d <= L.reach : next === 'sweep' || next === 'pounce' || next === 'hush' ? true : facing > 0.6;
+  if (ok && listenBegin(e, next, t, ev, heroes)) {
+    const busy = e.attack!.windup + e.attack!.active + e.attack!.recover;
+    begun(st, next, now);
+    // (A tooth leaves its rotation where it was.)
+    return void (tooth ? (b.rotAt = now + busy) : advance(b, now, busy));
+  }
   if (d > (next === 'drop' ? L.reach * 0.6 : L.walk.close)) toward(e, who, facing, k, dt);
 }
 

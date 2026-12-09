@@ -439,6 +439,62 @@ Greyhollow, the Corpse Road's last coffin stone (atlas). A named butcher in a fu
 
 *Next:* the Gnawer at Barrowby's bell (pulling the rope makes it reel; Kyle's call), Slag, the Prior.
 
+### The Listener (the Deep, floor 10): built from docs/design/deep-layer-bosses.md section 1
+
+#### Teeth, 2026-12-09
+
+Kyle: "bosses being scarier... a lot more nuanced." Built and judged with self-play at the level it is met (9, level
+gear), not by hand. Numbers `shared/listentune.ts` LISTENER.teeth; rules `sim/listenteeth.ts`; poses
+`client/listenpose.ts` (the 2.5D figure reads the same pose). Written by Claude Opus 5.5.
+
+**What self-play found first.** The bot never saw the RISE: `client/selfplay.ts` left out any goblin `carried`, and
+the Listener is carried under the floor all through the rise's striped circle, so every melee bot stood in it (a
+Warrior lost 236 a fight to it, half its fights). Mended there (a boss under the floor with a blow showing counts).
+With the bot mended, melee was about right, the Mage cleared every fight, and the Rogue and both bows were barely
+touched (the longbow killed it in 34 s): nothing it did reached a hero kept far off, and nothing followed a dodge.
+
+**The fight now, in beats:**
+
+| Beat | When | What is new |
+|---|---|---|
+| The entrance | it hears you | Up off the floor in 0.9 s, both fists overhead, beaten down on the floor at 1.7 s (the shake, the boom), 2.4 s in all. Nothing lands either way. |
+| The POUNCE | a hero 4.5 tiles or more off, loud, with no blow begun at them for 0.5 s (not oftener than 3.5 s) | A leap across the cave onto the loudest hero's spot: a striped circle of 1.4, 1.3 s, 26; in the air its last 0.45 s. Then straight into the SWEEP (0.45 s on). A hero who leapt clear of the landing is heard: a ROCK instead. |
+| The chain | any sweep | A hero who got out of the sweep (a roll is a sound) has a rock thrown at them at once, the sweep's recover cut to 0.4. A hero who blocked it and stayed keeps the old long opening. |
+| The second half | the roar at half (the torches out, as before) | THE HUSH, 1.5 s after the roar and every 8 s: it goes still, head down by the floor and cocked over, ears forward, for 1.3 s. Anyone still loud at the end (attacking, rolling, running at full stick, hurt) is POUNCED on at once, from anywhere in the cave. If everyone has gone quiet, it has lost them and walks on. |
+| The fall | dead | On its knees clutching its ears, then over at 1.1 s (the shake again). |
+
+**Kept:** the noise rules, the drop and rise, the columns, the shield goblins, the dark, BLINDED doing nothing.
+Every new striped floor is 1.1 s or more (the pounce 1.13 s at its quickest) and walked out of from the middle in
+well under 60% of it (1.8 tiles at the slowest kit's pace). No new words on screen.
+
+**Changed on purpose:** the sweep's wind-up 0.5 to 0.65 and 20 to 18 (blockers took most of the new chain on it).
+
+**Self-play, six seeds a class, level 9, level gear.** "Before" is the old fight with the mended bot.
+
+| Bot | good, before: cleared, downs, taken | good, after | average, before | average, after |
+|---|---|---|---|---|
+| Warrior, sword and bash | 5/6, 1.7, 414 | 5/6, 2.2, 487 | 2/6, 2.5, 501 | 4/6, 2.3, 518 |
+| Warrior, the leap | 4/6, 1.3, 356 | 6/6, 1.5, 379 | 4/6, 2.0, 509 | 2/6, 2.5, 518 |
+| Cleric, mace | 5/6, 1.2, 390 | 5/6, 1.3, 383 | 6/6, 1.3, 451 | 6/6, 1.3, 449 |
+| Mage, wand | 6/6, 0.8, 228 | 6/6, 1.2, 247 | 5/6, 1.0, 231 | 3/6, 1.5, 288 |
+| Rogue, daggers | 6/6, 0, 59 | 6/6, 0, 51 | 6/6, 0.3, 126 | 6/6, 0.2, 95 |
+| Ranger, longbow | 6/6, 0, 8 | 6/6, 0, 44 | 6/6, 0, 32 | 6/6, 0, 56 |
+| Ranger, shortbow | 6/6, 0, 7 | 6/6, 0, 2 | 6/6, 0, 31 | 6/6, 0, 10 |
+
+(Measured with the pounce at 1.25 s; it is 1.3 now, for the floor rule in phase 2.) Melee is hurt most by the sweep
+after a pounce, the pounce and the charge; the Mage by the sweep, the charge and the rock.
+
+**What the numbers say plainly: melee there, the dodgers and bows not.** The Warriors, the Cleric and the Mage take
+real damage and go down once or twice a fight; at `average` the Warrior with the leap (2/6) and the Mage (3/6) are
+short of half. The Rogue's and the bows' bots step out of every pounce on the frame and the longbow still ends it in
+35 s, so the hush and the far pounce fire (two to six a fight) and land on nothing; the same wall the Doorkeepers,
+the Haulier and Hempen met. The bot does not know to go quiet in a hush, so it is always pounced: a player who does
+is spared it.
+
+**Next for the Listener:** a pounce that lands with a ring of falling grit past its circle (no single clean step for a
+dodger), the hush heard through the floor by the holes, a 2.5D close-up of the fall (the 3D figure still drops as a
+goblin does), phone strips of the entrance, the pounce and the hush (not made in this pass).
+
 ## 3. Pacing: splat, then think
 
 **Threat points** (a `THREAT` table by role):

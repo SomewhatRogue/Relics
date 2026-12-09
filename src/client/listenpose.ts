@@ -5,6 +5,7 @@
  */
 import type { Enemy } from '../sim/types';
 import { ease } from './draw';
+import { LISTENER } from '../shared/listentune';
 
 export const PAL = {
   skin: '#7a8870', skinLo: '#56644f', skinHi: '#a4b298', skinDk: '#3c4636', belly: '#92a086',
@@ -53,7 +54,8 @@ export function listenPose(e: Enemy, t: number, now: number): LPose {
   p.flick = (now * 1.9 + e.id) % 2.6 < 0.22 ? 1 : 0;
   if (p.moving) (p.step = Math.sin(ph * 1.2)), (p.oy = -Math.round(Math.abs(p.step) * 2)), (p.lean = 4), (p.crouch = 2), (p.hand = [10, -2]), (p.far = [-6, -6]);
   const down = (b.downUntil ?? -9) - t;
-  if (e.act === 'dead') return { ...p, lie: 'down', moving: false, step: 0, oy: 0 };
+  // Dead (its teeth, sim/listenteeth.ts): on its knees clutching its ears, then over at `fall` s (the shake).
+  if (e.act === 'dead') return e.actT < LISTENER.teeth.fall ? { ...p, moving: false, step: 0, oy: 0, crouch: 7, lean: 3 + Math.round(e.actT * 4), hand: [5, -27], far: [-5, -27], head: [0, 2], ear: -2, open: true, flare: 0, ox: Math.round(Math.sin(now * 30)) } : { ...p, lie: 'down', moving: false, step: 0, oy: 0 };
   if (down > 0) {
     p.moving = false, p.step = 0, p.oy = 0, p.stars = true;
     p.lie = down > 0.5 ? 'down' : 'sit';
@@ -61,6 +63,12 @@ export function listenPose(e: Enemy, t: number, now: number): LPose {
     return p;
   }
   if ((b.stagUntil ?? -9) > t) return { ...p, stars: true, ox: Math.round(Math.sin(now * 13) * 2), lean: -3, crouch: 3, head: [-2, 2], ear: -2, hand: [8, -2], far: [-8, -2], moving: false, step: 0 };
+  // The entrance: up off the floor, both fists overhead, brought down on the floor at `enter.slam`.
+  const ent = LISTENER.teeth.enter, gone = ent.time - ((b.enterUntil ?? -9) - t);
+  if (gone >= 0 && gone < ent.time) {
+    const up = ease(Math.min(1, gone / 0.9)), hit = gone >= ent.slam;
+    return { ...p, moving: false, step: 0, oy: 0, open: !hit, roar: !hit && gone > 0.9, flare: up, ear: 2, crouch: hit ? 6 : Math.round(7 * (1 - up)), lean: hit ? 9 : Math.round(lerp(6, -3, up)), hand: hit ? [17, 3] : mix(HANG, [8, -32], up), far: hit ? [11, 3] : mix(FARHANG, [-6, -32], up), head: hit ? [3, 3] : [-2, -3], dust: hit };
+  }
   if ((b.roarUntil ?? -9) > t) return { ...p, roar: true, open: true, ox: Math.round(Math.sin(now * 40)), lean: -3, crouch: 0, head: [-2, -3], ear: 2, hand: [14, -22], far: [-14, -22], moving: false, step: 0, flare: 1 };
   if (!a) return p;
   const w = a.windup, ac = a.active + 0.1, tt = a.t, move = b.lmove ?? 'rock';
@@ -91,6 +99,15 @@ export function listenPose(e: Enemy, t: number, now: number): LPose {
     if (tt < w) { const k = ease(tt / w); Object.assign(p, { crouch: 2 + Math.round(2 * k), lean: Math.round(-4 * k), hand: mix(HANG, [-12, -16], k), far: [-7, -9], head: [-1, 0], flare: k }); p.sweep = null; }
     else if (tt < w + ac) { const k = (tt - w) / ac; Object.assign(p, { crouch: 3, lean: Math.round(lerp(-4, 8, k)), far: [-7, -9], flare: 1 }); p.sweep = { a0: A0, k }; }
     else { const k = ease(rr); Object.assign(p, { crouch: 3, lean: lerp(8, 2, k), hand: mix([16, -8], HANG, k), far: [-7, -9] }); p.sweep = rr < 0.35 ? { a0: A0, k: 1 } : null; }
+  } else if (move === 'hush') {
+    // Gone still to listen: low, head down by the floor and cocked hard over, ears full forward, twitching.
+    Object.assign(p, { crouch: 4, lean: 7, head: [4, 5], ear: 2, flick: (now * 6) % 1 < 0.3 ? 1 : 0, hand: [11, -1], far: [-2, -1], flare: 0 });
+  } else if (move === 'pounce') {
+    // Coiled on its knuckles, then up through the air (its last `air` s) and down onto the circle, arms out to land.
+    const air = LISTENER.teeth.air, k = Math.min(1, Math.max(0, (tt - (w - air)) / air));
+    if (tt < w - air) Object.assign(p, { crouch: 7, lean: 7, head: [4, 4], ear: -2, hand: [-6, -2], far: [-12, -4], flare: Math.min(1, tt / (w - air)), dust: true, ox: Math.round(Math.sin(now * 40)) });
+    else if (tt < w) Object.assign(p, { crouch: 2, lean: 3, oy: -Math.round(Math.sin(k * Math.PI) * 16), hand: [15, -22], far: [-12, -22], head: [-1, -2], ear: -2, open: true, flare: 1 });
+    else Object.assign(p, { crouch: Math.round(7 * (1 - rr)), lean: lerp(8, 2, ease(rr)), hand: mix([16, 3], HANG, ease(rr)), far: mix([10, 3], FARHANG, ease(rr)), dust: rr < 0.3, flare: 1 - rr });
   } else {
     // The charge: down on its knuckles, head lowered, ears flat back, arms trailing; then running.
     const k = Math.min(1, tt / w);

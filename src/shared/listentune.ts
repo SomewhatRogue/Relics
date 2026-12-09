@@ -22,7 +22,7 @@
  */
 import type { EnemyAttackSpec } from './tuning.js';
 
-export type ListenMove = 'rock' | 'drop' | 'rise' | 'sweep' | 'charge';
+export type ListenMove = 'rock' | 'drop' | 'rise' | 'sweep' | 'charge' | 'pounce' | 'hush';
 
 export const LISTENER = {
   hp: 700,
@@ -43,7 +43,7 @@ export const LISTENER = {
   rock: { windup: 1.0, active: 0.12, recover: 0.8, dmg: 22, knock: 8, radius: 1.5, ahead: 0, unblockable: false } as EnemyAttackSpec,
   drop: { windup: 0.5, active: 0.1, recover: 0, dmg: 0, knock: 0, unblockable: true } as EnemyAttackSpec,
   rise: { windup: 1.0, active: 0.15, recover: 0.5, dmg: 28, knock: 14, radius: 2, ahead: 0, unblockable: true } as EnemyAttackSpec,
-  sweep: { windup: 0.5, active: 0.12, recover: 1.4, dmg: 20, knock: 9, range: 2.9, arc: 220, unblockable: false } as EnemyAttackSpec,
+  sweep: { windup: 0.65, active: 0.12, recover: 1.4, dmg: 18, knock: 9, range: 2.9, arc: 220, unblockable: false } as EnemyAttackSpec,
   charge: { windup: 1.1, active: 0.7, recover: 1.0, dmg: 28, knock: 14, range: 9, radius: 0.9, unblockable: true } as EnemyAttackSpec,
   /** Walks to within this of a hole before it drops; it passes the drop over after SKIP s of trying. */
   reach: 0.6,
@@ -61,4 +61,27 @@ export const LISTENER = {
    * shrugs). A fallen column is rubble, and doesn't come back.
    */
   column: { fall: 0.8, len: 4.5, width: 1.4, dmg: 30, knock: 10, addDmg: 60, down: 3, again: 10 },
+  /**
+   * Its teeth (docs/plans/bosses.md, the Listener's "Teeth"; rules sim/listenteeth.ts):
+   * - `enter`: woken, it rears up and beats the floor with both fists at `slam` (the shake), done at `time`.
+   * - THE POUNCE: a leap across the room onto the loudest hero's spot (a striped circle; in the air its last `air`
+   *   s), then straight into the sweep. It answers range: the loudest hero `far.from` off with no blow begun at
+   *   them for `far.wait` s, not oftener than `far.every`.
+   * - The chain: a sweep's recover cut to `chainRecover`, and a hero who got out of its reach (a roll is heard) has
+   *   a rock thrown at them at once.
+   * - Phase 2, THE HUSH: every `hush.every` s (the first `hush.first` after the roar) it goes still to listen for
+   *   `hush` s. Anyone still loud at the end (noise at `wake` or more) is pounced on; if all are quiet, it lost you.
+   * - `fall`: dead, on its knees clutching its ears, then over on its face at `fall` s (the shake).
+   */
+  teeth: {
+    enter: { time: 2.4, slam: 1.7 },
+    pounce: { windup: 1.3, active: 0.12, recover: 0.7, dmg: 26, knock: 14, radius: 1.4, ahead: 0, unblockable: true } as EnemyAttackSpec,
+    air: 0.45,
+    far: { from: 4.5, wait: 0.5, every: 3.5 },
+    chainRecover: 0.4,
+    /** The rest between landing a pounce and its sweep (a blocker's moment to raise the guard). */
+    pounceRest: 0.45,
+    hush: { windup: 1.1, active: 0.1, recover: 0, dmg: 0, knock: 0, unblockable: true, every: 8, first: 1.5 } as EnemyAttackSpec & { every: number; first: number },
+    fall: 1.1,
+  },
 };

@@ -98,6 +98,9 @@ describe('THE LISTENER: its moves', () => {
     const me = r.heroes.find((x) => x.id === 'me')!;
     Object.assign(me, { hp: 9999, maxHp: 9999, safeT: 0 });
     Object.assign(e, { alert: true, cooldown: 0 });
+    // (Already awake: its entrance, sim/listenteeth.ts, is behind it.)
+    r.bosses!.started = e.boss!.rotAt = r.time;
+    Object.assign(listenState(r.bosses!), { nextAdds: r.time + L.adds.first, farAt: r.time + 99 });
     e.boss!.phase = phase;
     e.boss!.rot = listenRotation(phase, e.boss!.party, r.bosses!.swaps[phase - 1]).indexOf(move as never);
     return { r, e, me };
@@ -213,6 +216,7 @@ describe('THE LISTENER: its moves', () => {
     expect(r.enemies.length).toBeGreaterThan(before);
     // Its pace and wind-ups are quicker: the same rock now winds up in less.
     e.boss!.roarUntil = -9;
+    listenState(r.bosses!).hushAt = Infinity;
     e.boss!.rot = listenRotation(2, e.boss!.party, r.bosses!.swaps[1]).indexOf('rock');
     Object.assign(e, { cooldown: 0, alert: true });
     run(r, 6, () => (e.attack?.boss as string | undefined) === 'rock');
