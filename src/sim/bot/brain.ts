@@ -1,0 +1,117 @@
+/**
+ * The bot's brain: one hero's Intent for this tick, as a plain player would give it (docs/selfplay.md). It reads
+ * each floor as it shows (the room's own attacks), walks out of a striped one, blocks a red one (a Warrior or
+ * Healer, facing it) or dodges it at the last moment (a Rogue, Ranger or Mage), and otherwise goes for a back or
+ * an open front. Daggers tap; a sword taps, and lets a charged blow go now and then; a staff slashes, and holds
+ * for its spell with both of a pair close. On Hempen's ground its ropes coming down on a friend are floors too,
+ * and a friend hoisted close by is cut down (GRAB). The room decides everything else.
+ * Two ways in: the boss tests' plain fighter (sim/bot/bossfight.ts, the numbers tests hold it to), and with
+ * `s.full` the self-play bot (client/selfplay.ts), which also uses the kit's hold, the skill carried, the class's
+ * button and the belt (sim/bot/botkit.ts).
+ */
+import { ropeBlow } from '../hempenbook';
+import { HERO, SPELL, WEAPONS, CLASS_DODGES, guardOf } from '../../shared/tuning';
+import { attackCovers } from '../combat';
+import { wayTo } from '../pathing';
+import { doorShut } from '../doorwall';
+import type { ArenaRoom } from '../room';
+import { NO_INTENT, isRound, type Enemy, type EnemyAttack, type Hero, type Intent } from '../types';
+import { answerFloor, holdOver, kitPlan, presses, useKit } from './botkit';
+
+/** A bot's own counters and clocks (its presses, so a tap is never lost; what it is holding). `full`: the self-play bot. */
+export type Seq = { a: number; r: number; g: number; next: number; hold: number; full?: boolean; rel?: number; sign?: number; pot?: number; relAt?: number; signAt?: number; potAt?: number; reload?: boolean; sax?: number; say?: number };
+export const newSeq = (full = false): Seq => ({ a: 0, r: 0, g: 0, next: 0, hold: -1, ...(full ? { full, rel: 0, sign: 0, pot: 0, relAt: -9, signAt: -9, potAt: -9 } : {}) });
+
+/** Is `h` on this attack's floor (a charge's whole lane, while it winds up)? */
+export function onFloor(a: EnemyAttack, h: Hero, pad = 0.15): boolean {
+  if (a.kind === 'charge' && a.t < a.windup) {
+    const px = h.x - a.ox, py = h.y - a.oy, along = px * a.dx + py * a.dy, across = Math.abs(px * a.dy - py * a.dx);
+    return along > -0.6 && along < a.range + 0.6 && across < a.radius + HERO.radius + pad;
+  }
+  return attackCovers(a, { ...h, x: h.x, y: h.y });
+}
+
+/** The way out of it: square off a lane or a sweep, straight out of a ring. */
+function outOf(a: EnemyAttack, h: Hero): [number, number] {
+  if (isRound(a.kind)) {
+    const dx = h.x - a.cx, dy = h.y - a.cy, l = Math.hypot(dx, dy) || 1;
+    return [dx / l, dy / l];
+  }
+  const px = h.x - a.ox, py = h.y - a.oy, side = px * a.dy - py * a.dx >= 0 ? 1 : -1;
+  return [a.dy * side, -a.dx * side];
+}
+
+/** Every floor showing now: each blow wound up, and Hempen's ropes coming down (as the blows they'll be). */
+export function floors(foes: Enemy[], now: number): { e: Enemy; a: EnemyAttack }[] {
+  const out: { e: Enemy; a: EnemyAttack }[] = [];
+  for (const e of foes) {
+    if (e.attack && e.attack.t >= (e.attack.tell ?? 0) && e.attack.t < e.attack.windup + 0.02) out.push({ e, a: e.attack });
+    for (const r of e.boss?.ropes ?? []) {
+      const a = ropeBlow(e, r);
+      a.t = a.windup - (r.at - now);
+      if (a.t >= (a.tell ?? 0)) out.push({ e, a });
+    }
+  }
+  return out;
+}
+
+/** One hero's Intent this tick. */
+export function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
+  const now = room.time, w = WEAPONS[h.weapon], dodger = CLASS_DODGES[w.cls], blocker = guardOf(w) === 'full', full = !!s.full;
+  const d = (e: Enemy) => Math.hypot(e.x - h.x, e.y - h.y);
+  const i: Intent = { ...NO_INTENT, attackSeq: s.a, rollSeq: s.r, ...(full ? presses(s) : {}) };
+  // Netted: struggle out, as a player mashes (sim/netter.ts); a blow taken while held keeps the net on.
+  if ((h.netUntil ?? -9) > now) return { ...i, attackSeq: ++s.a };
+  // The floor first: any blow showing under me. (The self-play bot fights on through the start of a wind-up.)
+  const threats = floors(foes, now).filter((q) => onFloor(q.a, h) && (!full || q.a.unblockable || !!q.e.boss || q.a.windup - q.a.t < 0.5));
+  for (const { e, a } of threats) {
+    const left = a.windup - a.t, [ox, oy] = outOf(a, h);
+    (i.ax = e.x - h.x), (i.ay = e.y - h.y);
+    // The self-play bot's own answers first: the COUNTER stance, the LEAP over it, a roll out at the last moment.
+    const own = full ? answerFloor(h, e, a, left, [ox, oy], s, i, now) : null;
+    if (own) return own;
+    if (!a.unblockable && blocker) return { ...i, block: true };
+    // A dodger left it to the last moment: through it.
+    if (dodger && left < w.dodge.iTo * 0.8 && h.act !== 'roll' && h.stamina >= w.dodge.stamina && !h.winded) return { ...i, mx: ox, my: oy, rollSeq: ++s.r };
+    return { ...i, mx: ox, my: oy };
+  }
+  // A friend hoisted close by: cut them down.
+  const hung = room.heroes.find((o) => o !== h && o.hoisted && Math.hypot(o.x - h.x, o.y - h.y) < 4);
+  if (hung) {
+    const dx = hung.x - h.x, dy = hung.y - h.y;
+    return Math.hypot(dx, dy) <= 1.1 ? { ...i, grabSeq: ++s.g } : { ...i, mx: dx, my: dy };
+  }
+  // A target: anything open (staggered, its door down or swung aside), else the nearest from behind.
+  const open = foes.filter((e) => !e.boss || !doorShut(e, now));
+  const tgt = (open.length ? open : foes).reduce((a, b) => (d(b) < d(a) ? b : a));
+  const plan = full ? kitPlan(h, tgt) : null;
+  const reach = plan ? plan.reach : h.weapon === 'staff' ? 1.7 : h.weapon === 'sword' ? 1.4 : 1.05;
+  let gx = tgt.x, gy = tgt.y;
+  if (tgt.boss && doorShut(tgt, now)) (gx = tgt.x - tgt.fx * (tgt.radius + 0.7)), (gy = tgt.y - tgt.fy * (tgt.radius + 0.7));
+  const gd = Math.hypot(gx - h.x, gy - h.y), td = d(tgt);
+  // The way there as a goblin finds it (round banks, ledges, water), then round wide of its front rather than through it.
+  const wp = wayTo({ x: h.x, y: h.y, radius: HERO.radius, z: h.z }, gx, gy);
+  let mx = wp.x - h.x, my = wp.y - h.y;
+  if (tgt.boss && doorShut(tgt, now) && ((h.x - tgt.x) * tgt.fx + (h.y - tgt.y) * tgt.fy) / (td || 1) > -0.2) (mx += -tgt.fy * 1.5), (my += tgt.fx * 1.5);
+  (i.ax = tgt.x - h.x), (i.ay = tgt.y - h.y);
+  if (gd > 0.35 && !(td <= reach && !(tgt.boss && doorShut(tgt, now) && ((h.x - tgt.x) * tgt.fx + (h.y - tgt.y) * tgt.fy) / (td || 1) > -0.2))) (i.mx = mx), (i.my = my);
+  // A kit that shoots keeps its distance: back off from anything that gets close.
+  if (plan?.ranged && td < plan.reach * 0.45) (i.mx = h.x - tgt.x), (i.my = h.y - tgt.y);
+  // Holding for a staff's spell, or a sword's charged blow (the self-play bot: till the kit's own full draw).
+  if (s.hold >= 0) {
+    if (full ? !holdOver(h, s, now) : now - s.hold < (w.draw ?? 0.9) + 0.05) return { ...i, attack: true, mx: 0, my: 0 };
+    s.hold = -1;
+    return i;
+  }
+  // The self-play bot: the skill carried, the class's button, the belt, a crossbow to wind (sim/bot/botkit.ts).
+  const used = full ? useKit(room, h, tgt, td, foes, s, i) : null;
+  if (used) return used;
+  if (plan ? plan.strike(td, now, s) : td <= reach + 0.3 && now >= s.next && h.act !== 'roll') {
+    s.a++;
+    i.attackSeq = s.a;
+    const both = foes.filter((e) => e.boss && d(e) < 2.6).length >= 2;
+    if (plan ? plan.holds(td, s) : (h.weapon === 'staff' && both && h.stamina >= SPELL.staff) || (h.weapon === 'sword' && s.a % 5 === 0)) (s.hold = now), (i.attack = true);
+    s.next = now + (plan ? plan.every : h.weapon === 'staff' ? 0.5 : h.weapon === 'sword' ? 0.4 : 0.22);
+  }
+  return i;
+}

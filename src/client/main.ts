@@ -361,6 +361,9 @@ const barn = new URLSearchParams(location.search).get('barn');
 if (quick && barn) game.startJob(barnHunt(game.world.day, barn === 'arena'));
 // The big map's load test (?hero=WARRIOR&bigmap=1: bigmode.ts), loaded only when asked.
 if (quick && new URLSearchParams(location.search).get('bigmap') === '1') void import('./bigmode').then((m) => m.startBig(game, new URLSearchParams(location.search)));
+// Self-play (?hero=WARRIOR&selfplay=doorkeepers: selfplaypage.ts, docs/selfplay.md): a bot plays this page's hero, loaded only when asked.
+let selfplay: ((live: Intent) => Intent) | null = null;
+if (quick && new URLSearchParams(location.search).has('selfplay')) void import('./selfplaypage').then((m) => (selfplay = m.startSelfplay(game)));
 // The art pass's lineup (?lineup, ?lineup=heroes, ?lineup=goblins: lineup.ts), loaded only when asked.
 const lineup = new URLSearchParams(location.search).get('lineup');
 if (lineup !== null) void import('./lineup').then((m) => m.openLineup(lineup));
@@ -683,6 +686,7 @@ function tick(t: number): void {
   // With a panel up, the hero stands still (and no press is spent).
   TOWNWALK.here = game.mode === 'town';
   let live = input.read();
+  if (selfplay) live = selfplay(live);
   // Any input stops your hero's idle at once (idles.ts): the stick, the aim, any press.
   if (touchedIdle(live)) pokeIdle(ME), stopPet(ME, performance.now() / 1000);
   // The mouse over a hound shows its name (houndname.ts).

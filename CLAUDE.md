@@ -66,6 +66,10 @@ Several chats build at once. They talk through files, not each other:
 - `npm run check`: TypeScript.
 - `npm run build && npx vite preview --port 4173` then `node scripts/look.cjs`: phone (390x844 at 3x,
   touch) and laptop screenshots into `shots/`, with the fight state and page errors printed.
+- Self-play, with nobody at the stick (`docs/selfplay.md`): `npx tsx scripts/selfplay.ts doorkeepers --skill=horn --seeds=3`
+  has a bot play a boss, a job, a Deep floor or the land and prints how it went (damage taken by move, dealt by source,
+  blocks, skill uses); `node scripts/watch.cjs doorkeepers --secs=60` (against the preview) saves contact sheets of the
+  real page to open with Read, and `--pose=leap` a strip of one move.
 - Solo build: `scripts/solo.sh <scratchpad>/relic-play.html`, then publish that file to
   https://claude.ai/artifact/AStuC1F92Q1JTRLhSPcJte (Kyle plays it there too).
 - Test hooks: `window.render_game_to_text()`, `window.__GAME_STATE__()`, `window.__room`,
