@@ -12,9 +12,9 @@ const TOPS = new WeakSet<Round>();
 const DONE = new WeakSet<GameMap>();
 const SIGHTS = new Set(['shrine', 'fountain', 'cross', 'well', 'statue', 'plinth', 'cookfire', 'scarecrow', 'target']);
 
-/** What the player must always see: the way out, the start, doors, stations, shrines, the folk. */
+/** What the player must always see: the way out, the start, doors, stations, shrines, the folk, the land's finds. */
 function sights(m: GameMap): { x: number; y: number }[] {
-  const out = [m.hero, ...(m.stations ?? []), ...(m.npcs ?? []), ...(m.vignettes ?? [])] as { x: number; y: number }[];
+  const out = [m.hero, ...(m.stations ?? []), ...(m.npcs ?? []), ...(m.vignettes ?? []), ...(m.finds ?? []), ...(m.sleepers ?? [])] as { x: number; y: number }[];
   if (m.exit) out.push({ x: m.exit.x + m.exit.w / 2, y: m.exit.y + m.exit.h / 2 });
   for (const b of m.blocks) if (b.door) out.push({ x: b.x + b.w / 2, y: b.y + b.h + 0.3 });
   for (const r of m.rounds) if (SIGHTS.has(r.kind)) out.push({ x: r.x, y: r.y });

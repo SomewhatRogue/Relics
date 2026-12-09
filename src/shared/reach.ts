@@ -9,7 +9,7 @@
  * Out of bounds is: past the map's edge, inside something solid, or on ground nobody can walk to from
  * the way in (past the wood's tree wall, behind a fence that's never opened, over a river with no ford).
  */
-import { inArea, inRamp, onLedge, type Area, type GameMap } from './arena.js';
+import { inArea, inRamp, onLedge, solid, type Area, type GameMap } from './arena.js';
 
 const CELL = 0.25;
 /** How far clear of a thing a cell's middle must be: under half a hero, so any gap a hero fits through stays open. */
@@ -27,7 +27,7 @@ function sigOf(m: GameMap, seeds: Pt[]): string {
   return `${n}:${s.toFixed(2)}:${m.rounds.length}:${m.water?.length ?? 0}:${m.w}x${m.h}:${seeds.length}`;
 }
 
-function build(m: GameMap, seeds: Pt[]): Grid {
+function build(m: GameMap, seeds: Pt[], onDecks = false): Grid {
   const cols = Math.ceil(m.w / CELL), rows = Math.ceil(m.h / CELL), bad = new Uint8Array(cols * rows);
   const span = (a: number, b: number, n: number) => [Math.max(0, Math.floor(a / CELL - 0.5)), Math.min(n - 1, Math.ceil(b / CELL - 0.5))];
   const box = (b: Area) => {
@@ -41,7 +41,7 @@ function build(m: GameMap, seeds: Pt[]): Grid {
     const r = c.r + PAD, [i0, i1] = span(c.x - r, c.x + r, cols), [j0, j1] = span(c.y - r, c.y + r, rows);
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (Math.hypot((i + 0.5) * CELL - c.x, (j + 0.5) * CELL - c.y) < r) bad[j * cols + i] = 1;
   };
-  for (const b of m.blocks) if (!b.ruined) box(b);
+  for (const b of m.blocks) if (onDecks ? solid(b) : !b.ruined) box(b);
   for (const c of m.rounds) round(c);
   for (const c of m.braziers) round(c);
   for (const w of m.water ?? []) if (w.deep) box(w);
@@ -127,9 +127,11 @@ export function onWalkedGround(m: GameMap, x: number, y: number): boolean {
 /**
  * A one-off look at where heroes can stand (paint code asks it, never the room): a fresh flood from the way in and
  * `seeds`, kept out of the cache the room's own grid lives in. True where a quarter-tile cell can be walked to.
+ * It walks where `collide` lets a body go: over boards (a deck) and through a soft block (a hung net), which the
+ * room's own grid counts as closed (Sallow Carr's second map is a duckboard through the holt).
  */
 export function walkedFn(m: GameMap, seeds: Pt[] = []): (x: number, y: number) => boolean {
-  const g = build(m, seeds);
+  const g = build(m, seeds, true);
   return (x, y) => {
     const i = Math.floor(x / CELL), j = Math.floor(y / CELL);
     return i >= 0 && j >= 0 && i < g.cols && j < g.rows && !!g.ok[j * g.cols + i];
