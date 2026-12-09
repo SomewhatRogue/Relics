@@ -5,13 +5,14 @@
  * POUNCE: the hold, let go fully drawn, springs the Rogue (the act 'roll', untouchable, `Hero.pounce`) onto the goblin
  * meant and lands her behind it, facing its back, in a cut that counts as from behind. On the white flash a small
  * goblin is knocked down and a big one staggers. With none to pounce at, a spring ahead.
+ * RUPTURE: that landing cut on a goblin with full stacks bursts them in one hit; HAMSTRING: stacks slow its feet.
  */
 import { collide } from '../shared/arena';
 import { CLAWS } from '../shared/claws';
 import { travel } from '../shared/sweep';
 import { HERO, SKEWER } from '../shared/tuning';
 import type { Swing } from '../shared/weapons';
-import { isDead, small } from './damage';
+import { damage, isDead, small } from './damage';
 import { faced } from './facing';
 import { lurking } from './lurk';
 import { stun } from './stuns';
@@ -28,6 +29,28 @@ export function clawStruck(h: Hero, e: Enemy, s: Swing, w: World): void {
   e.bleedPer = CLAWS.bleed.perTick;
   w.ev.push({ k: 'cutbleed', x: e.x, y: e.y });
 }
+
+/** The bleed `e` still had to take from now: its stacks' share for every tick left (as sim/venom.ts ticks it). */
+function bleedLeft(e: Enemy, now: number): number {
+  const per = Math.max(1, Math.round((e.bleedPer ?? 0) * (e.bleedStacks ?? 0)));
+  let n = 0;
+  for (let t = Math.max(e.bleedNext ?? now, now); t < (e.bleedUntil ?? 0); t += SKEWER.every) n += per;
+  return n;
+}
+
+/** The pounce's landing cut on a goblin with full stacks: they burst in one hit, it staggers, the stacks are gone. */
+export function rupture(h: Hero, e: Enemy, w: World): boolean {
+  if (!rearByPounce(h, e) || isDead(e) || !bleeding(e, w.now) || !e.bleedPer || (e.bleedStacks ?? 0) < CLAWS.bleed.most) return false;
+  const n = bleedLeft(e, w.now) + CLAWS.rupture.bonus;
+  Object.assign(e, { bleedStacks: undefined, bleedPer: undefined, bleedUntil: w.now });
+  w.ev.push({ k: 'rupture', x: e.x, y: e.y });
+  if (!damage(e, n, w.now, w.ev, { src: 'rupture', dx: h.fx, dy: h.fy }) && dazeable(e)) stun(e, h.id, w.now, CLAWS.rupture.stagger, w.ev, 'flinch');
+  return true;
+}
+
+/** HAMSTRING: a goblin bleeding from the claws turns and walks slower a stack (never a boss). Its pace's share. */
+export const hamstrung = (e: Enemy, now: number) =>
+  e.boss || !e.bleedPer || !bleeding(e, now) ? 1 : 1 - Math.min(CLAWS.hamstring.most, CLAWS.hamstring.per * (e.bleedStacks ?? 0));
 
 /** The pounce's landing cut loosed on the white flash: a small goblin knocked down, a big one staggered. */
 export function pounceStruck(h: Hero, e: Enemy, w: World): void {

@@ -2,7 +2,7 @@
 // how it went that a chat can open. It builds nothing: start `npx vite preview --port 4173` on a fresh `npm run build`.
 //   node scripts/watch.cjs <scenario> [--class=WARRIOR] [--kit=] [--skill=] [--party=1] [--level=1] [--seed=1] [--undying]
 //     [--secs=60] [--every=2] [--view=3d|flat] [--device=phone|laptop] [--follow=hero|boss|none] [--out=shots/selfplay] [--full]
-//     [--pose=leap|counter|pounce|claws|<a boss move>|flail|lane (a champion's)] [--url=http://localhost:4173] [--fps=20] [--night] [--name=]
+//     [--pose=leap|counter|pounce|rupture|claws|<a boss move>|flail|lane (a champion's)] [--url=http://localhost:4173] [--fps=20] [--night] [--name=]
 //     [--from=champion] [--wait=150]   (a job's sheets from the moment its champion is called; how long to wait for it or for a pose)
 // Saves <out>/<name>-sheet-N.png (frames every --every seconds, the time and the fight's state stamped on each),
 // <name>-<follow>-N.png (the same frames cropped round the hero or the boss), <name>-report.json (the same report
@@ -14,7 +14,7 @@ const path = require('path');
 const { sheets } = require('./watchsheet.cjs');
 
 const argv = process.argv.slice(2), flag = (k, d = '') => (argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d, has = (k) => argv.includes('--' + k);
-const HERO_POSE = { leap: ['WARRIOR', 'sword', 'horn'], counter: ['WARRIOR', 'sword', 'stamp'], pounce: ['ROGUE', 'rapier', ''], claws: ['ROGUE', 'rapier', ''] };
+const HERO_POSE = { leap: ['WARRIOR', 'sword', 'horn'], counter: ['WARRIOR', 'sword', 'stamp'], pounce: ['ROGUE', 'rapier', ''], rupture: ['ROGUE', 'rapier', ''], claws: ['ROGUE', 'rapier', ''] };
 // (A goblin's own strip, src/client/selfplaygob.ts: --pose=gob-idle|walk|windup|tap|heavy|stagger|knock|die|dieheavy --foe=butcher|scrapper:heavy|scrapper::quick [--way=ne|nw|e|w|n|s] [--crop=96] [--text].)
 const pose = flag('pose'), gobPose = pose.startsWith('gob-'), heroPose = HERO_POSE[pose] || (gobPose ? ['WARRIOR', 'sword', ''] : undefined);
 const scenario = argv.find((a) => !a.startsWith('--')) || (heroPose ? 'job:short' : '');

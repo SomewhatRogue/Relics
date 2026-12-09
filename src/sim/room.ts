@@ -91,7 +91,7 @@ import { forgedElement, forgedGrade, has, traitsOf } from './traits';
 import { fireHook, stepHook } from './hook';
 import { throwSpear } from './spearchain';
 import { stepDomes } from './staffholds';
-import { clawStruck, pounceStruck } from './claws';
+import { clawStruck, pounceStruck, rupture } from './claws';
 import { layTrap, stepTraps } from './blinktrap';
 import { stepJavelin, throwJavelin } from './javelin';
 import { stepHound, stepSnare } from './ranger';
@@ -689,7 +689,8 @@ export class ArenaRoom {
     // A lunge loosed on the white flash (a kit with `skewer`): run through on the tip, staggered and bleeding.
     if (h.heavy && h.perfect && currentSwing(h).skewer) skewer(e, h.id, w.now, w.ev);
     // The claws: a bleed stack on what they cut; a pounce loosed on the flash knocks down or staggers it (sim/claws.ts).
-    clawStruck(h, e, currentSwing(h), w);
+    // RUPTURE: the pounce's cut on full stacks bursts them instead of adding one.
+    if (!rupture(h, e, w)) clawStruck(h, e, currentSwing(h), w);
     if (h.heavy && h.perfect && currentSwing(h).pounce) pounceStruck(h, e, w);
     if (isDead(e)) {
       const tx = h.x - e.x, ty = h.y - e.y, rear = (e.fx * tx + e.fy * ty) / (Math.hypot(tx, ty) || 1) < GUARD.rearCos;

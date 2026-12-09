@@ -4,7 +4,7 @@ import { collide } from '../src/shared/arena';
 import { CLAWS } from '../src/shared/claws';
 import { HERO, SKEWER, TICK, WEAPONS } from '../src/shared/tuning';
 import { ArenaRoom } from '../src/sim/room';
-import { clawStruck } from '../src/sim/claws';
+import { clawStruck, hamstrung } from '../src/sim/claws';
 import { chargeFull } from '../src/sim/hero';
 import { newEnemy } from '../src/sim/enemies';
 import { NO_INTENT, type Enemy, type FightEvent, type Intent } from '../src/sim/types';
@@ -156,5 +156,64 @@ describe('the pounce', () => {
     const ev = loose(0.3, 0.8);
     expect(ev.some((x) => x.k === 'pounce')).toBe(false);
     expect(h.y).toBeGreaterThan(8.5);
+  });
+});
+
+describe('rupture and hamstring', () => {
+  /** Held to the flash, `stacks` claw bleeds put on the goblin, then let go onto it. */
+  const pounceOn = (stacks: number) => {
+    const a = arena([6]), t = a.room.time;
+    a.run(full() + 0.02, { attackSeq: 1, attack: true });
+    Object.assign(a.e, { bleedStacks: stacks, bleedPer: CLAWS.bleed.perTick, bleedUntil: a.room.time + CLAWS.bleed.time, bleedNext: a.room.time + SKEWER.every });
+    const hp = a.e.hp, ev = a.run(0.6, { attackSeq: 1, attack: false });
+    return { ...a, ev, hp, t };
+  };
+
+  it('a pounce on full stacks bursts them: one big hit, a stagger, and the stacks gone', () => {
+    const { e, ev, hp } = pounceOn(CLAWS.bleed.most);
+    expect(ev.some((x) => x.k === 'rupture')).toBe(true);
+    const burst = ev.find((x) => x.k === 'hit' && x.on === 'enemy' && x.src === 'rupture');
+    expect(burst && 'n' in burst && burst.n).toBeGreaterThanOrEqual(CLAWS.rupture.bonus + Math.round(CLAWS.bleed.perTick * CLAWS.bleed.most) * 4);
+    // (No more than every tick of a fresh 3 s at full stacks, plus the bonus.)
+    expect(burst && 'n' in burst && burst.n).toBeLessThanOrEqual(CLAWS.rupture.bonus + Math.round(CLAWS.bleed.perTick * CLAWS.bleed.most) * (CLAWS.bleed.time / SKEWER.every));
+    expect(hp - e.hp).toBeGreaterThanOrEqual(CLAWS.rupture.bonus + 30);
+    expect(e.bleedStacks).toBeUndefined();
+    expect(['flinch', 'stunned']).toContain(e.act);
+  });
+
+  it('with fewer stacks the pounce cuts as ever and adds one', () => {
+    const { e, ev } = pounceOn(CLAWS.bleed.most - 1);
+    expect(ev.some((x) => x.k === 'rupture')).toBe(false);
+    expect(e.bleedStacks).toBe(CLAWS.bleed.most);
+  });
+
+  it('claw stacks slow a goblin a share a stack, never a boss, and wear off', () => {
+    const { e } = arena([6]);
+    expect(hamstrung(e, 10)).toBe(1);
+    Object.assign(e, { bleedStacks: 2, bleedPer: CLAWS.bleed.perTick, bleedUntil: 13 });
+    expect(hamstrung(e, 10)).toBeCloseTo(1 - 2 * CLAWS.hamstring.per, 6);
+    e.bleedStacks = 5;
+    expect(hamstrung(e, 10)).toBeCloseTo(1 - CLAWS.hamstring.most, 6);
+    expect(hamstrung(e, 14)).toBe(1);
+    expect(hamstrung(Object.assign({}, e, { boss: {} as Enemy['boss'] }), 10)).toBe(1);
+  });
+
+  it('a hamstrung goblin walks slower', () => {
+    const walked = (stacks: number) => {
+      const room = new ArenaRoom(1, { scrappers: false, props: false });
+      const h = room.join('me');
+      Object.assign(h, { x: 9, y: 2 });
+      const e = Object.assign(newEnemy(10, 'scrapper', 9, 12), { cooldown: 99, alert: true, fx: 0, fy: -1, respawns: false }) as Enemy;
+      room.enemies = [e];
+      for (let k = 0; k < Math.round(0.8 / TICK); k++) {
+        if (stacks) Object.assign(e, { bleedStacks: stacks, bleedPer: CLAWS.bleed.perTick, bleedUntil: room.time + 1, bleedNext: room.time + 1, hp: e.maxHp });
+        room.setIntent('me', NO_INTENT), room.step();
+      }
+      return 12 - e.y;
+    };
+    const plain = walked(0), lame = walked(5);
+    expect(plain).toBeGreaterThan(0.5);
+    expect(lame).toBeLessThan(plain * 0.9);
+    expect(lame).toBeGreaterThan(plain * 0.7);
   });
 });

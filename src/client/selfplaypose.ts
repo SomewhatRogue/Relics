@@ -2,23 +2,24 @@
  * One move on a still stage, for a strip of pictures of it (docs/selfplay.md; `?selfplay=..&pose=<name>`, taken by
  * scripts/watch.cjs --pose). A hero's move is done on purpose against one goblin held where it stands, every other
  * goblin taken out of the room: `leap` (the Warrior's LEAP onto it from a few tiles off), `counter` (the stance planted
- * as its blow comes in, the catch and the answer), `pounce` (the claws' hold let go on it from a few tiles off), `claws`
- * (three slashes). Any other name is a boss's move (`lock`, `spin`, `overhead`..): the bot fights the scenario's boss
+ * as its blow comes in, the catch and the answer), `pounce` (the claws' hold let go on it from a few tiles off), `rupture`
+ * (the pounce onto a goblin kept at full bleed stacks, so it bursts), `claws` (three slashes). Any other name is a boss's move (`lock`, `spin`, `overhead`..): the bot fights the scenario's boss
  * as usual and the strip starts when that move begins. `acting` turns true as the move starts; `focus` is who to look at.
  */
 import { collide } from '../shared/arena';
-import { HERO } from '../shared/tuning';
+import { CLAWS } from '../shared/claws';
+import { HERO, SKEWER } from '../shared/tuning';
 import { isDead } from '../sim/damage';
 import { NO_INTENT, type Enemy, type Intent } from '../sim/types';
 import { holdOver, presses } from '../sim/bot/botkit';
 import { newSeq } from '../sim/bot/brain';
 import type { Game } from './game';
 
-export const HERO_POSES = ['leap', 'counter', 'pounce', 'claws'];
+export const HERO_POSES = ['leap', 'counter', 'pounce', 'rupture', 'claws'];
 /** How far off the goblin stands for each (tiles), and the seconds the stage is held still first. */
-const DIST: Record<string, number> = { leap: 3.6, pounce: 3.6, claws: 1.5, counter: 2.6 };
+const DIST: Record<string, number> = { leap: 3.6, pounce: 3.6, rupture: 3.6, claws: 1.5, counter: 2.6 };
 /** The strip begins this long after the move is set going (a pounce's long draw is mostly skipped). */
-const LEAD: Record<string, number> = { leap: -0.15, claws: -0.15, pounce: 0.45, counter: 0 };
+const LEAD: Record<string, number> = { leap: -0.15, claws: -0.15, pounce: 0.45, rupture: 0.45, counter: 0 };
 const SETTLE = 0.8;
 
 export class Pose {
@@ -65,7 +66,9 @@ export class Pose {
     if (this.name === 'leap' && !this.let) (this.let = true), s.rel!++, (s.sax = ux * d), (s.say = uy * d);
     if (this.name === 'counter' && !this.let && e.attack && e.attack.windup - e.attack.t <= 0.3) (this.let = true), s.rel!++;
     if (this.name === 'claws' && this.taps < 3 && now >= s.next) this.taps++, s.a++, (s.next = now + 0.27);
-    if (this.name === 'pounce' && !this.let) {
+    if ((this.name === 'pounce' || this.name === 'rupture') && !this.let) {
+      // (The rupture's goblin kept at full claw stacks till the pounce is let go.)
+      if (this.name === 'rupture') Object.assign(e, { bleedStacks: CLAWS.bleed.most, bleedPer: CLAWS.bleed.perTick, bleedUntil: now + CLAWS.bleed.time, bleedNext: now + SKEWER.every });
       if (s.hold < 0) s.a++, (s.hold = now);
       else if (holdOver(h, s, now)) this.let = true;
       return { ...i, ...presses(s), attackSeq: s.a, attack: !this.let };

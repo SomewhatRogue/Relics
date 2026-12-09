@@ -90,6 +90,8 @@ export class Soundscape {
     // (The dart: a short little puff of air, Kyle 2026-11-23; it was a goblin's blowpipe and a spider's hiss.)
     if (ev.k === 'shoot' && ev.kind === 'dart') return dartPuff();
     if (ev.k === 'skewer') return spiderSounds.wetbite();
+    // The claws' RUPTURE: the wet stab and a splat as the stacks burst.
+    if (ev.k === 'rupture') return spiderSounds.wetbite(), spiderSounds.splat();
     if (ev.k === 'puke') return spiderSounds.spit(), spiderSounds.splat();
     // A goblin into deep water, going under, or taken (sim/drown.ts).
     if (ev.k === 'splash') return ev.fish ? (spiderSounds.splat(), sfx.death('burst')) : spiderSounds.splat();

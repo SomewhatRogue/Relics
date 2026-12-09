@@ -2,7 +2,7 @@
  * What the self-play bot does with the kit in hand and the skill carried (sim/bot/brain.ts asks; docs/selfplay.md).
  * - The kit: where it stands, how often it taps, when it holds (to the kit's own full draw, let go on the flash),
  *   a bow or wand kept at range, a crossbow wound when empty. The claws (`rapier`) slash, and pounce on anything
- *   a few tiles off.
+ *   a few tiles off or on one (not a boss) at full bleed stacks (to burst them: RUPTURE).
  * - The skill: the Warrior's LEAP (id `horn`) onto a goblin a few tiles off, or up and over a striped floor;
  *   the COUNTER stance (id `stamp`) planted just before a blow lands from the front; every other skill pressed
  *   when it is ready and a goblin is inside its reach.
@@ -10,6 +10,7 @@
  * Nothing here decides anything: it all goes to the room as an Intent.
  */
 import { CHARGE, CLASS_DODGES, COUNTER, WARRIOR_LEAP, WEAPONS } from '../../shared/tuning';
+import { CLAWS } from '../../shared/claws';
 import { RELICS } from '../../shared/magic';
 import { chargeFull } from '../hero';
 import type { ArenaRoom } from '../room';
@@ -42,7 +43,7 @@ export function kitPlan(h: Hero, tgt: Enemy): KitPlan {
   return {
     reach, every, ranged,
     strike: (td, now, s) => h.act !== 'roll' && h.act !== 'charge' && now >= s.next && (td <= reach + 0.3 || far(td)),
-    holds: (td, s) => far(td) || (n > 0 && s.a % n === 0 && !h.xbowEmpty),
+    holds: (td, s) => far(td) || (claws && !tgt.boss && (tgt.bleedStacks ?? 0) >= CLAWS.bleed.most) || (n > 0 && s.a % n === 0 && !h.xbowEmpty),
   };
 }
 

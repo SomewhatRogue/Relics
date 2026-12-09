@@ -1,6 +1,6 @@
 /**
  * The Rogue's blood and poison, seen (sim/venom.ts decides them): a skewer flashes white at the rapier's
- * tip with a spray of blood and SKEWERED; a bleed's tick drips red; a dart's poison puffs sickly green;
+ * tip with a spray of blood and SKEWERED; a claws' RUPTURE bursts red off the goblin; a bleed's tick drips red; a dart's poison puffs sickly green;
  * a goblin retching spews green ahead of it onto the floor, with RETCHING over it. Cosmetic only.
  */
 import type { FightEvent } from '../sim/types';
@@ -17,6 +17,15 @@ export function venomFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
     fx.rings.push({ x, y: y - 8, life: 0.22, max: 0.22, col: '#ffffff', size: 10 });
     fx.burst(x, y - 8, 16, BLOOD, 85, false, 200, true);
     fx.shake = Math.max(fx.shake, 2.5);
+    return true;
+  }
+  if (ev.k === 'rupture') {
+    // (Above the BACKSTAB pop the same cut makes.)
+    fx.say(x, y - 54, 'RUPTURE', '#ff5a4a');
+    fx.flashes.push({ x, y: y - 8, r: 54, i: 1, c: [1, 0.25, 0.2], life: 0.16, max: 0.16 });
+    fx.rings.push({ x, y: y - 8, life: 0.28, max: 0.28, col: '#d8402a', size: 14 });
+    fx.burst(x, y - 8, 30, BLOOD, 110, false, 200, true);
+    fx.shake = Math.max(fx.shake, 3.5);
     return true;
   }
   if (ev.k === 'hit' && ev.tick && ev.src === 'bleed') {
