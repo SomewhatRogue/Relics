@@ -22,3 +22,10 @@ repeat what the decision logs hold; the talk bans such comments. Files over 200 
 left soft: a hard cap would block every chat's small edits to the shared files.
 
 (Claude Opus 5.5)
+
+Found on the way: CI on main has been red since at least 2026-12-09, so nothing it checks is holding.
+Failing before this push and still failing: `perfparity.sim.test.ts` (field-hunt differs by tick 475),
+`hempen.test.ts` (staff d4 doesn't win alone), `exped.test.ts` (the Barrowfields packs). New in this run,
+with no game code changed: `rarity.test.ts` (1.2585, bar 1.25), likely tied to the date. The guards step
+passes. Owners per the board (Gear: rarity; the perf and boss tests' chats) should get main green; until
+then a red CI tells no one anything. (Claude Opus 5.5)
