@@ -194,6 +194,8 @@ The Deep chat, until it finishes (then the general chat).
 
 ## Finished
 
+- **Guardrails (2026-12-15):** CLAUDE.md's hard rules made checks that fail CI (`npm run guards`, `scripts/guards.mjs`: em dashes, Math.random in the rules, the layers, outside hosts; the repo passes clean), and the `verify-relic` skill with a feature map plus `scripts/verify.cjs` for evidence from any place in the game. Other chats: run `npm run guards` before pushing; add a feature-map row when you add a place or switch. docs/decisions/guardrails.md.
+
 - **Copy pass 4, the humanizer pass (2026-12-14):** all 1,080 prose strings read; five lines changed in rumours.ts, questwords.ts, keepingwords.ts and mendlines.ts (Kyle's go-ahead), through the lore and line checks. docs/decisions/copy-pass-4.md.
 - **The Warrior's leap and counter, the Rogue's claws (General, 2026-12-07):** all three slices in (leap 621a163f, claws a1537cd1, counter 6286227e) and their words checked; docs/design/leap-counter-claws.md. Waiting on Kyle's play.
 

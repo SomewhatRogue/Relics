@@ -41,7 +41,7 @@ Several chats build at once. They talk through files, not each other:
 
 ## 3. Checking and landing
 
-- **Verify in this order, and stop when it's enough:** the touched test files, `npm run check` (tsc),
+- **Verify in this order, and stop when it's enough:** the touched test files, `npm run guards` (the hard rules), `npm run check` (tsc),
   the full suite once before pushing, screenshots only for visual changes, online scripts only for
   netcode.
 - Kyle plays on his phone and laptop and reports: land the change rather than over-verify it.
@@ -64,6 +64,11 @@ Several chats build at once. They talk through files, not each other:
 
 - `npm test`: the fight rules and the relay in Node, in seconds. `npx vitest run tests/<file>` for one.
 - `npm run check`: TypeScript.
+- `npm run guards`: the hard rules below as checks (em dashes, Math.random in the rules, the layers, outside hosts),
+  in under a second; CI fails on them. An exception goes in `ALLOW` in `scripts/guards.mjs`, with its reason.
+- Verifying a player-facing change or a bug report: the `verify-relic` skill (`.claude/skills/verify-relic/`) has
+  the feature map (the query that opens every place) and `node scripts/verify.cjs "<query>"` brings back phone and
+  laptop shots, the state and page errors. A new place or switch gets its row there in the same commit.
 - `npm run build && npx vite preview --port 4173` then `node scripts/look.cjs`: phone (390x844 at 3x,
   touch) and laptop screenshots into `shots/`, with the fight state and page errors printed.
 - Self-play, with nobody at the stick (`docs/selfplay.md`): `npx tsx scripts/selfplay.ts doorkeepers --skill=horn --seeds=3`
