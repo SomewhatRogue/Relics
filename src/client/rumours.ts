@@ -4,7 +4,7 @@ export const RUMOURS = [
   'A cottage with its door hanging open has something inside it. A cottage with its door shut has something inside it that shut the door.',
   "The hungry hoard lamp oil. They want it the way they want everything: more than they can ever use. One spark and you'll be glad they're greedy.",
   'Miners at the Copperdeep say the shafts go down past where anyone ever dug. Something was down there first. The hungry just moved in.',
-  "Hangman's Wood is quiet at night. Too quiet, my da used to say, and then one night it wasn't, and he didn't come home. Take a friend.",
+  "My da walked home through Hangman's Wood every night for twenty years, and all he ever said about it was that it was quiet. Then one night he didn't come home. Mam still leaves the back door off the latch.",
   'Kill the big one with the cleaver and the little ones lose their nerve. Mostly. Some of them get braver. Those ones you want to kill quickly.',
   "Barrowby had a bell you could hear from here on a still day. Ours went for arrowheads. Ask my mother about it and she'll leave the room.",
   "A barn burns faster than you'd credit. Mind you're not in it. Mind the hungry inside it are.",

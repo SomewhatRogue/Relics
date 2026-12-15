@@ -25,7 +25,7 @@ export const STATE: Partial<Record<Who, [string, string, string]>> = {
   ],
   dunn: [
     "See the hurdles and rope on the north wall? I've two men and that rope holding it, and the rope's the best of us.",
-    "Lanes are clear enough to run down now, which matters more than you'd think.",
+    "Lanes are clear enough to run down now. The night they came over the wall it took me a quarter hour to get from the gate to the east stretch, and I've never forgiven the carts.",
     "Twenty years on the walls and I don't trust anything that looks this finished. Nice lamps, mind.",
   ],
   hob: [
@@ -118,7 +118,7 @@ export const PERRIN = {
     "Marigolds. My mother would have called them common, and they are, and I don't care.",
     "Two benches, and I've not sat on either. Wenna's on one most of the day, telling the bees off.",
   ],
-  evening: "Sit, if you like. Of an evening, with the lamp lit, you can nearly forget what's over the wall.",
+  evening: "Sit, if you like. Wenna's gone home, so you'll get some peace.",
 };
 
 /** The first time you come back to a raided town: Sergeant Dunn. */

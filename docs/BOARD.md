@@ -194,6 +194,7 @@ The Deep chat, until it finishes (then the general chat).
 
 ## Finished
 
+- **Copy pass 4, the humanizer pass (2026-12-14):** all 1,080 prose strings read; five lines changed in rumours.ts, questwords.ts, keepingwords.ts and mendlines.ts (Kyle's go-ahead), through the lore and line checks. docs/decisions/copy-pass-4.md.
 - **The Warrior's leap and counter, the Rogue's claws (General, 2026-12-07):** all three slices in (leap 621a163f, claws a1537cd1, counter 6286227e) and their words checked; docs/design/leap-counter-claws.md. Waiting on Kyle's play.
 
 - **Lived-in world** (docs/decisions/lived-in-world.md, and docs/decisions/art.md for slices 1 and 2): **Done 2026-11-17, by Kyle's call.** Slices 1, 2, 4 and 5 in: the crowded town, the crowded job maps, the vignette and lamp haze in 2.5D (`?air=0` off), CAMERA: CLOSE or WIDE kept as an option. Its files (`three/air3d.ts`, `scatter.ts`, `scatterpaint.ts`, `townlife.ts`, `townbeasts.ts`, `folkwork.ts`, `streetpieces.ts`, `camwide.ts`) pass to the Graphics sweep chat where its slices need them.

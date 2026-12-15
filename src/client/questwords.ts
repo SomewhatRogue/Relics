@@ -25,7 +25,7 @@ export const QUESTW = {
   hand: {
     WARRIOR: "Board. There's one for you. Do it properly.",
     RANGER: "There's a job on the board that's yours, go on, before someone else's dog has it.",
-    ROGUE: "Someone's put your name on the board, and I'd go now if I were you, before they change their mind.",
+    ROGUE: "Your name's on the board in Hollis's hand, and he'll be stood by it all morning waiting to see if you can read.",
     MAGE: "There's a job on the board, it's yours I think, you did seem ready, or near enough, anyway go, before I think better of it.",
     HEALER: "There's a job on the board for you, so go and get it, and come back with all your own bits, I'm sick of sewing.",
   } as Record<HeroClass, string>,

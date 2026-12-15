@@ -12,7 +12,7 @@ export const KEEPW = {
   /** Finding it: plain. */
   door: 'Scratches at hand height on the bricked arch, bright where your eyes fall. Behind an iron slot someone looks you over, and a bolt goes back.',
   scene: 'A drained cistern, shelved all round with pewter, rings and plate, a tallow stub on every shelf. A cot, a brazier with a kettle on it, and a cradle in among it all. Under a drip, a stone trough.',
-  greet: "Come in, duck, mind the step, it's wet. Kettle's on. You've the look of someone who's been carrying something a long way.",
+  greet: "Come in, duck, mind the step, it's wet, and the kettle's on, and put that down before you drop it.",
   feedButton: 'FEED A RELIC',
   feedRule: 'Lay vowed pieces from your pack in the trough with a relic on top. The relic eats them and fills. Each piece it eats grows your hunger.',
   /** A relic's button: how many pieces it would eat. */
