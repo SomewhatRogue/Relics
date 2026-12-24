@@ -4,11 +4,12 @@
  * lattice every four tiles and run flat across each triangle between, the very triangles the ground is drawn with
  * (client/three/vale/floor.ts), so nobody's feet sink. Pure.
  */
+import { gridAt, type Grid } from './grid.js';
 import type { Vale } from './things.js';
 
 export const STEP = 4;
-/** `hills`: rounded, `h` tiles high, `r` across half. `flats`: ground levelled for something to stand on. `roll`: how much the open ground heaves. */
-export interface Relief { hills: { x: number; y: number; r: number; h: number }[]; flats: { x: number; y: number; r: number }[]; roll: number }
+/** `hills`: rounded, `h` tiles high, `r` across half. `flats`: ground levelled for something to stand on. `roll`: how much the open ground heaves. `grid`: built-up ground instead of all that, a town's (grid.ts). */
+export interface Relief { hills: { x: number; y: number; r: number; h: number }[]; flats: { x: number; y: number; r: number }[]; roll: number; grid?: Grid }
 
 const soft = (k: number) => k * k * (3 - 2 * k), cap = (k: number) => Math.max(0, Math.min(1, k));
 function lay(v: Vale, w: number, h: number, x: number, y: number): number {
@@ -39,6 +40,7 @@ function lattice(v: Vale, w: number, h: number): Lattice {
 /** The ground's height in tiles at a spot of a map `w` by `h`. */
 export function reliefAt(v: Vale, w: number, h: number, x: number, y: number): number {
   if (!v.relief) return 0;
+  if (v.relief.grid) return gridAt(v.relief.grid, x, y);
   const l = lattice(v, w, h), rows = l.z.length / l.cols, u = (x - l.x0) / STEP, t = (y - l.y0) / STEP, i = Math.max(0, Math.min(l.cols - 2, Math.floor(u))), j = Math.max(0, Math.min(rows - 2, Math.floor(t))), a = u - i, b = t - j;
   const z = (p: number, q: number) => l.z[(j + q) * l.cols + i + p];
   // (Split from the south west corner to the north east, as three.js splits a plane.)

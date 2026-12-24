@@ -22,6 +22,7 @@ import { PLINTH } from './statue.js';
 import { STREET_THINGS, TOWN_LIFE, streetFolk } from './townlife.js';
 import { layoutPoint, layoutProps, layoutSpots, layoutTown } from './layouttown.js';
 import { gateTorches } from './gatehouse.js';
+import { movePoint as valePoint, moveProps, moveSpots, valeTown } from './vale/wickhold/town.js';
 
 /** Set before the town is built. `town`: the new town (docs/design/town-layout.md), its map, spots, props and seats
  *  (`?layout`, or with the street look). `on`: the parked street look is on too (the insides read it: bighalls.ts,
@@ -29,7 +30,8 @@ import { gateTorches } from './gatehouse.js';
 
 /** Everyone walks this much quicker in town: walking it shouldn't be a chore (Kyle, 2026-11-25). The HUD says TOWN HASTE. */
 export const TOWN_HASTE = 1.2;
-export const LAYOUT = { on: false, town: false };
+/** `vale`: Wickhold remade for the low camera (vale/wickhold/, docs/design/wickhold.md), over either of them. */
+export const LAYOUT = { on: false, town: false, vale: false };
 
 /** What talking to someone (or using a spot) opens. */
 export type SpotId = 'keeping' | 'board' | 'council' | 'church' | 'smith' | 'wright' | 'trainer' | 'market' | 'infirmary' | 'granary' | 'home' | 'chat' | 'merren'
@@ -66,7 +68,7 @@ export const SPOT_REACH = 1.6;
 
 const marketIn = (w: WorldState) => w.flags['north-fields'] === 'refugees';
 /** The spots out in the open today (the market is a person once the traders are in; the rubble goes). */
-export const townSpots = (w: WorldState) => (LAYOUT.town ? layoutSpots(oldSpots(w)) : oldSpots(w));
+export const townSpots = (w: WorldState) => (LAYOUT.vale ? moveSpots(oldSpots(w)) : LAYOUT.town ? layoutSpots(oldSpots(w)) : oldSpots(w));
 const oldSpots = (w: WorldState) => SPOTS.filter((s) => (s.id !== 'market' || !marketIn(w)) && (s.key !== 'oldquarter' || !workDone(w, 'oldquarter')));
 
 /** Up to eight houses on Rescue Row: one per two people home. */
@@ -94,11 +96,11 @@ export const TOWN_PROPS: { kind: PropKind; x: number; y: number }[] = [
 ];
 
 /** Wickhold: today's, or the new town (`LAYOUT.town`). */
-export const townMap = (w: WorldState): GameMap => (LAYOUT.town ? layoutTown(w, oldTown(w)) : oldTown(w));
+export const townMap = (w: WorldState): GameMap => (LAYOUT.vale ? valeTown(w, oldTown(w)) : LAYOUT.town ? layoutTown(w, oldTown(w)) : oldTown(w));
 /** The barrels and crates about the streets, where they stand in the town being played. */
-export const townProps = () => (LAYOUT.town ? layoutProps(TOWN_PROPS) : TOWN_PROPS);
+export const townProps = () => (LAYOUT.vale ? moveProps(TOWN_PROPS) : LAYOUT.town ? layoutProps(TOWN_PROPS) : TOWN_PROPS);
 /** A point of today's town (a pastime's seat) where it stands in the town being played. */
-export const townPoint = (x: number, y: number): [number, number] => (LAYOUT.town ? layoutPoint(x, y) : [x, y]);
+export const townPoint = (x: number, y: number): [number, number] => (LAYOUT.vale ? valePoint(x, y) : LAYOUT.town ? layoutPoint(x, y) : [x, y]);
 
 export function oldTown(w: WorldState): GameMap {
   const quarter = workDone(w, 'oldquarter'), watch = workDone(w, 'watch');

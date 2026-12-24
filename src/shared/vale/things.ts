@@ -7,10 +7,14 @@ import type { Round } from '../arena.js';
 export type ThingKind = 'oak' | 'ash' | 'thorn' | 'bush' | 'hedge' | 'rock' | 'cottage' | 'wall' | 'fence' | 'cart' | 'stack' | 'stook' | 'stone' | 'scare' | 'well' | 'tent' | 'fire' | 'post' | 'log' | 'mill'
   /** A place's own (place.ts): 'barrowby.church'. */
   | `${string}.${string}`;
-export interface Thing { k: ThingKind; x: number; y: number; s?: number; t?: number; x2?: number; y2?: number; seed?: number; /** Seen from anywhere, however far (a tower, a mill). */ far?: boolean }
+export interface Thing { k: ThingKind; x: number; y: number; s?: number; t?: number; x2?: number; y2?: number; seed?: number; /** Seen from anywhere, however far (a tower, a mill). */ far?: boolean; /** What else its maker must know: its size, its state (a town's: wickhold/plan.ts). */ more?: More }
+/** A made thing's own particulars. */
+export interface More { w?: number; d?: number; h?: number; [k: string]: unknown }
 export interface Field { x: number; y: number; w: number; h: number; mat: 'crop' | 'stubble' | 'mud' }
 /** A piece of the valley. `skirt`: how far past its edge the ground is drawn, rising into hills. */
-export interface Vale { things: Thing[]; roads: { pts: { x: number; y: number }[]; half: number }[]; fields: Field[]; skirt: number; /** Hills and hollows, for the eye (relief.ts). */ relief?: import('./relief.js').Relief }
+export interface Vale { things: Thing[]; roads: { pts: { x: number; y: number }[]; half: number }[]; fields: Field[]; skirt: number; /** Hills and hollows, for the eye (relief.ts). */ relief?: import('./relief.js').Relief; /** A town's paving (wickhold/plan.ts), and what state it was built in: the ground is made again when it changes. */ town?: { key: string; pave: Pave[] } }
+/** A stretch of a town's ground: a box, or a line `line` tiles either side from (x, y) to (x + w, y + h), or a round (`round`). Cobbles where there is none. */
+export interface Pave { mat: 'flags' | 'earth' | 'mud' | 'grass'; x: number; y: number; w: number; h: number; line?: number; round?: boolean }
 
 /** A cottage's plan (tiles, at scale 1), turned with it. */
 export const COTTAGE = { w: 10.5, d: 6.5 };

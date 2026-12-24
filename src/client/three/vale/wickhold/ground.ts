@@ -1,0 +1,77 @@
+/**
+ * Wickhold remade, for the 2.5D view: its ground (floor.ts), and everything that stands on it, made once and gathered a
+ * neighbourhood to a drawing, so the whole town is a few dozen draws and only what is ahead is asked for. The room walks into
+ * the same list (shared/vale/wickhold/). Made a step at a time (../warm.ts).
+ */
+import * as THREE from 'three';
+import type { GameMap } from '../../../../shared/arena';
+import { Rng } from '../../../../shared/rng';
+import { reliefAt } from '../../../../shared/vale/relief';
+import { SIZE } from '../../../../shared/vale/scale';
+import type { Thing } from '../../../../shared/vale/things';
+import type { Ground } from '../../ground';
+import * as B from '../build';
+import { Geo } from '../geo';
+import { GRASS, HAY } from '../ramps';
+import { ash, bush, farTree } from '../trees';
+import { BLOW, paint } from '../valeground';
+import { paveSteps, within } from './floor';
+import { AT_HEIGHT, TOWN_MAKERS, type Make } from './index';
+import { glowsOf } from './lights';
+
+const VALLEYS: Record<string, Make> = { ash: (g, o) => ash(g, o, 0.6), bush: (g, o) => bush(g, o, 0.7), cart: B.cart, well: B.well };
+/** A neighbourhood's side, in tiles. */
+const CELL = 19;
+
+/** The woods over the wall, thin, seen through the breach and the arch. */
+function outside(g: Geo, up: (x: number, z: number) => number): void {
+  const r = new Rng(71);
+  for (let i = 0; i < 26; i++) {
+    const x = r.range(-8, 84), z = r.range(-40, -9);
+    if (Math.abs(x - 56) < 5) continue;
+    const t = new Geo(), s = r.range(0.7, 1);
+    farTree(t, r.next() < 0.5 ? 'oak' : 'ash', 1 + (i % 4)), g.take(t, x, up(x, z), z, s);
+  }
+}
+/** Grass by the blade wherever grass is laid, inside the walls. */
+function blades(g: Geo, m: GameMap, up: (x: number, z: number) => number): void {
+  const r = new Rng(83), pave = m.vale!.town!.pave, lawns = pave.filter((p) => p.mat === 'grass' && p.x > -5), off = pave.filter((p) => p.mat !== 'grass'), water = m.water ?? [];
+  for (const p of lawns) for (let i = 0, n = p.w * p.h * 2.4; i < n; i++) {
+    const x = r.range(p.x, p.x + p.w), z = r.range(p.y, p.y + p.h);
+    if (within(p, x, z) < 0.15 || off.some((q) => pave.indexOf(q) > pave.indexOf(p) && within(q, x, z) > -0.1) || m.blocks.some((b) => x > b.x - 0.1 && x < b.x + b.w + 0.1 && z > b.y - 0.1 && z < b.y + b.h + 0.1) || water.some((w) => x > w.x - 0.2 && x < w.x + w.w + 0.2 && z > w.y - 0.2 && z < w.y + w.h + 0.2)) continue;
+    const lush = Math.sin(x * 0.6 + Math.sin(z * 0.4) * 2) * 0.5 + Math.sin(z * 0.7 + x * 0.3) * 0.5, k = lush > 0.3 ? 5 : 3, y = up(x, z), dry = Math.sin(x * 0.3 + 4) * Math.cos(z * 0.23) > 0.4;
+    for (let j = 0; j < k; j++) { const a = r.range(-1, 1), h = SIZE.grass * (lush > 0.3 ? 1.5 : 0.9) * r.range(0.7, 1.3), w = r.range(0.035, 0.06), bx = x + a * 0.12, bz = z + r.range(-0.1, 0.1); g.tri([bx - w, y, bz], [bx + w, y, bz], [bx + a * h * 0.5, y + h, bz + r.range(-0.05, 0.12)], dry ? HAY : GRASS, dry ? -0.2 : 0, 0.36 + r.range(0, 0.36), 1); }
+  }
+}
+
+export function* townSteps(m: GameMap): Generator<void, Ground> {
+  const v = m.vale!, group = new THREE.Group(), hard = paint(false), soft = paint(true), floor = yield* paveSteps(m), up = (x: number, z: number) => reliefAt(v, m.w, m.h, x, z), cells = new Map<string, Thing[]>(), made: THREE.Mesh[] = [];
+  group.add(floor.group);
+  for (const o of v.things) { const x = o.x2 === undefined ? o.x : (o.x + o.x2) / 2, z = o.y2 === undefined ? o.y : (o.y + o.y2) / 2, k = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`; const l = cells.get(k); l ? l.push(o) : cells.set(k, [o]); }
+  const put = (g: Geo, mat: THREE.Material, cast: boolean): void => {
+    if (!g.count) return;
+    const q = new THREE.Mesh(g.build(), mat);
+    (q.castShadow = cast), (q.receiveShadow = true), (q.matrixAutoUpdate = false), group.add(q), made.push(q);
+  };
+  for (const list of cells.values()) {
+    const g = new Geo();
+    for (const o of list) {
+      const from = g.count, make = TOWN_MAKERS[o.k] ?? VALLEYS[o.k];
+      if (!make) { MISSING.add(o.k); continue; }
+      make(g, o);
+      if (!AT_HEIGHT.has(o.k)) { const at = up(o.x, o.y + 0.05); g.lift(from, at); }
+    }
+    put(g, hard, true);
+    yield;
+  }
+  const far = new Geo(); outside(far, up), put(far, hard, false);
+  yield;
+  const lawn = new Geo(); blades(lawn, m, () => 0), lawn.drape(0, up), put(lawn, soft, false);
+  const { lights, lamps, fires } = glowsOf(m, up);
+  return {
+    group, fires, lights, lamps, near: (x, z, now) => void BLOW.uBlow.value.set(x, z, now, 0), trees: () => {}, decals: () => {}, wet: () => {},
+    dispose: () => (made.forEach((q) => q.geometry.dispose()), hard.dispose(), soft.dispose(), floor.dispose()),
+  };
+}
+/** Kinds nobody makes yet, for the tests. */
+export const MISSING = new Set<string>();

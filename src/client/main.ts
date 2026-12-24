@@ -61,6 +61,7 @@ import { session, touchSession } from './session';
 import { MAX_DOWNS } from '../sim/run';
 import { WayWatch, wayTarget } from './wayfind';
 import { GateOut } from './gateout';
+import { LOW } from './lowview';
 import { GateWalk, zoneAt } from './gatewalk';
 import { walkOff } from './landwayui';
 import { targets } from '../sim/targets';
@@ -176,6 +177,8 @@ import { BIG } from '../shared/bighalls';
 // Set before the town is first built. `LAYOUT.on` is the parked street look itself, for the insides' tall walls.
 LAYOUT.on = STREET;
 LAYOUT.town = STREET || new URLSearchParams(location.search).get('layout') !== 'old';
+// The town remade for the low camera (docs/design/wickhold.md): in the low view, and only there.
+LAYOUT.vale = LOW;
 // The bigger rooms on their own switch, on unless `?rooms=small` (shared/bighalls.ts): set before anyone goes in.
 BIG.on = new URLSearchParams(location.search).get('rooms') !== 'small';
 import { GearHint } from './gearhint';

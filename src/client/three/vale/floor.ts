@@ -11,13 +11,13 @@ import { inField, offRoad, type Vale } from '../../../shared/vale/things';
 import { toonize } from '../post';
 import { hillAt } from './hills';
 
-const TILE = 256, PX = 32;
+export const TILE = 256, PX = 32;
 const css = (h: number) => '#' + h.toString(16).padStart(6, '0');
 
 export const roadAt = (v: Vale, x: number, y: number): number => v.roads.reduce((k, q) => Math.max(k, q.half - offRoad(q.pts, x, y)), -9);
 
 /** A tiling picture: a base tone, then strokes and specks laid over it, wrapping at the edges. */
-function tile(seed: number, base: number, draw: (put: (x: number, y: number, w: number, h: number, col: number) => void, r: Rng) => void): THREE.CanvasTexture {
+export function tile(seed: number, base: number, draw: (put: (x: number, y: number, w: number, h: number, col: number) => void, r: Rng) => void): THREE.CanvasTexture {
   const c = Object.assign(document.createElement('canvas'), { width: TILE, height: TILE }), g = c.getContext('2d')!;
   g.fillStyle = css(base), g.fillRect(0, 0, TILE, TILE);
   draw((x, y, w, h, col) => {
@@ -28,16 +28,16 @@ function tile(seed: number, base: number, draw: (put: (x: number, y: number, w: 
   (t.wrapS = t.wrapT = THREE.RepeatWrapping), (t.magFilter = THREE.NearestFilter), (t.minFilter = THREE.LinearMipmapLinearFilter), (t.anisotropy = 8);
   return t;
 }
-const grassTile = () => tile(1, 0x2c3a20, (put, r) => {
+export const grassTile = () => tile(1, 0x2c3a20, (put, r) => {
   for (let i = 0; i < 260; i++) put(r.int(TILE), r.int(TILE), 6 + r.int(18), 3 + r.int(8), r.pick([0x283620, 0x31401f, 0x2a3820]));
   for (let i = 0; i < 2600; i++) { const x = r.int(TILE), y = r.int(TILE), h = 2 + r.int(4); put(x, y, 1, h, r.pick([0x1f2b18, 0x25331c, 0x394a24, 0x44562a, 0x394a24])); if (r.next() < 0.3) put(x + 1, y - 1, 1, h - 1, 0x4d5f2f); }
 });
-const earthTile = () => tile(2, 0x43382c, (put, r) => {
+export const earthTile = () => tile(2, 0x43382c, (put, r) => {
   for (let i = 0; i < 240; i++) put(r.int(TILE), r.int(TILE), 8 + r.int(26), 3 + r.int(7), r.pick([0x3d3328, 0x493e31, 0x382f25]));
   for (let i = 0; i < 420; i++) put(r.int(TILE), r.int(TILE), 3 + r.int(9), 1, r.pick([0x302820, 0x544839]));
   for (let i = 0; i < 90; i++) { const x = r.int(TILE), y = r.int(TILE), w = 2 + r.int(4); put(x, y + 2, w + 1, 2, 0x2f241a), put(x, y, w, 3, 0x6b6152), put(x, y, w - 1, 1, 0x8b806c); }
 });
-const mudTile = () => tile(3, 0x3b2f22, (put, r) => {
+export const mudTile = () => tile(3, 0x3b2f22, (put, r) => {
   for (let i = 0; i < 260; i++) put(r.int(TILE), r.int(TILE), 6 + r.int(20), 2 + r.int(6), r.pick([0x34291e, 0x43362a, 0x2f251b]));
   for (let i = 0; i < 420; i++) put(r.int(TILE), r.int(TILE), 3 + r.int(7), 1, r.pick([0x6d5930, 0x8a7240, 0x574627]));
 });

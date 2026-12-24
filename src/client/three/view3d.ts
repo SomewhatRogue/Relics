@@ -343,7 +343,8 @@ export class View3D {
     const steady = ls.length;
     // (Live foes near your hero, for the new look's fade: a building hiding one of them fades.)
     const ha = this.heroAt, near = STREET && ha ? room.enemies.filter((e) => e.act !== 'dead' && Math.hypot(e.x - ha[0], e.y - ha[1]) < 10).map((e) => [e.x, e.y] as [number, number]) : [];
-    this.buildings.update(map, this.heroAt, fires, near);
+    // (The valley's and the remade town's buildings are their ground's own: vale/.)
+    if (!map.vale) this.buildings.update(map, this.heroAt, fires, near);
     // (Who the grass and wheat part round: the nearest heroes and live foes to yours, wind3d.ts.)
     if (ha) setMovers([...room.heroes.map((h) => lerp('h:' + h.id, h.x, h.y)), ...others.map((h) => [h.x, h.y] as [number, number]),
       ...room.enemies.filter((e) => e.act !== 'dead').map((e) => lerp('e:' + e.id, e.x, e.y))]

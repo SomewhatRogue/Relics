@@ -40,6 +40,11 @@ export class Geo {
     for (let i = from * 9; i < p.length; i += 3) (this.over[i / 3] = p[i + 1]), (p[i + 1] += up(p[i], p[i + 2]));
   }
 
+  /** Everything since `from` set higher by this much. */
+  lift(from: number, by: number): void { for (let i = from * 9 + 1; i < this.pos.length; i += 3) this.pos[i] += by; }
+  /** Another's facets, set down here at this size. */
+  take(o: Geo, x: number, y: number, z: number, s = 1): void { for (let i = 0; i < o.pos.length; i += 3) this.pos.push(o.pos[i] * s + x, o.pos[i + 1] * s + y, o.pos[i + 2] * s + z); for (const n of o.nor) this.nor.push(n); for (const c of o.col) this.col.push(c); }
+
   /** One facet. `v`: how lit (left out: by its own facing), `soft`: 0 to 1, how much the room's light treats it as facing up (leaves, grass: no flicker from facet to facet). */
   tri(p: V, q: V, r: V, ramp: Ramp, jit = 0, v?: number, soft = 0): void {
     const { a, b, c, n } = this;
