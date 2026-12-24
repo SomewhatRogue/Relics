@@ -51,3 +51,18 @@ Claude Opus 5.6
 - Still wanted: `?crisp&perf=1` read off a real phone in a full fight.
 
 Claude Opus 5.6
+
+## 2026-12-24: slice 4a, the Warrior's greatsword and his spear and shield
+
+- In: both kits on the same body (`knightarms.ts` what he holds, `greatkeys.ts` and `spearkeys.ts` the poses, `knightkits.ts` the table
+  `knightmoves.ts` times by the room): guard, rest, run, every blow, the held blow wound up and let go. Block, bash, the spear's hop back and the
+  rest are today's figure read. The sword's own moves did not change.
+- The spear stays SPEAR AND SHIELD, one-handed, with the sword's shield: the slice's brief first said two-handed, but Kyle's call of
+  2026-11-16 ("same as sword and shield but it's spear and shield") stands.
+- The greatsword is held in both hands: a pose says where the right is, `twohand.ts` finds the left on the grip. It is never put on his back,
+  in town either (Kyle, 2026-11-29: "against the shoulder please not the back"), as today.
+- Its cuts go over the head and low across the front, not flat round him: flat, the blade pointed straight at the camera half way and vanished.
+- A thrust leaves a leaf-shaped streak behind the point (`thrust` in `ARMS`), not a crescent.
+- Greatsword 7,900 triangles, spear and shield 8,964 (the sword and shield 8,804), still 2 draws. Without `?crisp`, pixel for pixel the commit before (job 3:0, phone).
+
+Claude Opus 5.6

@@ -14,6 +14,7 @@ export const CRIMSON: Ramp = { t: [0x25080f, 0x4a0d16, 0x7c151d, 0xa82626, 0xc94
 export const CLOAK: Ramp = { t: [0x1c070d, 0x380b13, 0x5c1119, 0x831b20, 0xa02a28], rim: 0x5e1c2a };
 export const CLOTH: Ramp = { t: [0x0b0a0f, 0x17151c, 0x26232c, 0x3a3640, 0x4c4752], rim: 0x333645 };
 export const LEATHER: Ramp = { t: [0x170e0a, 0x2c1b12, 0x49301e, 0x6c4a2c, 0x8c6740], rim: 0x4a3a34 };
+export const WOOD: Ramp = { t: [0x1d130c, 0x3a2717, 0x5f4326, 0x8a663c, 0xb08a56], rim: 0x54483e };
 export const BLADE: Ramp = { t: [0x4a5162, 0x6d7688, 0xa0aaba, 0xd3dae4, 0xffffff], metal: true, rim: 0x93a4c0 };
 // The goblins': a sick grey-olive, the green only a cast (Kyle, 2026-11-29: "almost too green"), under dark hide and rust.
 export const SKIN: Ramp = { t: [0x141812, 0x272d22, 0x464e37, 0x66724d, 0x8a956a], rim: 0x46554b };

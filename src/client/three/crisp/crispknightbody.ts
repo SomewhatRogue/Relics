@@ -1,22 +1,28 @@
 /**
  * The crisp Warrior in a pose: the bones of crispknight.ts put where a plain pose (pose.ts) has them, elbows and knees
- * solved, the shoulder caps riding the arms; weapons in the hands or put away (the sword at the left hip, the shield on
- * his back); and his cloak, tabard and plume.
+ * solved, the shoulder caps riding the arms; weapons in the hands (the greatsword in both) or put away (the sword at the
+ * left hip, the spear and the shield on his back; the greatsword never is: Kyle, 2026-11-29); his cloak, tabard and plume.
  */
 import * as THREE from 'three';
 import { CrispBody } from './body';
 import { Cloth, type ClothSpec } from './cloth';
 import { FA, HIPX, KNIGHT_PAINTS, NKY, SHX, SHY, SN, TH, UA, knightShape, paintNo } from './crispknight';
+import { ARMS, type KnightArms, type KnightKit } from './knightarms';
 import { V, aim, joint } from './kit';
 import { CLOAK, CRIMSON, type Ramp } from './paint';
 import type { KP } from './pose';
+import { onGrip } from './twohand';
 
 const S = V(), h = V(), e = V(), t = V(), n = V(), k = V(), pole = V(), fwd = V(), fore = V(), hip = V(), foot = V(), xx = V(), yy = V(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler();
+/** The right fist's middle and the weapon's line from it, and how far past the forearm's end a fist's middle is. */
+const fist = V(), along = V(), HAND = 0.03;
 const CLOAK_CUT = [0, -0.12, 0.05, -0.05, 0.09, -0.09, 0.03, 0.08, -0.07, 0.04, -0.13], TAB_CUT = [0, -0.07, 0.06, -0.03, -0.09];
 
 export class CrispKnight extends CrispBody {
-  constructor(paints: readonly Ramp[] = KNIGHT_PAINTS) {
-    super(knightShape(), paints);
+  private readonly arms: KnightArms;
+  constructor(readonly kit: KnightKit = 'sword', paints: readonly Ramp[] = KNIGHT_PAINTS) {
+    super(knightShape(kit, ARMS[kit].make), paints);
+    this.arms = ARMS[kit];
     const g = this.g, off = V(), nrm = V();
     // (Kept `far` behind, or in front of, a bone's middle at height `y`.)
     const clear = (v: THREE.Vector3, b: THREE.Bone, y: number, s: number, far: number, push: number, tall = 9): void => {
@@ -53,29 +59,39 @@ export class CrispKnight extends CrispBody {
     t.set(0, 0.1, 0).applyQuaternion(q).add(n.fromArray(p.pel));
     return m4.compose(t, q.setFromEuler(eu.set(p.ch[0], p.ch[1], p.ch[2], 'YXZ')), k.set(1, 1, 1));
   }
-  /** One arm: the shoulder into S, the elbow into e, the hand (as far as it reaches) into h, the forearm's line into fore. */
+  /** One arm: the shoulder into S, the elbow into e, the hand (as far as it reaches) into h, the forearm's line into fore. The right first: the left may hold on to what is in it. */
   private arm(p: KP, chest: THREE.Matrix4, R: boolean): void {
+    const grip = R ? undefined : this.arms.grip;
     S.set((R ? -1 : 1) * SHX, SHY, -0.005).applyMatrix4(chest);
-    h.fromArray(R ? p.hR : p.hL), pole.fromArray(R ? p.eR : p.eL);
+    h.fromArray(R ? p.hR : p.hL);
+    // (On the grip: the hand's middle is a little past where the forearm ends, so twice round finds it.)
+    if (grip) {
+      onGrip(fist, along, h, S, UA + FA + 0.02, grip[0], grip[1], k);
+      pole.fromArray(p.eL), fore.copy(k).sub(S).normalize();
+      for (let i = 0; i < 3; i++) h.copy(k).addScaledVector(fore, -HAND), joint(S, h, UA, FA, pole, e), fore.copy(h).sub(e).normalize();
+    }
+    pole.fromArray(R ? p.eR : p.eL);
     joint(S, h, UA, FA, pole, e);
     fore.copy(h).sub(e).normalize();
+    if (R) fist.copy(h).addScaledVector(fore, HAND), along.fromArray(p.wR).normalize();
   }
   blade(p: KP, base: THREE.Vector3, tip: THREE.Vector3): void {
     this.arm(p, this.chest(p), true);
-    h.addScaledVector(fore, 0.03), n.fromArray(p.wR).normalize();
-    base.copy(h).addScaledVector(n, 0.3), tip.copy(h).addScaledVector(n, 1.28);
+    base.copy(fist).addScaledVector(along, this.arms.base), tip.copy(fist).addScaledVector(along, this.arms.tip);
   }
 
-  pose(p: KP, stowed = false): void {
+  pose(p: KP, stowed = false, bare = false): void {
     const g = this.g;
     g.pel.position.fromArray(p.pel), g.pel.rotation.set(p.pr[0], p.pr[1], p.pr[2], 'YXZ'), g.pel.updateMatrix();
     g.ch.position.set(0, 0.1, 0).applyMatrix4(g.pel.matrix), g.ch.rotation.set(p.ch[0], p.ch[1], p.ch[2], 'YXZ'), g.ch.updateMatrix();
     g.hd.position.set(0, NKY, 0.015).applyMatrix4(g.ch.matrix), g.hd.rotation.set(p.hd[0], p.hd[1], p.hd[2], 'YXZ');
     for (const s of ['R', 'L'] as const) this.leg(p, s), this.side(p, s);
+    g.sw.scale.setScalar(bare && !stowed ? 0.001 : 1);
     if (stowed) {
-      // Sheathed at the left hip, the point down behind; the shield on his back, over the cloak.
-      h.set(0.215, 0.12, 0.06).applyMatrix4(g.pel.matrix), t.set(0.12, -0.7, -0.7).applyQuaternion(g.pel.quaternion).add(h);
-      aim(g.sw, h, t, n.set(1, 0, 0).applyQuaternion(g.pel.quaternion));
+      // The sword sheathed at the left hip, the point down behind; the spear slung up across his back; the shield over the cloak.
+      if (this.kit === 'spear') h.set(0.2, 0.0, -0.19).applyMatrix4(g.ch.matrix), t.set(-0.42, 0.9, 0.02).applyQuaternion(g.ch.quaternion).add(h), n.set(1, 0, 0).applyQuaternion(g.ch.quaternion);
+      else h.set(0.215, 0.12, 0.06).applyMatrix4(g.pel.matrix), t.set(0.12, -0.7, -0.7).applyQuaternion(g.pel.quaternion).add(h), n.set(1, 0, 0).applyQuaternion(g.pel.quaternion);
+      aim(g.sw, h, t, n);
       g.sh.position.set(0, 0.2, -0.2).applyMatrix4(g.ch.matrix), g.sh.quaternion.copy(g.ch.quaternion).multiply(q.set(0, 1, 0, 0));
     }
     for (const o of Object.values(g)) o.updateMatrix();
@@ -103,9 +119,8 @@ export class CrispKnight extends CrispBody {
     k.set(x, 0.25, 0).applyQuaternion(g.ch.quaternion).multiplyScalar(0.035).add(S);
     aim(g['pa' + s], k, t.copy(S).add(n), fwd);
     if (s === 'R') {
-      h.addScaledVector(fore, 0.03), t.fromArray(p.wR).normalize().add(h);
-      aim(g.sw, h, t, fore);
-    } else {
+      aim(g.sw, fist, t.copy(fist).add(along), fore);
+    } else if (this.arms.shield) {
       n.fromArray(p.sh).normalize();
       g.sh.position.copy(h).lerp(e, 0.3).addScaledVector(n, 0.05);
       yy.set(0, 1, 0).addScaledVector(n, -n.y).normalize(), xx.crossVectors(yy, n);

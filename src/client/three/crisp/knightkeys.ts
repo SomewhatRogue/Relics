@@ -4,18 +4,18 @@
  * for the whole combo; the room walks him on through each wind-up (sim/hero.ts), so the second and third blows are set
  * back by what it has already moved him: his feet stay where he put them and the step is not taken twice.
  */
-import type { KP } from './pose';
+import type { KP, Key } from './pose';
 
 /** His legs are this much longer than the mock's: hips and hands ride that much higher in every key here. */
 export const TALL = 0.03;
-const up = (p: KP, z = 0): KP => ({ ...p, ...Object.fromEntries((['pel', 'hR', 'hL', 'fL', 'fR'] as const).map((k) => [k, p[k].map((v, i) => (i === 2 ? v - z : i === 1 && k[0] !== 'f' ? v + TALL : v))])) });
+export const up = (p: KP, z = 0): KP => ({ ...p, ...Object.fromEntries((['pel', 'hR', 'hL', 'fL', 'fR'] as const).map((k) => [k, p[k].map((v, i) => (i === 2 ? v - z : i === 1 && k[0] !== 'f' ? v + TALL : v))])) });
 
-const BASE: KP = {
+export const BASE: KP = {
   pel: [0, 0.83, -0.02], pr: [0.04, -0.3, 0], ch: [0.1, -0.5, 0.02], hd: [0.02, -0.08, 0],
   hR: [-0.44, 1.0, 0.1], wR: [-0.34, 0.86, 0.36], hL: [0.24, 1.1, 0.36], sh: [0.22, 0.1, 1],
   fL: [0.17, 0, 0.26, 0, 0.12], fR: [-0.2, 0, -0.27, 0, -0.75], eR: [-0.7, -0.4, -0.7], eL: [0.8, -0.7, 0], face: [0, 0, 0, 0, 0],
 };
-const K = (o: Partial<KP>, b: KP = BASE): KP => ({ ...b, ...o });
+export const K = (o: Partial<KP>, b: KP = BASE): KP => ({ ...b, ...o });
 export const GUARD = up(BASE);
 /** At ease, and at a walk: the blade laid back on the right shoulder, point up and behind (Kyle's call: never hanging or grounded). */
 const SHOULDERED = K({ pel: [0.03, 0.87, 0], pr: [0, -0.12, 0.03], ch: [0.04, -0.22, -0.02], hd: [0.05, 0.05, 0], hR: [-0.34, 1.1, 0.27], wR: [-0.1, 0.78, -0.62], eR: [-0.75, -0.7, -0.1], hL: [0.36, 1.02, 0.2], sh: [0.45, 0.08, 0.9], fL: [0.15, 0, 0.13, 0, 0.3], fR: [-0.18, 0, -0.1, 0, -0.55] });
@@ -36,9 +36,10 @@ const S3a = K({ pel: [0, 0.82, 0.55], pr: [0.05, 0, 0], ch: [0.18, 0, 0], hR: [-
 const S3b = K({ pel: [0, 0.6, 0.64], pr: [0.25, 0.15, 0], ch: [0.62, 0.25, 0], hd: [0.1, 0.05, 0], hR: [-0.02, 0.98, 1.16], wR: [0.05, -0.42, 0.9], hL: [0.5, 0.95, 0.42], sh: [0.95, 0.1, 0.3], fR: [-0.2, 0.02, 0.06, 0.85, -0.45], fL: [0.17, 0, 1.06, 0, 0.05], eR: [-0.8, 0.2, 0.0] });
 const S3c = K({ pel: [0, 0.55, 0.64], pr: [0.3, 0.2, 0], ch: [0.72, 0.3, 0], hd: [0.0, 0.05, 0], hR: [0.0, 0.72, 1.08], wR: [0.08, -0.56, 0.82], hL: [0.52, 0.88, 0.36], sh: [0.98, 0.1, 0.2], fR: [-0.2, 0.02, 0.05, 0.9, -0.45], fL: [0.17, 0, 1.06, 0, 0.05], eR: [-0.8, 0.2, 0.0] });
 
-/** A blow (each pose set back by `z`): the wind-up and how far past it he winds while he waits, the cut's three frames, and where it settles. */
-export interface Blow { coil: KP; over: KP; cut: [KP, KP, KP]; settle: KP }
-const blow = (z: number, coil: KP, over: Partial<KP>, a: KP, b: KP, c: KP, settle: Partial<KP>): Blow => ({ coil: up(coil, z), over: up(K(over, coil), z), cut: [up(a, z), up(b, z), up(c, z)], settle: up(K(settle, c), z) });
+/** A blow: the wind-up and how far past it he winds while he waits, the strike's frames (each at its share of the active time), and where it settles, by when in the recovery. */
+export interface Blow { coil: KP; over: KP; cut: Key[]; settle: KP; by?: number }
+/** (Each pose set back by `z`: what the room has already moved him.) */
+const blow = (z: number, coil: KP, over: Partial<KP>, a: KP, b: KP, c: KP, settle: Partial<KP>): Blow => ({ coil: up(coil, z), over: up(K(over, coil), z), cut: [[0.26, up(a, z)], [0.55, up(b, z)], [1, up(c, z), 2]], settle: up(K(settle, c), z) });
 export const BLOWS: Blow[] = [
   blow(0, C1, { hR: [-0.36, 1.6, -0.27], pel: [-0.03, 0.75, -0.16] }, S1a, S1b, S1c, { pel: [0.03, 0.69, 0.27] }),
   blow(0.3, C2, { hR: [0.31, 1.07, 0.24], pel: [0.02, 0.71, 0.16] }, S2a, S2b, S2c, { pel: [-0.04, 0.76, 0.4] }),

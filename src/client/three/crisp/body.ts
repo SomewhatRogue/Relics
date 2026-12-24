@@ -45,8 +45,8 @@ export abstract class CrispBody {
     this.put(new THREE.Mesh(this.cloth.geo, crispMaterial(this.wear, true)));
   }
 
-  /** Put the bones where this pose has them. */
-  abstract pose(p: KP, stowed?: boolean): void;
+  /** Put the bones where this pose has them; `stowed` his weapons put away, `bare` the one in his right hand gone from it. */
+  abstract pose(p: KP, stowed?: boolean, bare?: boolean): void;
   /** The blade's two ends in this pose, in the figure's space (for its trail). */
   abstract blade(p: KP, base: THREE.Vector3, tip: THREE.Vector3): void;
 
