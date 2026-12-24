@@ -7,10 +7,10 @@ import { Rng } from '../../../../shared/rng';
 import { ROPED } from '../../../../shared/vale/places/lowfurrowground';
 import type { Thing } from '../../../../shared/vale/things';
 import type { Geo, Ramp, V } from '../geo';
-import { DAUB, HAY, PETAL, PLANK, TIMBER } from '../ramps';
-import { IRON, LINEN, ROPE, RYE, WICKER, litter, sheaf } from './lowfurrowkit';
+import { CLOTH, DAUB, HAY, PETAL, PLANK, TIMBER } from '../ramps';
+import { IRON, LINEN, ROPE, RYE, WICKER, knob, litter, sheaf } from './lowfurrowkit';
 
-const SCUFF: Ramp = [0x1e1813, 0x272019, 0x2f261e, 0x3b3026, 0x4a3d30], BLUE: Ramp = [0x1c2430, 0x2d3a4a, 0x455666, 0x637686, 0x8a9ba6], CRUST: Ramp = [0x33231a, 0x543a28, 0x7a573a, 0x9c7650, 0xbd9a70];
+const SCUFF: Ramp = [0x211a14, 0x2b231b, 0x342a21, 0x40352a, 0x4f4234], BLUE: Ramp = [0x1c2430, 0x2d3a4a, 0x455666, 0x637686, 0x8a9ba6], CRUST: Ramp = [0x33231a, 0x543a28, 0x7a573a, 0x9c7650, 0xbd9a70];
 
 /** A sickle: a turned grip and a hooked blade. `up`: its point in the ground and its grip in the air; else lying. */
 function sickle(g: Geo, x: number, z: number, t: number, up: boolean, s = 1): void {
@@ -26,7 +26,7 @@ function hat(g: Geo, x: number, z: number, t: number, r: Rng): void {
 }
 /** A linen bonnet, its strings trailing. */
 function bonnet(g: Geo, x: number, z: number, t: number, r: Rng): void {
-  g.lump(x, 0.2, z, 0.34, 0.27, 0.3, LINEN, r, 0.1, 0.08, 4, 8);
+  knob(g, x, 0.2, z, 0.34, 0.27, 0.3, LINEN, r, 0.1, 0.08, 4, 8);
   const c = Math.cos(t), n = Math.sin(t);
   for (let i = 0; i < 5; i++) { const a = t - 0.9 + i * 0.45, b = a + 0.45; g.quad([x + Math.cos(a) * 0.55, 0.12, z + Math.sin(a) * 0.5], [x + Math.cos(a) * 0.28, 0.36, z + Math.sin(a) * 0.26], [x + Math.cos(b) * 0.28, 0.36, z + Math.sin(b) * 0.26], [x + Math.cos(b) * 0.55, 0.12, z + Math.sin(b) * 0.5], LINEN, 0, 0.8), g.quad([x + Math.cos(b) * 0.55, 0.12, z + Math.sin(b) * 0.5], [x + Math.cos(b) * 0.28, 0.36, z + Math.sin(b) * 0.26], [x + Math.cos(a) * 0.28, 0.36, z + Math.sin(a) * 0.26], [x + Math.cos(a) * 0.55, 0.12, z + Math.sin(a) * 0.5], LINEN, 0, 0.6); }
   for (const s of [-1, 1]) g.limb([[x - c * 0.2, 0.1, z - n * 0.2], [x - c * 0.6 + s * 0.12, 0.05, z - n * 0.5 + 0.1], [x - c * 0.8 + s * 0.3, 0.05, z - n * 0.8 + 0.3]], [0.035, 0.035, 0.02], LINEN, 4);
@@ -65,14 +65,15 @@ export function trail(g: Geo): void {
   for (let i = 1; i < ROPED.length; i++) {
     const a = ROPED[i - 1], b = ROPED[i], L = Math.hypot(b.x - a.x, b.y - a.y), dx = (b.x - a.x) / L, dy = (b.y - a.y) / L, n = Math.round(L / 0.42);
     for (let q = 0; q < n; q++) {
-      const t = (q / n) * L, x = a.x + dx * t, z = a.y + dy * t, w = Math.sin((i * 9 + t) * 1.3) * 0.12;
-      for (const s of [-0.3, 0.26]) { const u = x - dy * (s + w), v = z + dx * (s + w); g.quad([u - 0.07, 0.035, v + 0.24], [u + 0.07, 0.035, v + 0.24], [u + dx * 0.5 + 0.07, 0.035, v + dy * 0.5], [u + dx * 0.5 - 0.07, 0.035, v + dy * 0.5], SCUFF, 0, 0.5, 1); }
+      const t = (q / n) * L, x = a.x + dx * t, z = a.y + dy * t;
+      // (Each groove runs on from the last piece of it, wandering a little.)
+      for (const s of [-0.3, 0.26]) { const on = (k: number, w: number): V => { const e = s + Math.sin((i * 9 + k) * 1.3) * 0.12 + w; return [a.x + dx * k - dy * e, 0.03, a.y + dy * k + dx * e]; }, u = t + L / n; g.quad(on(t, -0.05), on(u, -0.05), on(u, 0.05), on(t, 0.05), SCUFF, 0, 0.6, 1), g.quad(on(t, 0.05), on(u, 0.05), on(u, -0.05), on(t, -0.05), SCUFF, 0, 0.6, 1); }
       for (const s of [-1, 1]) if (i > 1) for (let k = 0; k < 2; k++) { const e = r.range(0.75, 1.15), u = x - dy * s * e, v = z + dx * s * e, l = r.range(0.7, 1.3); g.tri([u - 0.07, 0, v + 0.04], [u + 0.08, 0, v + 0.04], [u - dy * s * l * 0.4 + dx * l * 0.8, r.range(0.2, 0.6), v + dx * s * l * 0.4 + dy * l * 0.8], k ? HAY : RYE, 0, r.range(0.36, 0.8), 1), g.tri([u + 0.08, 0, v + 0.05], [u - 0.07, 0, v + 0.05], [u - dy * s * l * 0.4 + dx * l * 0.8, r.range(0.2, 0.6), v + dx * s * l * 0.4 + dy * l * 0.8 + 0.01], HAY, 0, r.range(0.3, 0.6), 1); }
     }
   }
-  bonnet(g, 105.6, 677.3, 1.4, r), sickle(g, 107.6, 680.6, 0.4, false), basket(g, 102.2, 670.8, 0.7, true, r), hat(g, 96.6, 663.4, 1.6, r), bonnet(g, 88.6, 658.9, 0.3, r);
+  bonnet(g, 105.6, 677.3, 1.4, r), sickle(g, 92.2, 660.2, 0.4, false), basket(g, 102.2, 670.8, 0.7, true, r), hat(g, 96.6, 663.4, 1.6, r), bonnet(g, 88.6, 658.9, 0.3, r);
   // A rope's end, trodden in; a shoe.
-  coils(g, 108.4, 682.6, 0.42, 2, r), g.limb([[108.8, 0.07, 682.5], [109.9, 0.06, 683.2], [111, 0.06, 682.7], [111.8, 0.06, 683.2]], [0.06, 0.06, 0.06, 0.05], ROPE, 5), g.lump(99.8, 0.12, 666.4, 0.3, 0.14, 0.15, TIMBER, r, 0.1, 0.2);
+  coils(g, 108.4, 682.6, 0.42, 2, r), g.limb([[108.8, 0.07, 682.5], [109.9, 0.06, 683.2], [111, 0.06, 682.7], [111.8, 0.06, 683.2]], [0.06, 0.06, 0.06, 0.05], ROPE, 5), knob(g, 99.8, 0.12, 666.4, 0.3, 0.14, 0.15, TIMBER, r, 0.1, 0.2);
 }
 function coils(g: Geo, x: number, z: number, R: number, n: number, r: Rng): void {
   for (let i = 0; i < n; i++) { const q = R * (1 - i * 0.12) + r.range(-0.03, 0.03), pts = Array.from({ length: 13 }, (_, k): V => [x + Math.cos((k / 12) * 6.283) * q, 0.07 + i * 0.1, z + Math.sin((k / 12) * 6.283) * q * 0.94]); g.limb(pts, pts.map(() => 0.06), ROPE, 5, (k) => (k % 2 ? 0.08 : -0.08)); }
@@ -84,7 +85,7 @@ export function coil(g: Geo, o: Thing): void {
   g.at(o.x, 0, o.y);
   coils(g, 0, 0, 0.72, 4, r), coils(g, 1.9, 0.7, 0.34, 1, r), coils(g, 2.9, 1.2, 0.33, 1, r);
   g.limb([[0.7, 0.07, 0.1], [1.2, 0.07, 0.6], [1.56, 0.07, 0.7]], [0.06, 0.06, 0.06], ROPE, 5), g.limb([[2.24, 0.07, 0.8], [2.4, 0.07, 1.2], [2.57, 0.07, 1.2]], [0.06, 0.06, 0.06], ROPE, 5), g.limb([[3.2, 0.07, 1.3], [3.7, 0.07, 1.1], [4, 0.08, 1.4]], [0.06, 0.06, 0.07], ROPE, 5);
-  for (const [x, z] of [[1.9, 1], [2.9, 1.5]]) g.lump(x, 0.1, z, 0.11, 0.1, 0.1, ROPE, r, 0.1);
+  for (const [x, z] of [[1.9, 1], [2.9, 1.5]]) knob(g, x, 0.1, z, 0.11, 0.1, 0.1, ROPE, r, 0.1);
 }
 
 /** Noon bread under a stook: a blue cloth, a loaf cut into, a jug, one cup over. */
@@ -92,7 +93,21 @@ export function noon(g: Geo, o: Thing): void {
   const r = new Rng(353);
   g.at(o.x, 0, o.y, 0.3);
   for (let i = 0; i < 5; i++) for (let k = 0; k < 4; k++) { const f = (a: number, b: number): V => [a * 0.36 - 0.9, 0.05 + 0.05 * Math.sin(a * 2.1 + b) + 0.02, b * 0.34 - 0.7]; g.quad(f(i, k + 1), f(i + 1, k + 1), f(i + 1, k), f(i, k), i === 0 || i === 4 || k === 0 || k === 3 ? LINEN : BLUE, 0, 0.62 + r.range(-0.1, 0.12), 1); }
-  g.lump(-0.2, 0.22, -0.1, 0.34, 0.2, 0.24, CRUST, r, 0.08, 0.05), g.quad([0.12, 0.08, 0.1], [0.34, 0.08, -0.02], [0.34, 0.34, -0.06], [0.12, 0.36, 0.06], LINEN, 0.02), g.lump(0.5, 0.13, 0.22, 0.14, 0.07, 0.12, CRUST, r, 0.1, 0.1);
+  knob(g, -0.2, 0.22, -0.1, 0.34, 0.2, 0.24, CRUST, r, 0.08, 0.05), g.quad([0.12, 0.08, 0.1], [0.34, 0.08, -0.02], [0.34, 0.34, -0.06], [0.12, 0.36, 0.06], LINEN, 0.02), knob(g, 0.5, 0.13, 0.22, 0.14, 0.07, 0.12, CRUST, r, 0.1, 0.1);
   g.limb([[0.55, 0.05, -0.4], [0.55, 0.3, -0.4], [0.55, 0.55, -0.4], [0.55, 0.68, -0.4]], [0.16, 0.26, 0.17, 0.13], DAUB, 9, (k) => (k % 3) * 0.05 - 0.12), g.limb([[-0.7, 0.14, 0.3], [-0.45, 0.15, 0.42]], [0.09, 0.12], DAUB, 7);
   sheaf(g, [-1.5, 0, -1], [-0.9, 1.9, -1.3], r, 0.4), sheaf(g, [0.1, 0, -1.2], [-0.5, 2, -1.4], r, 0.42), sheaf(g, [-0.8, 0, -0.9], [-0.7, 2, -1.4], r, 0.4);
+}
+
+/** A scarecrow in the standing corn: somebody's old coat, a sack for a head, a gleaner's hat. */
+export function scare(g: Geo, o: Thing): void {
+  const r = new Rng(379);
+  g.at(o.x, 0, o.y, 0.12);
+  g.limb([[0, -0.2, -0.1], [0.06, 2.9, -0.1]], [0.09, 0.08], PLANK, 5), g.limb([[-1.35, 2.2, 0], [1.4, 2.42, 0]], [0.06, 0.06], PLANK, 5);
+  // The coat: a body of cloth pinched at a rope belt, its skirts in rags; sleeves hung on the arms, straw at the cuffs.
+  g.limb([[0, 0.95, 0], [0.02, 1.55, 0], [0.04, 2.1, 0], [0.06, 2.5, 0]], [0.52, 0.34, 0.44, 0.2], CLOTH, 9, (k, i) => ((k * 5 + i) % 3) * 0.08 - 0.1);
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283, b = a + 0.6, y = r.range(0.35, 0.75); g.tri([Math.cos(b) * 0.52, 1, Math.sin(b) * 0.52], [Math.cos(a) * 0.52, 1, Math.sin(a) * 0.52], [Math.cos(a + 0.3) * 0.6, y, Math.sin(a + 0.3) * 0.6], CLOTH, r.range(-0.2, 0.04)); }
+  for (const s of [-1, 1]) { const y = 2.32 + s * 0.1; g.limb([[s * 0.2, y, 0], [s * 0.7, y - 0.06, 0.02], [s * 1.08, y - 0.02, 0.02]], [0.2, 0.18, 0.24], CLOTH, 7, (k) => (k % 3) * 0.07 - 0.1), g.quad([s * 0.95 - 0.16, y - 0.62, 0.1], [s * 0.95 + 0.14, y - 0.5, 0.1], [s * 0.95 + 0.16, y - 0.1, 0.16], [s * 0.95 - 0.16, y - 0.1, 0.16], CLOTH, -0.16); for (let i = 0; i < 6; i++) g.beam([s * 1.05, y - 0.02, 0.02], [s * r.range(1.35, 1.6), y + r.range(-0.24, 0.16), r.range(-0.1, 0.16)], 0.045, HAY, r.range(-0.1, 0.1)); }
+  g.limb([[0.02, 1.5, 0], [0.02, 1.6, 0]], [0.37, 0.37], ROPE, 9), knob(g, 0.07, 2.78, 0.02, 0.27, 0.32, 0.26, LINEN, r, 0.08, -0.18), g.limb([[0.06, 2.5, 0], [0.06, 2.56, 0]], [0.16, 0.16], ROPE, 7);
+  for (const x of [-0.03, 0.17]) g.quad([x - 0.035, 2.77, 0.31], [x + 0.035, 2.77, 0.31], [x + 0.035, 2.86, 0.3], [x - 0.035, 2.86, 0.3], TIMBER, -0.4);
+  g.limb([[0.07, 2.92, 0], [0.07, 2.98, 0]], [0.62, 0.56], RYE, 11, (k) => (k % 2 ? 0.02 : -0.1)), g.limb([[0.07, 2.98, 0], [0.09, 3.3, 0]], [0.28, 0.2], RYE, 9, (k) => (k % 2 ? 0 : -0.1)), g.limb([[0.07, 2.99, 0], [0.07, 3.08, 0]], [0.3, 0.29], PETAL, 9, () => -0.3);
 }

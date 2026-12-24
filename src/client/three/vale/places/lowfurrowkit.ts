@@ -88,6 +88,7 @@ export function wheel(g: Geo, x: number, y: number, z: number, R: number, r: Rng
 export function sheaf(g: Geo, a: V, b: V, r: Rng, fat = 0.36, ramp: Ramp = HAY): void {
   const at = (k: number): V => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k], j = Array.from({ length: 7 }, () => r.range(-0.16, 0.12));
   g.limb([at(0), at(0.3), at(0.56), at(0.86)], [fat, fat * 0.86, fat * 0.56, fat * 0.95], ramp, 7, (k, i) => j[(k + i) % 7]);
+  g.strips([at(0), at(0.3), at(0.56), at(0.86)], [fat, fat * 0.86, fat * 0.56, fat * 0.95], ramp, r, 15, 0.16, 0.5, (i) => (i % 3 ? r.range(-0.3, -0.14) : 0.14));
   g.limb([at(0.52), at(0.6)], [fat * 0.66, fat * 0.66], ROPE, 7, () => -0.05);
   const m = at(0.62), e = at(1);
   for (let i = 0; i < 11; i++) {
@@ -99,7 +100,7 @@ export function sheaf(g: Geo, a: V, b: V, r: Rng, fat = 0.36, ramp: Ramp = HAY):
 /** Loose straw lying about a spot. */
 export function litter(g: Geo, x: number, z: number, rx: number, rz: number, n: number, r: Rng, ramp: Ramp = HAY, y = 0.05): void {
   for (let i = 0; i < n; i++) {
-    const a = r.range(0, 6.283), q = Math.sqrt(r.next()), px = x + Math.cos(a) * q * rx, pz = z + Math.sin(a) * q * rz, t = r.range(0, 3.14), l = r.range(0.22, 0.6), c = Math.cos(t) * l, s = Math.sin(t) * l;
+    const a = r.range(0, 6.283), q = Math.sqrt(r.next()), px = x + Math.cos(a) * q * rx, pz = z + Math.sin(a) * q * rz, t = r.range(0, 3.14), l = r.range(0.13, 0.36), c = Math.cos(t) * l, s = Math.sin(t) * l;
     g.tri([px - c, y, pz + s], [px + s * 0.09, y, pz + c * 0.09 + 0.03], [px + c, y + r.range(0, 0.09), pz - s], ramp, 0, r.range(0.4, 0.86), 1);
   }
 }
@@ -109,4 +110,14 @@ export function heap(g: Geo, x: number, z: number, R: number, h: number, r: Rng,
   const n = 11, e = Array.from({ length: n }, () => r.range(0.82, 1.14)), on = (i: number, k: number): V => { const a = (i / n) * 6.283, q = R * (1 - k) * (k ? 1 : e[i % n]); return [x + Math.cos(a) * q, h * (1 - (1 - k) ** 1.7), z + Math.sin(a) * q * 0.8]; };
   for (let i = 0; i < n; i++) for (const [a, b] of [[0, 0.4], [0.4, 0.75], [0.75, 1]]) g.quad(on(i + 1, a), on(i, a), on(i, b), on(i + 1, b), ramp, r.range(-0.14, 0.04));
   for (let i = 0; i < strands; i++) { const a = r.range(-0.3, 3.4), q = R * r.range(0.3, 0.95), px = x + Math.cos(a) * q, pz = z + Math.sin(a) * q * 0.8, y = h * (1 - (q / R) ** 1.7); g.tri([px - 0.05, y, pz + 0.03], [px + 0.06, y, pz + 0.05], [px + Math.cos(a) * r.range(0.2, 0.5), y + r.range(-0.05, 0.4), pz + 0.3], ramp, 0, r.range(0.4, 0.95), 0.8); }
+}
+
+/** A rough lump seen from outside: a sack, a stone, a loaf. (geo.ts's own `lump` has its facets turned inward, so what shows of one is its far wall.) */
+export function knob(g: Geo, x: number, y: number, z: number, rx: number, ry: number, rz: number, ramp: Ramp, r: Rng, rough = 0.2, dim = 0, rows = 5, cols = 8): void {
+  const at = Array.from({ length: rows + 1 }, (_, i) => Array.from({ length: cols }, (_, k): V => { const p = (i / rows) * Math.PI, a = ((k + (i % 2) * 0.5) / cols) * 6.2832, q = 1 + (i % rows ? r.range(-rough, rough) : 0); return [x + Math.sin(p) * Math.cos(a) * rx * q, y + Math.cos(p) * ry * q, z + Math.sin(p) * Math.sin(a) * rz * q]; }));
+  for (let i = 0; i < rows; i++) for (let k = 0; k < cols; k++) {
+    const j = (k + 1) % cols, a = at[i], b = at[i + 1];
+    if (i % 2 === 0) g.tri(a[k], a[j], b[k], ramp, dim), g.tri(a[j], b[j], b[k], ramp, dim);
+    else g.tri(a[k], b[j], b[k], ramp, dim), g.tri(a[k], a[j], b[j], ramp, dim);
+  }
 }

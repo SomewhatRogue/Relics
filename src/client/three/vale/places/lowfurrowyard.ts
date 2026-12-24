@@ -5,7 +5,7 @@ import type { Thing } from '../../../../shared/vale/things';
 import type { Geo, Ramp, V } from '../geo';
 import { crown, type Bough } from '../leaf';
 import { BARK, CHAR, CLOTH, GRASS, HAY, OLDSTONE, PLANK, STONE, THATCH, TIMBER } from '../ramps';
-import { IRON, LINEN, MOSS, NEWER, WATER, WICKER, boards, brow, face, heap, litter, stones, straw, type Sheet } from './lowfurrowkit';
+import { IRON, LINEN, MOSS, NEWER, WATER, WICKER, boards, brow, face, heap, knob, litter, stones, straw, type Sheet } from './lowfurrowkit';
 import { basket } from './lowfurrowtrail';
 
 /** A small gabled roof of straw over a box `w` by `d`: both slopes and the boards of its gables. */
@@ -87,7 +87,7 @@ export function pool(g: Geo, o: Thing): void {
   // The sky in it, in flat dashes; stones, and a trough somebody hollowed from a trunk.
   for (let i = 0; i < 16; i++) { const x = r.range(-0.62, 0.62) * rx, z = r.range(-0.62, 0.66) * ry, l = r.range(0.3, 1.1); g.quad([x - l, 0.09, z + 0.05], [x + l, 0.09, z + 0.05], [x + l * 0.8, 0.09, z - 0.05], [x - l * 0.8, 0.09, z - 0.05], WATER, 0, z < 0 ? 0.98 : 0.8, 1); }
   for (let i = 0; i < 90; i++) { const a = r.range(-3, -0.2) + (i % 5 === 0 ? 2.6 : 0), q = r.range(0.86, 1.14), x = Math.cos(a) * rx * q, z = Math.sin(a) * ry * q, h = r.range(1, 2.3), l = r.range(-0.3, 0.3); g.tri([x - 0.06, 0, z], [x + 0.06, 0, z], [x + l, h, z + 0.02], GRASS, 0, r.range(0.4, 0.86), 1); if (i % 6 === 0) g.beam([x + l * 0.8, h * 0.84, z], [x + l, h * 1.06, z], 0.12, TIMBER, 0.05); }
-  for (const [x, z, s] of [[-4.6, 1.6, 0.4], [-3.8, 2.5, 0.28], [3.6, 2.6, 0.44], [4.9, 0.9, 0.3]]) g.lump(x, 0.1, z, s, s * 0.7, s * 0.8, OLDSTONE, r, 0.2);
+  for (const [x, z, s] of [[-4.6, 1.6, 0.4], [-3.8, 2.5, 0.28], [3.6, 2.6, 0.44], [4.9, 0.9, 0.3]]) knob(g, x, 0.1, z, s, s * 0.7, s * 0.8, OLDSTONE, r, 0.2);
   g.box(0.4, 0, ry + 1.2, 2.6, 0.62, 0.8, TIMBER, 0.06), g.quad([-0.75, 0.63, ry + 1.5], [1.55, 0.63, ry + 1.5], [1.55, 0.63, ry + 0.92], [-0.75, 0.63, ry + 0.92], WATER, 0, 0.7, 1);
 }
 
@@ -118,9 +118,9 @@ export function hut(g: Geo, o: Thing): void {
   }
   smallRoof(g, r, w, d, 1.95, 5.4, 1.1, 0.35);
   g.limb([[2.2, 0, 2.6], [2, 3.1, 2.1], [2.1, 3.5, 2.05], [2.4, 3.55, 2.05], [2.5, 3.25, 2.05]], [0.06, 0.05, 0.05, 0.05, 0.04], PLANK, 5, () => 0.14);
-  for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283; g.lump(-1.6 + Math.cos(a) * 0.6, 0.08, 3.9 + Math.sin(a) * 0.55, 0.2, 0.17, 0.18, STONE, r, 0.2, -0.05); }
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283; knob(g, -1.6 + Math.cos(a) * 0.6, 0.08, 3.9 + Math.sin(a) * 0.55, 0.2, 0.17, 0.18, STONE, r, 0.2, -0.05); }
   for (let i = 0; i < 4; i++) g.beam([-1.6 + Math.cos(i * 1.6) * 0.45, 0.07, 3.9 + Math.sin(i * 1.6) * 0.4], [-1.6, 0.26, 3.9], 0.13, CHAR, 0.14);
-  g.lump(-2.5, 0.2, 2.6, 0.7, 0.3, 0.4, CLOTH, r, 0.12, 0.05);
+  knob(g, -2.5, 0.2, 2.6, 0.7, 0.3, 0.4, CLOTH, r, 0.12, 0.05);
 }
 
 /** The gateway at the foot of the strips: two posts a man over, one leaf thrown back, the other down in the mud. */
@@ -130,5 +130,5 @@ export function gate(g: Geo, o: Thing): void {
   for (const s of [-1, 1]) g.limb([[s * 3.1, -0.3, 0], [s * 3.06, 1.4, 0], [s * 3.02, 2.9, 0]], [0.3, 0.26, 0.24], PLANK, 6, (k) => (k % 2 ? 0.08 : -0.1)), g.limb([[s * 3.02, 2.9, 0], [s * 3.02, 3.15, 0]], [0.32, 0.12], TIMBER, 6);
   const leaf = (P: (u: number, y: number) => V) => { for (const y of [0.3, 0.75, 1.2, 1.7]) g.beam(P(0, y), P(2.7, y - 0.08), 0.13, PLANK, r.range(-0.08, 0.1)); for (const u of [0.06, 2.64]) g.beam(P(u, 0.12), P(u, 1.86), 0.16, TIMBER, 0.12); g.beam(P(0.1, 0.3), P(2.6, 1.6), 0.14, PLANK, 0.06); };
   leaf((u, y) => [3.05 + u * 0.62, y, 0.1 - u * 0.78]), leaf((u, y) => [-5.4 + u * 0.95 - y * 0.2, 0.12 + y * 0.03, 1 + u * 0.3 + (1.9 - y) * 0.9]);
-  g.lump(-3.3, 0.1, 0.5, 0.4, 0.26, 0.3, OLDSTONE, r, 0.2), g.beam([-3.02, 1.7, 0.26], [-2.7, 1.62, 0.3], 0.1, IRON, 0.1);
+  knob(g, -3.3, 0.1, 0.5, 0.4, 0.26, 0.3, OLDSTONE, r, 0.2), g.beam([-3.02, 1.7, 0.26], [-2.7, 1.62, 0.3], 0.1, IRON, 0.1);
 }

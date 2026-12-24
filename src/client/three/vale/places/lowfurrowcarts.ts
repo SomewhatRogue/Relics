@@ -3,7 +3,7 @@ import { Rng } from '../../../../shared/rng';
 import type { Thing } from '../../../../shared/vale/things';
 import type { Geo, V } from '../geo';
 import { CLOTH, HAY, PLANK, TIMBER } from '../ramps';
-import { IRON, ROPE, WICKER, face, litter, sheaf, wheel } from './lowfurrowkit';
+import { IRON, ROPE, face, knob, litter, sheaf, wheel } from './lowfurrowkit';
 
 /** A wagon's bed, `l` long and `w` across, floor at `y`: planked, its rails leaning out, ladders at both ends if it carries corn. */
 function bed(g: Geo, r: Rng, l: number, w: number, y: number, ladders: boolean): void {
@@ -55,7 +55,7 @@ export function block(g: Geo, o: Thing): void {
   // Under and between: a harrow on edge, sacks, sheaves, a hurdle, a barrel; stakes cut sharp and set outward.
   for (let i = 0; i < 4; i++) g.beam([-0.9 + i * 0.52, 0.05, 1.32], [-0.6 + i * 0.52, 1.75, 1.1], 0.15, TIMBER, 0.08);
   for (let i = 0; i < 4; i++) { const y = 0.25 + i * 0.42; g.beam([-1 + i * 0.07, y, 1.36 - i * 0.05], [1.05 + i * 0.07, y, 1.36 - i * 0.05], 0.13, PLANK, 0.08); for (let k = 0; k < 4; k++) g.tri([-0.8 + k * 0.52, y - 0.05, 1.42], [-0.72 + k * 0.52, y - 0.05, 1.42], [-0.74 + k * 0.52, y - 0.14, 1.78], IRON, 0.1); }
-  for (const [x, y, z, s] of [[-2.7, 0.36, 1.5, 0.52], [-2.05, 0.3, 1.8, 0.44], [-2.4, 0.95, 1.35, 0.44], [2.5, 0.36, 1.55, 0.5]]) g.lump(x, y, z, s, s * 0.78, s * 0.7, CLOTH, r, 0.12, 0.06), g.lump(x + 0.1, y + s * 0.8, z, 0.12, 0.16, 0.1, CLOTH, r, 0.1);
+  for (const [x, y, z, s] of [[-2.7, 0.36, 1.5, 0.52], [-2.05, 0.3, 1.8, 0.44], [-2.4, 0.95, 1.35, 0.44], [2.5, 0.36, 1.55, 0.5]]) knob(g, x, y, z, s, s * 0.78, s * 0.7, CLOTH, r, 0.12, 0.06), knob(g, x + 0.1, y + s * 0.8, z, 0.12, 0.16, 0.1, CLOTH, r, 0.1);
   sheaf(g, [1.2, 1.75, 1.15], [2.5, 1.95, 1.05], r, 0.34), sheaf(g, [-0.6, 1.75, 1.2], [-1.9, 1.85, 1.1], r, 0.34);
   g.limb([[2.95, 0, 1.2], [2.95, 0.55, 1.2], [2.95, 1.15, 1.2]], [0.4, 0.5, 0.4], PLANK, 9, (k) => (k % 3) * 0.08 - 0.1);
   for (const [x, l, q] of [[-3.3, 2.7, -0.5], [-1.3, 2.4, 0.2], [0.5, 2.9, -0.25], [1.9, 2.5, 0.4], [3.6, 2.6, 0.45]]) { const a: V = [x, 0, 1.2], b: V = [x + q, l * 0.62, 1.4 + l * 0.6]; g.limb([a, [a[0] + (b[0] - a[0]) * 0.86, b[1] * 0.86, 1.2 + (b[2] - 1.2) * 0.86], b], [0.13, 0.11, 0.02], PLANK, 5, () => 0.08); }
@@ -69,7 +69,6 @@ export function leaf(g: Geo, o: Thing): void {
   for (let i = 0; i < 6; i++) g.quad(lean(r.range(0, 0.12), (i * H) / 6 + 0.02), lean(L - r.range(0, 0.2), (i * H) / 6 + 0.02), lean(L - r.range(0, 0.2), ((i + 1) * H) / 6 - 0.02), lean(r.range(0, 0.12), ((i + 1) * H) / 6 - 0.02), PLANK, r.range(-0.16, 0.06));
   for (const u of [0.7, L / 2, L - 0.7]) g.beam(lean(u, 0.05, 0.08), lean(u, H - 0.05, 0.08), 0.32, TIMBER, 0.12);
   g.beam(lean(0.8, 0.2, 0.1), lean(L / 2 - 0.1, H - 0.2, 0.1), 0.26, TIMBER, 0.08), g.beam(lean(L / 2 + 0.1, 0.2, 0.1), lean(L - 0.8, H - 0.2, 0.1), 0.26, TIMBER, 0.08);
-  for (const u of [0.7, L - 0.7]) g.beam(lean(u, 1.1, 0.24), lean(u, H + 0.35, 0.2), 0.12, IRON, -0.05);
+  for (const u of [0.7, L - 0.7]) g.beam(lean(u, 1.1, 0.24), lean(u, H - 0.08, 0.2), 0.12, IRON, -0.2);
   g.quad(lean(0, H), lean(L, H), [L / 2, H, 0.05], [-L / 2, H, 0.05], PLANK, -0.1);
-  g.limb([[-3.7, 0, 0.9], [-3.6, 0.5, 0.9]], [0.42, 0.5], WICKER, 9, (k, i) => ((k + i) % 2 ? 0.1 : -0.12));
 }

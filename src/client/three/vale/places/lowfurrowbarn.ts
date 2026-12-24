@@ -88,7 +88,7 @@ function porch(g: Geo, r: Rng): void {
     const a = s < 0 ? -W : G, b = s < 0 ? -G : W;
     stones(g, face([a, z], [b, z]).P, 0, b - a, -1, top, r, STONE, 0.94), stones(g, s > 0 ? face([W, z], [W, 0]).P : face([-W, 0], [-W, z]).P, 0, z, -1, Q.eave - 0.4, r, STONE, 0.94);
     // The pier's inner face, and the pale worn corner the wheels have caught.
-    stones(g, s < 0 ? face([-G, z], [-G, -1]).P : face([G, -1], [G, z]).P, 0, z + 1, 0, top, r, STONE, 0.94);
+    stones(g, s < 0 ? face([-G, z], [-G, -2.5]).P : face([G, -2.5], [G, z]).P, 0, z + 2.5, 0, top + 0.4, r, STONE, 0.94);
     for (let y = 0; y < top - 0.3; y += 0.72) { const l = (Math.round(y / 0.72) % 2 ? 0.75 : 0.45); g.box(s * (G + l / 2), y, z + 0.02, l, 0.66, 0.24, OLDSTONE, r.range(-0.1, 0.12)); }
     g.limb([[s * (G + 0.35), 0, z + 0.3], [s * (G + 0.28), 0.95, z + 0.2]], [0.36, 0.22], OLDSTONE, 6);
     const side: Sheet = (u, k, q = 0) => { const y = Q.ridge + (low - Q.ridge) * k, zb = deep(y), zf = z + 1 - 0.1 * Math.sin(k * 3), t = s > 0 ? u : 1 - u; return [s * (W + o) * k + s * q * 0.6, y + q * 0.7 - 0.12 * Math.sin(3.14 * k), zf + (zb - zf) * t]; };
@@ -101,9 +101,9 @@ function porch(g: Geo, r: Rng): void {
   // The great beam, bowed; boards over it with an owl's hole; the dark inside with its own beams, and a fire somewhere behind.
   g.limb([[-W - 0.2, top + 0.3, z + 0.12], [0, top + 0.14, z + 0.16], [W + 0.2, top + 0.34, z + 0.12]], [0.42, 0.4, 0.42], TIMBER, 4, (k) => (k % 2 ? 0.1 : 0), Math.PI / 4);
   const { P } = face([-W, z], [W, z]);
-  boards(g, P, 0, Q.w, top + 0.5, (u) => Math.max(top + 0.5, line(u - W) - 0.1), r, (u) => u > 5.9 && u < 6.4, 0.5);
+  boards(g, P, 0, Q.w, top + 0.3, (u) => Math.max(top + 0.5, line(u - W) - 0.1), r, (u) => u > 5.9 && u < 6.4, 0.5);
   g.beam(P(1.9, top + 0.5, 0.16), P(W - 0.5, 9.4, 0.16), 0.26, TIMBER, 0.1), g.beam(P(Q.w - 1.9, top + 0.5, 0.16), P(W + 0.5, 9.4, 0.16), 0.26, TIMBER, 0.1), g.beam(P(W, 9.9, 0.14), P(W, 11, 0.14), 0.3, TIMBER, 0.06);
-  g.lump(0, 9.2, z + 0.16, 0.46, 0.5, 0.1, CHAR, r, 0.04, -0.5);
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283, b = ((i + 1) / 9) * 6.283; g.tri([0, 9.2, z + 0.2], [Math.cos(a) * 0.44, 9.2 + Math.sin(a) * 0.48, z + 0.2], [Math.cos(b) * 0.44, 9.2 + Math.sin(b) * 0.48, z + 0.2], CHAR, -0.5); }
   g.quad([-G, 0, -2.4], [G, 0, -2.4], [G, top + 0.4, -2.4], [-G, top + 0.4, -2.4], CHAR, -0.6), g.quad([-G, 0.03, z], [G, 0.03, z], [G, 0.03, -2.4], [-G, 0.03, -2.4], TIMBER, -0.5);
   g.beam([1.6, 0, -2.2], [1.65, top, -2.2], 0.44, CHAR, 0.12), g.beam([1.6, 4, -2.15], [-0.4, top, -2.15], 0.3, CHAR, 0.12);
   // Two pair of eyes over the carts.
@@ -115,5 +115,5 @@ export function barn(g: Geo, o: Thing): void {
   g.at(o.x, 0, o.y);
   roof(g, r), front(g, r), porch(g, r);
   // What has come down through the hole and off the eave.
-  heap(g, 7.6, 1.6, 2, 0.95, r, THATCH, 40), litter(g, 8.2, 2, 3.2, 1.6, 90, r, HAY), litter(g, -9, 1.6, 4, 0.9, 40, r, THATCH), litter(g, 0, Q.d + 2.6, 4.6, 2, 120, r, HAY, 0.07);
+  heap(g, 7.4, 1.7, 1.7, 0.8, r, THATCH, 110), litter(g, 8.2, 2, 3.2, 1.6, 90, r, HAY), litter(g, -9, 1.6, 4, 0.9, 40, r, THATCH), litter(g, 0, Q.d + 2.6, 4.6, 2, 120, r, HAY, 0.07);
 }
