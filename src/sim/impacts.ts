@@ -12,8 +12,8 @@ export function impacts(enemies: Enemy[], now: number, ev: FightEvent[]): void {
   for (const a of enemies) {
     const speed = Math.hypot(a.kvx, a.kvy);
     // (A spider's pounce is its own legs, not a blow: it doesn't bowl anything over.)
-    // (A boss's charge meets its own goblins as a charge does, sim/enemies.ts; nor do a boss pair hurt each other.)
-    if (speed < KNOCK.bodySpeed || isDead(a) || a.act === 'carried' || a.attack?.kind === 'pounce' || (a.boss && a.attack?.kind === 'charge')) continue;
+    // (A boss's charge meets its own goblins as a charge does, sim/enemies.ts; nor do a boss pair hurt each other. A spear runner minds his own way: sim/spearrun.ts.)
+    if (speed < KNOCK.bodySpeed || isDead(a) || a.act === 'carried' || a.attack?.kind === 'pounce' || (a.boss && a.attack?.kind === 'charge') || a.attack?.run) continue;
     for (const b of enemies) {
       const d = Math.hypot(b.x - a.x, b.y - a.y);
       if (b === a || isDead(b) || b.act === 'carried' || d > a.radius + b.radius + 0.05 || (a.boss && b.boss)) continue;
