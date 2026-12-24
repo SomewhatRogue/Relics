@@ -1,0 +1,28 @@
+<title>Relic HD Figures</title>
+<meta name="claude:search" content="A before and after mock for the pixel action game Relic. The Warrior and a goblin fight, run and stand twice over: today's figures beside a sharper HD pixel version. Buttons switch the move and slow it down, and dragging turns the figures.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:dark;--bg:#0f0e12;--panel:#1a181f;--line:#34303c;--fg:#ece6d8;--dim:#a49c8e;--gold:#d8ab4c}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px}
+main{max-width:620px;margin:0 auto;display:grid;gap:14px}
+@media(min-width:960px){main{max-width:1240px;grid-template-columns:1fr 1fr;gap:16px}h1,.bar,main>p{grid-column:1/-1}h1{font-size:24px}}
+h1{font-size:19px;line-height:1.25;margin:0;text-wrap:balance}
+figure{margin:0;display:grid;gap:6px;min-width:0}
+figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+figcaption span{font-weight:400;font-size:14px;color:var(--dim)}
+.view{overflow:hidden;border:1px solid var(--line);border-radius:6px;background:#1c2a18}
+canvas{display:block;image-rendering:pixelated;touch-action:pan-y;cursor:grab}
+.bar{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:var(--bg);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;font-weight:600;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:46px;padding:0 6px;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1408}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+p{margin:0;color:var(--dim);font-size:14px;max-width:62ch}
+</style>
+<main>
+<h1>Relic: the Warrior and a goblin, today and in HD pixels</h1>
+<figure><figcaption>Today <span>the live game's own figures</span></figcaption><div class="view"><canvas id="a" aria-label="Today's Warrior and goblin"></canvas></div></figure>
+<figure><figcaption>HD pixel mock <span>twice the pixels</span></figcaption><div class="view"><canvas id="b" aria-label="The HD Warrior and goblin"></canvas></div></figure>
+<div class="bar"><button data-m="fight" aria-pressed="true">Fight</button><button data-m="run">Run</button><button data-m="stand">Stand</button><button id="slow" aria-pressed="false">Slow</button></div>
+<p>Drag sideways on either picture to turn the figures. Both play the same fight at the same moments. The ground is the real one from the North Fields.</p>
+</main>
