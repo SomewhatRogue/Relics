@@ -22,7 +22,7 @@ export abstract class CrispBody {
   readonly trail: Trail;
   protected cloth: ClothSet | null = null;
   private left = 0;
-  private last = { x: 0, y: 0, z: 0, a: 0, on: false };
+  protected last = { x: 0, y: 0, z: 0, a: 0, on: false };
   private drawn = -1;
 
   constructor(readonly shape: Shape, paints: readonly Ramp[], tag?: number) {

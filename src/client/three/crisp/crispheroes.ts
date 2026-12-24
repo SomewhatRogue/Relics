@@ -4,7 +4,9 @@
  */
 import * as THREE from 'three';
 import type { Hero } from '../../../sim/types';
+import { castElement } from '../../../sim/channel';
 import { currentSwing } from '../../../sim/hero';
+import type { MageKit } from '../../../shared/spellbook';
 import { WEAPONS } from '../../../shared/weapons';
 import { FISH3D } from '../fishing3d';
 import type { KnightFig } from '../knight3d';
@@ -14,12 +16,14 @@ import type { CrispBody } from './body';
 import type { BowKind } from './bowshape';
 import { CrispGobs } from './crispgobs';
 import { CrispKnight } from './crispknightbody';
+import { CrispMage } from './crispmage';
 import { CrispRanger } from './crispranger';
 import { UNDRAWN_LAYER } from './crispon';
 import { Walker } from './gait';
 import { ARMS, type KnightArms, type KnightKit } from './knightarms';
 import { blowName, ownBlow, ownPose, type Now, type RigMarks } from './knightmoves';
 import { light, newLit, type RoomLights } from './light';
+import { magePaints } from './magepaint';
 import { FLASH } from './paint';
 import { Shown, newPose } from './pose';
 import { rangerPaints } from './rangerpaint';
@@ -29,13 +33,17 @@ import { readRig } from './rigread';
 const BODIES: Partial<Record<Hero['weapon'], (h: Hero) => CrispBody>> = {
   sword: () => new CrispKnight(), greatsword: () => new CrispKnight('greatsword'), spear: () => new CrispKnight('spear'),
   longbow: (h) => ranger(h, 'longbow'), shortbow: (h) => ranger(h, 'shortbow'), crossbow: (h) => ranger(h, 'crossbow'),
+  wand: (h) => mage(h, 'wand'), staff: (h) => mage(h, 'staff'), spellblade: (h) => mage(h, 'spellblade'),
 };
 /** (The trapper, her second look, is the one with a beard: looks3d.ts.) */
 const ranger = (h: Hero, kind: BowKind) => new CrispRanger(kind, rangerPaints(h.look, h.clothLook), h.look === 1);
+const mage = (h: Hero, kit: MageKit) => new CrispMage(kit, (el) => magePaints(h.look, h.clothLook, el), h.look ?? 0);
 /** What a body is made for: another weapon, look or dye is another body. */
 const sortOf = (h: Hero) => `${h.weapon}:${h.look ?? 0}:${h.clothLook?.dye ?? 0}`;
 /** The Ranger's short sword, for its trail. */
 const SHORT: Pick<KnightArms, 'trail' | 'hang' | 'thrust'> = { trail: 0.07, hang: 0.03 };
+/** The Mage's: the staff's wide sweep, the blade's cuts and, last, its thrust. */
+const magic = (h: Hero): typeof SHORT => (h.weapon === 'staff' ? { trail: 0.09, hang: 0.05 } : { trail: 0.07, hang: 0.03, thrust: h.combo === 2 });
 /** Stood in one place (his cloth is stepped slower then: body.ts blow). */
 const STILL = new Set(['guard', 'ease', 'empty']);
 
@@ -78,7 +86,7 @@ export class CrispHeroes {
     if (c && c.sort !== sort) this.group.remove(c.body.root), c.body.dispose(), (c = undefined);
     if (!c) this.all.set(h.id, (c = new CrispHero(make(h), sort))), this.group.add(c.body.root);
     c.seen = this.frame;
-    const dt = Number.isNaN(c.t) ? 0 : Math.max(0, now - c.t), b = c.body, scale = f.root.scale.x, she = b instanceof CrispRanger ? b.moves : null;
+    const dt = Number.isNaN(c.t) ? 0 : Math.max(0, now - c.t), b = c.body, scale = f.root.scale.x, him = b instanceof CrispMage ? b : null, she = him ? him.moves : b instanceof CrispRanger ? b.moves : null;
     c.t = now;
     this.hide(f);
     b.root.visible = f.root.visible;
@@ -99,10 +107,13 @@ export class CrispHeroes {
     if (!cut) p.turn(key || 'rig', now);
     p.show(key ? c.own : c.rig, now);
     b.stand(x, f.root.position.y, y, c.yaw, scale, me ? 1 : 2);
+    him?.light(castElement(h));
     b.pose(p.p, !!u.stowed && !fishing, !!h.chainOut);
     this.arc(c, h, cut);
     // (A leap or a climb lifts him off the ground his cloak must not go under.)
     b.blow(x, f.root.position.y, y, c.yaw, now, dt, h.moving ? c.walk.v : 0, c.walk.dx * (c.walk.back ? -1 : 1), c.walk.dz * (c.walk.back ? -1 : 1), (up - f.root.position.y) / scale, STILL.has(key));
+    // (Where his spells leave from: the mark on today's figure, put at the end of the wand he is drawn with.)
+    him?.lead(f);
 
     const w = b.wear;
     w.uFl.value = f.flashed ? FLASH.hit : FLASH.none;
@@ -114,9 +125,9 @@ export class CrispHeroes {
   private arc(c: CrispHero, h: Hero, cut: boolean): void {
     const m = c.body.trail;
     m.mesh.visible = false;
-    const she = c.body instanceof CrispRanger ? c.body.moves : null;
-    if (!cut || h.chainOut || (she && h.heavy)) return;
-    const arms = she ? SHORT : ARMS[h.weapon as KnightKit], s = currentSwing(h), end = s.windup + s.active, t = Math.min(h.actT, end), a = Math.max(s.windup, h.actT - arms.trail);
+    const him = c.body instanceof CrispMage ? c.body.moves : null, she = him ?? (c.body instanceof CrispRanger ? c.body.moves : null);
+    if (!cut || h.chainOut || (she && h.heavy) || (him && !him.trails(h))) return;
+    const arms = him ? magic(h) : she ? SHORT : ARMS[h.weapon as KnightKit], s = currentSwing(h), end = s.windup + s.active, t = Math.min(h.actT, end), a = Math.max(s.windup, h.actT - arms.trail);
     if (h.actT <= s.windup + 0.012 || h.actT > end + arms.hang || t - a < 0.012) return;
     m.draw((k, base, tip) => {
       const p = this.spare, at = a + (t - a) * k, hh = { ...h, actT: at } as Hero;
