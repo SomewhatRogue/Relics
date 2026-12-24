@@ -1,19 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { through } from '../src/client/gateout';
 
-const gate = { x: 28, y: 1.2 };
+const gate = { x: 28, y: 1.2 }, town = { h: 40 }, valley = { h: 768 }, road = { x: 256, y: 762 };
 describe('walking through the north gate', () => {
-  it('takes you out as you walk north under the arch', () => {
-    expect(through('town', { x: 28.4, y: 2.6 }, -0.08, gate, 0)).toBe(true);
+  it('takes you out as you walk north under the arch, straight or a little across', () => {
+    expect(through('town', { x: 28.4, y: 2.6 }, { x: 0, y: -1 }, gate, town)).toBe(true);
+    expect(through('town', { x: 28.4, y: 2.6 }, { x: 0.5, y: -0.8 }, gate, town)).toBe(true);
   });
-  it('leaves you be standing there, walking past, or walking away', () => {
-    expect(through('town', { x: 28.4, y: 2.6 }, 0, gate, 0)).toBe(false);
-    expect(through('town', { x: 33, y: 2.6 }, -0.08, gate, 0)).toBe(false);
-    expect(through('town', { x: 28.4, y: 2.6 }, 0.08, gate, 0)).toBe(false);
-    expect(through('town', { x: 28.4, y: 5 }, -0.08, gate, 0)).toBe(false);
+  it('leaves you be standing there, walking past, walking away, or elsewhere', () => {
+    expect(through('town', { x: 28.4, y: 2.6 }, { x: 0, y: 0 }, gate, town)).toBe(false);
+    expect(through('town', { x: 28.4, y: 2.2 }, { x: 0.98, y: -0.2 }, gate, town)).toBe(false);
+    expect(through('town', { x: 28.4, y: 2.2 }, { x: 0.75, y: -0.66 }, gate, town)).toBe(false);
+    expect(through('town', { x: 28.4, y: 2.6 }, { x: 0, y: 1 }, gate, town)).toBe(false);
+    expect(through('town', { x: 33, y: 2.6 }, { x: 0, y: -1 }, gate, town)).toBe(false);
   });
-  it('takes you in at the south edge of the valley, walking south', () => {
-    expect(through('valley', { x: 250, y: 765.4 }, 0.08, gate, 768)).toBe(true);
-    expect(through('valley', { x: 250, y: 762 }, -0.08, gate, 768)).toBe(false);
+  it('takes you in at the end of the road, walking, never shoved', () => {
+    expect(through('valley', { x: 250, y: 765.4 }, { x: 0, y: 1 }, road, valley)).toBe(true);
+    expect(through('valley', { x: 250, y: 767 }, { x: 0, y: 0 }, road, valley)).toBe(false);
+    expect(through('valley', { x: 60, y: 767 }, { x: 0, y: 1 }, road, valley)).toBe(false);
   });
 });

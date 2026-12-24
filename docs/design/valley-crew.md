@@ -12,8 +12,8 @@ The look is locked (CLAUDE.md, valley-look.md). The plan is valley-map.md. This 
 
 | How far ahead of the hero | Phone | Laptop |
 | --- | --- | --- |
-| At the hero | 8.5 | 20 |
-| 10 | 14 | 33 |
+| At the hero | 7.4 | 20 |
+| 10 | 13 | 33 |
 | 20 | 19 | 47 |
 | 40 | 30 | 74 |
 | 80 | 51 | 128 |

@@ -60,10 +60,10 @@ export function edgeAt(p: readonly [number, number], dx: number, dy: number, s: 
   return { edge: 'foot', x: hx + Math.max(-1, Math.min(1, dx / (Math.abs(dy) || 1))) * (reach - s.half), y: clearLine(s, hx - reach, hx + reach) };
 }
 
-/** The marks to show: the nearest few, each at its edge, none over a button or another mark. `at` says where a foe is drawn. */
+/** The marks to show: those about to strike, then the nearest, a few in all, each at its edge, none over a button or another mark. `at` says where a foe is drawn. */
 export function warns(foes: readonly WarnFoe[], me: WarnHero, heroes: readonly WarnHero[], time: number, at: (e: WarnFoe) => readonly [number, number], s: Screen): Warn[] {
   const near = foes.filter((e) => after(e, me, heroes, time)).map((e) => ({ e, d: Math.hypot(e.x - me.x, e.y - me.y), to: edgeAt(at(e), e.x - me.x, e.y - me.y, s) }))
-    .flatMap((q) => (q.to ? [{ id: q.e.id, d: q.d, heat: heatOf(q.e.attack), ...q.to }] : [])).sort((a, b) => a.d - b.d).slice(0, WARN.most);
+    .flatMap((q) => (q.to ? [{ id: q.e.id, d: q.d, heat: heatOf(q.e.attack), ...q.to }] : [])).sort((a, b) => +(b.heat > 0) - +(a.heat > 0) || a.d - b.d).slice(0, WARN.most);
   const r = s.half, step = r * 2 + s.gap, out: Warn[] = [];
   // Up a side: the lowest first, each clear of the buttons and over the one before it.
   for (const edge of ['left', 'right'] as const) {

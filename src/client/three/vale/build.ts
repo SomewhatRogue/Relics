@@ -6,7 +6,7 @@ import type { Geo, Ramp, V } from './geo';
 import { CHAR, CLOTH, DAUB, HAY, LIT, OAK, OLDSTONE, PLANK, STONE, THATCH, TIMBER } from './ramps';
 
 /** Stones laid in courses on the face from a to b (a wall's front), y0 to y1: uneven, a dark joint between. `skip`: holes in it (a door). */
-function courses(g: Geo, a: [number, number], b: [number, number], y0: number, y1: number, r: Rng, ramp: Ramp = STONE, big = 0.62, skip?: (u: number, y: number) => boolean): void {
+export function courses(g: Geo, a: [number, number], b: [number, number], y0: number, y1: number, r: Rng, ramp: Ramp = STONE, big = 0.62, skip?: (u: number, y: number) => boolean): void {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L, nx = -dz, nz = dx, P = (u: number, y: number, o: number): V => [a[0] + dx * u + nx * o, y, a[1] + dz * u + nz * o];
   const dark: Ramp = [ramp[0], ramp[0], ramp[0], ramp[1], ramp[1]];
   if (!skip) g.quad(P(0, y0, 0), P(L, y0, 0), P(L, y1, 0), P(0, y1, 0), dark);
@@ -22,7 +22,7 @@ function courses(g: Geo, a: [number, number], b: [number, number], y0: number, y
 }
 
 /** One slope of thatch: rows of straw from the ridge down, ragged at the eave, each row lapping the next. */
-function thatch(g: Geo, A: V, B: V, C: V, D: V, r: Rng): void {
+export function thatch(g: Geo, A: V, B: V, C: V, D: V, r: Rng): void {
   const rows = 9, L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), at = (u: number, k: number, o = 0): V => { const p = (i: number) => A[i] + (B[i] - A[i]) * u + (D[i] + (C[i] - D[i]) * u - A[i] - (B[i] - A[i]) * u) * k; return [p(0), p(1) + o, p(2) + o * 0.5]; };
   g.quad(at(0, 1), at(1, 1), at(1, 0), at(0, 0), [THATCH[0], THATCH[0], THATCH[0], THATCH[1], THATCH[1]]);
   for (let i = 0; i < rows; i++) for (let n = Math.round(L / 0.34), k = 0; k < n; k++) {
@@ -125,7 +125,7 @@ export function stone(g: Geo, o: Thing): void {
   for (let i = 0; i < 4; i++) g.lump(r.range(-1, 1), 0.08, r.range(0.7, 1.1), 0.3, 0.24, 0.26, OLDSTONE, r, 0.25);
 }
 
-function wheel(g: Geo, x: number, y: number, z: number, R: number): void {
+export function wheel(g: Geo, x: number, y: number, z: number, R: number): void {
   const n = 12;
   for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, b = ((i + 1) / n) * 6.283; g.beam([x + Math.cos(a) * R, y + Math.sin(a) * R, z], [x + Math.cos(b) * R, y + Math.sin(b) * R, z], 0.17, PLANK, -0.06); if (i % 2) g.beam([x, y, z], [x + Math.cos(a) * R, y + Math.sin(a) * R, z], 0.09, PLANK, 0.06); }
   g.box(x, y - 0.15, z + 0.05, 0.3, 0.3, 0.25, TIMBER, 0.1);

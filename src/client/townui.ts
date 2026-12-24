@@ -222,7 +222,7 @@ export function openSpot(id: SpotId, g: Game, panel: Panel, arg = 0, key = ''): 
     // with me out the gate").
     const party = (pt?.current()?.members.length ?? 0) > 1, lead = !party || !!pt?.leading;
     const go = () => (party ? (pt!.retarget(out), panel.hide(), setOutNow(g, panel)) : (panel.hide(), pt?.quit(), g.startJob(out)));
-    panel.show('THE NORTH GATE', p(gateText + 'The guard will let you out into the north fields, and back in again. Jobs are on the board in the square.') + (lead ? '' : p(`<small>${BOARDW.gateWait}</small>`)) + bountyHtml(pr, bo), [
+    panel.show('THE NORTH GATE', p(gateText + (OUTSIDE === 'valley' ? 'The guard will let you out, and back in again. Jobs are on the board in the square.' : 'The guard will let you out into the north fields, and back in again. Jobs are on the board in the square.')) + (lead ? '' : p(`<small>${BOARDW.gateWait}</small>`)) + bountyHtml(pr, bo), [
       ...(lead ? [{ label: party ? BOARDW.outTogether : 'GO OUT', primary: true, act: go }] : []),
       // A shelter found by resting there: straight out to it, alone (a gathered party goes out the plain way).
       // (The fen's and the high wood's too, each walked on into off the one before's far end: shared/landlinks.ts.)

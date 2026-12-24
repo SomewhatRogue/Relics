@@ -91,6 +91,9 @@ const ZOOM = { tall: 0.8, wide: 1 };
 /** How far above its feet the middle of a body is (world units): the mouse's aim is measured from there. */
 const AIM_UP = 0.5;
 
+/** What town's ground is made from: the same, and the ground is. */
+const townKey = (m: GameMap): string => JSON.stringify([m.blocks, m.rounds, m.marks, m.soil, m.water, m.torches, m.braziers, m.breach, m.theme]);
+
 export class View3D {
   readonly canvas: HTMLCanvasElement;
   private gl: THREE.WebGLRenderer;
@@ -509,6 +512,22 @@ export class View3D {
     return warmVale(map, ms);
   }
 
+  /** Town's ground while you are out in the valley: coming home built it again each time, a second or more. Only if nothing in town has changed. */
+  private town3: { key: string; ground: Ground } | null = null;
+  private putBy(to: GameMap): void {
+    const was = this.map;
+    if (was?.vale) return;
+    if (was?.name === 'WICKHOLD' && to.vale) return this.town3?.ground.dispose(), void (this.town3 = { key: townKey(was), ground: this.ground! });
+    this.ground!.dispose();
+  }
+  private streets(map: GameMap): Ground | null {
+    const kept = this.town3;
+    if (!kept) return null;
+    this.town3 = null;
+    if (map.name === 'WICKHOLD' && townKey(map) === kept.key) return kept.ground;
+    return kept.ground.dispose(), null;
+  }
+
   private setMap(map: GameMap): void {
     this.sky?.build(map);
     // (Wickhold's halls in the new look take the town's zoom; a house on a job keeps the job's: insidedress.ts.)
@@ -516,8 +535,8 @@ export class View3D {
     if (STREET && town !== this.town) (this.town = town), this.resize();
     // (Weapons away in town: rigpose3d.ts PEACE.)
     PEACE.on = map.name === 'WICKHOLD' || !!(globalThis as { __peace?: boolean }).__peace;
-    // (The valley's is put by, not thrown away: vale/warm.ts.)
-    if (this.ground) this.scene.remove(this.ground.group), (this.map?.vale ? undefined : this.ground.dispose());
+    // (The valley's is put by, not thrown away: vale/warm.ts. Town's too, as long as you are only out in the valley.)
+    if (this.ground) this.scene.remove(this.ground.group), this.putBy(map);
     if (this.inside) this.scene.remove(this.inside), disposeInside(this.inside), (this.inside = null);
     this.buildings.clear();
     this.people.clear();
@@ -525,7 +544,7 @@ export class View3D {
     this.witch.build(map);
     // (The valley, vale/valeground.ts: the world itself at the crisp figures' pixels, so its map sets the size drawn at.)
     if ((map.vale ? 2 : 1) !== this.fine) (this.fine = map.vale ? 2 : 1), this.resize();
-    const ground = (this.ground = map.vale ? takeVale(map) : buildGround(map, paintMap(map, false)));
+    const ground = (this.ground = map.vale ? takeVale(map) : this.streets(map) ?? buildGround(map, paintMap(map, false)));
     this.scene.add(ground.group);
     if ((this.inside = insideKit(map))) this.scene.add(this.inside);
     this.map = map;
