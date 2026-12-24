@@ -8,6 +8,7 @@ import { scatterOf } from '../../shared/scatter';
 import { felledCount, syncFelled } from '../felled';
 import { LANTERN_Y } from '../daispieces';
 import * as THREE from 'three';
+import { lowFits } from '../lowview';
 import { trackMouths3d } from './tracks3d';
 import type { GameMap, Round } from '../../shared/arena';
 import { torchIn } from '../daytime';
@@ -97,6 +98,15 @@ export function buildGround(m: GameMap, bg: HTMLCanvasElement): Ground {
   under.rotation.x = -Math.PI / 2;
   under.position.set(m.w / 2, -0.02, town ? (m.h - 30) / 2 : m.h / 2);
   group.add(under);
+  // (The low view sees past the edge: there the land carries on, mirrored, a shade darker: ../lowview.ts.)
+  if (lowFits(m)) {
+    floorTex.wrapS = floorTex.wrapT = THREE.MirroredRepeatWrapping;
+    // (Far ground is many texels to a pixel and would crawl as you walk: blended there, crisp close to.)
+    (floorTex.minFilter = THREE.LinearMipmapLinearFilter), (floorTex.generateMipmaps = true), (floorTex.anisotropy = 8);
+    under.material = toonize(new THREE.MeshLambertMaterial({ map: floorTex, color: 0xb4b8b4 }));
+    const uv = under.geometry.getAttribute('uv') as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (1 + 60 / m.w) - 30 / m.w, uv.getY(i) * (1 + deep / m.h) - deep / 2 / m.h);
+  }
   // The water, below the bank (water3d.ts): the floor is cut where it lies, so what's under goes lower.
   const water = buildWater(m, floorMat, floorTex);
   // The new town's dirt and mud over the street's cobbles (layoutsoil.ts).
@@ -166,7 +176,8 @@ export function buildGround(m: GameMap, bg: HTMLCanvasElement): Ground {
   // (The new town's front is a cliff over a gorge, not a kerb: layoutledges.ts.)
   const cliff = town ? gorge(m, LEDGE_H, VCOL) : null;
   if (cliff) group.add(cliff);
-  if (!town) for (const [x0, x1] of runs(-0.9, m.w + 0.9, kerb)) B.b((x0 + x1) / 2, 0, m.h + 0.3, x1 - x0, 0.25, 0.6, body);
+  // (Not in the low view: the land carries on there.)
+  if (!town && !lowFits(m)) for (const [x0, x1] of runs(-0.9, m.w + 0.9, kerb)) B.b((x0 + x1) / 2, 0, m.h + 0.3, x1 - x0, 0.25, 0.6, body);
   if (!town) for (const [x0, x1] of kerb) for (const x of [x0, x1]) B.b(x, 0, m.h + 0.3, 0.3, 0.9, 0.3, 0x3a3640);
   // The new town's stacked levels: tops in the floor's material, stone faces, steps (layoutledges.ts).
   if (isLand(m)) landLedges(B, group, m, floorMat, LEDGE_H);

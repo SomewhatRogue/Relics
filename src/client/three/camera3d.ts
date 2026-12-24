@@ -12,6 +12,8 @@ import { STREET } from './streetkit';
 import { SWING } from '../swing';
 import { PITCH_DEG } from '../tilelook';
 import { PXOFF } from './post';
+import { LowCam } from './lowcam3d';
+import { LOW } from '../lowview';
 
 // (The new look's test street, `?hd&street`: a perspective chase camera, lower, looking down 26 degrees at your hero
 // through a 28 degree lens, turning up to 45 degrees toward where you walk in town; streetkit.ts, swing.ts.)
@@ -23,7 +25,13 @@ export const FAR = 110;
 const DIST = 60;
 
 export class Cam {
-  readonly cam: THREE.OrthographicCamera | THREE.PerspectiveCamera = STREET ? new THREE.PerspectiveCamera(FOV, 1, 2, 600) : new THREE.OrthographicCamera(-1, 1, 1, -1, NEAR, FAR);
+  private flat: THREE.OrthographicCamera | THREE.PerspectiveCamera = STREET ? new THREE.PerspectiveCamera(FOV, 1, 2, 600) : new THREE.OrthographicCamera(-1, 1, 1, -1, NEAR, FAR);
+  /** The low view's camera (../lowview.ts, `?low`), and whether this map is seen through it. */
+  readonly low = LOW ? new LowCam() : null;
+  lowOn = false;
+  get cam(): THREE.OrthographicCamera | THREE.PerspectiveCamera {
+    return this.lowOn ? this.low!.cam : this.flat;
+  }
   /** The chase camera's distance (tiles) and its yaw; where the hero was, to see which way they walk. */
   private dist = 60;
   private last: [number, number] | null = null;
@@ -41,20 +49,27 @@ export class Cam {
   private back = new THREE.Vector3(0, Math.sin(PITCH), Math.cos(PITCH));
 
   constructor() {
-    this.cam.rotation.set(-PITCH, 0, 0, 'YXZ');
+    this.flat.rotation.set(-PITCH, 0, 0, 'YXZ');
   }
 
   size(W: number, H: number, ppu: number): void {
     Object.assign(this, { W, H, ppu });
-    if (this.cam instanceof THREE.PerspectiveCamera) {
+    if (this.flat instanceof THREE.PerspectiveCamera) {
       // Far enough back that a tile at your hero is `ppu` pixels across.
-      this.cam.aspect = W / H;
+      this.flat.aspect = W / H;
       this.dist = H / (2 * ppu * Math.tan((FOV * Math.PI) / 360));
-    } else Object.assign(this.cam, { left: -W / 2 / ppu, right: W / 2 / ppu, top: H / 2 / ppu, bottom: -H / 2 / ppu });
-    this.cam.updateProjectionMatrix();
+    } else Object.assign(this.flat, { left: -W / 2 / ppu, right: W / 2 / ppu, top: H / 2 / ppu, bottom: -H / 2 / ppu });
+    this.flat.updateProjectionMatrix();
+  }
+
+  /** The low view's own frame, in place of `follow`: `at` still says where the lights and the shadow gather, a little ahead of you. */
+  lowFollow(x: number, ground: number, z: number, want: number, dt: number, shake: number): void {
+    this.low!.update(x, ground, z, want, this.W, this.H, dt, shake);
+    this.at.set(x, 0, z - 5);
   }
 
   reset(): void {
+    this.low?.reset();
     this.ready = false;
   }
 
@@ -158,6 +173,8 @@ export class Cam {
 
   /** A point in the room (tiles; y is height) in low-res pixels. */
   px(x: number, y: number, z: number): [number, number] {
+    // (In the low view a spot behind the eye would come out mirrored: it is put off the foot of the screen.)
+    if (this.lowOn && z > this.low!.cam.position.z - 1.5) return [this.W / 2 + (x - this.low!.cam.position.x) * this.ppu, this.H * 3];
     this.v.set(x, y, z).project(this.cam);
     return [((this.v.x + 1) / 2) * this.W, ((1 - this.v.y) / 2) * this.H];
   }

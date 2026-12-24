@@ -7,6 +7,8 @@
  */
 import * as THREE from 'three';
 import type { L3 } from './lights3d';
+import { LOW } from '../lowview';
+import { lowDepth } from './lowcam3d';
 
 export const HALO_MAX = 16;
 export const AIR = typeof location === 'undefined' || new URLSearchParams(location.search).get('air') !== '0';
@@ -62,7 +64,7 @@ const v = new THREE.Vector3();
 export function placeAir(u: Record<string, THREE.IUniform>, cam: THREE.Camera, W: number, H: number, ppu: number, near: number, far: number, lamps: L3[], panes: THREE.Vector3[], day: boolean, at: THREE.Vector3): void {
   if (!AIR) return void ((u.uHN.value = 0), (u.uVig.value = 0));
   u.uVig.value = day ? VIG.day : VIG.night;
-  const src: Src[] = [];
+  const low = (cam as THREE.PerspectiveCamera).isPerspectiveCamera && LOW, src: Src[] = [];
   for (const l of lamps) if (l.i > 0.05) src.push({ x: l.x, y: l.y, z: l.z, r: LAMP.r, c: l.c, k: LAMP.k * Math.min(1.3, l.i) });
   for (const p of panes) src.push({ x: p.x, y: p.y, z: p.z, r: PANE.r, c: PANE.c, k: PANE.k });
   // Nearest the middle of the view first; one haze where several sit together (a house's row of windows).
@@ -73,10 +75,10 @@ export function placeAir(u: Record<string, THREE.IUniform>, cam: THREE.Camera, W
     if (n >= HALO_MAX) break;
     if (kept.some((o) => Math.hypot(o.x - s.x, o.y - s.y, o.z - s.z) < 0.7)) continue;
     v.set(s.x, s.y, s.z).project(cam);
-    const sx = ((v.x + 1) / 2) * W, sy = ((v.y + 1) / 2) * H, R = s.r * ppu;
+    const sx = ((v.x + 1) / 2) * W, sy = ((v.y + 1) / 2) * H, R = s.r * (low ? (cam.projectionMatrix.elements[5] * H) / 2 / Math.max(2, lowDepth((v.z + 1) / 2)) : ppu);
     if (sx < -R || sx > W + R || sy < -R || sy > H + R) continue;
     kept.push(s);
-    hs[n].set(sx, sy, R, near + ((v.z + 1) / 2) * (far - near));
+    hs[n].set(sx, sy, R, low ? lowDepth((v.z + 1) / 2) : near + ((v.z + 1) / 2) * (far - near));
     hc[n].set(s.c[0], s.c[1], s.c[2], s.k);
     n++;
   }

@@ -77,6 +77,9 @@ import { flashOf } from '../../sim/stormshape';
 import { drawChalkMarks } from '../chalkdraw';
 import { PITCH_TODAY, REDRAW, REDRAW_PPU, TILES } from '../tilelook';
 import { setMovers } from './wind3d';
+import { LOW, easing, lowFits, lowMarks, wantLift } from '../lowview';
+import { LOWU, farHidden } from './lowcam3d';
+import { LowSky } from './lowsky3d';
 
 /** How much of the flat view's floor the 2.5D view shows: on a phone held upright a little closer in. */
 const ZOOM = { tall: 0.8, wide: 1 };
@@ -115,6 +118,8 @@ export class View3D {
   private ground: Ground | null = null;
   /** The new look's sky and the land past the walls (streetsky.ts, `?hd&street`). */
   private sky = STREET ? new StreetSky() : null;
+  /** The low view's sky and far hills (lowsky3d.ts, `?low`). */
+  private lowSky = LOW ? new LowSky() : null;
   private map: GameMap | null = null;
   private overlay = new Overlay();
   /** Loot on the floor as the pack's smooth icons, at full resolution (lootcards.ts). */
@@ -163,6 +168,7 @@ export class View3D {
     if (this.actors.crisp) this.scene.add(this.actors.crisp.group);
     this.scene.add(this.lights.group, this.fires.group, this.actors.group, this.buildings.group, this.people.group, this.grim.group, this.witch.group, this.beacon.group, this.figs.group, this.hazards.group);
     if (this.sky) this.scene.add(this.sky.group);
+    if (this.lowSky) this.scene.add(this.lowSky.group);
     if (this.chars) this.scene.add(this.chars.group);
     this.resize();
     addEventListener('resize', () => this.resize());
@@ -258,9 +264,30 @@ export class View3D {
    */
   toFloor(cx: number, cy: number, up = 0): [number, number] | null {
     if (!this.heroAt) return null;
+    if (this.view.lowOn) return this.view.low!.floor(cx / this.cssW(), cy / this.cssH(), up);
     const [hx, hy] = this.heroAt, k = this.S / this.dpr, o = this.view.px(hx, up, hy), a = this.view.px(hx + 1, up, hy), b = this.view.px(hx, up, hy + 1);
     const ax = (a[0] - o[0]) * k, ay = (a[1] - o[1]) * k, bx = (b[0] - o[0]) * k, by = (b[1] - o[1]) * k, dx = cx - o[0] * k, dy = cy - o[1] * k, det = ax * by - ay * bx;
     return det ? [hx + (dx * by - dy * bx) / det, hy + (ax * dy - ay * dx) / det] : null;
+  }
+
+  private cssW = (): number => (this.view.W * this.S) / this.dpr;
+  private cssH = (): number => (this.view.H * this.S) / this.dpr;
+
+  /** In the low view, the mouse's aim (tiles from your hero): the ground under the pointer; over the horizon, far off that way. Else nothing. */
+  lowAim(cx: number, cy: number): [number, number] | null {
+    if (!this.view.lowOn || !this.heroAt) return null;
+    const [hx, hy] = this.heroAt, at = this.toFloor(cx, cy, this.heroUp + AIM_UP), hs = this.heroScreen()!;
+    if (at) return [at[0] - hx, at[1] - hy];
+    return [((cx - hs[0]) / this.cssH()) * 40, -20];
+  }
+
+  /** How much your hero is walking back toward the low camera, eased: 0 still or away, 1 straight at it. */
+  private down = 0;
+  private lastHero: [string, number] | null = null;
+  private goingDown(id: string, y: number, dt: number): number {
+    const v = this.lastHero?.[0] === id && dt > 0 ? (y - this.lastHero[1]) / dt : 0;
+    this.lastHero = [id, y];
+    return (this.down += (Math.max(0, Math.min(1, v / 3)) - this.down) * easing(8, dt));
   }
 
   /**
@@ -292,7 +319,8 @@ export class View3D {
         HOLE.value.set(sx, this.view.H - sy, this.view.ppu * 5.5);
       }
       // A cutscene's point of interest (the Stoker coming): the camera eases there instead.
-      if (f) this.view.follow(map, f.x, f.y, f.snap ? 99 : dt * 0.36, fx.shake);
+      if (this.view.lowOn) f ? this.view.lowFollow(f.x, 0, f.y, 0.6, f.snap ? 99 : dt * 0.36, fx.shake) : this.view.lowFollow(hx, this.heroUp, hy, wantLift(this.goingDown(me.id, hy, dt), { x: hx, y: hy }, room.enemies), dt, fx.shake);
+      else if (f) this.view.follow(map, f.x, f.y, f.snap ? 99 : dt * 0.36, fx.shake);
       else {
         // Upright: the hero's feet kept between the top HUD and the touch cluster (phoneband.ts).
         const band = portrait ? feetBand(this.view.H, this.S / this.dpr) : null;
@@ -362,6 +390,8 @@ export class View3D {
     // then the heroes themselves over that, so only the hidden parts stay a silhouette.
     const cam = this.view.cam, gl = this.gl;
     this.sky?.update(map.theme);
+    if (this.lowSky && this.view.lowOn) this.lowSky.update(map, cam.position);
+    const hidden = this.view.lowOn ? farHidden([this.actors.group, this.people.group, this.grim.group, ...(this.actors.crisp ? [this.actors.crisp.group] : [])], this.heroAt) : null;
     gl.setRenderTarget(this.rt);
     cam.layers.set(0);
     gl.render(this.scene, cam);
@@ -393,6 +423,7 @@ export class View3D {
       if (this.crisp) this.crisp.draw(gl, this.scene, cam), (calls += this.crisp.calls), (tris += this.crisp.tris);
     } finally {
       this.scene.matrixWorldAutoUpdate = auto;
+      hidden?.forEach((o) => (o.visible = true));
     }
     this.calls = calls;
     this.tris = tris;
@@ -402,7 +433,9 @@ export class View3D {
     this.post.uniforms.tCol.value = this.rt!.texture;
     // Fog thickening away from your hero, in the post pass (post.ts).
     const fl = fogLook(map.theme), u = this.post.uniforms;
-    if (fl && this.heroAt) {
+    // (In the low view fog is a matter of how far off a thing is: the haze comes in close, in the fog's colour.)
+    if (this.view.lowOn) (u.uFog.value.z = 0), LOWU.uLow.value.setZ(fl ? 14 : 34).setW(fl ? 70 : 150);
+    else if (fl && this.heroAt) {
       const [hx, hy] = this.view.px(this.heroAt[0], 0, this.heroAt[1]);
       u.uFog.value.set(hx, this.view.H - hy, fl.k, this.view.ppu);
       u.uFogC.value.set(...fl.c);
@@ -410,7 +443,7 @@ export class View3D {
     } else u.uFog.value.z = 0;
     // Fenmere's mist banks (../fenmistdraw.ts), in the post pass's pixels (y up).
     const V = this.view, mat = (x: number, y: number): [number, number] => { const [sx, sy] = V.px(x, 0, y); return [sx, V.H - sy]; };
-    const mist = map.fen || map.mist ? mistFrame(map, room.time, mat, V.ppu, Math.sin(PITCH), this.heroAt ? mat(this.heroAt[0], this.heroAt[1]) : null, [V.W, V.H]) : null;
+    const mist = !this.view.lowOn && (map.fen || map.mist) ? mistFrame(map, room.time, mat, V.ppu, Math.sin(PITCH), this.heroAt ? mat(this.heroAt[0], this.heroAt[1]) : null, [V.W, V.H]) : null;
     u.uMN.value = mist?.n ?? 0;
     if (mist) {
       (u.uMist.value as THREE.Vector4[]).forEach((v, i) => v.fromArray(mist.banks, i * 4));
@@ -426,7 +459,10 @@ export class View3D {
     this.crisp?.finish(this.gl, this.rt!);
     this.sprites?.draw(P, this.view.ppu, this.lights, now);
     const og = this.overlay.g;
-    const ex = { room, meId, lerp, P, now, W: this.view.W, H: this.view.H, fanfare: !!marks.fanfare, stains: fx.decals, others, mist: [at.x * this.view.ppu, at.z * this.view.ppu * Math.sin(PITCH)] as [number, number] };
+    // (The overlay's little life is drawn one size whatever the distance, so in the low view only what is near is drawn: far smoke stood in the sky.)
+    const PN: typeof P = this.view.lowOn && ha ? (x, y, z) => (Math.hypot(x - ha[0], z - ha[1]) > 24 ? [-1e4, -1e4] : P(x, y, z)) : P;
+    const ex = { room, meId, lerp, P: PN, now, W: this.view.W, H: this.view.H, fanfare: !!marks.fanfare, stains: fx.decals, others, mist: [at.x * this.view.ppu, at.z * this.view.ppu * Math.sin(PITCH)] as [number, number] };
+    if (this.view.lowOn && this.heroAt) marks = { ...marks, marks: lowMarks(marks.marks, { x: this.heroAt[0], y: this.heroAt[1] }) };
     this.overlay.draw(room, meId, fx, marks, P, lerp, now, this.view.ppu);
     this.loot.draw(room, meId, P, this.S / this.dpr, this.view.ppu, now);
     drawSkills3(og, room, P, lerp, this.view.ppu, now);
@@ -440,7 +476,7 @@ export class View3D {
     drawFound3(og, room, P, lerp, this.view.ppu, now);
     drawBolts3(og, room, P, this.view.ppu);
     drawExtras(og, ex);
-    drawFlues(og, map, P, now, this.view.W, this.view.H);
+    drawFlues(og, map, PN, now, this.view.W, this.view.H);
     drawTags(og, map, room.time, this.heroAt ? { x: this.heroAt[0], y: this.heroAt[1] } : null, others, P, now);
     drawMist3(og, map.theme, ex);
     this.perf.frame(performance.now() - t0, performance.now(), `${this.view.W}x${this.view.H} x${this.S}` + (BOXFIGS ? '' : `, ${this.figs.count} figs ${this.figs.ms.toFixed(1)} ms`), calls, tris);
@@ -467,6 +503,8 @@ export class View3D {
     this.scene.add(this.ground.group);
     if ((this.inside = insideKit(map))) this.scene.add(this.inside);
     this.map = map;
+    this.view.lowOn = !!this.view.low && lowFits(map);
+    if (!this.view.lowOn) this.view.low?.off(), this.lowSky?.off();
     this.view.reset();
   }
 }

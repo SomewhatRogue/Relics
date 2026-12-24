@@ -6,6 +6,9 @@
  * Every material writes alpha as "how ordinary": 1 a lit surface, below 1 glowing (0 glows fully).
  */
 import * as THREE from 'three';
+import { LOW } from '../lowview';
+import { LOW_FAR, LOW_NEAR, LOWU } from './lowcam3d';
+import { seeFade } from './seefade';
 import { FOG_BANDS } from '../light';
 import { MIST_GLSL, MIST_KEEP, MIST_MAX } from '../fenmistdraw';
 import { HD, hdPostMaterial } from './hdlook';
@@ -68,6 +71,8 @@ export function toonize<T extends THREE.Material>(m: T): T {
     (sh.uniforms.uSmooth = SMOOTH_U), (sh.uniforms.uPxOff = PXOFF);
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform float uSmooth;\nuniform vec2 uPxOff;\n' + BAYER + '\nvoid main() {').replace('vec3 outgoingLight =', TOON + '\nvec3 outgoingLight =');
   };
+  const lit = m.onBeforeCompile;
+  if (LOW) m.onBeforeCompile = (sh, r) => (lit.call(m, sh, r), seeFade(sh));
   return m;
 }
 
@@ -83,6 +88,7 @@ export function postMaterial(near: number, far: number): THREE.ShaderMaterial {
       uMist: { value: Array.from({ length: MIST_MAX }, () => new THREE.Vector4()) }, uMN: { value: 0 }, uMY: { value: 1 }, uMH: { value: new THREE.Vector4(-1e5, -1e5, 0, 1) }, uMC: { value: new THREE.Vector3() },
       // The vignette and the lamps' haze (air3d.ts).
       ...airUniforms(),
+      ...LOWU,
       uSmooth: SMOOTH_U,
     },
     vertexShader: QUAD_VS,
@@ -91,7 +97,9 @@ uniform sampler2D tCol; uniform sampler2D tDep; uniform vec2 uRes; uniform float
 uniform vec4 uFog; uniform vec3 uFogC; uniform float uFogY; uniform float uSmooth;
 ${MIST_GLSL}
 ${AIR_GLSL}
-float D(vec2 p){ return ${near.toFixed(1)} + texture2D(tDep, p).x * ${(far - near).toFixed(1)}; }
+uniform vec4 uLow; uniform vec3 uHaze;
+// (The low view, ../lowview.ts: a lens, so depth is unbent, an edge must beat how fast the ground runs away there, and the far land goes into haze.)
+float D(vec2 p){ float z = texture2D(tDep, p).x; return uLow.x > 0.5 ? ${LOW_FAR.toFixed(1)} / (${LOW_FAR.toFixed(1)} - z * ${(LOW_FAR - LOW_NEAR).toFixed(1)}) : ${near.toFixed(1)} + z * ${(far - near).toFixed(1)}; }
 vec3 glowAt(vec2 p){ vec4 s = texture2D(tCol, p); return s.rgb * (1.0 - s.a); }
 // A route 1 character's pixel (pixmat.ts writes alpha 254 of 255): the pixel-art rules below are for these only.
 float CH(vec2 p){ float a = texture2D(tCol, p).a; return (a > 0.993 && a < 0.998) ? 1.0 : 0.0; }
@@ -107,9 +115,10 @@ void main(){
     float lap = dl + dr + du + dd - 4.0 * d;
     // An edge in front of something further off: a darker shade of its own colour, not black. (The tile look,
     // ../tilelook.ts: nearly black, the clean dark line of tile art.)
-    if (behind > 0.32) { vec3 o = col * ${TILES.on ? '0.16' : '0.42'}; col = max(mix(vec3(dot(o, vec3(0.3, 0.55, 0.15))), o, ${TILES.on ? '0.6' : '1.4'}), 0.0) + vec3(0.006, 0.005, 0.012); }
-    else if (lap > 0.04) col *= 1.4;
-    else if (lap < -0.04) col *= 0.72;
+    float run = uLow.x * uLow.y * d * d;
+    if (behind > 0.32 + run * 2.2) { vec3 o = col * ${TILES.on ? '0.16' : '0.42'}; col = max(mix(vec3(dot(o, vec3(0.3, 0.55, 0.15))), o, ${TILES.on ? '0.6' : '1.4'}), 0.0) + vec3(0.006, 0.005, 0.012); }
+    else if (lap > 0.04 + run) col *= 1.4;
+    else if (lap < -0.04 - run) col *= 0.72;
   }
   // Route 1's characters drawn by pixel-art rules (pixmat.ts tags them): a stray pixel of one dropped and a pinhole in
   // one filled; a clean outline one pixel outside the silhouette, a dark shade of the colour beside it (not black);
@@ -124,6 +133,10 @@ void main(){
     else if (me < 0.5 && nb > 2.5 && c.a > 0.995) { own = col = sc / nb; me = 1.0; }
     if (me > 0.5 && nb < 3.5) col = (cu < 0.5 || cl < 0.5) ? own * 1.3 + vec3(0.035, 0.03, 0.0) : own;
     else if (me < 0.5 && nb > 0.5 && c.a > 0.995) col = (sc / nb) * 0.2 + vec3(0.008, 0.006, 0.016);
+  }
+  if (uLow.x > 0.5) {
+    float hd = D(uv), hk = clamp((hd - uLow.z) / (uLow.w - uLow.z), 0.0, 1.0);
+    if (hd < ${(LOW_FAR - 40).toFixed(1)}) col = mix(col, uHaze * 0.82, floor(hk * 7.0 + 0.5) / 7.0 * 0.86);
   }
   // Fog (client/skyfx.ts): ordinary surfaces go into its colour in stepped, dithered bands, thicker
   // further across the ground from your hero (screen rows squashed by the tilt); glowing things show through.

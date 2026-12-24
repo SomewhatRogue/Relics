@@ -125,6 +125,11 @@ export class Views {
     return this.on3d ? this.v3!.toFloor(cx, cy, up) : null;
   }
 
+  /** The mouse's aim in the low view (../lowview.ts), or nothing in the others. */
+  lowAim(cx: number, cy: number): [number, number] | null {
+    return this.on3d ? this.v3!.lowAim(cx, cy) : null;
+  }
+
   /** How many tiles further up the screen a spot is drawn for each level it stands above another (for the mouse's aim: shared/heights.ts aimOnGround). */
   get levelShift(): number {
     return this.on3d ? this.v3!.levelShift : LIFT / PX;

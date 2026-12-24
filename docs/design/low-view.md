@@ -1,0 +1,36 @@
+# The low view
+
+Kyle, 2026-12-24: "ya build low camera chase but keep in mind we might have to redo town and maps to support it". From his brief for
+another game (LOW-FOLLOW-CAMERA.md), fitted to Relic. On with `?low`, off with `?low=0`, kept for the tab. Today's camera stays the default.
+
+## What it is
+
+The camera sits low behind your own hero with the horizon in frame. It never turns, so north is always up the screen and the stick means what it
+always did. It lifts and looks down when you walk back toward it, or when awake foes are at your back. In co-op each player has their own.
+The numbers and sums are in `src/client/lowview.ts` (tested), the camera in `three/lowcam3d.ts`. Drawing only: the room is untouched.
+
+| Where | Camera |
+| --- | --- |
+| Town, and the big lands outside (90 tiles deep or more, no room walls) | Low |
+| Jobs, instances, boss rooms, the Deep, insides, the older expedition maps | Today's |
+| `?low=all` | Low everywhere, to see what a map would need |
+
+## What it needed
+
+- **Edges:** the outline test took far ground for an edge and drew it black. The step an edge must beat now grows with distance (`post.ts`).
+- **Haze** by distance, in the far hills' colour; a fogged land has it close in. It replaces the round fog and the marsh's mist banks here.
+- **Sky and hills** for the hour (`three/lowsky3d.ts`), drawn by code in flat bands.
+- **Past the edge** the land carries on, its own floor mirrored (`ground.ts`), no kerb.
+- **What stands between you and the lens** thins to a dot pattern round your hero (`three/seefade.ts`), never the ground itself.
+- **Marks:** near ones and the nearest beyond. Small life and chimney smoke only within 24 tiles. Figures past 46 tiles are not drawn.
+- **Mouse aim** is the ground under the pointer.
+
+## What the maps want next, in order
+
+1. **Town.** It holds up as it is: every door faces the camera. Wanting: the drop at the south edge (its face is stretched planks up close);
+   the narrow lanes behind the forge and the counting house, where the cut-out does a lot of work; something tall on the skyline to steer by.
+2. **The North Fields and the High Wood.** Both work. Wanting: landmarks seen from far off that quests can point at; fewer rows of hedge
+   straight across the view; ground that rises and falls.
+3. **The marsh** (`land=fenroam`): its mist redrawn for this view.
+4. **New land** built for it: long sight lines north, one landmark each, a reason to look up.
+5. The opening glide, and making it the default, once Kyle has walked it.

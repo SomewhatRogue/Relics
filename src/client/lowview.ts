@@ -1,0 +1,63 @@
+/**
+ * The low view (docs/design/low-view.md, Kyle, 2026-12-24): on the big land outside and in town, the camera sits low behind your
+ * hero with the horizon in frame, never turns, and lifts to look down when you turn back or something is behind you.
+ * The numbers and the pure sums; the camera itself is three/lowcam3d.ts. Behind `?low` until Kyle has walked it.
+ * Numbers from Come Bye's "The Long Drive" (a dog 0.9 tall), fitted to a hero 2.3 tall with thumbs on the screen.
+ */
+import type { GameMap } from '../shared/arena';
+
+const q = typeof location === 'undefined' ? null : new URLSearchParams(location.search);
+/** `?low` turns it on, kept for the tab; `?low=0` off again. */
+export const LOW = ((): boolean => {
+  if (!q) return false;
+  try {
+    const v = q.get('low');
+    if (v !== null) sessionStorage.setItem('relic.low', v === '0' ? '0' : '1');
+    return sessionStorage.getItem('relic.low') === '1';
+  } catch {
+    return q.has('low') && q.get('low') !== '0';
+  }
+})();
+
+/** `?low=all`: every map, to see what each would need redrawn. */
+const ALL = q?.get('low') === 'all';
+
+/** Maps it suits: the big land outside, and town (its doors all face the camera, which never turns). Rooms, arenas and small jobs keep today's. */
+export const lowFits = (m: Pick<GameMap, 'h' | 'wallH' | 'name'>): boolean => LOW && (ALL || m.name === 'WICKHOLD' || (!m.wallH && m.h >= 90));
+
+/** `up` above the ground, `behind` the hero (tiles), `down` degrees below level, `fov` upright, `feet` how far down the screen the hero stands. */
+export interface LowNumbers { up: number; behind: number; down: number; fov: number; feet: number }
+export const WIDE = { low: { up: 7, behind: 14.5, down: 12.5, fov: 46, feet: 0.66 }, high: { up: 17, behind: 12, down: 52, fov: 46, feet: 0.55 } };
+/** A phone held sideways: short, so closer in. */
+export const SIDE = { low: { up: 5.6, behind: 11.6, down: 11, fov: 44, feet: 0.68 }, high: { up: 15, behind: 10.5, down: 52, fov: 44, feet: 0.56 } };
+export const TALL = { low: { up: 7.5, behind: 16, down: 4, fov: 60, feet: 0.55 }, high: { up: 18, behind: 12.5, down: 46, fov: 60, feet: 0.47 } };
+
+/** The same feel at any frame rate. */
+export const easing = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
+/** Lifts fast, settles slowly, so it answers at once and never pumps. */
+export const nextLift = (lift: number, want: number, dt: number): number => lift + (want - lift) * easing(want > lift ? 2.6 : 1.5, dt);
+
+export function lowMix(W: number, H: number, lift: number): LowNumbers {
+  const s = H > W ? TALL : W > H * 1.9 ? SIDE : WIDE, k = lift * lift * (3 - 2 * lift), m = (a: number, b: number) => a + (b - a) * k;
+  return { up: m(s.low.up, s.high.up), behind: m(s.low.behind, s.high.behind), down: m(s.low.down, s.high.down), fov: s.low.fov, feet: m(s.low.feet, s.high.feet) };
+}
+
+/** How far the picture is slid up (in half screens) so the hero's feet sit at `feet`, not where the lens would put them. */
+export function slide(n: LowNumbers): number {
+  const rad = Math.PI / 180, a = Math.atan2(n.up, n.behind) - n.down * rad, at = -Math.tan(a) / Math.tan((n.fov * rad) / 2);
+  return 1 - 2 * n.feet - at;
+}
+
+/** How much it should lift, 0 to 1: heading back toward the camera, or live foes at your back. */
+export function wantLift(goingDown: number, me: { x: number; y: number }, foes: readonly { x: number; y: number; act: string }[]): number {
+  if (goingDown > 0.33) return 1;
+  let behind = 0;
+  for (const f of foes) if (f.act !== 'dead' && f.act !== 'idle' && f.y > me.y + 1.5 && Math.hypot(f.x - me.x, f.y - me.y) < 11) behind++;
+  return behind ? Math.min(1, 0.5 + behind * 0.15) : 0;
+}
+
+/** Marks shown in the low view: what is near, and the one nearest beyond that. */
+export function lowMarks<T extends { x: number; y: number }>(marks: readonly T[], me: { x: number; y: number }, near = 24): T[] {
+  const d = (m: T) => Math.hypot(m.x - me.x, m.y - me.y), far = marks.filter((m) => d(m) >= near).sort((a, b) => d(a) - d(b));
+  return [...marks.filter((m) => d(m) < near), ...far.slice(0, 1)];
+}
