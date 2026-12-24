@@ -82,12 +82,17 @@ export function valleyPlan(job: Job): TerrPlan {
   const k = newKit(new Rng(job.seed * 7919 + 23)), v = vale();
   Object.assign(k, { mw: W, mh: H });
   let id = 401;
+  const sleepers: { x: number; y: number }[] = [];
   for (const [x, y, who] of packs) if (!owned(x, y)) drawUp(pack(k, id++, { x, y }, typeof who === 'number' ? USUAL.slice(0, who) : who, 2.4), { x, y });
-  for (const q of PLACES) for (const p of q.packs ?? []) drawUp(pack(k, id++, p, p.who, p.spread ?? 2.4), p);
+  for (const q of PLACES) for (const p of q.packs ?? []) {
+    const lot = pack(k, id++, p, p.who, p.spread ?? 2.4, p.asleep ? { feeding: true, ...p.more } : p.more);
+    drawUp(lot, p);
+    if (p.asleep) sleepers.push(...lot.map((f) => ({ x: f.x, y: f.y })));
+  }
   const lit = lightFor(THEMES.field, 'field', timeOf(job)), theme = { ...lit, ambient: [lit.ambient[0] * 0.55, lit.ambient[1] * 0.68, lit.ambient[2] * 0.84] as [number, number, number] };
   const map: GameMap = {
     name: 'THE VALLEY', w: W, h: H, wallFace: 3, rounds: solids(v.things, Object.assign({}, ...PLACES.map((q) => q.solid ?? {}))), blocks: [], braziers: [], torches: [],
-    hero: { x: 256, y: 762 }, exit: null, theme, water: [], soil: [], marks: [], vale: v, stretches: [{ name: 'THE VALLEY', keep: [], packs: Array.from({ length: id - 401 }, (_, i) => 401 + i) }],
+    hero: { x: 256, y: 762 }, exit: null, sleepers, theme, water: [], soil: [], marks: [], vale: v, stretches: [{ name: 'THE VALLEY', keep: [], packs: Array.from({ length: id - 401 }, (_, i) => 401 + i) }],
   };
   return { map, foes: k.foes, props: k.props, chests: k.chests, zones: [{ name: 'The Valley', kind: 'zone', x: 0, y: 0, w: W, h: H, stretch: 0 }] };
 }

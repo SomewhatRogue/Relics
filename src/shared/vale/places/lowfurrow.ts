@@ -96,10 +96,10 @@ export const LOWFURROW: Place = {
   things, roads: ROADS, fields: FIELDS, hills: HILLS, flats: FLATS,
   packs: [
     // Hauling at the wagon; hacking at the corn; lying up in it by the trodden way; asleep under the oak; holding the doors.
-    { x: 115.4, y: 687.4, who: ['fodder', 'fodder', 'fodder'], spread: 2 },
+    { x: 115.4, y: 687.4, who: ['fodder', 'fodder', 'fodder'], spread: 2, more: { task: { k: 'busy', x: 118.6, y: 687, what: 'winch' } } },
     { x: 127.6, y: 658, who: ['fodder', 'fodder', 'archer'], spread: 2.4 },
-    { x: 95.4, y: 658, who: ['fodder', 'fodder', 'fodder'], spread: 1.7 },
-    { x: 135.4, y: 655, who: ['fodder', 'archer'], spread: 1.5 },
+    { x: 95.4, y: 658, who: ['fodder', 'fodder', 'fodder'], spread: 1.7, more: { task: { k: 'lurk' } } },
+    { x: 135.4, y: 655, who: ['fodder', 'archer'], spread: 1.5, asleep: true },
     { x: 80.4, y: 637, who: ['fodder', 'fodder'], spread: 1.6 },
     { x: 112, y: 630.4, who: ['shield', 'archer', 'fodder', 'fodder', 'archer'], spread: 5 },
   ],

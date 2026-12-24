@@ -6,6 +6,7 @@
  */
 import type { Round } from '../arena.js';
 import type { Role } from '../encounters.js';
+import type { Foe } from '../terrain.js';
 import type { Relief } from './relief.js';
 import type { Field, Thing, Vale } from './things.js';
 
@@ -20,7 +21,7 @@ export interface Place {
   /** Levelled ground, under buildings. */
   flats?: Relief['flats'];
   /** Its goblins: where, which, and how far spread. */
-  packs?: { x: number; y: number; who: Role[]; spread?: number }[];
+  packs?: { x: number; y: number; who: Role[]; spread?: number; /** What they are at when you come (terrain.ts Foe): a task, feeding, lying in wait. */ more?: Partial<Foe>; /** They lie asleep here. */ asleep?: boolean }[];
   /** What you walk into, for its own kinds of thing. A kind left out is walked through. */
   solid?: Record<string, (out: Round[], o: Thing) => void>;
 }
