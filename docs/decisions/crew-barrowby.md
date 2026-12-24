@@ -19,7 +19,7 @@ Files: `src/shared/vale/places/barrowby.ts` (what is there), `barrowbyplans.ts` 
 - **Packs ring their work** and every ring is clear all the way round: `pack()` turns a pack by its number, which moves when another place is laid.
 - **Measured** (test browser, the phone builder's lens): the place adds 6 to 18 draws and up to 81,000 triangles to a phone picture; its fifteen goblins add up
   to 135 draws more when most are in sight. A level 1 Warrior bot clears it in 64 to 75 seconds, six runs in six, at most five on it at once.
-- **Where the lens stops it:** with today's upright lens the tower's top is behind the bars everywhere and the bell goes under them from about y 612. With
+- **Where the lens stops it:** with today's upright lens the tower's top is behind the bars from y 670 in (not looked at further out) and the bell goes under them from about y 612. With
   the phone builder's (facecd96) the whole tower is clear from y 715 to 610 and the bell to about y 570. On a laptop the cap is cut off from about y 670 on, the
   bell from about y 625.
 
