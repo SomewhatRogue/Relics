@@ -161,8 +161,8 @@ export function bed(g: Geo, o: Thing): void {
 /** Split logs, stacked. */
 export function wood(g: Geo, o: Thing): void {
   const r = at(g, o, 16);
-  g.box(0, 0, -0.1, 3.5, 1.35, 0.8, CHAR);
-  for (let y = 0; y < 4; y++) for (let x = 0; x < 9 - y; x++) { const X = -1.62 + x * 0.4 + y * 0.2, Y = 0.2 + y * 0.35, q = r.range(0.17, 0.2), z = 0.36 + r.range(0, 0.14); g.limb([[X, Y, 0.1], [X, Y, z]], [q, q], TIMBER, 6, () => 0.05), g.limb([[X, Y, z], [X, Y, z + 0.01]], [q * 0.8, q * 0.78], HAY, 6, () => r.range(-0.3, -0.08)); }
+  g.box(0, 0, -0.1, 3.1, 0.9, 0.6, TIMBER, -0.3);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 9 - y; x++) { const X = -1.62 + x * 0.4 + y * 0.2, Y = 0.2 + y * 0.35, q = r.range(0.17, 0.2), z = 0.36 + r.range(0, 0.14); g.limb([[X, Y, -0.45], [X, Y, z]], [q, q], TIMBER, 6, (k) => (k % 2) * 0.12 - 0.04), g.limb([[X, Y, z], [X, Y, z + 0.01]], [q * 0.8, q * 0.78], HAY, 6, () => r.range(-0.3, -0.08)); }
 }
 /** The cellar doors by the alehouse, sloped to the ground. Somebody is down there: a thread of light. */
 export function hatch(g: Geo, o: Thing): void {

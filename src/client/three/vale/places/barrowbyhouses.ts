@@ -4,7 +4,7 @@ import { BURNT, PLANS } from '../../../../shared/vale/places/barrowbyplans';
 import type { Thing } from '../../../../shared/vale/things';
 import { courses } from '../build';
 import type { Geo, V } from '../geo';
-import { CHAR, OLDSTONE, PLANK, STONE, THATCH, TIMBER } from '../ramps';
+import { CHAR, HAY, OLDSTONE, PLANK, STONE, THATCH, TIMBER } from '../ramps';
 import { boards, chimney, door, on, roof, shutters, walls } from './barrowbykit';
 
 const start = (g: Geo, o: Thing, seed: number): Rng => (g.at(o.x, 0, o.y, o.t ?? 0, o.s ?? 1), new Rng(seed));
@@ -40,8 +40,11 @@ export function ale(g: Geo, o: Thing): void {
   const f = (x: number) => x - (m.x - m.w / 2), D = m.z + m.d / 2;
   door(g, F, f(0.6), 2.75, r, 2, 2), shutters(g, F, f(3.6), 1.5, r, 'bar', 1.5, 1.4), shutters(g, F, f(0.7), 4.3, r, 'bar', 1.1), shutters(g, F, f(3.3), 4.3, r, 'chink', 1.1);
   shutters(g, side.F, 2.5, 1.5, r, 'nailed', 2, 1.5), shutters(g, side.F, 2.5, 4.05, r, 'bar', 1.2, 1.2), shutters(g, side.E, 2.2, 1.6, r, 'bar', 1.1);
-  g.beam([2.1, 4.5, D], [2.1, 4.5, D + 1.9], 0.16, CHAR, 0.2), g.beam([2.1, 3.9, D], [2.1, 4.45, D + 1.2], 0.1, CHAR, 0.2);
-  for (let k = 0; k < 3; k++) g.quad([2.12, 3.15 + k * 0.42, D + 1.85], [2.2, 3.15 + k * 0.42, D + 0.55], [2.2, 3.54 + k * 0.42, D + 0.55], [2.12, 3.54 + k * 0.42, D + 1.85], PLANK, r.range(-0.1, 0.1));
+  // Its sign out from the wing's side, facing the green: a bell, for the one they were proud of.
+  const Z = D + 1.5;
+  g.beam([-1.1, 4.55, Z], [1.5, 4.55, Z], 0.17, CHAR, 0.2), g.beam([-1.1, 3.8, Z], [0, 4.5, Z], 0.11, CHAR, 0.2);
+  for (let k = 0; k < 3; k++) g.quad([-0.35, 2.95 + k * 0.45, Z + 0.06], [1.25, 2.95 + k * 0.45, Z + 0.06], [1.25, 3.37 + k * 0.45, Z + 0.06], [-0.35, 3.37 + k * 0.45, Z + 0.06], TIMBER, r.range(-0.12, 0.04));
+  for (const [y, h, a, c] of [[3.12, 0.16, 0.5, 0.42], [3.28, 0.5, 0.36, 0.24], [3.78, 0.22, 0.24, 0.08]]) g.quad([0.45 - a, y, Z + 0.09], [0.45 + a, y, Z + 0.09], [0.45 + c, y + h, Z + 0.09], [0.45 - c, y + h, Z + 0.09], HAY, -0.02);
   g.box(4.3, 0.75, D + 0.8, 2.6, 0.14, 0.6, PLANK, 0.04);
   for (const x of [3.3, 5.3]) g.box(x, 0, D + 0.8, 0.2, 0.75, 0.5, TIMBER, 0.05);
 }

@@ -40,7 +40,7 @@ export function pierced(g: Geo, a: P2, b: P2, y0: number, y1: number, r: Rng, ra
   courses(g, a as [number, number], b as [number, number], y0, y1, r, ramp, big, (u, y) => at(u).some((h) => y > h.y && y < headAt(h, u)));
   for (const h of holes) {
     const l = h.u - h.w / 2, q = h.u + h.w / 2, d = -(h.deep ?? 0.7), top = h.y + h.h, side = headAt(h, l);
-    g.quad(P(l, h.y, d), P(q, h.y, d), P(q, top, d), P(l, top, d), DARK), g.quad(P(l, h.y, 0), P(l, h.y, d), P(l, top, d), P(l, side, 0), shade(trim), 0.1), g.quad(P(q, h.y, d), P(q, h.y, 0), P(q, side, 0), P(q, top, d), trim, -0.25), g.quad(P(l, h.y, 0), P(q, h.y, 0), P(q, h.y, d), P(l, h.y, d), trim, -0.1);
+    g.quad(P(l, h.y, d), P(q, h.y, d), P(q, top, d), P(l, top, d), DARK), g.quad(P(l, h.y, 0), P(l, h.y, d), P(l, top, d), P(l, side, 0), shade(trim), 0.1), g.quad(P(q, h.y, d), P(q, h.y, 0), P(q, side, 0), P(q, top, d), trim, -0.25), g.quad(P(l, h.y, 0), P(q, h.y, 0), P(q, h.y, d), P(l, h.y, d), trim, -0.1), g.quad(P(l, top, d), P(q, top, d), P(q, top, 0), P(l, top, 0), DARK);
     // Dressed stones up the sides and over the head.
     const w = Math.min(0.42, 0.16 + h.w * 0.1);
     for (const s of [-1, 1]) { const e = s < 0 ? l : q; for (let y = h.y; y < side - 0.1; y += 0.62) { const y2 = Math.min(side, y + 0.57), k = w * r.range(0.8, 1.35); g.quad(P(s < 0 ? e - k : e, y, 0.12), P(s < 0 ? e : e + k, y, 0.12), P(s < 0 ? e : e + k, y2, 0.12), P(s < 0 ? e - k : e, y2, 0.12), trim, r.range(-0.06, 0.12)); } }
