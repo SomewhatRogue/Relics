@@ -58,7 +58,7 @@ Every quick start needs `?hero=<CLASS>` (WARRIOR, RANGER, ROGUE, HEALER, MAGE).
 | Doorkeepers hunt | `?hero=WARRIOR&barn=1` | `barn=arena` straight into the great barn |
 | A territory or land | `?hero=WARRIOR&land=<id>` | ids: lowfurrow, tollan, sallow, hill, knoll, gatefields, fenroam, highwood; `&map=<n>`, `&party=<n>` |
 | The low view | `?hero=WARRIOR&low` | town and the big lands; `low=0` off, `low=all` every map; with `&look=3d` (docs/design/low-view.md) |
-| The valley's look test | `?hero=WARRIOR&land=drove&low&crisp` | with `&look=3d`; true sizes, the new style (docs/design/valley-look.md) |
+| The valley's look test | `?hero=WARRIOR&land=drove&low&crisp` | with `&look=3d`; true sizes, the new style (docs/design/valley-look.md); two players in it: `node scripts/vale-online.cjs` |
 | The Deep and its skills | `?hero=ROGUE&deepbest=20&deepskill=1` | the fifth button opens at floor 20 |
 | A given world day | `&day=<n>` | changes the board, vendors and what is posted |
 | Camera step | `&cam=wide` or `&cam=wider` | |
