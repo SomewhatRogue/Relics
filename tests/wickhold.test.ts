@@ -9,6 +9,10 @@ import { heightAt } from '../src/shared/heights';
 import { FALLBACK } from '../src/shared/vale/wickhold/people';
 import { ARRIVE, heightOf } from '../src/shared/vale/wickhold/ground';
 import { WORKS } from '../src/shared/works';
+import { through } from '../src/client/gateout';
+import { MISSING, pieces } from '../src/client/three/vale/wickhold/ground';
+import { placeName } from '../src/client/townplace';
+import { reliefAt } from '../src/shared/vale/relief';
 
 const ready = () => Object.assign(newWorld(), { rescued: 6, storyDone: [CHAPTER_1.goals.story] });
 const WORLDS = () => [newWorld(), { ...ready(), works: { watch: 400, oldquarter: 600 }, flags: { 'north-fields': 'refugees' } }, { ...ready(), rescued: 16, works: Object.fromEntries(Object.keys(WORKS).map((k) => [k, 9999])), dens: 99, flags: { 'north-fields': 'farm' } }];
@@ -25,6 +29,42 @@ function ground(m: GameMap) {
   const near = (x: number, y: number, r: number) => { for (let j = Math.floor((y - r) / C); j <= (y + r) / C; j++) for (let i = Math.floor((x - r) / C); i <= (x + r) / C; i++) if (seen[j * cols + i] && Math.hypot((i + 0.5) * C - x, (j + 0.5) * C - y) <= r) return true; return false; };
   return { near, open, seen, cols };
 }
+
+describe('Wickhold remade, drawn and told apart', () => {
+  beforeAll(() => void (LAYOUT.vale = LAYOUT.town = true));
+  afterAll(() => void (LAYOUT.vale = LAYOUT.town = false));
+
+  it('has a maker for every kind of thing that stands in it, and is light enough for a phone', () => {
+    for (const w of WORLDS()) {
+      const m = townMap(w);
+      let n = 0;
+      MISSING.clear();
+      for (const { g } of pieces(m, (x, z) => reliefAt(m.vale!, m.w, m.h, x, z))) n += g.count;
+      expect([...MISSING]).toEqual([]);
+      expect(n).toBeLessThan(230000);
+    }
+  });
+
+  it('is another place than today\'s town to the town\'s room, and the rooms behind its doors are not', () => {
+    const m = townMap(newWorld()), old = oldTown(newWorld());
+    expect(m.name).toBe(old.name);
+    expect(placeName(m)).not.toBe(placeName(old));
+    expect(placeName(old)).toBe('WICKHOLD');
+    expect(placeName({ name: 'THE FORGE' } as GameMap)).toBe('THE FORGE');
+  });
+
+  it('is made again when the town\'s state changes, and not otherwise', () => {
+    const key = (w: ReturnType<typeof newWorld>) => townMap(w).vale!.town!.key, [a, b, c] = WORLDS();
+    expect(key(a)).toBe(key(newWorld()));
+    expect(new Set([key(a), key(b as typeof a), key(c as typeof a)]).size).toBe(3);
+  });
+
+  it('takes you out under the arch, and not from where it puts you down', () => {
+    const gate = townSpots(newWorld()).find((s) => s.id === 'gate')!;
+    expect(through('town', { x: gate.x + 1, y: gate.y + 1 }, -0.1, gate, 0)).toBe(true);
+    expect(through('town', { x: ARRIVE.x, y: ARRIVE.y }, -0.1, gate, 0)).toBe(false);
+  });
+});
 
 describe('Wickhold remade', () => {
   beforeAll(() => void (LAYOUT.vale = LAYOUT.town = true));

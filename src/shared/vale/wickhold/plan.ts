@@ -14,7 +14,7 @@ export const k = (name: string) => `wick.${name}` as ThingKind;
 export interface Piece { block?: Block; thing?: Thing }
 const bl = (x: number, y: number, w: number, h: number, kind: Block['kind'], more: Partial<Block> = {}): Block => ({ x, y, w, h, kind, ...more });
 /** A building: its footprint, and a thing of its own kind standing on the middle of its front wall. */
-const built = (name: string, b: Block, more: More = {}): Piece => ({ block: b, thing: { k: k(name), x: b.x + b.w / 2, y: b.y + b.h, more: { w: b.w, d: b.h, ...more } } });
+const built = (name: string, b: Block, more: More = {}, seed = 1): Piece => ({ block: b, thing: { k: k(name), x: b.x + b.w / 2, y: b.y + b.h, seed, more: { w: b.w, d: b.h, ...more } } });
 
 /** The north gate: the arch's middle, how wide you walk through, how deep it is, and what it stands between. */
 export const GATE = { x: 56, w: 5, deep: 5.4, reach: 5.6 };
@@ -36,15 +36,15 @@ export function buildings(w: WorldState, homes: number): Piece[] {
     built('bank', bl(3.2, 68.2, 7.4, 7.3, 'hall', { label: 'COUNTING HOUSE', door: 'bank', worn: true })),
     // The terrace over the square: the infirmary by the Kirk Steps, the lodge past the Gate Road.
     built('infirmary', bl(43.2, 43, 9.2, 7, 'house', { label: 'INFIRMARY', door: 'infirmary', worn }), { worn }),
-    built('lodge', bl(60, 43, 9.8, 7, 'house', { label: "HUNTERS' LODGE", door: 'lodge', worn }), { worn }),
+    built('lodge', bl(60, 43, 9, 7, 'house', { label: "HUNTERS' LODGE", door: 'lodge', worn }), { worn }),
     // The Gate Road's right hand: the mage's tower, the keep.
     built('tower', bl(60.4, 21.8, 6, 6.2, 'tower', { label: 'TOWER', door: 'tower' })),
     built('keep', bl(62, 4.6, 11.2, 9, 'wall', { label: 'THE KEEP', door: 'keep', locked: true })),
-    ...(w.flags['north-fields'] === 'farm' ? [built('granary', bl(68.6, 31, 4.8, 5.2, 'granary', { label: 'GRANARY', door: 'granary' }))] : []),
+    ...(w.flags['north-fields'] === 'farm' ? [built('granary', bl(69, 31, 4.4, 5.2, 'granary', { label: 'GRANARY', door: 'granary' }))] : []),
     // The lower quarter: the Drowned Rat west of the Rat Steps, the Old Quarter's chapel, Rescue Row.
     built('rat', bl(17.7, 93.6, 11.8, 7.4, 'tavern', { label: 'THE DROWNED RAT', door: 'tavern', worn }), { worn }),
     built('chapel', bl(5.2, 88.2, 9.2, 5.8, 'house', { label: 'OLD CHAPEL', door: 'chapel', locked: true })),
-    ...HOMES.map((o, i): Piece => (i < homes ? built('home', bl(o.x, o.y, HOME.w, HOME.d, 'house', { door: 'home:' + i }), { seed: i }) : { thing: { k: k('plot'), x: o.x + HOME.w / 2, y: o.y + HOME.d, seed: i, more: { w: HOME.w, d: HOME.d } } })),
+    ...HOMES.map((o, i): Piece => (i < homes ? built('home', bl(o.x, o.y, HOME.w, HOME.d, 'house', { door: 'home:' + i }), {}, i) : { thing: { k: k('plot'), x: o.x + HOME.w / 2, y: o.y + HOME.d, seed: i, more: { w: HOME.w, d: HOME.d } } })),
     ...HOUSES.map((o): Piece => ({ block: bl(o.x, o.y, o.w, o.h, 'house'), thing: { k: k('house'), x: o.x + o.w / 2, y: o.y + o.h / 2, t: (o.turn * Math.PI) / 2, seed: o.seed, more: { ...(o as unknown as More), w: o.turn ? o.h : o.w, d: o.turn ? o.w : o.h } } })),
     // The way into the Old Quarter: its wall, its arch, and what came down in it.
     { block: bl(2.6, 99, 5.2, 1.2, 'wall'), thing: run('oldwall', 2.6, 99.6, 7.8, 99.6) }, { block: bl(12.4, 99, 5.4, 1.2, 'wall'), thing: run('oldwall', 12.4, 99.6, 17.8, 99.6) }, { thing: { k: k('oldarch'), x: 10.1, y: 99.6, more: { w: 4.6 } } },
@@ -83,7 +83,7 @@ export function bones(): Piece[] {
     rail(42.25, 42, 42.25, 50, 'stairwall'), rail(42.5, 42, 53, 42), scarp(42.4, 42.3, 53, 42.3, 8.5, 11), rail(52.75, 42, 52.75, 50, 'stairwall'), rail(59.25, 42, 59.25, 50, 'stairwall'), rail(59.4, 42, TW - t, 42), rail(28, 42, 35, 42), rail(11.4, 41, 28, 41, 'hedge'),
     // Between the houses, where nobody goes: the back yards.
     shut(2.6, 58, 20.6, 2.4), shut(2.6, 66.4, 20.6, 1.8), shut(21.6, 55, 2.2, 13), shut(2.6, 49.8, 32, 2.4), shut(9, 41.4, 19.4, 9), shut(27.6, 43, 7, 12.8), shut(34.4, 42, 0.5, 13.4), shut(10.4, 68.2, 1.4, 7), shut(19.6, 68, 1.2, 7.2), shut(30.4, 55.6, 4.4, 7.9),
-    shut(42.4, 42.4, 1, 7.4), shut(52.2, 42.4, 0.6, 7.4), shut(59.4, 42.4, 0.8, 7.4), shut(69.6, 42.4, 3.8, 7.4), shut(50, 23.8, 0.4, 9.8), shut(9.6, 23.6, 1.6, 27), shut(9.6, 20.4, 40, 3.6), shut(2.6, 2.4, 40.8, 18.4), shut(43, 5.4, 6.8, 18.6), shut(73, 5, 0.6, 9), shut(43, 2.4, 7.6, 3.6), shut(61.4, 2.4, 12, 2.4), shut(2.6, 20.6, 7.4, 3.6), shut(28, 42.2, 6.9, 1), shut(42.4, 42.2, 10.4, 1), shut(59.4, 42.2, 14, 1),
+    shut(42.4, 42.4, 1, 7.4), shut(52.2, 42.4, 0.6, 7.4), shut(59.4, 42.4, 0.8, 7.4), shut(68.8, 42.4, 4.6, 7.4), shut(50, 23.8, 0.4, 9.8), shut(9.6, 23.6, 1.6, 27), shut(9.6, 20.4, 40, 3.6), shut(2.6, 2.4, 40.8, 18.4), shut(43, 5.4, 6.8, 18.6), shut(73, 5, 0.6, 9), shut(43, 2.4, 7.6, 3.6), shut(61.4, 2.4, 12, 2.4), shut(2.6, 20.6, 7.4, 3.6), shut(28, 42.2, 6.9, 1), shut(42.4, 42.2, 10.4, 1), shut(59.4, 42.2, 14, 1),
     // What is seen to shut them: the churchyard's wall and hedge, board fences across the gaps between fronts.
     { thing: run('yardwall', 11.2, 24, 26.8, 24) }, { thing: run('yardwall', 11.3, 24, 11.3, 41) }, { thing: run('boards', 10.5, 74.8, 11.6, 74.8) }, { thing: run('boards', 19.8, 74.8, 20.7, 74.8) }, { thing: run('boards', 2.6, 67.4, 23.6, 67.4) }, { thing: run('boards', 49.8, 24.2, 50.6, 24.2) }, { thing: run('yardwall', 49.8, 6, 49.8, 24) },
     // The brink: a timber rail, the gorge under it.

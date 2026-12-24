@@ -12,7 +12,7 @@ export const SPOT_AT: Record<string, P> = {
   board: [33, 66.5], works: [44.2, 104], best: [42.3, 74.8], roll: [35.9, 80.3], well: [32.8, 83.4], market: [47.6, 72.2], gate: [56, 3.2], sewer: [31.9, 94.2], locked: [10.1, 101.7],
 };
 /** The seats you play a pastime from, by today's spot: the millpond's bank, the line at the butts. */
-export const SEATS: { at: P; to: P }[] = [{ at: [48.85, 33.4], to: [44.9, 97.4] }, { at: [45.4, 23.6], to: [65, 60.4] }];
+export const SEATS: { at: P; to: P }[] = [{ at: [48.85, 33.4], to: [44.9, 97.4] }, { at: [45.4, 23.6], to: [64.5, 60.4] }];
 /** Where the town's rats nose about (client/rats.ts), and anything else asked for by a point of today's town: district by district. */
 export const NEAR: { x: number; y: number; w: number; h: number; to: P }[] = [
   { x: 21, y: 33.5, w: 6, h: 5, to: [31.6, 96] }, { x: 10, y: 29, w: 13, h: 9, to: [24, 103.4] }, { x: 34, y: 9, w: 12, h: 10, to: [48.6, 79] }, { x: 22, y: 0, w: 14, h: 8, to: [51.4, 13] }, { x: 0, y: 0, w: 16, h: 12, to: [20, 37.6] }, { x: 28, y: 6, w: 12, h: 4, to: [22.6, 78] },
@@ -36,7 +36,7 @@ export const FOLK_AT: Record<string, Stand[]> = {
   // Up on Kirkhill.
   'GRAVEDIGGER COBB': [go([[25.4, 36.9], [20.2, 37.4], [19.6, 37.45], [20.2, 37.4], [19.6, 37.45], [20.2, 37.4]])], 'A WOODCUTTER': [go([[30.95, 36.6], [29.6, 35.6]], [9, 2.5])],
   // The terrace, the butts, the Gate Road and the gate.
-  ABEL: [s(62.6, 60)], 'ORLA OF THE WATCH': [go([[56, 65.2], [56, 8], [57.4, 8], [57.4, 65.2]])], 'GATE GUARD': [s(59.4, 7.4)], 'GOODMAN TULL': [s(51.9, 11.4, [-1, 0.25])], "TULL'S WIFE": [s(50.3, 11.3, [1, 0.3])], 'A TULL': [s(51.1, 12.45, [0, -1])],
+  ABEL: [s(62, 60)], 'ORLA OF THE WATCH': [go([[56, 65.2], [56, 8], [57.4, 8], [57.4, 65.2]])], 'GATE GUARD': [s(59.4, 7.4)], 'GOODMAN TULL': [s(51.9, 11.4, [-1, 0.25])], "TULL'S WIFE": [s(50.3, 11.3, [1, 0.3])], 'A TULL': [s(51.1, 12.45, [0, -1])],
   // The lower quarter: the pond, the works, the Rat's step, the grate, Rescue Row.
   'OLD PENNOCK': [s(44.4, 94.6, [1, 0.2])], 'FOREMAN JUDD': [s(41.8, 103.2, [1, 0.4])], 'A SWEEPER': [go([[42.2, 104], [46.6, 104], [46.8, 105.4], [44.6, 105.8], [42, 105.4]], [3, 2.5, 3, 2.5, 2])], 'A HAULER': [go([[49.2, 106], [48, 104.6], [46.6, 103.4]], [2.5, 0, 2.5])],
   'A POTBOY': [go([[20.6, 102.4], [22.8, 102.7], [26, 102.4]], [3, 3, 3])], COBB: [s(33.4, 94.8)], 'A DIGGER': [go([[11.2, 102.2], [13, 103.4], [15, 104.4]], [7, 0, 3])], 'A CARTER': [go([[19, 106], [55, 106]], [6, 6])], 'WATCHMAN PIKE': [go([[4.6, 106.6], [71, 106.6]])],

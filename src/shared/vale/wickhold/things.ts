@@ -33,7 +33,7 @@ export function streetRounds(w: WorldState): Round[] {
     rd('dais', LANTERN.x, LANTERN.y, LANTERN.r), { ...rd('plinth', STATUE_AT.x, STATUE_AT.y, STATUE_AT.r), ...(w.statue ? { hero: w.statue.by } : {}) }, rd('well', 32.8, 81.6, 1.05),
     ...LAMPS.map(([x, y]) => rd('post', x, y, 0.15)), ...(lamps ? LANES.map(([x, y]) => rd('post', x, y, 0.15)) : []),
     ...GRAVES.map(([x, y]) => rd('stone', x, y, 0.25)),
-    rd('target', 61.8, 52.4, 0.35), rd('target', 68.2, 52.4, 0.35), rd('anvil', 29.2, 77.75, 0.3), rd('sacks', 22, 76.4, 0.3), rd('sacks', 45.9, 101.2, 0.3), rd('chopblock', 31.7, 36.8, 0.25), rd('woodpile', 28.8, 34.6, 0.35),
+    rd('target', 61.4, 52.4, 0.35), rd('target', 67.6, 52.4, 0.35), rd('anvil', 29.2, 77.75, 0.3), rd('sacks', 22, 76.4, 0.3), rd('sacks', 45.9, 101.2, 0.3), rd('chopblock', 31.7, 36.8, 0.25), rd('woodpile', 28.8, 34.6, 0.35),
     rd('washtub', 61.1, 90.4, 0.3), rd('clothesline', 62.6, 88.6, 0.1), rd('clothesline', 66.6, 87.4, 0.1), rd('clothesline', 64.2, 92, 0.1), rd('coop', 71.4, 90.6, 0.5), rd('handcart', 30.9, 103.4, 0.45),
     rd('barrels', 10.9, 76.3, 0.45), rd('barrels', 30.4, 101.3, 0.45), rd('barrels', 52, 64.6, 0.45), rd('crates', 49.7, 80, 0.45), rd('crates', 51.4, 77.8, 0.45),
     rd('pots', 36.6, 37.1, 0.15), rd('pots', 40.4, 37.1, 0.15), rd('pots', 46.2, 50.5, 0.15), rd('pots', 49.4, 50.5, 0.15), rd('pots', 27.4, 64, 0.15), rd('pots', 30.7, 64, 0.15),
