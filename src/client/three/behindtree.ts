@@ -33,7 +33,8 @@ function treesOf(m: GameMap): Tree[] {
 }
 
 export function behindTree(m: GameMap, x: number, y: number): boolean {
-  if (!REDRAW.on) return false;
+  // (The valley's trees are modelled, not cards: seefade.ts thins what hides your hero.)
+  if (!REDRAW.on || m.vale) return false;
   for (const t of treesOf(m)) if (y < t.y - 0.2 && t.y - y < t.back && Math.abs(x - t.x) < t.half) return true;
   return false;
 }

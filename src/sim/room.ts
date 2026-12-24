@@ -43,6 +43,7 @@ import { stepSleds } from './iceslide';
 import { release, stepCarry, tryGrab } from './grab';
 import { stepClimb } from './climb';
 import { looksDown } from './highrange';
+import { reachOf } from '../shared/vale/reach';
 import { newMinis, stepMinis, talkMini, type MiniState } from './minis';
 import { newFinds, stepFinds, type FindState } from './finds';
 import { startBash, stepBash } from './bash';
@@ -766,12 +767,15 @@ export class ArenaRoom {
       w.ev.push({ k: 'spend', id: h.id, x: h.x, y: h.y, n: 1 });
       if (full) (mult *= 2), (s = { ...s, pierce: true });
     }
+    // (In the valley every shot goes further, each weapon's its own way: shared/vale/reach.ts.)
+    const go = reachOf(this.map, h.weapon);
+    if (s.shot && go.reach !== 1) s = { ...s, range: s.range * go.reach };
     const bolts = this.bolts.length;
     if (s.shot === 'smite') s.stun = smiteStun(h, s);
     // A mace's smite mends friends in its light; let go on the flash it lands harder and shields them (sim/holy.ts).
     const holy = !!s.holy && h.heavy && h.perfect;
     // A Mage's hold is the element's spell (sim/holds.ts); the first after a turn of element is primed.
-    if (s.spell) castHold(h, s, mult * spendPrimed(h) * (1 + statsOf(h).spell), { zones: this.zones, bolts: this.bolts, aim: (r, f) => this.aimDistance(h, r, f) }, w, traitsOf(h));
+    if (s.spell) castHold(h, s, mult * spendPrimed(h) * (1 + statsOf(h).spell), { zones: this.zones, bolts: this.bolts, aim: (r, f) => this.aimDistance(h, r * go.reach, f) }, w, traitsOf(h));
     else if (s.shot === 'smite') this.bolts.push({ ...smite(h, s, Math.min(s.range, this.aimDistance(h, s.range, 3.5)), mult * (holy ? MACE.perfect : 1), traitsOf(h), s.delay), heal: MACE.heal, holy });
     else if (s.shot) {
       // A Mage's spells take the element it last channelled (fire to start with); the first after a turn is primed.
@@ -786,6 +790,7 @@ export class ArenaRoom {
     }
     // (And from near a lip it flies further for each level it looks down: sim/highrange.ts.)
     if (s.shot && land) for (const b of this.bolts.slice(bolts)) (b.hz = h.z ?? 0), (b.range += HEIGHT.reach * looksDown(this.map, h, b.dx, b.dy));
+    if (go.near !== go.far) for (const b of this.bolts.slice(bolts)) b.fall ??= { at: go.at, near: b.dmg * go.near, far: b.dmg * go.far };
     // The Jealous Rod: a charged spell jumps to every goblin near what it hits.
     if (full && wears(h, 'jealous')) for (const b of this.bolts.slice(bolts)) b.chain = true;
     // A STRONG or FIERCE edge's grade rides the shot to what it hits (sim/spellbook.ts shotElement).

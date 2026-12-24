@@ -6,10 +6,11 @@
  * (input.ts), the room decides the rest as ever.
  */
 import type { Enemy, Hero } from '../sim/types';
+import { currentMap } from '../shared/arena';
 
 export const LOCK: { id: number | null } = { id: null };
 /** How near a tap must land to a foe (tiles), and how far off it can get before it's let go. */
-const NEAR = 1.4, FAR = 16;
+const NEAR = 1.4, FAR = 16, FAR_VALE = 34;
 
 const standing = (e: Enemy) => e.act !== 'dead' && e.hp > 0;
 
@@ -28,6 +29,6 @@ export function pickTarget(enemies: Enemy[], x: number, y: number): void {
 export function lockedFoe(enemies: Enemy[], h: Hero): Enemy | null {
   if (LOCK.id === null) return null;
   const e = enemies.find((x) => x.id === LOCK.id);
-  if (!e || !standing(e) || Math.hypot(e.x - h.x, e.y - h.y) > FAR) return (LOCK.id = null), null;
+  if (!e || !standing(e) || Math.hypot(e.x - h.x, e.y - h.y) > (currentMap().vale ? FAR_VALE : FAR)) return (LOCK.id = null), null;
   return e;
 }

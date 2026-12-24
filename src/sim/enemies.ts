@@ -43,6 +43,7 @@ import { chalkTarget } from './chalker';
 import { chaseOn, flankTo, fleeing, rangedPull, sprinting, sprintPace } from './chase';
 import { stomp } from './bigone';
 import { atLip, reachShift } from './highrange';
+import { THEIRS, bowing, hearing, running, seeing } from '../shared/vale/reach';
 import { standHeld } from './pacing';
 import { stepLurk } from './lurk';
 import { mistReach, mistSight } from '../shared/fenmist';
@@ -370,14 +371,16 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
   // ford, the bridge, the gap (sim/pathing.ts). An archer just faces you and shoots.
   const level = (t.z ?? 0) === (e.z ?? 0), via = !level && !e.bow;
   const go = !e.bow ? wayTo(e, t.x, t.y, t.z ?? 0) : t;
-  const gx = go.x, gy = go.y, gd = Math.hypot(gx - e.x, gy - e.y) || 1;
+  // (In the valley, run at from far off, they weave: a long shot has to be led. shared/vale/reach.ts.)
+  const far = !e.boss && !e.bow && running(currentMap(), Math.hypot(t.x - e.x, t.y - e.y)) > 1, wv = far ? THEIRS.weave * Math.sin(now * THEIRS.turns + e.id * 1.9) : 0;
+  const gx = go.x - (go.y - e.y) * wv, gy = go.y + (go.x - e.x) * wv, gd = Math.hypot(gx - e.x, gy - e.y) || 1;
   // Turn toward where it's going at this enemy's own pace; it only attacks once it faces you.
   const ux = (gx - e.x) / gd, uy = (gy - e.y) / gd;
   const want = Math.atan2(uy, ux), have = Math.atan2(e.fy, e.fx);
   let diff = want - have;
   diff = Math.atan2(Math.sin(diff), Math.cos(diff));
   // (A boss in its FURY walks faster: shared/fury.ts.)
-  const slow = (e.stride ?? 1) * (e.chillUntil > now ? FROST.slow : 1) * (e.snareUntil > now ? NET.slow : 1) * (e.roused ? DRUMMER.rouse.pace : 1) * ((e.hobbleUntil ?? -9) > now ? HOBBLE.slow : 1) * ((e.caltropUntil ?? -9) > now ? CALTROPS.slow : 1) * (e.fed ? MEAL.fed.pace : 1) * quickPace(e) * hamstrung(e, now);
+  const slow = (e.stride ?? 1) * (e.chillUntil > now ? FROST.slow : 1) * (e.snareUntil > now ? NET.slow : 1) * (e.roused ? DRUMMER.rouse.pace : 1) * ((e.hobbleUntil ?? -9) > now ? HOBBLE.slow : 1) * ((e.caltropUntil ?? -9) > now ? CALTROPS.slow : 1) * (e.fed ? MEAL.fed.pace : 1) * quickPace(e) * hamstrung(e, now) * (e.boss ? 1 : running(currentMap(), Math.hypot(t.x - e.x, t.y - e.y)));
   // (A Planker and a shield-bearer turn their boards slowly: get round them.)
   const rate = e.variant === 'log' ? LOGS.turn : e.variant === 'planker' ? PLANKER.turn : e.variant === 'shield' ? VARIANTS.shield.turn : spec.turn, turn = Math.max(-rate * slow * dt, Math.min(rate * slow * dt, diff)), na = have + turn;
   e.fx = Math.cos(na);
@@ -393,9 +396,9 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
     // In fog it shoots, keeps off and comes in at a shorter reach, its telegraph as short (shared/sky.ts).
     // And in Fenmere's mist, the thicker it lies where you stand (shared/fenmist.ts).
     // From a lip above you it reaches further; from below, each level you stand above it is more to cover (sim/highrange.ts).
-    const cm = currentMap(), fr = reachFor(cm.theme) * (cm.fen || cm.mist ? mistReach(cm, t.x, t.y, now) : 1), tz = t.z ?? 0;
+    const cm = currentMap(), fr = bowing(cm) * reachFor(cm.theme) * (cm.fen || cm.mist ? mistReach(cm, t.x, t.y, now) : 1), tz = t.z ?? 0;
     const lift = reachShift(cm, e, ux, uy, tz), reach = Math.max(Math.min(HEIGHT.least, ARCHER.reach * fr), ARCHER.reach * fr + lift);
-    if (d <= reach && e.cooldown <= 0 && facing > 0.9) return begin(e, 'shot', fr < 1 || lift ? { ...ARCHER.shot, range: Math.max(reach, (ARCHER.shot.range ?? ARCHER.reach) * fr + lift) } : ARCHER.shot, t, ev), volleyWith(e, t, others, rng, ev);
+    if (d <= reach && e.cooldown <= 0 && facing > 0.9) return begin(e, 'shot', fr !== 1 || lift ? { ...ARCHER.shot, range: Math.max(reach, (ARCHER.shot.range ?? ARCHER.reach) * fr + lift) } : ARCHER.shot, t, ev), volleyWith(e, t, others, rng, ev);
     // Runs from you when you get close on its level (along its perch, up high); comes in if you're far on the ground.
     const back = level && d < ARCHER.keep * fr, on = afoot(e) && d > reach;
     if (back) {
@@ -474,7 +477,7 @@ function notice(e: Enemy, heroes: Hero[], others: Enemy[], now: number, ev: Figh
     const ahead = (dx * e.fx + dy * e.fy) / (d || 1) > -0.2;
     // Looters picking the dead don't look up until something comes close.
     // Darker hours, less far (shared/timeofday.ts); a censer's glow carries less by day.
-    const far = (e.kind === 'spider' ? SPIDER.sight : ALERT.sight) * sightIn(theme);
+    const far = (e.kind === 'spider' ? SPIDER.sight : ALERT.sight) * sightIn(theme) * seeing(m);
     const sight = e.variant === 'looter' ? 1.6 : e.feeding ? far * 0.5 : ahead ? far : ALERT.behind;
     // Rain covers your feet and fog hides you: noticed from less far (shared/sky.ts).
     // Fenmere's mist hides you too, the thicker it lies where you stand (shared/fenmist.ts).
@@ -488,7 +491,7 @@ function notice(e: Enemy, heroes: Hero[], others: Enemy[], now: number, ev: Figh
   if (!seen) seen = heardNear(e, loud, now);
   if (!seen) return false;
   // The shout wakes its own pack (sim/packs.ts): the next fight waits its turn.
-  for (const o of others) if (o.alert === false && samePack(o, e) && Math.hypot(o.x - e.x, o.y - e.y) < ALERT.shout) o.alert = true;
+  for (const o of others) if (o.alert === false && samePack(o, e) && Math.hypot(o.x - e.x, o.y - e.y) < ALERT.shout * hearing(m)) o.alert = true;
   e.alert = true;
   e.cooldown = Math.max(e.cooldown, 0.6);
   ev.push({ k: 'spotted', x: e.x, y: e.y });

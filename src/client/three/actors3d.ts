@@ -49,6 +49,12 @@ import { poseSpiderR1 } from './spiderpose3dr1';
 const small = <T extends THREE.Object3D>(o: T): T => (ROUTE1 && o.scale.multiplyScalar(0.6), o);
 /** How long a blow's mark stays on the floor (s). */
 const MARK_TIME = 1.1;
+/**
+ * The valley has a hundred goblins and more out in it, and making one's figure takes a phone some tens of milliseconds: made
+ * all at once they held the page for seconds as you walked in (2026-12-24). Only those near enough to see have a figure
+ * (FOE_SEEN tiles); those close by (FOE_NOW) get theirs at once, the rest a few a frame (FOE_MS).
+ */
+const FOE_SEEN = 72, FOE_NOW = 12, FOE_MS = 4;
 import { makeDummy, makeSpider } from './spiders3d';
 import { poseFoe } from './foepose3d';
 import { makeFolk, makeHound, poseFolk, poseHound } from './folk3d';
@@ -141,8 +147,10 @@ export class Actors {
     for (const h of room.heroes) if (BOXFIGS || route1Hero(h)) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H, room.map, h.id === meId);
     this.crisp?.end();
     this.crisp?.gobs.begin();
+    const here = room.map.vale ? room.heroes.find((h) => h.id === meId) : undefined, until = performance.now() + FOE_MS;
     for (const e of room.enemies) {
-      if (BOXFIGS || route1Foe(e)) this.foe(room, e, now, lerp);
+      const off = here ? Math.hypot(e.x - here.x, e.y - here.y) : 0;
+      if ((BOXFIGS || route1Foe(e)) && off < FOE_SEEN) this.foe(room, e, now, lerp, off < FOE_NOW || performance.now() < until);
       // (Route 1: a small goblin's blow has no floor cone; the goblin flashes just before it lands instead: foe().)
       if (e.attack && (e.act === 'attack' || (e.boss?.who === 'listener' && e.boss.lmove === 'rise')) && !(route1Foe(e) && quietTell(e))) {
         // A round one on water lies on its surface, with the oil it's about (hazards3d.ts).
@@ -253,9 +261,12 @@ export class Actors {
     for (const p of [this.heroes, this.foes, this.folk, this.hounds, this.villagers, this.teles, this.things, this.chests]) p.end();
   }
 
-  private foe(room: ArenaRoom, e: ArenaRoom['enemies'][number], now: number, lerp: Lerp): void {
+  /** `make`: its figure may be made now if it hasn't one (else it waits for a frame with time to spare). */
+  private foe(room: ArenaRoom, e: ArenaRoom['enemies'][number], now: number, lerp: Lerp, make = true): void {
     const lift = (z?: number) => (z ?? 0) * LEDGE_H;
-    const r1 = route1Foe(e), straw = r1 && e.kind === 'scrapper' && room.map === ARENA && !BEASTS.has(e.variant ?? ''), f = this.foes.get('e' + e.id, foeLook(e) + (r1 ? (straw ? ':straw' : ':r1') + (isHempen(e) ? ':p' + hempenPhase(e) : '') + (isKeeper3d(e) ? ':' + keeperLook(e) : '') : ''), () => r1 ? (isKeeper3d(e) ? makeKeeper(e) : isHaulier(e) ? makeHaulier(e) : isListener(e) ? makeListener(e) : isLeechman(e) ? makeLeechman(e) : SPIDERS.has(e.kind) ? makeSpiderR1(e) : DUMMIES.has(e.kind) ? makeDummyR1(e) : e.variant === 'wolf' ? makeWolf(e) : e.variant === 'log' ? makeLogCarry(e) : straw ? makeStrawGob(e) : makeGob(e)) : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
+    const r1 = route1Foe(e), straw = r1 && e.kind === 'scrapper' && room.map === ARENA && !BEASTS.has(e.variant ?? ''), look = foeLook(e) + (r1 ? (straw ? ':straw' : ':r1') + (isHempen(e) ? ':p' + hempenPhase(e) : '') + (isKeeper3d(e) ? ':' + keeperLook(e) : '') : '');
+    if (!make && !this.foes.has('e' + e.id, look)) return;
+    const f = this.foes.get('e' + e.id, look, () => r1 ? (isKeeper3d(e) ? makeKeeper(e) : isHaulier(e) ? makeHaulier(e) : isListener(e) ? makeListener(e) : isLeechman(e) ? makeLeechman(e) : SPIDERS.has(e.kind) ? makeSpiderR1(e) : DUMMIES.has(e.kind) ? makeDummyR1(e) : e.variant === 'wolf' ? makeWolf(e) : e.variant === 'log' ? makeLogCarry(e) : straw ? makeStrawGob(e) : makeGob(e)) : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
     const carrier = room.heroes.find((h) => h.carrying === e.id);
     const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : lerp('e:' + e.id, e.x, e.y);
     const walked = this.stride('e' + e.id, x, y), up = carrier ? lift(carrier.z) : bodyLv(room.map, x, y, e.z) * LEDGE_H;

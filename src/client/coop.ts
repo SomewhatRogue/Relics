@@ -67,6 +67,8 @@ const SEND_SLACK = 0.004;
 const sentClock = (now: number) => Math.round(now * 1000) / 1000;
 /** A save due waits at most this long (s) for a frame without a patch. */
 const SAVE_WAIT = 0.2;
+/** A frame this long (s) is this page standing still, not the leader (CoopGuest.awake). */
+const FROZE = 1;
 const AWAY = 5, BYE_WAIT = 2.5, SEND_EVERY = 0.05, GRACE = 60, LOST = 20, KEEP = 2, SAVE_EVERY = 2, TAKE = 9, TAKE_NEXT = 5;
 const NO_PLAYOUT = typeof location !== 'undefined' && new URLSearchParams(location.search).get('playout') === '0';
 /** A friend's stick and aim go to the leader at most this often (seconds); a button at once. */
@@ -344,6 +346,11 @@ export class CoopHost {
     if (stay) this.sock.close();
     else this.close();
     return to;
+  }
+
+  /** The whole job to everyone at the next frame, not when it's due (the party has just crossed onto another land). */
+  saveNow(): void {
+    this.savedAt = this.savedAllAt = -99;
   }
 
   /** The whole job as it stands. */
@@ -756,6 +763,21 @@ export class CoopGuest {
   quiet(now: number): number {
     if (this.firstAt < 0) this.firstAt = now;
     return now - (this.heardLead > 0 ? this.heardLead : this.firstAt);
+  }
+
+  private awakeAt = -1;
+  /**
+   * Once a frame, before anyone asks how long the leader's been quiet: while this page itself stood still (a big land being
+   * laid, a phone locked) it heard nobody, so that time isn't the leader's silence. (2026-12-24: a phone eleven seconds laying
+   * the valley came to with the leader's messages still in its queue, and took the job on from an old save.)
+   */
+  awake(now: number): void {
+    const gap = this.awakeAt < 0 ? 0 : now - this.awakeAt;
+    this.awakeAt = now;
+    // (A leader who has said goodbye, or who the relay says is gone, is gone however long I stood still.)
+    if (gap < FROZE || this.left || this.named || this.leadLeft) return;
+    if (this.heardLead > 0) this.heardLead = Math.min(now, this.heardLead + gap);
+    if (this.firstAt >= 0) this.firstAt = Math.min(now, this.firstAt + gap);
   }
 
   /**

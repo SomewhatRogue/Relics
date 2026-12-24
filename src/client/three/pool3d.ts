@@ -27,6 +27,11 @@ export class Pool<T extends { root: THREE.Object3D }> {
     return e.v;
   }
 
+  /** Already made, and with this look (else `get` makes it now, which can take a while). */
+  has(key: string, look: string): boolean {
+    return this.live.get(key)?.look === look;
+  }
+
   /** Drop everything not asked for this frame. */
   end(): void {
     for (const [k, e] of this.live) if (e.seen !== this.frame) this.parent.remove(e.v.root), this.live.delete(k);

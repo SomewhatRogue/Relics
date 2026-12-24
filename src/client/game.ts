@@ -1095,6 +1095,8 @@ export class Game {
     run.party = 1 + [...(this.coop?.friends.values() ?? [])].filter((f) => f.profile && !f.gone).length;
     this.place(runRoom(run), undefined, h);
     this.rooms.reset(this.room);
+    // (The party's save is of the land just left: a new one now, so nobody taking the job on lands back there.)
+    this.coop?.saveNow();
     this.bigPage();
   }
 
@@ -1272,6 +1274,7 @@ export class Game {
 
   private stepRemote(): FightEvent[] {
     const g = this.remote!, now = performance.now() / 1000;
+    g.awake(now);
     // Their room once it has me in it (until then, the town stands still behind the wait).
     if (g.room?.heroes.some((x) => x.id === ME)) {
       (this.room = g.room), (this.run = g.run ?? this.run);

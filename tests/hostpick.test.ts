@@ -279,6 +279,18 @@ describe('a hidden host hands on', () => {
     expect(sam.g.quiet(120.1)).toBeLessThan(1);
     expect(sam.at(120.1)).toBe(false);
   });
+  it("my own page standing still isn't the leader's silence", () => {
+    const amy = guest('amy', 'sam');
+    amy.hear({ t: 'msg', from: 'kyle', d: { save: '{}' } });
+    amy.g.awake(100), amy.g.awake(100.02);
+    // Fourteen seconds laying a big land, and the leader's messages still in the queue.
+    amy.g.awake(114);
+    expect(amy.at(114)).toBe(false);
+    // Frames again and still nothing heard: then they are gone.
+    for (let s = 114.5; s < 124; s += 0.5) amy.g.awake(s);
+    expect(amy.at(121)).toBe(false);
+    expect(amy.at(124)).toBe(true);
+  });
 });
 
 /** The same Intents for player `who` on tick `i`: walking about, swinging, blocking, dodging. */

@@ -56,6 +56,8 @@ export function scatterOf(m: GameMap): { floor: Scatter[]; stand: Round[] } {
   if (hit) return hit;
   const out = { floor: [] as Scatter[], stand: [] as Round[] };
   cache.set(m, out);
+  // (The valley lays its own ground, shared/vale/: the old clutter over all of it took the page half a minute and was never drawn.)
+  if (m.vale) return out;
   const kinds = STREWN[m.theme.floor];
   if (!kinds || !scattered(m)) return out;
   const rng = new Rng(seedOf(m)), total = kinds.reduce((s, [, w]) => s + w, 0);

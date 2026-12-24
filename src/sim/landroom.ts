@@ -10,6 +10,7 @@
  */
 import { layBait } from './baitlay';
 import { TERR, territoryPlan } from '../shared/territory';
+import { VALE_WAKE } from '../shared/vale/reach';
 import { dreadFor } from './dreadplace';
 import { scaleBosses } from './party';
 import { layGathers } from './matdrops';
@@ -26,7 +27,7 @@ export function landRoom(run: Run): ArenaRoom {
     map: plan.map, foes: plateByLevel(plan.foes, run.level ?? 1, job.seed * 13 + run.index), furniture: plan.props, chests: plan.chests,
     danger: job.place.ruin >= 3 ? 1 : 0, level: run.level ?? 1, sleep: true,
   });
-  room.sleepAt = { wake: TERR.wake, doze: TERR.doze };
+  room.sleepAt = plan.map.vale ? { ...VALE_WAKE } : { wake: TERR.wake, doze: TERR.doze };
   room.pace = { index: 2 };
   if (job.roam) room.roam = true;
   // Out from the gate to a found shelter: the party starts in its ring, and a fall wakes them there (sim/travel.ts).
