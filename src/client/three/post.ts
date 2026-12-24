@@ -122,7 +122,7 @@ void main(){
     vec3 own = c.rgb;
     if (me > 0.5 && nb < 1.5) { col = sw / max(1.0, 4.0 - nb); me = 0.0; nb = 0.0; }
     else if (me < 0.5 && nb > 2.5 && c.a > 0.995) { own = col = sc / nb; me = 1.0; }
-    if (me > 0.5 && nb < 3.5) col = (cu < 0.5 || cl < 0.5) ? own * 1.3 + vec3(0.035, 0.03, 0.0) : own;
+    if (me > 0.5 && nb < 3.5) col = (cu < 0.5 || cl < 0.5) ? mix(own, vec3(1.0, 0.95, 0.82), 0.1) * 1.08 : own;
     else if (me < 0.5 && nb > 0.5 && c.a > 0.995) col = (sc / nb) * 0.2 + vec3(0.008, 0.006, 0.016);
   }
   // Fog (client/skyfx.ts): ordinary surfaces go into its colour in stepped, dithered bands, thicker

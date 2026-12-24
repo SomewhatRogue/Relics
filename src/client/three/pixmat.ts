@@ -21,19 +21,48 @@ const LIGHT_ONCE = /* glsl */ `#include <normal_fragment_maps>
 vec3 bandN = normal;
 normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);`;
 
+/**
+ * Light on a figure (2026-12-23). A figure's paint is as muted as the world's (goblin skin a dark olive, a guard's coat a
+ * brick red), but it was brightened three times over on its way to the screen: the room's light up to 1.67, the lit
+ * side 1.32 on top, the screen pass's edge 1.3 on that, so faces went white, coats pure red and goblins lime against a
+ * ground that never clips. Now:
+ * - The light has a shoulder: up to its own paint it counts in full, past that only a third, so a torch warms a figure
+ *   and never bleaches it.
+ * - The key comes from where the light is. In the open it is the upper left, as the tile art's; near a fire it swings
+ *   round toward the fire, so a figure is lit from the brazier's side and changes as it walks past. (Still one key and
+ *   the same few flat shades, never a light a face: Kyle, 2026-11-30, "it makes them look busy".)
+ * - Four shades, their hues shifted as well as their brightness: the shadow cool and a little greyer, the light warm.
+ */
 const BANDS = /* glsl */ `
 {
-  vec3 kd = normalize(vec3(-0.55, 0.7, 0.45));
-  float nl = dot(normalize(bandN), kd);
+  vec3 kd = vec3(-0.55, 0.7, 0.45);
+  #if NUM_POINT_LIGHTS > 0
+  {
+    vec3 pull = vec3(0.0); float sum = 0.0;
+    for (int i = 0; i < NUM_POINT_LIGHTS; i++) {
+      vec3 to = pointLights[i].position + vViewPosition;
+      float d = length(to), r = pointLights[i].distance;
+      if (r <= 0.0 || d >= r) continue;
+      float k = pow(1.0 - d / r, 1.5) * dot(pointLights[i].color, vec3(0.3, 0.5, 0.2));
+      pull += (to / max(d, 0.001)) * k; sum += k;
+    }
+    // (Lifted a little and brought toward the eye, so a fire behind a figure edges it and doesn't black out its front.)
+    if (sum > 0.001) kd = mix(normalize(kd), normalize(pull / sum + vec3(0.0, 0.45, 0.4)), clamp(sum * 0.09, 0.0, 0.8));
+  }
+  #endif
+  float nl = dot(normalize(bandN), normalize(kd));
   vec3 b = diffuseColor.rgb;
   float bl = max(0.02, dot(b, vec3(0.299, 0.587, 0.114)));
   float lit = dot(outgoingLight, vec3(0.299, 0.587, 0.114)) / bl;
-  lit = clamp(floor(lit * 3.0 + 0.5) / 3.0, 0.34, 1.67);
+  lit = clamp(floor(lit * 4.0 + 0.5) / 4.0, 0.36, 3.0);
+  lit = lit < 1.0 ? lit : 1.0 + (1.0 - exp(-(lit - 1.0) * 1.1)) * 0.3;
   float mx = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);
-  vec3 tint = mix(vec3(1.0), outgoingLight / max(1e-3, mx), 0.35);
-  vec3 dark = b * vec3(0.5, 0.52, 0.7);
-  vec3 lite = min(vec3(1.0), b * 1.32 + vec3(0.05, 0.04, 0.0));
-  vec3 shade = nl > 0.5 ? lite : (nl > -0.1 ? b : dark);
+  vec3 tint = mix(vec3(1.0), outgoingLight / max(1e-3, mx) * bl / max(1e-3, bl), 0.35);
+  float grey = dot(b, vec3(0.3, 0.55, 0.15));
+  vec3 deep = mix(vec3(grey), b, 0.8) * vec3(0.34, 0.37, 0.56);
+  vec3 dark = mix(vec3(grey), b, 0.9) * vec3(0.6, 0.62, 0.8);
+  vec3 lite = b * vec3(1.24, 1.19, 1.06) + vec3(0.03, 0.022, 0.0);
+  vec3 shade = nl > 0.55 ? lite : (nl > 0.0 ? b : (nl > -0.5 ? dark : deep));
   outgoingLight = shade * lit * tint;
 }
 // (Alpha 254 of 255 marks a character pixel for the screen pass's pixel-art rules, post.ts; three.js would force 1.)

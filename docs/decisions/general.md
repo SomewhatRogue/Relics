@@ -1012,3 +1012,14 @@ wells, statues, carts; barrels and crates (street pieces, not smashable). Open: 
 still stops you; if that still feels like being stuck, those lines need to look more like hedges.
 
 Claude Opus 5.5
+
+## 2026-12-23: how light falls on figures (branch `figures-in-the-light`, not on main)
+
+- Kyle asked what the graphics could look like now. A sample, for him to see before it lands: light on the jointed figures
+  only (`three/pixmat.ts` BANDS, and the edge highlight in `three/post.ts`). No figure's own colours changed.
+- Figures were brightened three times over (room light to 1.67, the lit side 1.32, the edge 1.3), so coats and faces
+  clipped. Now light past a figure's own paint counts for less, the key swings toward the nearest fires, and shadows go cool.
+- Not measured: the cost on a phone (the shader reads the point lights once more a pixel, on figures only).
+- `scripts/verify.cjs` shows the FLAT view unless the query has `look=3d`. Judge the look with it on.
+
+Claude Opus 5.6
