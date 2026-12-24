@@ -43,7 +43,8 @@ Claude Opus 5.6
 
 ## 2026-12-23: the first speed reading (slice 3, half done)
 
-- Job 3:1, a Warrior and 16 plain goblins round him, phone size, in a test browser with no graphics card, twice each way:
+- Job 3:1, a Warrior and 16 plain goblins to begin with (only 3 left by the end of a run, so not a full pack throughout; both
+  looks were run the same way), phone size, in a test browser with no graphics card, twice each way:
   the code's share of a frame 12.6 to 13.7 ms today, 15.0 to 15.4 ms crisp; the drawing call 7.8 to 8.8 ms today, 8.9 to
   10.2 ms crisp. Whole frames 58 to 67 ms today, 78 to 88 ms crisp, but there the processor paints every pixel, so that
   says little about a phone.
