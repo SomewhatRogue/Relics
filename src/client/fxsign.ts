@@ -8,6 +8,7 @@
 import type { FightEvent } from '../sim/types';
 import type { Fx } from './fx';
 import { toPx } from './world';
+import { news } from './three/effects/news';
 
 const GOLD = ['#ffe9a8', '#ffd27a', '#ffffff'];
 
@@ -31,7 +32,7 @@ export function signFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
       fx.shake = Math.max(fx.shake, 3);
       return true;
     case 'smokebomb':
-      fx.burst(x, y - 12, 6, ['#9a94a8', '#c8c4d0'], 30, false, -30);
+      if (!news.on) fx.burst(x, y - 12, 6, ['#9a94a8', '#c8c4d0'], 30, false, -30);
       return true;
     default:
       return false;

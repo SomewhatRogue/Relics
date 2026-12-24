@@ -6,7 +6,7 @@ import { COAL } from './copy';
 import { POTIONS, TIERS, TIER_ORDER } from '../shared/tuning';
 import type { FightEvent } from '../sim/types';
 import type { Fx } from './fx';
-import { burstAt, isEl, jumpTo, news, quickHit } from './three/effects/news';
+import { burstAt, isEl, jumpTo, landed, news, quickHit } from './three/effects/news';
 import { EL_COL, EL_LIGHT } from './palette';
 import { toPx } from './world';
 import { shown } from '../shared/shown';
@@ -25,8 +25,8 @@ export function magicFx(fx: Fx, ev: FightEvent, x: number, y: number): void {
         for (let i = 0; i < 5; i++) fx.parts.push({ x: x - ev.dx * i * 1.6, y: y - 10 - ev.dy * i * 1.6, vx: ev.dx * sp, vy: ev.dy * sp, life, max: life, col: i < 2 ? '#e8dfb8' : '#8a7a56', glow: true, grav: 0, stick: false });
         break;
       }
-      // (Under `?crisp` a spell's, a strike's and a jump's squares, rings and lines are three/effects/ instead; the light, the shake and the words stay.)
-      if (ev.kind !== 'arrow' && !(news.on && isEl(ev.el) && (ev.kind === 'spark' || ev.kind === 'lance'))) fx.burst(x + ev.dx * 10, y - 10 + ev.dy * 6, ev.primed ? 14 : 5, [EL_COL[ev.el], '#ffffff'], ev.primed ? 70 : 40, true);
+      // (Under `?crisp` every shot's, strike's and jump's squares, rings and lines are three/effects/ instead; the light, the shake and the words stay.)
+      if (ev.kind !== 'arrow' && !news.on) fx.burst(x + ev.dx * 10, y - 10 + ev.dy * 6, ev.primed ? 14 : 5, [EL_COL[ev.el], '#ffffff'], ev.primed ? 70 : 40, true);
       // A primed spell (the first after a channel) goes with a ring and a flash.
       if (ev.primed) news.on || fx.rings.push({ x: x + ev.dx * 10, y: y - 10 + ev.dy * 6, life: 0.25, max: 0.25, col: EL_COL[ev.el], size: 14 }), flash(fx, x, y - 10, 60, 1, EL_LIGHT[ev.el]);
       break;
@@ -36,6 +36,10 @@ export function magicFx(fx: Fx, ev: FightEvent, x: number, y: number): void {
         burstAt(ev.el, ev.x, ev.y, ev.r);
         fx.shake = Math.max(fx.shake, 3);
         flash(fx, x, y - 6, r * 3, 1.2, EL_LIGHT[ev.el], 0.18);
+        break;
+      }
+      if (news.on) {
+        landed('blast', ev.x, ev.y, ev.r), (fx.shake = Math.max(fx.shake, 3)), flash(fx, x, y - 6, r * 3, 1.2, [1, 0.7, 0.35], 0.18);
         break;
       }
       fx.burst(x, y - 6, 26, [col, '#ffffff', ev.el === 'frost' ? '#9fd8ff' : '#ff6a20'], r * 5, true);
@@ -71,21 +75,20 @@ export function magicFx(fx: Fx, ev: FightEvent, x: number, y: number): void {
       break;
     case 'shatter':
       fx.say(x, y - 34, 'SHATTER', '#ffffff');
-      fx.burst(x, y - 10, 28, ['#ffffff', '#dff4ff', '#9fd8ff'], 110, true, 260);
+      news.on ? landed('shatter', ev.x, ev.y) : fx.burst(x, y - 10, 28, ['#ffffff', '#dff4ff', '#9fd8ff'], 110, true, 260);
       fx.shake = Math.max(fx.shake, 4);
       flash(fx, x, y - 8, 70, 1.3, [0.7, 0.9, 1], 0.16);
       break;
     case 'steam':
       fx.say(x, y - 34, 'STEAM', '#e8ecf0');
-      fx.burst(x, y - 10, 34, ['#ffffff', '#e8ecf0', '#c8ccd4'], 70, true);
-      fx.rings.push({ x, y: y - 6, life: 0.4, max: 0.4, col: '#e8ecf0', size: 30 });
+      if (news.on) landed('steam', ev.x, ev.y);
+      else fx.burst(x, y - 10, 34, ['#ffffff', '#e8ecf0', '#c8ccd4'], 70, true), fx.rings.push({ x, y: y - 6, life: 0.4, max: 0.4, col: '#e8ecf0', size: 30 });
       fx.shake = Math.max(fx.shake, 2);
       break;
     case 'flare':
       fx.say(x, y - 34, 'FLARE', '#ffd27a');
-      fx.burst(x, y - 10, 30, ['#fff1b0', '#ffd27a', '#ff9a3c', '#ff6a20'], 130, true);
-      fx.rings.push({ x, y: y - 6, life: 0.3, max: 0.3, col: '#ffb44c', size: 28 });
-      fx.crater(x, y, 6);
+      if (news.on) landed('flare', ev.x, ev.y);
+      else fx.burst(x, y - 10, 30, ['#fff1b0', '#ffd27a', '#ff9a3c', '#ff6a20'], 130, true), fx.rings.push({ x, y: y - 6, life: 0.3, max: 0.3, col: '#ffb44c', size: 28 }), fx.crater(x, y, 6);
       fx.shake = Math.max(fx.shake, 4);
       flash(fx, x, y - 8, 90, 1.5, [1, 0.65, 0.3], 0.2);
       break;
@@ -114,24 +117,23 @@ export function magicFx(fx: Fx, ev: FightEvent, x: number, y: number): void {
       break;
     case 'smite':
       fx.say(x, y - 40, 'SMITE', '#fff1b0');
-      for (let i = 0; i < 26; i++) {
+      // (Under `?crisp` the light itself is three/effects/holy.ts.)
+      if (!news.on) for (let i = 0; i < 26; i++) {
         const life = 0.2 + Math.random() * 0.25;
         fx.parts.push({ x: x + (Math.random() - 0.5) * 6, y: y - Math.random() * 60, vx: 0, vy: 40, life, max: life, col: i % 2 ? '#ffffff' : '#ffe9a8', glow: true, grav: 0, stick: false });
       }
-      fx.burst(x, y - 4, 22, ['#ffffff', '#ffe9a8', '#ffd27a'], 90, true);
-      fx.rings.push({ x, y, life: 0.35, max: 0.35, col: '#ffe9a8', size: 30 });
-      fx.crater(x, y, 6);
+      if (!news.on) fx.burst(x, y - 4, 22, ['#ffffff', '#ffe9a8', '#ffd27a'], 90, true), fx.rings.push({ x, y, life: 0.35, max: 0.35, col: '#ffe9a8', size: 30 }), fx.crater(x, y, 6);
       fx.shake = Math.max(fx.shake, 4);
       flash(fx, x, y - 10, 100, 1.8, [1, 0.92, 0.65], 0.22);
       break;
     case 'net':
-      fx.burst(x, y - 6, 10, ['#8a7a5a', '#6a5a3a'], 50, false);
+      if (!news.on) fx.burst(x, y - 6, 10, ['#8a7a5a', '#6a5a3a'], 50, false);
       break;
     case 'snared':
       fx.say(x, y - 30, 'NETTED', '#d8c48a');
       break;
     case 'well':
-      fx.rings.push({ x, y, life: 0.4, max: 0.4, col: '#ffd27a', size: 50 });
+      if (!news.on) fx.rings.push({ x, y, life: 0.4, max: 0.4, col: '#ffd27a', size: 50 });
       fx.shake = Math.max(fx.shake, 2);
       break;
     case 'shadow':
@@ -175,7 +177,7 @@ export function magicFx(fx: Fx, ev: FightEvent, x: number, y: number): void {
       fx.say(x, y - 30, 'CHAINED', '#9aa3ad');
       break;
     case 'smoke':
-      fx.rings.push({ x, y: y - 4, life: 0.5, max: 0.5, col: '#9a94a8', size: 30 });
+      if (!news.on) fx.rings.push({ x, y: y - 4, life: 0.5, max: 0.5, col: '#9a94a8', size: 30 });
       break;
     case 'coal':
       fx.say(x, y - 30, COAL.pickup, '#ffb35a');

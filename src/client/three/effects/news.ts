@@ -5,39 +5,55 @@
  */
 import type { Augment } from '../../../shared/tuning';
 import type { El } from './ramps';
+import type { Shaft } from './trail';
 
 /** The way a thing flew: where it is, the way it goes, and the hand or bow it left from (`o*`, let go of over its first tiles). */
 export interface Path { x: number; y: number; z: number; g: number; dx: number; dz: number; ox: number; oy: number; oz: number; flew: number; speed: number; range: number; seed: number }
 /** quick: a tap landing (or fizzling, `weak`). burst: a held one, `r` round. fan: a cold blast. jump: lightning from one to another. trail: an arrow's, after it. */
-export type StrikeKind = 'quick' | 'burst' | 'fan' | 'jump' | 'trail';
-export interface Strike extends Path { kind: StrikeKind; el: El; r: number; arc: number; x2: number; z2: number; g2: number; weak: boolean; ours: boolean; t0: number; live: boolean; fresh: boolean; tail: boolean }
+/** Of what is thrown: net: one open on the ground. smite: a Cleric's light come down. steam, flare, shatter: two elements met, or ice broken. blast: a bomb. pop: a smoke bomb. spill: a pot of oil. splash: anything into water. board: stopped by a shield. nick: gone through someone and on. loose: let go of. */
+export type StrikeKind = 'quick' | 'burst' | 'fan' | 'jump' | 'trail' | 'net' | 'smite' | 'steam' | 'flare' | 'shatter' | 'blast' | 'pop' | 'spill' | 'splash' | 'board' | 'nick' | 'loose';
+export interface Strike extends Path { kind: StrikeKind; el: El; thing: Shaft; r: number; arc: number; x2: number; z2: number; g2: number; weak: boolean; ours: boolean; t0: number; live: boolean; fresh: boolean; tail: boolean }
 
-const blank = (): Strike => ({ kind: 'quick', el: 'fire', x: 0, y: 0, z: 0, g: 0, dx: 0, dz: -1, ox: 0, oy: 0, oz: 0, flew: 0, speed: 1, range: 0, seed: 0, r: 0, arc: 0, x2: 0, z2: 0, g2: 0, weak: false, ours: true, t0: 0, live: false, fresh: false, tail: false });
+const blank = (): Strike => ({ kind: 'quick', el: 'fire', thing: 'arrow', x: 0, y: 0, z: 0, g: 0, dx: 0, dz: -1, ox: 0, oy: 0, oz: 0, flew: 0, speed: 1, range: 0, seed: 0, r: 0, arc: 0, x2: 0, z2: 0, g2: 0, weak: false, ours: true, t0: 0, live: false, fresh: false, tail: false });
 
 class News {
   /** When the view last drew the new effects (ms), or never. */
   drawn = -1e9;
   /** Made the first time the new effects draw: with them off there is nothing here. */
   strikes: Strike[] = [];
+  /** Shields that have just stopped something (x, z, and how many frames ago): whatever flew into one comes off it. */
+  readonly boards = new Float32Array(8 * 3).fill(99);
   private next = 0;
   private rolls = 0;
   get on(): boolean { return performance.now() - this.drawn < 600; }
   /** Called by effects.ts every frame it draws. */
-  drawing(size = 40): void {
+  drawing(size = 56): void {
     this.drawn = performance.now();
     while (this.strikes.length < size) this.strikes.push(blank());
+    for (let i = 2; i < 24; i += 3) this.boards[i]++;
+  }
+  /** A shield at (x, z) has stopped a shot. */
+  board(x: number, z: number): void {
+    let i = 0;
+    for (let j = 3; j < 24; j += 3) if (this.boards[j + 2] > this.boards[i + 2]) i = j;
+    (this.boards[i] = x), (this.boards[i + 1] = z), (this.boards[i + 2] = 0);
+  }
+  /** Was one stopped by a shield near (x, z) just now? Asked once: that shot is spent. */
+  boarded(x: number, z: number, near: number): boolean {
+    for (let i = 0; i < 24; i += 3) if (this.boards[i + 2] < 3 && Math.hypot(this.boards[i] - x, this.boards[i + 1] - z) < near) return (this.boards[i + 2] = 99), true;
+    return false;
   }
   /** A free strike, or the oldest one's place. */
   take(kind: StrikeKind, el: El, x: number, z: number): Strike {
     const s = this.strikes[this.next];
     this.next = (this.next + 1) % this.strikes.length;
-    (s.kind = kind), (s.el = el), (s.x = x), (s.z = z), (s.y = s.g = s.g2 = s.r = s.arc = s.ox = s.oy = s.oz = s.flew = s.range = 0), (s.dx = 0), (s.dz = -1), (s.speed = 1), (s.x2 = x), (s.z2 = z);
+    (s.kind = kind), (s.el = el), (s.thing = 'arrow'), (s.x = x), (s.z = z), (s.y = s.g = s.g2 = s.r = s.arc = s.ox = s.oy = s.oz = s.flew = s.range = 0), (s.dx = 0), (s.dz = -1), (s.speed = 1), (s.x2 = x), (s.z2 = z);
     (s.weak = false), (s.ours = true), (s.live = s.fresh = true), (s.tail = false), (s.seed = (this.rolls = (this.rolls + 1) % 977) + 1), (s.t0 = 0);
     return s;
   }
   /** Something of this element already struck here this moment (a burst, then a hit for each goblin in it). */
   struck(el: El, x: number, z: number): boolean {
-    for (const s of this.strikes) if (s.fresh && s.live && s.el === el && s.kind !== 'trail' && Math.hypot(s.x2 - x, s.z2 - z) < s.r + 0.9) return true;
+    for (const s of this.strikes) if (s.fresh && s.live && s.el === el && (s.kind === 'quick' || s.kind === 'burst' || s.kind === 'fan' || s.kind === 'jump') && Math.hypot(s.x2 - x, s.z2 - z) < s.r + 0.9) return true;
     return false;
   }
 }
@@ -60,4 +76,10 @@ export function fanAt(x: number, z: number, dx: number, dz: number, r: number, a
 export function jumpTo(x: number, z: number, x2: number, z2: number): void {
   const s = news.take('jump', 'storm', x, z);
   (s.x2 = x2), (s.z2 = z2);
+}
+/** What lands that has no element: `r` round, at the size the room judged it. */
+export function landed(kind: StrikeKind, x: number, z: number, r = 0): Strike {
+  const s = news.take(kind, 'fire', x, z);
+  s.r = r;
+  return s;
 }

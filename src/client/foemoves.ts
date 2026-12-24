@@ -7,6 +7,7 @@
 import type { ArenaRoom } from '../sim/room';
 import type { Enemy } from '../sim/types';
 import type { Fx } from './fx';
+import { news } from './three/effects/news';
 import { PX, toPx } from './world';
 
 const STONE = ['#8a8494', '#6a647a'], POT = ['#6a4a2a', '#4a3420'], FUSE = ['#ffd27a', '#ff9a3c'], SPARK = ['#ffd27a', '#ffffff', '#ff9a3c'], DUST = ['#6a647a', '#57525e', '#8a8494'];
@@ -34,7 +35,8 @@ function moves(fx: Fx, e: Enemy, dt: number): void {
   if (!a || e.act !== 'attack') return;
   const t = a.t, w = a.windup;
   // A stone: from the hand to where the line ends, landing as the blow does.
-  if (a.stone) {
+  // (Under `?crisp` both are three/effects/thrown.ts.)
+  if (a.stone && !news.on) {
     const len = Math.max(1, a.range), fly = Math.min(0.3, len / PACE), k = (t - (w - fly)) / fly;
     if (k > 0 && k <= 1.05) {
       const at = (q: number): [number, number, number] => [a.ox + a.dx * len * q, a.oy + a.dy * len * q, 14 - 6 * q];
@@ -42,7 +44,7 @@ function moves(fx: Fx, e: Enemy, dt: number): void {
     }
   }
   // A fire pot: up and over to where you stood, the fuse sparking on it.
-  if (a.pot) {
+  if (a.pot && !news.on) {
     const d = Math.hypot(a.cx - a.ox, a.cy - a.oy), fly = Math.min(w * 0.55, Math.max(0.3, d / (PACE * 0.45))), k = (t - (w - fly)) / fly;
     if (k > 0 && k <= 1) {
       const at = (q: number): [number, number, number] => [a.ox + (a.cx - a.ox) * q, a.oy + (a.cy - a.oy) * q, 12 + Math.sin(q * Math.PI) * ARC];
@@ -98,7 +100,7 @@ export function watchMoves(r: ArenaRoom, fx: Fx): void {
     }
   }
   for (const s of r.slicks) {
-    if (s.fuse === undefined || s.lit >= 0) continue;
+    if (s.fuse === undefined || s.lit >= 0 || news.on) continue;
     // Fizzing faster the nearer it is.
     if (Math.random() < 0.5 + 0.5 * Math.min(1, 1 - (s.fuse - r.time))) {
       const [px, py] = toPx(s.x, s.y);

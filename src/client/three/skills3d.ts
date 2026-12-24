@@ -11,6 +11,7 @@ import { leapMarks } from '../leapaim';
 import type { ArenaRoom } from '../../sim/room';
 import type { Lerp } from './actors3d';
 import type { L3 } from './lights3d';
+import { news } from './effects/news';
 import type { Proj } from './overlay3d';
 
 const WINDS: Partial<Record<string, { r: number; col: string }>> = {
@@ -57,7 +58,8 @@ export function drawSkills3(g: CanvasRenderingContext2D, room: ArenaRoom, P: Pro
   // A LEAP: the ring where it will land (the one in the air, or the drag aiming it), the landing's size.
   for (const m of leapMarks(room)) ring(g, P, ppu, m.x, m.y, WARRIOR_LEAP.radius, m.col, m.a * (m.dots ? 0.6 + 0.3 * Math.sin(now * 14) : 1), m.dots);
   for (const zn of room.zones) {
-    if (!zn.kind) continue;
+    // (Under `?crisp` a volley is effects/rain.ts.)
+    if (!zn.kind || (news.on && zn.kind === 'volley')) continue;
     const fade = Math.min(1, (zn.until - t) / 0.6);
     if (zn.kind === 'volley') {
       const waiting = t < (zn.at ?? 0);

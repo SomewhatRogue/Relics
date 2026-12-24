@@ -20,6 +20,7 @@ import type { GameMap } from '../../shared/arena';
 import { BAYER, toonize } from './post';
 import { PITCH } from './camera3d';
 import { SINK } from './water3d';
+import { news } from './effects/news';
 import type { Spot } from './rounds3d';
 
 /** The floor's height at (x, y): the water's surface where there's water. */
@@ -173,7 +174,8 @@ export class Hazards {
   private smoke(room: ArenaRoom, now: number): void {
     const o = this.o, P = this.puffs, cov = this.cov.array as Float32Array;
     let n = 0;
-    for (const s of room.smokes) {
+    // (Under `?crisp` the clouds are effects/smoke.ts.)
+    if (!news.on) for (const s of room.smokes) {
       const r = s.r ?? POTION.smokeR, left = Math.max(0, Math.min(1, (s.until - room.time) / 1.5)), steam = !!s.steam, cols = steam ? STEAM : SMOKE;
       const y0 = surfAt(room.map, s.x, s.y), count = steam ? 16 : 14;
       for (let i = 0; i < count && n < MAX; i++, n++) {
