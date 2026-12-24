@@ -77,7 +77,7 @@ function play(r: Row, s: Sheet, rt: THREE.WebGLRenderTarget, put: (i: number, st
     Object.assign(h, { x, y });
     // (`raises`: a friend out, lying there from him.)
     const f = (h as { raises?: number[] }).raises;
-    if (f) noteKneels([h, { ...h, id: 'friend', x: x + f[0], y: y + f[1], out: true, riseBy: h.id, riseAt: T0 + 0.4 } as Hero], T0 + t);
+    noteKneels(!f ? [] : [h, { ...h, id: 'friend', x: x + f[0], y: y + f[1], out: true, riseBy: h.id, riseAt: T0 + 0.4 } as Hero], T0 + t);
     const one = (yaw: number, now: number): void => {
       Object.assign(h, { fx: Math.sin(Math.PI + yaw), fy: Math.cos(Math.PI + yaw) });
       poseHero(fig as unknown as HeroFig, h, now, walked), poseR1(fig, h, now, walked);

@@ -38,11 +38,11 @@ export const READY_C: Record<ClericKit, KP> = {
   flail: K({ hR: [-0.45, 1.24, 0.14], wR: [-0.38, 0.86, 0.28], eR: [-0.9, -0.3, -0.4], hL: [0.24, 1.2, 0.4], eL: [0.8, -0.5, 0] }, SET),
 };
 
-const HELD = K({ pel: [0, 0.82, 0], pr: [0, -0.1, 0], ch: [-0.04, -0.12, -0.03], hd: [-0.14, 0.05, 0], fL: [0.19, 0, 0.2, 0, 0.15], fR: [-0.2, 0, -0.18, 0, -0.6], eL: [1, 0, 0.1] }, BASE_C);
+const HELD = K({ pel: [0, 0.82, 0], pr: [0, -0.1, 0], ch: [-0.04, -0.12, -0.03], hd: [-0.14, 0.05, 0], fL: [0.19, 0, 0.2, 0, 0.15], fR: [-0.2, 0, -0.18, 0, -0.6], eL: [-0.6, 0.3, -1] }, BASE_C);
 /** The light held up over him, for it is round him and not before him (the room's guard is every way): the censer high, or his bare palm; what he fights with kept low and ready. */
 export const LIGHT_UP: Record<ClericKit, KP> = {
-  mace: K({ hL: [0.5, 1.84, 0.12], hR: [-0.46, 1.1, 0.24], wR: [-0.36, 0.78, 0.5], eR: [-0.9, -0.2, -0.4], face: lit(0, 1, 0.8) }, HELD),
-  censer: K({ hL: [0.5, 1.84, 0.12], hR: [-0.48, 1.0, 0.18], wR: [-0.4, 0.7, 0.58], eR: [-0.9, -0.1, -0.5], face: lit(0, 1, 0.8) }, HELD),
+  mace: K({ hL: [0.52, 1.84, 0.1], hR: [-0.46, 1.1, 0.24], wR: [-0.36, 0.78, 0.5], eR: [-0.9, -0.2, -0.4], face: lit(0, 1, 1) }, HELD),
+  censer: K({ hL: [0.52, 1.84, 0.1], hR: [-0.48, 1.0, 0.18], wR: [-0.4, 0.7, 0.58], eR: [-0.9, -0.1, -0.5], face: lit(0, 1, 1) }, HELD),
   flail: K({ hL: [0.36, 1.9, 0.12], hR: [-0.47, 1.1, 0.2], wR: [-0.5, 0.6, 0.62], eR: [-0.9, -0.2, -0.4], face: lit(0, 0, 1.2) }, HELD),
 };
 /** A blow taken on it: driven down under it, the arm giving. */
@@ -50,8 +50,8 @@ export const BORNE: Partial<KP> = { pel: [0, 0.66, -0.1], pr: [0.1, -0.1, 0], ch
 
 /** Knelt by a friend who is out, the light let down over them; what he fights with stood on the ground by him. */
 export const OVER: Record<ClericKit, KP> = (() => {
-  const B = K({ pel: [0.02, 0.5, -0.06], pr: [0.1, 0, 0], ch: [0.34, 0.1, 0], hd: [0.24, 0, 0], hL: [0.14, 1.16, 0.58], eL: [0.9, -0.2, 0], eR: [-0.9, 0.1, -0.2], fL: [0.17, 0, 0.3, 0, 0.12], fR: [-0.15, 0.02, -0.32, 1, -0.1], face: lit(0.4, 1, 0.55) }, BASE_C);
-  return { mace: K({ hR: [-0.42, 0.64, 0.28], wR: [-0.04, -1, 0.03] }, B), censer: K({ hR: [-0.4, 1.0, 0.32], wR: [0, -1, 0.02] }, B), flail: K({ hL: [0.12, 0.92, 0.58], hR: [-0.12, 0.9, 0.56], eR: [-0.9, -0.2, 0], face: lit(0, 0, 1) }, B) };
+  const B = K({ pel: [0.02, 0.5, -0.06], pr: [0.1, 0, 0], ch: [0.34, 0.1, 0], hd: [0.24, 0, 0], hL: [0.06, 1.2, 0.6], eL: [0.9, -0.2, 0], eR: [-0.9, 0.1, -0.2], fL: [0.17, 0, 0.3, 0, 0.12], fR: [-0.15, 0.02, -0.32, 1, -0.1], face: lit(0.3, 1, 0.9) }, BASE_C);
+  return { mace: K({ hR: [-0.5, 0.64, -0.04], wR: [-0.04, -1, -0.03] }, B), censer: K({ hR: [-0.48, 0.98, -0.2], wR: [0, -1, -0.02] }, B), flail: K({ hL: [0.12, 0.92, 0.58], hR: [-0.12, 0.9, 0.56], eR: [-0.9, -0.2, 0], face: lit(0, 0, 1) }, B) };
 })();
 
 /** Stood a while: he looks the censer over, held up; or his fist to his breast and his head bowed. */
