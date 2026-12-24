@@ -46,9 +46,9 @@ export class Flock {
     this.stamps.set(id, (s = { mesh, n: 0 }));
     return s;
   }
-  /** Grow every stamp now (under the loading page), so none is grown in the middle of a walk. */
-  grow(): void {
-    for (const k of FLOCK) for (let i = 0; i < SORTS; i++) for (const f of [0, 1, 2, 3] as const) this.stamp(k, i, f);
+  /** Grow every stamp before anyone walks, one a step, so none is grown in the middle of a walk. */
+  *grow(): Generator<void> {
+    for (const k of FLOCK) for (let i = 0; i < SORTS; i++) for (const f of [0, 1, 2, 3] as const) this.stamp(k, i, f), yield;
   }
 
   /** Stamp what can be seen from your hero. Asked every frame, done only once they have gone a little way. */

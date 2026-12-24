@@ -12,7 +12,7 @@ import type { Ground } from '../ground';
 import { toonize } from '../post';
 import * as B from './build';
 import { FLOCK, Flock } from './flock';
-import { buildFloor, groundUp } from './floor';
+import { floorSteps, groundUp } from './floor';
 import { Geo } from './geo';
 import { growBox } from './grass';
 import { GLOWS, MAKERS } from './places';
@@ -60,8 +60,9 @@ function paint(sway: boolean): THREE.MeshLambertMaterial {
 /** A thing or a square of grass: where it is, how to make it, and what was made. */
 interface Part { x: number; z: number; r: number; make(): Geo; mat: THREE.Material; cast: boolean; mesh?: THREE.Mesh | null }
 
-export function buildVale(m: GameMap): Ground {
-  const v = m.vale!, group = new THREE.Group(), hard = paint(false), soft = paint(true), floor = buildFloor(m, v), up = groundUp(m, v), lights: Ground['lights'] = [], lamps: Ground['lamps'] = [];
+/** The land round `m.hero`, made a step at a time (warm.ts makes it ahead, while you are still in town). */
+export function* valeSteps(m: GameMap): Generator<void, Ground> {
+  const v = m.vale!, group = new THREE.Group(), hard = paint(false), soft = paint(true), floor = yield* floorSteps(m, v), up = groundUp(m, v), lights: Ground['lights'] = [], lamps: Ground['lamps'] = [];
   const flock = new Flock(v.relief ? v.things : [...v.things, ...farWoods(m, v.skirt)], up, hard), built: Part[] = [], grass = new Map<string, Part>();
   group.add(floor.group, flock.group);
   for (const o of v.things) {
@@ -107,14 +108,16 @@ export function buildVale(m: GameMap): Ground {
     BLOW.uBlow.value.set(x, z, now, 0);
     const t0 = performance.now(), far = last && Math.hypot(x - last[0], z - last[1]) > 30;
     if (!last || far || Math.hypot(x - last[0], z - last[1]) > 3) plan(x, z);
-    // (All of it at once on arrival, under the loading page; after that one a frame.)
-    if (spent === 0 || far) while (todo.length) put(todo.shift()!);
+    // (All of it at once if you have been put down somewhere new; after that one a frame.)
+    if (far) while (todo.length) put(todo.shift()!);
     else while (todo.length) { const p = todo.shift()!; if (p.mesh === undefined) { put(p); break; } }
     flock.look(x, z);
     spent = Math.max(0.001, performance.now() - t0);
     VALE_COST.last = spent, (VALE_COST.worst = Math.max(VALE_COST.worst, spent));
   };
-  flock.grow(), near(m.hero.x, m.hero.y, 0), (VALE_COST.worst = 0);
+  yield* flock.grow();
+  for (plan(m.hero.x, m.hero.y); todo.length; yield) put(todo.shift()!);
+  near(m.hero.x, m.hero.y, 0), (VALE_COST.worst = 0);
   return {
     group, fires: [], lights, lamps, near, trees: () => {}, decals: () => {}, wet: () => {},
     dispose: () => (built.forEach(drop), grass.forEach(drop), flock.dispose(), hard.dispose(), soft.dispose(), floor.dispose()),
