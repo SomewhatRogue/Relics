@@ -8,8 +8,8 @@
 import { RAISE } from '../shared/tuning';
 import type { Hero } from '../sim/types';
 
-/** `side`: the friend's side (1 right, -1 left); `down`: how far down on the knee (0..1, over KNEEL_IN s); `share`: of the raise. */
-export interface Kneel { side: number; down: number; share: number }
+/** `side`: the friend's side (1 right, -1 left); `dx`, `dy`: where they lie from the Cleric (tiles); `down`: how far down on the knee (0..1, over KNEEL_IN s); `share`: of the raise. */
+export interface Kneel { side: number; dx: number; dy: number; down: number; share: number }
 /** Seconds to get down on the knee. */
 export const KNEEL_IN = 0.3;
 
@@ -23,7 +23,7 @@ export function noteKneels(heroes: readonly Hero[], t: number): void {
     const c = heroes.find((h) => h.id === o.riseBy);
     if (!c) continue;
     const since = Math.max(0, t - o.riseAt);
-    kneels.set(c, { side: o.x < c.x ? -1 : 1, down: Math.min(1, since / KNEEL_IN), share: Math.min(1, since / RAISE.time) });
+    kneels.set(c, { side: o.x < c.x ? -1 : 1, dx: o.x - c.x, dy: o.y - c.y, down: Math.min(1, since / KNEEL_IN), share: Math.min(1, since / RAISE.time) });
   }
 }
 
