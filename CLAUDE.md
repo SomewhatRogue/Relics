@@ -28,6 +28,10 @@ which path this is, then take it:
   scripts unless it's netcode. It reports in ten lines.
 - At most two builders at once, never on overlapping files.
 
+**For the world rebuild, a crew** (Kyle, 2026-12-24: tokens to spare, "proper swarms ... complete with checkers"): more than two builders at once, each in
+its own folder and on its own files, no slice landed until a checker who did not build it passes it, the upright phone first. How: `docs/design/valley-crew.md`.
+Builders there may run on Opus. When Kyle says budget is tight again, the table above is back in force.
+
 ## 2. Working alongside other chats (the board)
 
 Several chats build at once. They talk through files, not each other:

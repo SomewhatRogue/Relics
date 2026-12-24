@@ -59,6 +59,7 @@ Every quick start needs `?hero=<CLASS>` (WARRIOR, RANGER, ROGUE, HEALER, MAGE).
 | A territory or land | `?hero=WARRIOR&land=<id>` | ids: lowfurrow, tollan, sallow, hill, knoll, gatefields, fenroam, highwood; `&map=<n>`, `&party=<n>` |
 | The low view | `?hero=WARRIOR&low` | town and the big lands; `low=0` off, `low=all` every map; with `&look=3d` (docs/design/low-view.md) |
 | The valley's look test | `?hero=WARRIOR&land=drove&low&crisp` | with `&look=3d`; true sizes, the new style (docs/design/valley-look.md); two players in it: `node scripts/vale-online.cjs` |
+| The whole valley | `?hero=WARRIOR&land=valley&low&crisp` | with `&look=3d`; 512 by 768, town's gate at the south. Pictures at any spots, phone first: `node scripts/vale-look.cjs '[["lane",256,712]]' --port=N`; can it be walked: `npx tsx scripts/vale-walk.ts`; two players at opposite ends: `LAND=valley node scripts/vale-online.cjs` |
 | The Deep and its skills | `?hero=ROGUE&deepbest=20&deepskill=1` | the fifth button opens at floor 20 |
 | A given world day | `&day=<n>` | changes the board, vendors and what is posted |
 | Camera step | `&cam=wide` or `&cam=wider` | |
