@@ -1,6 +1,6 @@
 /**
  * The crisp Ranger's key poses off the bow (docs/design/crisp-figures.md): at ease with each bow, with it on her back, the short
- * sword's two cuts, the slide, the jump back, hurt, fallen and got up again. Shooting is bowkeys.ts; rangermoves.ts times them all by
+ * sword's two cuts, the slide, the jump back, hurt, fallen and got up again. Shooting is shotkeys.ts; rangermoves.ts times them all by
  * the room. `sh` is the way the bow shoots, `face` how it is tipped, drawn and held (crispranger.ts).
  */
 import type { BowKind } from './bowshape';

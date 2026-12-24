@@ -15,8 +15,8 @@
 - At ease and after a shot she has the bow and no sword. The short sword is in its sheath and out only for a cut and a moment after (today's figure stood
   with it always drawn). Run for a while and the bow goes on her back, by today's own rule.
 - While she draws or looses she faces exactly where the room has her, not the nearest of sixteen ways.
-- 5,500 to 6,100 triangles and 4 draws (the knight 8,800 and 3), 2 of the 4 in the shadow.
-- `scripts/heavy.sh node scripts/crisp-sheet.cjs poses:longbow` makes a contact sheet of every key pose in seconds with no build; `strip:<bow>:<move>`,
+- 5,500 to 6,100 triangles in 3 draws (body, cloth, string), and 2 in the shadow; the knight is 8,800 in 2 and 2.
+- `scripts/heavy.sh node scripts/hero-sheet.cjs poses:longbow` makes a contact sheet of every key pose in seconds with no build; `strip:<bow>:<move>`,
   `pair`, `looks` too. It runs the game's own posing, so it works for any hero (the Warrior: `poses:sword`).
 - Not done: the hound; the net throw, being stunned, held or thrown (today's figure read); edges and badges on the cloak.
 

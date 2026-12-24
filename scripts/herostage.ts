@@ -1,5 +1,5 @@
 /**
- * The page behind scripts/crisp-sheet.cjs: one crisp hero on a bare stage, through the low view's phone lens at the game's own
+ * The page behind scripts/hero-sheet.cjs: one crisp hero on a bare stage, through the low view's phone lens at the game's own
  * pixels, played through a made-up moment (a draw, a run, a fall) on the room's own clock. The hero is posed by the game's
  * code from end to end (poseHero, poseR1, CrispHeroes), so what a sheet shows is what the game draws. Only for looking.
  */
@@ -11,7 +11,7 @@ import type { KnightFig } from '../src/client/three/knight3d';
 import { QUAD_VS } from '../src/client/three/post';
 import { makeR1, poseR1 } from '../src/client/three/route1figs';
 import type { HeroFig } from '../src/client/three/heroes3d';
-import { WEAPONS, type HeroClass, type WeaponId } from '../src/shared/tuning';
+import type { WeaponId } from '../src/shared/tuning';
 import { newHero } from '../src/sim/hero';
 import type { Hero } from '../src/sim/types';
 
@@ -104,7 +104,7 @@ function play(r: Row, s: Sheet, rt: THREE.WebGLRenderTarget, put: (i: number, st
       done++, put(i, stats);
     });
   }
-  if (done < r.cells.length) console.log(`crispstudio: ${r.cells.length - done} cells of ${r.weapon} fell between steps`);
+  if (done < r.cells.length) console.log(`herostage: ${r.cells.length - done} cells of ${r.weapon} fell between steps`);
 }
 
 (window as unknown as { __sheet: (s: Sheet) => string }).__sheet = (s) => {
@@ -126,4 +126,3 @@ function play(r: Row, s: Sheet, rt: THREE.WebGLRenderTarget, put: (i: number, st
   rt.dispose();
   return c.toDataURL('image/png');
 };
-export const KIT_CLASS = (w: WeaponId): HeroClass => WEAPONS[w].cls;

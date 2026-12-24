@@ -1,5 +1,5 @@
 /**
- * What the crisp Ranger does, from what the room says she is doing: which key poses (rangerkeys.ts, bowkeys.ts), how far
+ * What the crisp Ranger does, from what the room says she is doing: which key poses (rangerkeys.ts, shotkeys.ts), how far
  * through them by the room's own numbers (`actT` against the draw, the wind-up and the recovery), and what is in her hands
  * (crispranger.ts Gear). It keeps only what the room does not say: whether an arrow is on the string yet, and since when she has
  * stood. What it has no pose for is today's figure read, as the Warrior's is (`pose` says '').
@@ -9,7 +9,7 @@ import { knows } from '../../../sim/types';
 import { chargeFull } from '../../../sim/hero';
 import { VOLLEY, HEARTSEEKER } from '../../../shared/skillkit';
 import { CHARGE, WEAPONS } from '../../../shared/tuning';
-import { SHOTS, SKY, WIND_STOOD, WIND_WALK, type Shots } from './bowkeys';
+import { SHOTS, SKY, WIND_STOOD, WIND_WALK, type Shots } from './shotkeys';
 import type { BowKind } from './bowshape';
 import type { Gear } from './crispranger';
 import { feet, type Walker } from './gait';

@@ -1,4 +1,4 @@
-// The moments scripts/crisp-sheet.cjs draws: what the room would say a hero is doing, beat by beat (crispstudio.ts Beat).
+// The moments scripts/hero-sheet.cjs draws: what the room would say a hero is doing, beat by beat (herostage.ts Beat).
 const BACK = 0, FRONT = Math.PI, SIDE = -Math.PI / 2, V = 4.84;
 const idle = (t, more = {}) => ({ t, h: { act: 'idle', ...more } });
 const DRAW = { longbow: 1.52, shortbow: 0.32, crossbow: 0.54 };

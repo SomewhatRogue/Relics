@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { drawn, limbAt, newLimb } from '../src/client/three/crisp/bowflex';
-import { SHOTS } from '../src/client/three/crisp/bowkeys';
+import { SHOTS } from '../src/client/three/crisp/shotkeys';
 import { BOWS, type BowKind } from '../src/client/three/crisp/bowshape';
 import { CrispRanger } from '../src/client/three/crisp/crispranger';
 import { Walker } from '../src/client/three/crisp/gait';
