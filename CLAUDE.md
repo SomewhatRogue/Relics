@@ -96,7 +96,20 @@ Several chats build at once. They talk through files, not each other:
 - **No em dashes** anywhere: docs, UI copy, comments.
 - Player-facing text: short, plain, says what things do; Kyle's edits are guidance for the whole game.
 
-## The look (approved 2026-10-31)
+## The look (LOCKED, Kyle 2026-12-24: "this is the style I want, lock it")
+
+**The valley's style is the game's style** (`docs/design/valley-look.md`; see it at `?land=drove&low&crisp`). Everything new is made in it, and
+everything old is remade in it. Nobody changes it without Kyle saying so.
+
+- **True sizes** off `src/shared/vale/scale.ts`: a tile is 0.8 m, a person 2.2 tiles, a cottage's ridge 8, an oak 17.
+- **Modelled, never a flat card.** Flat facets painted once from a ramp of five tones by which way they face, light from the upper left
+  (`three/vale/geo.ts`; figures `three/crisp/`). Hard edges, no gradients, no soft glow, no photo texture.
+- **One pixel size** for world, figures and effects. Dark and muted; bright only where it means something.
+- **The low camera** behind your hero, never turning (`docs/design/low-view.md`). Rooms, arenas and small jobs keep today's until remade.
+- **Effects** (magic, shots, thrown things, hits): `docs/design/valley-effects.md`.
+- No new outdoor map, prop, creature or effect in the old look below.
+
+## The old look (approved 2026-10-31), for what has not been remade
 
 Three-quarter view; pixel sprites (placeholders in `src/client/sprites.ts`); cool grey stone lit only by
 torches, braziers, moonlight and spells, in smooth pools of light over the crisp art

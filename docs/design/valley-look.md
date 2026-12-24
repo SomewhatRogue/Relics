@@ -2,7 +2,7 @@
 
 Kyle, 2026-12-24, on the low view over the old maps: "I like it but now the world feels not appropriately sized. I think it's probably because
 there's still some flat pixel things (bushes etc) and it makes it seem a little disjointed. Should do everything in the new style unfortunately,
-but also remake everything in the new way." **He loves the test piece (same day): this is the look.** It is `?land=drove&low&crisp` (`shared/vale/`, `client/three/vale/`).
+but also remake everything in the new way." **LOCKED the same day: "this is the style I want, lock it."** The test piece is `?land=drove&low&crisp` (`shared/vale/`, `client/three/vale/`).
 
 ## What was wrong
 
