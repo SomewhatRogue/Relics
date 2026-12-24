@@ -15,9 +15,10 @@ import { FLOCK, Flock } from './flock';
 import { buildFloor, groundUp } from './floor';
 import { Geo } from './geo';
 import { growBox } from './grass';
+import { GLOWS, MAKERS } from './places';
 import { hedge } from './trees';
 
-type Built = Exclude<ThingKind, 'mill' | 'oak' | 'ash' | 'thorn' | 'bush' | 'rock'>;
+type Built = Exclude<ThingKind, `${string}.${string}` | 'mill' | 'oak' | 'ash' | 'thorn' | 'bush' | 'rock'>;
 const MAKE: Record<Built, (g: Geo, o: Thing) => void> = { hedge, cottage: B.cottage, wall: B.wall, fence: B.fence, cart: B.cart, stack: B.stack, stook: B.stook, stone: B.stone, scare: B.scare, well: B.well, tent: B.tent, fire: B.fire, post: B.post, log: B.log };
 /** Squares of grass (tiles a side), how far off they are grown, and how far built things are made and let go. */
 const PATCH = 10, GROW = 40, BUILD = 130, DROP = 170;
@@ -66,13 +67,16 @@ export function buildVale(m: GameMap): Ground {
   for (const o of v.things) {
     if (FLOCK.has(o.k)) continue;
     const x = o.x2 === undefined ? o.x : (o.x + o.x2) / 2, z = o.y2 === undefined ? o.y : (o.y + o.y2) / 2, at = up(o.x, o.y);
-    built.push({ x, z, r: o.k === 'mill' ? 1e3 : 0, mat: hard, cast: true, make: () => {
+    built.push({ x, z, r: o.k === 'mill' || o.far ? 1e3 : 0, mat: hard, cast: true, make: () => {
       const g = new Geo();
       if (o.k === 'mill') return B.mill(g, o, at - 0.5), g;
-      MAKE[o.k as Built](g, o);
+      (MAKE[o.k as Built] ?? MAKERS[o.k])(g, o);
       // (A long run lies along the ground; a thing stands level on it.)
       return g.drape(0, o.x2 === undefined ? () => at : up), g;
     } });
+    const glow = GLOWS[o.k]?.(o, at);
+    if (glow?.light) lights.push(glow.light);
+    if (glow?.lamp) lamps.push(glow.lamp);
     if (o.k === 'fire') lamps.push({ x: o.x, y: o.y, always: true, fires: [[o.x, at + 0.2, o.y, 1.7]], light: { x: o.x, y: at + 1.8, z: o.y, r: 13, i: 1.5, c: [1, 0.6, 0.3], f: 11 } });
     if (o.k === 'cottage') lights.push({ x: o.x - 2.6, y: at + 1.6, z: o.y + 5.6, r: 5, i: 0.55, c: [1, 0.72, 0.42], f: 5 });
   }
