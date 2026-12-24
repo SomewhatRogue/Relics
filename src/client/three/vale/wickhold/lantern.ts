@@ -7,7 +7,6 @@ import type { Thing } from '../../../../shared/vale/things';
 import type { Geo, Ramp, V } from '../geo';
 import { PLINTH_TOP } from '../../../statuepieces';
 import { CHAR, OLDSTONE, STONE } from '../ramps';
-import { GILT, RED } from './kit';
 import { LANTERN_UP } from './lights';
 
 const BRASS: Ramp = [0x33240e, 0x5c4218, 0x8a6a2a, 0xb89344, 0xe2c274];
@@ -32,11 +31,10 @@ export function dais(g: Geo, o: Thing): void {
   for (const [y, q] of [[U + 0.15, 0.92], [U + 0.95, 0.92]] as const) for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.2832 + 0.3927, b = a + 0.7854; g.beam([Math.cos(a) * q, y, Math.sin(a) * q], [Math.cos(b) * q, y, Math.sin(b) * q], 0.07, BRASS, 0.05); }
   g.limb([[0, U + 1.55, 0], [0, U + 1.7, 0], [0, U + 2.1, 0], [0, U + 2.2, 0], [0, U + 2.75, 0], [0, U + 3.35, 0]], [1.12, 1.1, 0.62, 0.5, 0.2, 0.02], BRASS, 8, (k) => (k % 2) * 0.06 - 0.03, 0.3927);
 }
-/** The plinth: a moulded block on the dais's step, a plate on its face; a sign on it when nobody stands there. */
+/** The plinth: a moulded block on the dais's step, a plate on its face. (Who stands on it, or the sign when nobody does: three/statue3d.ts.) */
 export function plinth(g: Geo, o: Thing): void {
   const top = PLINTH_TOP;
   g.at(o.x, 0, o.y);
   g.box(0, 0, 0, 1.7, 0.36, 1.3, OLDSTONE, 0.02), g.box(0, 0.36, 0, 1.36, Math.max(0.2, top - 0.56), 1, STONE, 0.02), g.box(0, top - 0.2, 0, 1.6, 0.2, 1.2, OLDSTONE, 0.08);
-  g.quad([-0.45, 0.44, 0.53], [0.45, 0.44, 0.53], [0.45, Math.max(0.6, top - 0.28), 0.53], [-0.45, Math.max(0.6, top - 0.28), 0.53], GILT, 0, 0.72);
-  if (!o.more?.hero) g.beam([0, top, 0], [0, top + 0.8, 0], 0.1, CHAR, 0.2), g.quad([-0.5, top + 0.5, 0.08], [0.5, top + 0.5, 0.08], [0.5, top + 1.05, 0.08], [-0.5, top + 1.05, 0.08], RED, -0.05);
+  g.quad([-0.45, 0.44, 0.53], [0.45, 0.44, 0.53], [0.45, Math.max(0.6, top - 0.28), 0.53], [-0.45, Math.max(0.6, top - 0.28), 0.53], BRASS, 0, 0.45);
 }

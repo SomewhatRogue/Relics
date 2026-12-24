@@ -29,7 +29,7 @@ const RING: P[] = [[32.8, 73], [39.4, 73], [39.4, 80.2], [33.2, 80.2]];
 /** By name; where there are two of a name, one each in their order. */
 export const FOLK_AT: Record<string, Stand[]> = {
   // Lantern Square.
-  'OLD WENNA': [s(35, 85.6)], TAM: [s(39.4, 80.6)], 'ROWAN THE BARD': [s(41.6, 79.4, [-0.4, 1])], 'GOODWIFE MAB': [s(34.6, 81.9, [-1, 0.1])], 'SERGEANT DUNN': [go([[32.6, 70.8], [40.8, 70.8], [40.8, 85.6], [37, 85.6]])],
+  'OLD WENNA': [s(35, 85.6)], TAM: [s(39.4, 80.6)], 'ROWAN THE BARD': [s(41.6, 79.4, [-0.4, 1])], 'GOODWIFE MAB': [s(34.6, 81.9, [-1, 0.1])], 'SERGEANT DUNN': [go([[31.2, 71.4], [40.8, 71.4], [40.8, 85.4], [36.6, 85.8], [31.2, 84.8]])],
   'TOBIN THE PAWNBROKER': [s(46.2, 77.4)], 'HESTER THE TAILOR': [s(45.4, 83.2)], 'DESSA THE TRADER': [s(47.6, 71.9)], 'A CHILD': [go(RING, [0, 0, 0, 0]), go([[34.4, 73], ...RING.slice(1), RING[0]], [0, 0, 0, 0, 0])],
   // Smiths' Lane, and Perrin's plot across it.
   'A SMITH': [go([[29.95, 77.9], [28.2, 76.9]], [9, 3])], 'RECRUIT WAT': [s(13.2, 77.2)], 'WATCHMAN HOB': [go([[4.6, 78.8], [31, 78.8]])], 'WIDOW PERRIN': [s(18.6, 82.6, [-1, 0.3])],

@@ -18,7 +18,7 @@ const out = path.resolve(opt.out ?? 'shots/gate');
   await p.keyboard.press('Escape'), await p.evaluate(() => window.__panel?.hide()), await p.waitForTimeout(500);
   const at = () => p.evaluate(() => { const g = window.__game; return [g.mode, g.room.map.name, +g.hero.x.toFixed(1), +g.hero.y.toFixed(1)]; });
   console.log('in town', JSON.stringify(await at()));
-  await p.evaluate(() => { const g = window.__game; Object.assign(g.hero, { x: g.hero.x, y: 9 }); window.__long = []; let l = performance.now(); const f = () => { const n = performance.now(); window.__long.push([Math.round(n - l), g.room.map.name]); l = n; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  await p.evaluate(() => { const g = window.__game; Object.assign(g.hero, { x: g.room.map.vale ? g.room.map.gate.x : g.hero.x, y: 9 }); window.__long = []; let l = performance.now(); const f = () => { const n = performance.now(); window.__long.push([Math.round(n - l), g.room.map.name]); l = n; requestAnimationFrame(f); }; requestAnimationFrame(f); });
   await p.waitForTimeout(12000);
   const longest = async (what) => { const r = await p.evaluate(() => { const a = window.__long.map((x) => x[0]).sort((x, y) => y - x); window.__long.length = 0; return { frames: a.length, middle: a[a.length >> 1], longest: a.slice(0, 4) }; }); console.log(what, JSON.stringify(r)); };
   await longest('standing in town while it is made (ms a frame)');

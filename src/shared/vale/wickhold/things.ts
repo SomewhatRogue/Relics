@@ -23,7 +23,7 @@ export const POND_WATER = POND.rows.map(([a, b], i) => ({ x: POND.x + a - 25.9, 
 export const POND_AT = { x: 49.55, y: 97.55, rx: 4.05, ry: 3.55 };
 
 /** Lamp posts that always stood, and the ones the lanes get back (shared/mend.ts LANE_LAMPS, one for one). */
-const LAMPS: [number, number][] = [[22.6, 64.9], [42.9, 64.9], [43.1, 54.6], [34.3, 40.2], [43, 37.8], [52.2, 88.6], [31.4, 88.4], [59.8, 12.6], [52.2, 24.6], [43.2, 99.4], [57.4, 95.2]];
+const LAMPS: [number, number][] = [[24.9, 66.2], [42.9, 64.9], [43.1, 54.6], [34.3, 40.2], [43, 37.8], [52.2, 88.6], [31.4, 88.4], [59.8, 12.6], [52.2, 24.6], [43.2, 99.4], [57.4, 95.2]];
 const LANES: [number, number][] = [[20.4, 79.9], [10.8, 79.9], [51.2, 70.4], [52.2, 34.4], [60, 34], [30.6, 101.9], [17.2, 103.2], [60.2, 57.4]];
 const GRAVES: [number, number][] = [0, 1, 2, 3, 4].flatMap((i) => [0, 1, 2, 3].map((j): [number, number] => [13.6 + i * 2.7 + (j % 2) * 0.9 + ((i * 7 + j * 3) % 5) * 0.12, 26.6 + j * 2.7 + ((i * 3 + j * 5) % 4) * 0.16]));
 

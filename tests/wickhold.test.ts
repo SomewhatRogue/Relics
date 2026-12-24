@@ -7,7 +7,7 @@ import { CHAPTER_1, newWorld } from '../src/shared/story';
 import { LAYOUT, SPOT_REACH, oldTown, townMap, townPoint, townProps, townSpots } from '../src/shared/town';
 import { heightAt } from '../src/shared/heights';
 import { FALLBACK } from '../src/shared/vale/wickhold/people';
-import { ARRIVE, heightOf } from '../src/shared/vale/wickhold/ground';
+import { ARRIVE, TH, heightOf } from '../src/shared/vale/wickhold/ground';
 import { WORKS } from '../src/shared/works';
 import { through } from '../src/client/gateout';
 import { MISSING, pieces } from '../src/client/three/vale/wickhold/ground';
@@ -61,8 +61,8 @@ describe('Wickhold remade, drawn and told apart', () => {
 
   it('takes you out under the arch, and not from where it puts you down', () => {
     const gate = townSpots(newWorld()).find((s) => s.id === 'gate')!;
-    expect(through('town', { x: gate.x + 1, y: gate.y + 1 }, -0.1, gate, 0)).toBe(true);
-    expect(through('town', { x: ARRIVE.x, y: ARRIVE.y }, -0.1, gate, 0)).toBe(false);
+    expect(through('town', { x: gate.x + 1, y: gate.y + 1 }, { x: 0, y: -1 }, gate, { h: TH })).toBe(true);
+    expect(through('town', ARRIVE, { x: 0, y: -1 }, gate, { h: TH })).toBe(false);
   });
 });
 

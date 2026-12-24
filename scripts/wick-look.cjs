@@ -35,6 +35,8 @@ const SIZES = { phone: { viewport: { width: 390, height: 844 }, deviceScaleFacto
       if (how === 's') await p.keyboard.up('s');
       console.log(n, size, JSON.stringify(await p.evaluate(() => { const s = window.__views.stats, h = window.__game.hero; return { at: [+h.x.toFixed(1), +h.y.toFixed(1)], draws: s.calls, triangles: s.tris, map: window.__game.room.map.name }; })));
     }
+    // What the draws are, at the last spot: the scene's own groups, by how many meshes the lens could see.
+    if (opt.count) console.log('meshes', size, JSON.stringify(await p.evaluate(() => { const v = window.__views.v3, cam = v.view.cam, out = {}, sees = (o) => { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const s = o.geometry.boundingSphere, c = s.center.clone().applyMatrix4(o.matrixWorld).applyMatrix4(cam.matrixWorldInverse); return c.z < s.radius && -c.z - s.radius < 260; }; v.scene.children.forEach((g, i) => { let n = 0, near = 0; g.traverseVisible((o) => { if (o.isMesh) n++, sees(o) && near++; }); if (n) out[i + ':' + (g.name || g.children[0]?.type || g.type) + ':' + g.children.length] = [n, near]; }); return out; })));
     if (errs.length) (bad = 1), console.log('PAGE ERRORS', size, errs.slice(0, 4).join('\n'));
   }
   await b.close();

@@ -55,7 +55,10 @@ export function drawDoorsteps(g: CanvasRenderingContext2D, room: ArenaRoom, meId
     // Off the canvas, skipped (the pen still ends warm, as if it had been drawn).
     any = true;
     if (offCanvas(g, P, d.x, up, d.y)) continue;
-    const far = me ? Math.hypot(me.x - d.x, me.y - d.y) : NEAR * 2, k = Math.max(0, Math.min(1, 1 - (far - 1) / NEAR));
+    const far = me ? Math.hypot(me.x - d.x, me.y - d.y) : NEAR * 2;
+    // (From behind your hero a door is seen or it is behind a house: only the ones you are coming to.)
+    if (map.vale && (far > 9 || (me && d.y > me.y + 1.5))) continue;
+    const k = Math.max(0, Math.min(1, 1 - (far - 1) / NEAR));
     const a = FAINT + (FULL - FAINT) * k;
     // The patch: a small dithered oval of warm light on the step.
     const n = Math.max(6, Math.round(0.5 * ppu));
