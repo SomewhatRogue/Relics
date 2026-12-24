@@ -1,7 +1,8 @@
 // THE HORN BLOWER (sim/valehorn.ts, valecamp.ts; numbers: shared/vale/foes.ts BLOWER): docs/design/far-and-near.md, 2.
 import { describe, expect, it } from 'vitest';
 import { HERO } from '../src/shared/tuning';
-import { BLOWER } from '../src/shared/vale/foes';
+import { BLOWER, RUNNER } from '../src/shared/vale/foes';
+import { carries } from '../src/client/openfoesounds';
 import { damage, isDead } from '../src/sim/damage';
 import { calling } from '../src/sim/hornstate';
 import { NO_INTENT } from '../src/sim/types';
@@ -52,6 +53,14 @@ describe('the horn', () => {
     const ev = run(room, 25);
     expect(ev.some((x) => x.k === 'horn')).toBe(false);
     expect(far(b, h)).toBeLessThan(4);
+  });
+});
+
+describe('heard', () => {
+  it('from where he stands, further than any fight, and so is a runner lowering his spear; nothing else is', () => {
+    expect(carries({ k: 'horn', x: 0, y: 0 })).toBeGreaterThan(BLOWER.far);
+    expect(carries({ k: 'windup', kind: 'charge', x: 0, y: 0 })).toBeGreaterThan(RUNNER.from);
+    expect(carries({ k: 'windup', kind: 'stab', x: 0, y: 0 })).toBe(0);
   });
 });
 

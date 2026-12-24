@@ -30,6 +30,8 @@ The spear runner, the horn blower and the shield line (docs/design/far-and-near.
   the slowest hero. Blown once, he is done and comes in with the rest, hitting at 0.6. He is not the elite Hornblower: that one's rule skips him.
 - **A called camp** gets up whole, never dozes on the way, walks a leg at a time round what is there, and is an ordinary pack from 18 tiles off. Nearest within
   75 tiles, never a named one's or a boss's.
+- **The horn is heard** (`client/openfoesounds.ts`): the game's Hornblower never had a sound, and nothing past 16 tiles was heard at all. In the valley it is two rising
+  notes while it is up and an answer from far off, cut dead by a hit, and it and a runner's hiss as he lowers his spear carry as far as they start from. The old maps are as they were.
 - **The line is worked out afresh each tick** from where its shields stand and face; only `line.n` (how many it last closed up at, 0 broken) is kept or sent. One strikes
   at a time, no pack rushes, its archers' arrows pass their own shields. A shield down: even odds they close up or break. Any fire on one breaks it.
 - **Where:** runners where the drove's road forks (256, 650), east (386, 604), north (264, 390, two of them); blowers on the mill road (270, 612), east

@@ -26,6 +26,7 @@ import { DRUMMER } from '../shared/tuning';
 import { butcher, goblin } from './voices';
 import { spiderSounds } from './spidersfx';
 import { foeSound } from './foesounds';
+import { carries, openSound } from './openfoesounds';
 import { isSpiderKind } from '../shared/spiders';
 import { blockSound, chargedSound, hitSound, shotSound, swingSound, woodSounds } from './weaponsfx';
 import { cueAt } from './waycues';
@@ -75,8 +76,10 @@ export class Soundscape {
 
   event(ev: FightEvent, room: ArenaRoom, now: number): void {
     // Out of earshot: a fight two screens away on a big map makes no sound here.
-    const at = ev as { x?: number; y?: number }, me = this.me;
-    if (me && typeof at.x === 'number' && typeof at.y === 'number' && Math.hypot(at.x - me.x, at.y - me.y) > EARSHOT) return;
+    // (In the valley a horn, and a spear runner's hiss as he lowers his spear, carry further: openfoesounds.ts.)
+    const at = ev as { x?: number; y?: number }, me = this.me, vale = !!room.map.vale, d = me && typeof at.x === 'number' && typeof at.y === 'number' ? Math.hypot(at.x - me.x, at.y - me.y) : 0;
+    if (d > Math.max(EARSHOT, vale ? carries(ev) : 0)) return;
+    if (vale && openSound(ev, d)) return;
     // The heroes' own voices, over whatever the event sounds like (herovoice.ts).
     heroVoices.event(ev, room.heroes, now);
     // A Mage's quick cast: its flick, and its element as it lands (laid over the kit's own: magesfx.ts).
