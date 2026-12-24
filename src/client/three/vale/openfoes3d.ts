@@ -20,7 +20,7 @@ import { BAYER } from '../post';
 import { TELE_ORDER } from '../teleg3d';
 
 /** Pieces along a line; how many tiles nearer the eye it is held to be, so grass and a furrow's lip do not bury it. */
-const N = 40, NEARER = 1.6;
+const N = 40, NEARER = 0.9;
 const VS = `attribute vec2 aAt; varying vec2 vAt; void main(){ vAt = aAt; vec4 v = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v;
   vec4 n = projectionMatrix * vec4(v.xy, v.z + ${NEARER.toFixed(1)}, 1.0); gl_Position.z = n.z / n.w * gl_Position.w; }`;
 // (aAt: tiles from him along it, and -1 to 1 across.) uLen its length, uGo how far his spear is down (0 to 1), uFix 1 once it is fixed.
@@ -65,16 +65,18 @@ class Lane {
   }
 }
 
-/** The rings of a horn going up: three, one after another, growing out over his head toward the screen. */
+/** The rings of a horn going up: one after another out from his mouth, all round him, quicker and redder till it is blown. */
 class Rings {
   readonly mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
     uniforms: { uT: { value: 0 }, uK: { value: 0 } }, blending: THREE.NoBlending, side: THREE.DoubleSide,
-    vertexShader: 'varying vec2 vP; void main(){ vP = position.xy * 2.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    vertexShader: `varying vec2 vP; void main(){ vP = position.xy * 2.0; vec4 v = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v;
+      vec4 n = projectionMatrix * vec4(v.xy, v.z + 6.0, 1.0); gl_Position.z = n.z / n.w * gl_Position.w; }`,
     fragmentShader: BAYER + `uniform float uT, uK; varying vec2 vP;
       void main(){
-        float d = length(vP), r = fract(d * 1.5 - uT * 1.4), b = bay4(floor(gl_FragCoord.xy)), up = vP.y / max(d, 0.001);
-        if (d > 1.0 || d < 0.2 || up < 0.25 || r > 0.34 || b > 1.15 - d) discard;
-        gl_FragColor = vec4(mix(vec3(0.92, 0.72, 0.36), vec3(0.95, 0.25, 0.16), uK), 0.15);
+        float d = length(vP), r = fract(d * 2.0 - uT * (1.2 + uK)), b = bay4(floor(gl_FragCoord.xy));
+        if (d > 1.0 || d < 0.24 || r > 0.4 || b > 1.5 - d) discard;
+        // (A dark rim outside each, so it stands out on gold grass and an evening sky alike.)
+        gl_FragColor = r > 0.27 ? vec4(0.16, 0.03, 0.03, 0.4) : vec4(mix(vec3(0.95, 0.42, 0.2), vec3(1.0, 0.2, 0.14), uK), 0.15);
       }`,
   }));
   constructor() { this.mesh.renderOrder = TELE_ORDER, this.mesh.layers.set(FX_LAYER); }
@@ -92,7 +94,7 @@ export class OpenFoes {
         const l = (this.lanes[n] ??= this.add(new Lane()));
         n++, l.lay(room, e, ...at(e), now);
       } else if (e.role === 'blower' && calling(e, room.time)) {
-        const r = (this.rings[k] ??= this.add(new Rings())), [x, y] = at(e), c = e.call!, q = (room.time - c.at) / Math.max(0.01, c.until - c.at), s = 5 + 3 * q;
+        const r = (this.rings[k] ??= this.add(new Rings())), [x, y] = at(e), c = e.call!, q = (room.time - c.at) / Math.max(0.01, c.until - c.at), s = 6.5 + 2.5 * q;
         k++, r.mesh.position.set(x, groundLv(room.map, x, y) * LEDGE_H + 1.9, y), r.mesh.scale.set(s, s, 1);
         (r.mesh.material.uniforms.uT.value = now), (r.mesh.material.uniforms.uK.value = q);
       }

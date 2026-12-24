@@ -22,7 +22,7 @@ The spear runner, the horn blower and the shield line (docs/design/far-and-near.
   75 tiles, never a named one's or a boss's.
 - **The line is worked out afresh each tick** from where its shields stand and face; only `line.n` (how many it last closed up at, 0 broken) is kept or sent. One strikes
   at a time, no pack rushes, its archers' arrows pass their own shields. A shield down: even odds they close up or break. Any fire on one breaks it.
-- **Where:** runners at the foot of the mill road (270, 612), east (386, 604), north (264, 390, two of them); blowers under the mill (250, 592), east (340, 620), north
-  (300, 230); lines north of the mill (280, 542) and west (104, 420). A place laid over one of those spots takes its pack away.
+- **Where:** runners under the mill (250, 592), so he comes at you down the hill, east (386, 604), north (264, 390, two of them); blowers on the mill road (270, 612), east
+  (340, 620), north (300, 230); lines north of the mill (280, 542) and west (104, 420). A place laid over one of those spots takes its pack away.
 
 Claude Opus 5.6

@@ -74,7 +74,7 @@ const vale = (): Vale => (laid ??= {
 /** The packs along the roads: where, and how many of the usual, or who. (A runner, a horn blower and a shield line wants a straight look at you down a road: foes.ts.) */
 const USUAL: Role[] = ['fodder', 'fodder', 'archer', 'shield', 'fodder'], RANKS: Role[] = ['rank', 'rank', 'rank', 'rankbow', 'rankbow'];
 const packs: [number, number, number | Role[]][] = [
-  [DX + 20.6, DY + 30, 3], [DX + 40, DY + 40, 2], [DX + 52, DY + 14, 3], [270, B + 100, ['fodder', 'runner', 'archer']], [250, B + 80, ['fodder', 'fodder', 'blower']], [200, B + 134, 3], [118, B + 112, 4],
+  [DX + 20.6, DY + 30, 3], [DX + 40, DY + 40, 2], [DX + 52, DY + 14, 3], [270, B + 100, ['fodder', 'fodder', 'blower']], [250, B + 80, ['fodder', 'runner', 'archer']], [200, B + 134, 3], [118, B + 112, 4],
   [340, B + 108, ['fodder', 'fodder', 'blower']], [386, B + 92, ['fodder', 'archer', 'runner', 'fodder']], [280, 470, 3], [264, 390, ['fodder', 'runner', 'runner']], [104, 420, RANKS], [100, 270, 4], [300, 230, ['fodder', 'blower', 'fodder']], [384, 104, 5], [280, B + 30, RANKS],
 ];
 

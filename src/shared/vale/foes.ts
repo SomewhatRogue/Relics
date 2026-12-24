@@ -23,12 +23,13 @@ export const RUNNER = {
 
 /**
  * THE HORN BLOWER. He keeps `keep` tiles from every hero, on the highest ground he can find near him (`look` tiles round, again every
- * `every` s; standing where they can see him counts for `shown` tiles of height), and moves at `pace` tiles a second, slower than a hero. `first` s after he wakes he may lift his horn, for `lift` s: any
+ * `every` s; standing where they can see him counts for `shown` tiles of height, and more than `over` tiles
+ * above them is no good to him, for up there they cannot), and moves at `pace` tiles a second, slower than a hero. `first` s after he wakes he may lift his horn, for `lift` s: any
  * hit stops it, and it is `again` s before he tries again. Blown, the nearest camp still asleep within `call` tiles comes: at `hurry`
  * tiles a second, a leg of `leg` tiles at a time (aimed again every `aim` s), on its guard `arrive` tiles off, giving up after `tire` s.
  * With nobody left to call he comes in with the rest, and hits `harm` as hard as they do.
  */
-export const BLOWER = { hp: 24, see: 28, keep: 18, far: 27, look: 10, shown: 4, every: 2.5, pace: 2.6, first: 7, lift: 2, again: 14, call: 75, harm: 0.6, hurry: 4.6, leg: 14, aim: 2, arrive: 18, tire: 50 };
+export const BLOWER = { hp: 24, see: 28, keep: 18, far: 27, look: 10, shown: 6, over: 4, every: 2.5, pace: 2.6, first: 7, lift: 2, again: 14, call: 75, harm: 0.6, hurry: 4.6, leg: 14, aim: 2, arrive: 18, tire: 50 };
 
 /**
  * THE SHIELD LINE. Shields walk abreast, `gap` tiles apart, at `pace` tiles a second, and turn together (`turn` radians a second) to face
@@ -41,9 +42,9 @@ export const LINE = { see: 25, gap: 0.78, pace: 1.7, turn: 0.38, back: 3.2, wide
 /**
  * In the picture of a phone held upright (docs/design/valley-crew.md, 1: 8.5 tiles across at the hero, 0.27 more either side for each
  * tile ahead; the camera never turns from north). A run begins only from in it, so nobody is run down by what they never saw, and a
- * horn blower would sooner stand in it than not.
+ * horn blower would sooner stand in it than not. `part`: only so much of its width, about the middle.
  */
-export const inPicture = (h: { x: number; y: number }, p: { x: number; y: number }): boolean => p.y < h.y && Math.abs(p.x - h.x) <= 4.25 + 0.27 * (h.y - p.y);
+export const inPicture = (h: { x: number; y: number }, p: { x: number; y: number }, part = 1): boolean => p.y < h.y && Math.abs(p.x - h.x) <= (4.25 + 0.27 * (h.y - p.y)) * part;
 
 /** Each role's body: an ordinary sort's (what is drawn, what it wears), with its own health. (The blower is drawn as the Hornblower, whose horn is at its belt.) */
 export const OPEN: Partial<Record<Role, Partial<Foe>>> = {
