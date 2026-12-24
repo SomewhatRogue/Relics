@@ -26,7 +26,7 @@ const roads: Vale['roads'] = [
   line(1.2, [253, 736], [200, 734], [150, 730], [96, 726], [62, 724]), line(1.4, [272, B + 120], [330, B + 112], [384, B + 98], [440, B + 68]),
   line(1.2, [384, B + 98], [430, B + 140], [470, B + 142], [500, B + 120], [470, 440], [420, 380], [440, 300], [400, 230]), line(1.2, [256, 745], [320, 738], [400, 732], [452, 724]),
 ];
-const fields: Field[] = [{ x: 66, y: B + 134, w: 60, h: 14, mat: 'crop' }, { x: 66, y: B + 148, w: 60, h: 8, mat: 'stubble' }, { x: 70, y: B + 158, w: 88, h: 12, mat: 'crop' }, { x: 346, y: B + 116, w: 46, h: 20, mat: 'stubble' }, { x: 36, y: B + 184, w: 40, h: 16, mat: 'crop' }];
+const fields: Field[] = [{ x: 346, y: B + 116, w: 46, h: 20, mat: 'stubble' }, { x: 36, y: B + 184, w: 25, h: 16, mat: 'crop' }];
 
 const allRoads = [...roads, ...PLACES.flatMap((q) => q.roads ?? [])], allFields = [...fields, ...PLACES.flatMap((q) => q.fields ?? [])];
 
