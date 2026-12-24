@@ -17,16 +17,16 @@ export interface Way { reach: number; speed: number; wait: number; shot: boolean
 export interface Arms { tap: Way; hold: Way; main: 'tap' | 'hold'; close: number; look: number }
 export type Reads = 'in' | 'far' | 'close';
 
-/** A shot leaves half a tile ahead of you and is this wide (sim/bolts.ts); the ring opens this much short of its very end, as who it is at moves while it flies. */
-const LEAVES = 0.5, WIDE = 0.14, SURE = 0.3;
+/** A shot leaves half a tile ahead of you and is this wide (sim/bolts.ts); the ring opens this much short of its very end, as who it is at moves while it flies (`STEP`, for a blade: a step back). */
+const LEAVES = 0.5, WIDE = 0.14, SURE = 0.3, STEP = 0.15;
 /** Melee looks out this far (tiles); a shot to its reach times and plus these. */
 const MELEE_LOOK = 6, LOOK = { times: 1.12, plus: 1 };
 /** A hold reaching this many times as far as the tap is what the kit is for at a distance; one a little longer is only a bigger swing. */
-const LONGER = 1.6;
+const LONGER = 2;
 /** Past its reach by this much before the ring opens, and back inside by as much before it shuts: no flicker on the line. */
 const SLACK = 0.25;
 
-const blow = (s: Swing, more: number): Way => ({ reach: s.range * (1 + more) + s.lunge * 0.8, speed: 0, wait: s.windup, shot: false });
+const blow = (s: Swing, more: number): Way => ({ reach: s.range * (1 + more) + s.lunge * 0.8 - STEP, speed: 0, wait: s.windup, shot: false });
 const flies = (s: Swing, far: number, k = 1, burst = 0): Way => ({ reach: LEAVES + s.range * far + WIDE + s.lunge + burst - SURE, speed: (s.speed ?? 20) * k, wait: s.windup, shot: true });
 const there = (reach: number, wait: number, shot = true): Way => ({ reach, speed: 0, wait, shot });
 

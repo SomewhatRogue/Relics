@@ -24,7 +24,7 @@ const bell = (r: Rng) => Math.sqrt(-2 * Math.log(1 - r.next())) * Math.cos(2 * M
 
 describe('tapping a goblin 20 tiles off', () => {
   // The valley's own packs, as they stand. (A thumb lands about a millimetre and a half off what it goes for, a little low: 8 pixels each way, 4 down.)
-  const packs = [...Map.groupBy(territoryPlan(landJob('valley', 3)).foes, (f) => f.pack).values()].filter((l) => l.length > 1);
+  const foes = territoryPlan(landJob('valley', 3)).foes, packs = [...new Set(foes.map((f) => f.pack))].map((p) => foes.filter((f) => f.pack === p)).filter((l) => l.length > 1);
   const tries = (run: number, alone = false) => {
     const r = new Rng(11);
     let ok = 0;

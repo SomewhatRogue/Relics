@@ -25,8 +25,8 @@ export interface Want {
   widest?: number;
 }
 
-/** The scales, each a share of one: `turn` radians off is as bad as the whole `look` away; `short`: out of reach; `blow`, `roused`: better by; `face`: within `near` of you and before you, better by; `past`: over its shoulder this far (radians) only within `close` tiles; `aside`: how much worse the way you face counts than the way you push. */
-export const PICK = { turn: 0.8, far: 0.9, short: 0.35, blow: 0.2, roused: 0.1, face: 0.5, near: 2.2, past: 1.9, close: 4, aside: 0.5, keep: 0.3, held: 0.6, pushed: 0.45, wait: 0.25, gone: 0.6 };
+/** The scales, each a share of one: `turn` radians off is as bad as the whole `look` away; `short`: out of reach; `blow`, `roused`: better by; `face`: within `near` of you, better by (less if behind you, where it counts as only `back` radians round); `behind`: over its shoulder (more than a third of the way round), this much worse again, so one there is marked only when nobody is ahead; `aside`: how much worse the way you face counts than the way you push. */
+export const PICK = { turn: 0.8, far: 0.9, short: 0.35, blow: 0.2, roused: 0.1, face: 0.5, near: 2.2, back: 1.2, behind: 0.8, close: 4, aside: 0.5, keep: 0.3, held: 0.6, pushed: 0.45, wait: 0.25, gone: 0.6 };
 
 const off = (c: Cand, w: [number, number], d: number): number => {
   const l = Math.hypot(w[0], w[1]);
@@ -39,11 +39,12 @@ export function cost(c: Cand, w: Want, mine = false): number {
   if (d - c.r > w.look || (!c.seen && d > PICK.close + 1)) return Infinity;
   let a = off(c, w.way, d);
   if (w.facing) a = Math.min(a, off(c, w.facing, d) + (mine ? PICK.aside * 0.3 : PICK.aside));
-  if (a > (w.widest ?? PICK.past) + Math.atan2(c.r, d) && (w.widest !== undefined || d > PICK.close)) return Infinity;
-  // (Close by, a step to the side is a wide turn: how far round it is counts for less there.)
-  const near = Math.max(0.35, Math.min(1, d / 8));
-  return (a / PICK.turn) * near + (d / w.look) * PICK.far + (d - c.r > w.reach ? PICK.short : 0) + c.odd
-    - (c.blow ? PICK.blow : 0) - (c.roused ? PICK.roused : 0) - (d - c.r < PICK.near && a < 1.75 ? PICK.face : 0);
+  if (w.widest !== undefined && a > w.widest + Math.atan2(c.r, d)) return Infinity;
+  // (Close by, a step to the side is a wide turn, so how far round it is counts for less there; and one with its knife in your back is not left there for the one you were shooting at.)
+  const near = Math.max(0.2, Math.min(1, d / 8)), at = d - c.r < PICK.near, before = a < 1.75;
+  if (at) a = Math.min(a, PICK.back);
+  return (a / PICK.turn) * near + (d / w.look) * PICK.far + (d - c.r > w.reach ? PICK.short : 0) + c.odd + (a > 2.1 && d > PICK.close ? PICK.behind : 0)
+    - (c.blow ? PICK.blow : 0) - (c.roused ? PICK.roused : 0) - (at ? (before ? PICK.face : PICK.face * 0.7) : 0);
 }
 
 /** The mark itself: who has it, and when it may move. */

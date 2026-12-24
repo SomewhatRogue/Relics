@@ -37,7 +37,7 @@ export class Lens {
   };
 }
 
-export interface Shot { kit: WeaponId; d: number; meant: number; marked: number | null; hit: number | null; /** Nobody plainly nearer and nearer the way it was going than the one struck. */ fairly: boolean; moving: boolean; note?: string }
+export interface Shot { kit: WeaponId; d: number; meant: number; marked: number | null; hit: number | null; /** Nobody plainly nearer and nearer the way it was going than the one struck. */ fairly: boolean; moving: boolean }
 export interface Walk { shots: Shot[]; moves: number; secs: number }
 
 /** `aim`: the new aiming, or as the phone was before it (no aim sent: the room snaps). `walks`: keeps pushing the stick as it looses. */
@@ -54,15 +54,16 @@ export function walkUp(cls: HeroClass, kit: WeaponId, o: { seed: number; secs: n
   for (const e of room.allEnemies) if (e.maxHp < 900) (e.hp = e.maxHp = e.maxHp * 4);
   aiming.clear();
   const i: Intent = { ...NO_INTENT }, out: Walk = { shots: [], moves: 0, secs: 0 }, tapShot = !!w.combo[0].shot;
-  let leg = 1, err = 0, meant: Enemy | null = null, held = 0, rest = 0, lean = 0, shot: { s: Shot; at: number; hp: Map<number, number>; foes: Enemy[]; way: [number, number]; from: [number, number] } | null = null;
+  interface Loosed { s: Shot; at: number; hp: Map<number, number>; cold: Map<number, number>; foes: Enemy[]; way: [number, number] }
+  let leg = 1, err = 0, meant: Enemy | null = null, held = 0, rest = 0, lean = 0, shot = null as Loosed | null;
   const dist = (e: { x: number; y: number }) => Math.hypot(e.x - h.x, e.y - h.y);
   for (let t = 0; t < o.secs; t += TICK) {
     Object.assign(h, { hp: h.maxHp, stamina: 100, winded: false });
     lens.look(h, 0, room.enemies);
     const seen = room.enemies.filter((e) => { if (!fair(e, h)) return false; const [x, y] = lens.eye(e.x, e.y, 0.5); return x > 8 && x < PHONE[0] - 8 && y > 90 && y < PHONE[1] - 60 && dist(e) < 32; });
     if (!meant || !seen.includes(meant) || (!shot && held <= 0)) {
-      const up = seen.filter((e) => e.act !== 'idle' && dist(e) < 20), from = up.length ? up : seen, was = meant;
-      meant = from.length ? from.reduce((a, b) => (dist(b) < dist(a) - (b === was ? -0.8 : 0) ? b : a)) : null;
+      const up = seen.filter((e) => e.act !== 'idle' && dist(e) < 20), from = up.length ? up : seen, was: Enemy | null = meant;
+      meant = from.length ? from.reduce((a: Enemy, b: Enemy): Enemy => (dist(b) < dist(a) - (b === was ? -0.8 : 0) ? b : a)) : null;
       if (meant !== was) (err = r.range(-0.26, 0.26)), (lean = 0.25);
     }
     // The stick: at the one meant (a thumb is out by up to fifteen degrees), else on up the road.
@@ -78,7 +79,7 @@ export function walkUp(cls: HeroClass, kit: WeaponId, o: { seed: number; secs: n
       held -= TICK;
       i.attack = held > 0;
       if (held <= 0) loose();
-    } else if (near && !shot && rest <= 0 && h.act === 'idle') {
+    } else if (near && !shot && rest <= 0 && h.act === 'idle' && !(w.reloads && h.xbowEmpty && !tap)) {
       i.attackSeq++;
       if (tap) loose();
       else (held = (w.draw ?? CHARGE.full) + 0.35), (i.attack = true);
@@ -89,21 +90,21 @@ export function walkUp(cls: HeroClass, kit: WeaponId, o: { seed: number; secs: n
     if (shot && shot.at === t) shot.s.marked = MARK.id;
     const ev = g.step(TICK, { ...i });
     // (A shield-bearer's board stopped it, or it froze without a scratch: struck all the same.)
-    const struck = new Set(room.enemies.filter((e) => (shot && e.hp < (shot.hp.get(e.id) ?? -1)) || e.frozenUntil > room.time || ev.some((q) => q.k === 'deflect' && Math.hypot(q.x - e.x, q.y - e.y) < 0.05)).map((e) => e.id));
+    const struck = new Set(room.enemies.filter((e) => (shot && e.hp < (shot.hp.get(e.id) ?? -1)) || (shot && e.frozenUntil > (shot.cold.get(e.id) ?? 1e9)) || ev.some((q) => q.k === 'deflect' && Math.hypot(q.x - e.x, q.y - e.y) < 0.05)).map((e) => e.id));
     if (h.act === 'hurt' || h.act === 'stun') (held = 0), shot && t - shot.at < 0.3 && (shot = null);
-    if (shot) {
-      const down = room.enemies.filter((e) => struck.has(e.id)).sort((p, q) => Number(q === meant) - Number(p === meant) || Number(q.id === shot!.s.marked) - Number(p.id === shot!.s.marked))[0];
-      if (down || t - shot.at > 1.8) {
-        const s = shot.s, off = (e: Enemy) => Math.acos(Math.max(-1, Math.min(1, ((e.x - h.x) * shot!.way[0] + (e.y - h.y) * shot!.way[1]) / (dist(e) || 1))));
+    const gone = shot;
+    if (gone) {
+      const down = room.enemies.filter((e) => struck.has(e.id)).sort((p, q) => Number(q === meant) - Number(p === meant) || Number(q.id === gone.s.marked) - Number(p.id === gone.s.marked))[0];
+      if (down || t - gone.at > 1.8) {
+        const s = gone.s, off = (e: Enemy) => Math.acos(Math.max(-1, Math.min(1, ((e.x - h.x) * gone.way[0] + (e.y - h.y) * gone.way[1]) / (dist(e) || 1))));
         s.hit = down?.id ?? null;
-        s.fairly = !!down && !shot.foes.some((e) => e !== down && dist(e) < dist(down) - 1.5 && off(e) < off(down) - 0.14);
-        s.note = `${meant?.variant ?? ''} ${meant?.act} ${h.act} moved ${meant ? Math.hypot(meant.x - shot.from[0], meant.y - shot.from[1]).toFixed(1) : ''}`;
+        s.fairly = !!down && !gone.foes.some((e) => e !== down && dist(e) < dist(down) - 1.5 && off(e) < off(down) - 0.14);
         out.shots.push(s), (shot = null), (rest = 0.15);
       }
     }
     function loose(): void {
       if (!meant) return;
-      shot = { s: { kit, d, meant: meant.id, marked: null, hit: null, fairly: false, moving: Math.hypot(...aiming.paces.of(meant.id)) > 0.5 }, at: t, hp: new Map(room.enemies.map((e) => [e.id, e.hp])), foes: [...seen], way: [Math.cos(a), Math.sin(a)], from: [meant.x, meant.y] };
+      shot = { s: { kit, d, meant: meant.id, marked: null, hit: null, fairly: false, moving: Math.hypot(...aiming.paces.of(meant.id)) > 0.5 }, at: t, hp: new Map(room.enemies.map((e) => [e.id, e.hp])), cold: new Map(room.enemies.map((e) => [e.id, e.frozenUntil])), foes: [...seen], way: [Math.cos(a), Math.sin(a)] };
     }
   }
   return (out.moves = aiming.soft.moves), (out.secs = o.secs), out;

@@ -14,13 +14,20 @@ describe('the mark made for you', () => {
     expect(first([foe(1, 0, -20), foe(2, 1, -11)], bow)).toBe(2);
     expect(first([foe(1, -2, -12), foe(2, 2, -12, { blow: true })], bow)).toBe(2);
   });
+  it('turns to one stabbing you in the back from one you were shooting further off, but not from one as near before you', () => {
+    const s = new SoftMark(), wand: Want = { way: [0, -1], facing: [0, -1], look: 13, reach: 11 };
+    s.step([foe(1, 0, -4)], wand, 0, false, yes);
+    expect(s.step([foe(1, 0, -4), foe(2, 0.1, 1, { blow: true })], wand, 1, false, yes)).toBe(2);
+    expect(first([foe(1, 0, -1.3), foe(2, 0.1, 1.1, { blow: true })], blade)).toBe(1);
+  });
   it('sees to the one in your face before the one far up the road, and what a blade reaches before what it does not', () => {
     expect(first([foe(1, 0, -14), foe(2, 1, -1.3)], bow)).toBe(2);
     expect(first([foe(1, 0, -4), foe(2, 0.9, -1.1)], blade)).toBe(2);
   });
-  it('marks nobody off the screen, behind you, behind a wall, or past where it looks', () => {
+  it('marks nobody off the screen, behind a wall, or past where it looks, and one behind you only when nobody is ahead', () => {
     expect(first([foe(1, 9, -9, { seen: false })], bow)).toBe(null);
-    expect(first([foe(1, 0, 12)], bow)).toBe(null);
+    expect(first([foe(1, 0, 12)], bow)).toBe(1);
+    expect(first([foe(1, 0, 6), foe(2, 6, -20)], bow)).toBe(2);
     expect(first([foe(1, 0, -9)], bow, () => false)).toBe(null);
     expect(first([foe(1, 0, -9)], blade)).toBe(null);
     expect(first([foe(1, 0, 2)], blade)).toBe(1);
@@ -59,7 +66,7 @@ describe('fingers and flicks', () => {
 describe('leading', () => {
   const arrow = { speed: 34, wait: 0.04, shot: true };
   it('aims an arrow where a runner will be, a third of a second on at most, and a blade at the runner', () => {
-    const [x, y] = led(0, -10, 4, 0, arrow), t = 0.04 + (Math.hypot(x, y) - 0.5) / 34;
+    const [x, y] = led(0, -7, 4, 0, arrow), t = 0.04 + 1 / 30 + (Math.hypot(x, y) - 0.5) / 34;
     expect(x).toBeCloseTo(4 * t, 1);
     expect(led(0, -30, 4, 0, { ...arrow, speed: 17 })[0]).toBeCloseTo(4 / 3, 5);
     expect(led(0, -2, 4, 0, { speed: 0, wait: 0.2, shot: false })).toEqual([0, -2]);

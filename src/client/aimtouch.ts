@@ -41,7 +41,7 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
     return aim;
   };
 
-  /** A finger clear of the buttons: where and when it came down, who was under it then, and whether it may flick (the walking thumb may not). */
+  /** A finger clear of the buttons: where and when it came down (the finger's own time, not the frame's: a slow frame must not make a tap a press), who was under it then, and whether it may flick (the walking thumb may not). */
   interface Finger { x: number; y: number; t: number; foe: number | null; flick: boolean }
   const fingers = new Map<number, Finger>();
   addEventListener('touchstart', (e) => {
@@ -49,14 +49,14 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
       const el = t.target as HTMLElement, zone = !!el.classList?.contains('stick-zone');
       if (el.tagName !== 'CANVAS' && !zone) continue;
       const walking = Array.from(e.touches).some((o) => o !== t && o.identifier !== t.identifier && (o.target as HTMLElement).classList?.contains('stick-zone'));
-      fingers.set(t.identifier, { x: t.clientX, y: t.clientY, t: performance.now(), foe: aiming.touched(t.clientX, t.clientY), flick: !zone || walking });
+      fingers.set(t.identifier, { x: t.clientX, y: t.clientY, t: e.timeStamp, foe: aiming.touched(t.clientX, t.clientY), flick: !zone || walking });
     }
   }, { passive: true });
   addEventListener('touchmove', (e) => {
     for (const t of Array.from(e.changedTouches)) {
       const f = fingers.get(t.identifier);
       if (f?.flick && playing() && low()) {
-        const way = flicked(t.clientX - f.x, t.clientY - f.y, performance.now() - f.t);
+        const way = flicked(t.clientX - f.x, t.clientY - f.y, e.timeStamp - f.t);
         if (way) fingers.delete(t.identifier), aiming.flick(way);
       }
       if (t.identifier !== drag.id) continue;
@@ -70,7 +70,7 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
       const f = fingers.get(t.identifier);
       fingers.delete(t.identifier);
       if (t.identifier === drag.id) (drag.id = null), (drag.until = clock() + DRAG.after);
-      if (!f || !playing() || performance.now() - f.t > TAP.ms || Math.hypot(t.clientX - f.x, t.clientY - f.y) > TAP.px) continue;
+      if (!f || !playing() || e.timeStamp - f.t > TAP.ms || Math.hypot(t.clientX - f.x, t.clientY - f.y) > TAP.px) continue;
       if (low()) aiming.toggle(f.foe);
       else if (mage()) {
         const me = game.hero!, hs = views.heroScreen(), at = views.toFloor(t.clientX, t.clientY) ?? (hs ? [me.x + (t.clientX - hs[0]) / hs[2], me.y + (t.clientY - hs[1]) / (hs[3] ?? hs[2])] as [number, number] : null);

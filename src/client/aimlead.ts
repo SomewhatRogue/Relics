@@ -5,8 +5,8 @@
  */
 import type { Way } from './aimreach';
 
-/** `most`: seconds ahead at the very most. `ease`: how quickly the watched pace follows (s). `still`: slower than this is standing. `jump`: a leap of this many tiles in a tick is not walking. */
-export const LEAD = { most: 1 / 3, ease: 0.1, still: 0.5, jump: 1.2 };
+/** `most`: seconds ahead at the very most. `ease`: how quickly the watched pace follows (s). `beat`: a tick of the room, gone by before a press is acted on (s). `still`: slower than this is standing. `jump`: a leap of this many tiles in a tick is not walking. */
+export const LEAD = { most: 1 / 3, ease: 0.07, beat: 1 / 30, still: 0.5, jump: 1.2 };
 
 interface Seen { x: number; y: number; vx: number; vy: number; t: number }
 type Body = { id: number; x: number; y: number };
@@ -43,6 +43,6 @@ export function led(dx: number, dy: number, vx: number, vy: number, w: Pick<Way,
   if (!w.shot || (!vx && !vy)) return [dx, dy];
   let t = 0;
   // (Three goes at it settle to a hundredth of a second: the further ahead, the longer the flight.)
-  for (let i = 0; i < 3; i++) t = Math.min(LEAD.most, w.wait + (w.speed ? Math.max(0, Math.hypot(dx + vx * t, dy + vy * t) - 0.5) / w.speed : 0));
+  for (let i = 0; i < 3; i++) t = Math.min(LEAD.most, LEAD.beat + w.wait + (w.speed ? Math.max(0, Math.hypot(dx + vx * t, dy + vy * t) - 0.5) / w.speed : 0));
   return [dx + vx * t, dy + vy * t];
 }
