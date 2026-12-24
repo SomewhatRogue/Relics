@@ -235,8 +235,14 @@ export class Input {
     this.potion.cancel();
   }
 
-  /** Where a chosen foe is from the hero (tiles), on a phone (main.ts, targetlock.ts), or null. */
+  /** Where a chosen foe is from the hero (tiles), on a phone (targetlock.ts), or null. */
   lockAim: () => [number, number] | null = () => null;
+  /** The low view's own aiming (aimtouch.ts), given the intent so far and the mouse's aim: the aim to send, null for none, or undefined where it has no say. */
+  steer: (i: Intent, hand: [number, number] | null) => [number, number] | null | undefined = () => undefined;
+  /** The mouse on the screen, on a laptop once it has moved. */
+  get pointer(): [number, number] | null {
+    return this.touch ? null : this.mouse;
+  }
 
   /** The hero's id when the class skill in hand is the Warrior's LEAP (main.ts says), else '': its button aims by a drag. */
   leapable: () => string = () => '';
@@ -314,6 +320,8 @@ export class Input {
     // On a phone, a chosen foe (targetlock.ts): the aim goes to it.
     const lock = this.touch ? this.lockAim() : null;
     if (lock) [i.ax, i.ay] = lock;
+    const to = this.steer(i, i.ax || i.ay ? [i.ax, i.ay] : null);
+    if (to !== undefined) return ([i.ax, i.ay] = to ?? [0, 0]), { ...i };
     if (this.onGround && !low && (i.ax || i.ay)) [i.ax, i.ay] = this.onGround(i.ax, i.ay);
     return { ...i };
   }
