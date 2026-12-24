@@ -2,8 +2,13 @@
 import type { Thing } from '../../../../shared/vale/things';
 import type { Ground } from '../../ground';
 import type { Geo } from '../geo';
+import { lowfurrowGlows, lowfurrowMakers } from './lowfurrow';
 
 /** By kind ('barrowby.church'). A maker sets its own spot first: `g.at(o.x, 0, o.y, o.t ?? 0, o.s ?? 1)`. */
-export const MAKERS: Record<string, (g: Geo, o: Thing) => void> = {};
+export const MAKERS: Record<string, (g: Geo, o: Thing) => void> = {
+  ...lowfurrowMakers,
+};
 /** The light a thing gives, by kind; `at` is how high its ground stands. */
-export const GLOWS: Record<string, (o: Thing, at: number) => { light?: Ground['lights'][number]; lamp?: Ground['lamps'][number] }> = {};
+export const GLOWS: Record<string, (o: Thing, at: number) => { light?: Ground['lights'][number]; lamp?: Ground['lamps'][number] }> = {
+  ...lowfurrowGlows,
+};
