@@ -31,6 +31,8 @@ export interface MageGear {
 export const newMageGear = (): MageGear => ({ at: 'hand', was: 'hand', over: 1, hat: 0, flare: 0, thin: 0 });
 
 const HAND = 0.03, SOLE = 0.076;
+/** As fast as his robe is ever carried through the air (his own units a second): a little over his run. */
+const MOST = 4;
 const S = V(), h = V(), e = V(), t = V(), n = V(), k = V(), pole = V(), fwd = V(), fore = V(), hip = V(), foot = V(), a = V(), b = V(), fistR = V(), foreR = V();
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), eu = new THREE.Euler(), ONE = V(1, 1, 1), X = V(1, 0, 0);
 /** Put by: the wand through his belt, the staff across his back, the blade in its scabbard. Which bone, where, and the way its -y goes. */
@@ -136,10 +138,12 @@ export class CrispMage extends CrispBody {
 
   blow(...o: Parameters<CrispBody['blow']>): void {
     const [x, y, z, turn, , dt] = o;
-    // (Blinking, he is not dragged through the air between: his robe goes with him.)
-    if (this.gear.thin > 0) Object.assign(this.last, { x, y, z }), (o[6] = 0);
+    // (Blinking, he is not dragged through the air between: his robe goes with him. Nor is it blown out like a bell by a dash.)
+    const s = this.root.scale.x, l = this.last, d = Math.hypot(x - l.x, y - l.y, z - l.z), most = this.gear.thin > 0 ? 0 : MOST * s * dt;
+    if (d > most && d < 1.5) (l.x = lerp(x, l.x, most / d)), (l.y = lerp(y, l.y, most / d)), (l.z = lerp(z, l.z, most / d));
+    o[6] = this.gear.thin > 0 ? 0 : Math.min(o[6], MOST);
     super.blow(...o);
-    const s = this.root.scale.x, c = Math.cos(turn), i = Math.sin(turn), at = this.g.hd.position, k0 = this.gear.thin;
+    const c = Math.cos(turn), i = Math.sin(turn), at = this.g.hd.position, k0 = this.gear.thin;
     this.hat.sway.step(x / s + at.x * c + at.z * i, y / s + at.y, z / s - at.x * i + at.z * c, turn, dt);
     // (Blinking out, he is drawn in to a line; the next frame's `stand` sets his size again.)
     if (k0 > 0) this.root.scale.set(lerp(s, s * 0.16, k0), lerp(s, s * 1.22, k0), lerp(s, s * 0.16, k0));

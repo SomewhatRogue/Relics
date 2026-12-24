@@ -10,14 +10,15 @@ import { GOLD } from './paint';
 import { M, magePaint } from './magepaint';
 
 type Bones = Record<string, THREE.Bone>;
-const COLS = 21, ROWS = 11, STRIPS = COLS - 1;
+const COLS = 17, ROWS = 10, STRIPS = COLS - 1;
 /** The robe's length before and behind; how far round him the cone is at the belt and at the hem; the belt over the hips, and the cone's length. */
 const LONG = [0.835, 0.92], CONE = [0.118, 0.25], DEEP = 0.9, TOP = 0.09, DROP = 0.9;
 const around = (i: number): number => (Math.PI * 2 * (i % STRIPS)) / STRIPS;
 const cone = (k: number, flare: number): number => CONE[0] + (CONE[1] - CONE[0]) * k ** 0.85 + flare * 0.2 * k;
 
-/** The folds it falls in, standing out from the cone more toward the hem: five, one of them down the middle of his back. */
-const fold = (a: number, k: number): number => -0.036 * k * Math.cos(5 * a);
+/** Each strip's place round him, and the fold it stands in, further out from the cone toward the hem: four folds, one down the middle of his back. */
+const each = (f: (a: number) => number): number[] => Array.from({ length: COLS }, (_, i) => f(around(i)));
+const SIN = each(Math.sin), COS = each(Math.cos), FOLD = each((a) => 0.036 * Math.cos(4 * a));
 
 /** Cloth closed on itself: its last strip is its first. */
 class Skirt extends Cloth {
@@ -27,8 +28,8 @@ class Skirt extends Cloth {
     for (let j = COLS; j < p.length; j += COLS) p[j].lerp(p[j + STRIPS], 0.5), p[j + STRIPS].copy(p[j]);
   }
 }
-/** How far round him a strip may slip from its own place (radians): it never tangles, and his legs never come out between two. */
-const SLIP = 0.55, TAU = Math.PI * 2;
+/** How far round him a strip may slip from its own place (0.55 radians): it never tangles, and his legs never come out between two. */
+const SLIP = { c: Math.cos(0.55), s: Math.sin(0.55) }, TAU = Math.PI * 2;
 
 export class Robe {
   flare = 0;
@@ -58,20 +59,24 @@ export class Robe {
   }
   /** A point of the robe (strip `i`, row `j`) kept near its own place round him and outside all that is in there at its height: the cone, and either leg however far it has swung. */
   private out(v: THREE.Vector3, i: number, j: number): void {
-    const q = this.q.copy(v).applyMatrix4(this.inv), was = Math.hypot(q.x, q.z), a0 = around(i), a1 = Math.atan2(q.x, q.z), off = a1 - a0 - TAU * Math.round((a1 - a0) / TAU), a = a0 + clamp(off, -SLIP, SLIP);
+    const q = this.q.copy(v).applyMatrix4(this.inv), l = Math.hypot(q.x, q.z) || 1e-4, down = this.lying;
+    let x = q.x / l, z = q.z / l;
+    // (Slipped too far round: brought back to as far as it may go, the way it went.)
+    const slid = x * SIN[i] + z * COS[i] < SLIP.c;
+    if (slid) { const s = x * COS[i] - z * SIN[i] < 0 ? -SLIP.s : SLIP.s; (x = SIN[i] * SLIP.c + COS[i] * s), (z = COS[i] * SLIP.c - SIN[i] * s); }
     // (Lying down, it lies along his legs, and does not run down off him to the floor.)
-    if (this.lying > 0) q.y += (TOP - (j / (ROWS - 1)) * 0.84 - q.y) * 0.3 * this.lying;
-    const k = clamp((TOP - q.y) / DROP), x = Math.sin(a), z = Math.cos(a);
-    let far = cone(k, this.flare) / Math.hypot(x, z / DEEP) + fold(a, k);
+    if (down > 0) q.y += (TOP - (j / (ROWS - 1)) * 0.84 - q.y) * 0.3 * down;
+    const k = clamp((TOP - q.y) / DROP);
+    let far = cone(k, this.flare) / Math.sqrt(x * x + (z * z) / (DEEP * DEEP)) + FOLD[i] * k;
     for (const leg of this.legs) for (let n = 0; n < 2; n++) {
       const b = leg[n], c = leg[n + 1], r = n ? 0.07 : 0.08;
       if (q.y < Math.min(b.y, c.y) - r || q.y > Math.max(b.y, c.y) + r) continue;
       const t = Math.abs(b.y - c.y) < 0.02 ? 1 : clamp((b.y - q.y) / (b.y - c.y));
       far = Math.max(far, (b.x + (c.x - b.x) * t) * x + (b.z + (c.z - b.z) * t) * z + r);
     }
-    if (was >= far && Math.abs(off) <= SLIP && !this.lying) return;
-    const l = lerp(Math.max(was, far), far, 0.4 * this.lying);
-    (q.x = x * l), (q.z = z * l), v.copy(q).applyMatrix4(this.g.pel.matrix);
+    if (l >= far && !slid && !down) return;
+    const to = Math.max(l, far) + (far - Math.max(l, far)) * 0.4 * down;
+    (q.x = x * to), (q.z = z * to), v.copy(q).applyMatrix4(this.g.pel.matrix);
   }
 
   /** Each square of cloth its own paint. (Both halves of a square end on one point of it, which has its colour: paint.ts reads the last of a triangle.) */

@@ -16,17 +16,17 @@ export const STRANDS: readonly [number, number][] = [[0.24, 0.3], [0.15, 0.04], 
 export const BRIM = 0.315;
 
 export function hat(g: Record<string, Part>): void {
-  // The brim: dipped before and behind, lifted at the sides, one edge let go.
+  // The brim: dipped behind, lifted at the sides, shorter and turned up in front so there is a face under it, one edge let go.
   const brim = (u: number, a: number, o: { set(x: number, y: number, z: number): unknown }, lift = 0): void => {
-    const r = 0.1 + (BRIM - 0.1) * u * (1 + 0.035 * Math.sin(3 * a + 1)), q = u * u;
-    o.set(Math.sin(a) * r, lift - 0.045 * q - 0.032 * q * Math.cos(2 * a + 0.35) + 0.014 * q * Math.sin(3 * a), Math.cos(a) * r * 1.03);
+    const ahead = Math.max(0, Math.cos(a)) ** 2, r = 0.1 + (BRIM - 0.1) * u * (1 + 0.035 * Math.sin(3 * a + 1) - 0.26 * ahead), q = u * u;
+    o.set(Math.sin(a) * r, lift - 0.045 * q - 0.032 * q * Math.cos(2 * a + 0.35) + 0.085 * q * ahead + 0.014 * q * Math.sin(3 * a), Math.cos(a) * r * 1.03);
   };
   wrap(g.br, DARK, 4, 22, (u, a, o) => brim(u, a, o, 0.008)), wrap(g.br, INNER, 3, 22, (u, a, o) => brim(u, -a, o, -0.01));
   wrap(g.br, ROBE, 1, 22, (u, a, o) => brim(0.985 + u * 0.03, a, o, 0.01 - u * 0.024));
   loft(g.ht, GOLD, [[0.078, 0.121, 0.123], [0.07, 0.127, 0.129], [0.024, 0.135, 0.137], [0.014, 0.13, 0.132]], { seg: 14 });
   loft(g.ht, ROBE, [[HAT.h1 + 0.03, 0.062, 0.062], [HAT.h1, 0.088, 0.09], [0.16, 0.094, 0.095, 0.004, 0], [0.11, 0.11, 0.111], [0.0, 0.131, 0.133]], { seg: 12 });
   loft(g.h1, ROBE, [[HAT.h2 + 0.025, 0.036, 0.036], [HAT.h2, 0.06, 0.061], [0.12, 0.063, 0.064, -0.004, 0], [0.045, 0.086, 0.088], [-0.02, 0.1, 0.102], [-0.045, 0.082, 0.084]], { seg: 11 });
-  loft(g.h2, ROBE, [[0.27, 0.004, 0.004, 0.02, 0], [0.19, 0.02, 0.02, 0.012, 0], [0.09, 0.042, 0.043], [-0.012, 0.069, 0.07], [-0.032, 0.054, 0.055]], { seg: 9 });
+  loft(g.h2, ROBE, [[0.26, 0.011, 0.011, 0.02, 0], [0.19, 0.022, 0.022, 0.012, 0], [0.09, 0.042, 0.043], [-0.012, 0.069, 0.07], [-0.032, 0.054, 0.055]], { seg: 9 });
 }
 
 export function head(g: Record<string, Part>, look: number): void {
