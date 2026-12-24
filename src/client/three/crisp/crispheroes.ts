@@ -11,19 +11,31 @@ import type { KnightFig } from '../knight3d';
 import { PEACE, fullPace } from '../rigpose3d';
 import { onLayer } from '../xray3d';
 import type { CrispBody } from './body';
+import type { BowKind } from './bowshape';
 import { CrispGobs } from './crispgobs';
 import { CrispKnight } from './crispknightbody';
+import { CrispRanger } from './crispranger';
 import { UNDRAWN_LAYER } from './crispon';
 import { Walker } from './gait';
-import { ARMS, type KnightKit } from './knightarms';
-import { blowName, ownBlow, ownPose, type RigMarks } from './knightmoves';
+import { ARMS, type KnightArms, type KnightKit } from './knightarms';
+import { blowName, ownBlow, ownPose, type Now, type RigMarks } from './knightmoves';
 import { light, newLit, type RoomLights } from './light';
 import { FLASH } from './paint';
 import { Shown, newPose } from './pose';
+import { rangerPaints } from './rangerpaint';
 import { readRig } from './rigread';
 
 /** The bodies that have been drawn crisp so far, by kit. */
-const BODIES: Partial<Record<Hero['weapon'], () => CrispBody>> = { sword: () => new CrispKnight(), greatsword: () => new CrispKnight('greatsword'), spear: () => new CrispKnight('spear') };
+const BODIES: Partial<Record<Hero['weapon'], (h: Hero) => CrispBody>> = {
+  sword: () => new CrispKnight(), greatsword: () => new CrispKnight('greatsword'), spear: () => new CrispKnight('spear'),
+  longbow: (h) => ranger(h, 'longbow'), shortbow: (h) => ranger(h, 'shortbow'), crossbow: (h) => ranger(h, 'crossbow'),
+};
+/** (The trapper, her second look, is the one with a beard: looks3d.ts.) */
+const ranger = (h: Hero, kind: BowKind) => new CrispRanger(kind, rangerPaints(h.look, h.clothLook), h.look === 1);
+/** What a body is made for: another weapon, look or dye is another body. */
+const sortOf = (h: Hero) => `${h.weapon}:${h.look ?? 0}:${h.clothLook?.dye ?? 0}`;
+/** The Ranger's short sword, for its trail. */
+const SHORT: Pick<KnightArms, 'trail' | 'hang' | 'thrust'> = { trail: 0.07, hang: 0.03 };
 /** Stood in one place (his cloth is stepped slower then: body.ts blow). */
 const STILL = new Set(['guard', 'ease', 'empty']);
 
@@ -36,7 +48,7 @@ class CrispHero {
   seen = 0;
   t = NaN;
   yaw = 0;
-  constructor(readonly body: CrispBody, readonly weapon: string) {}
+  constructor(readonly body: CrispBody, readonly sort: string) {}
 }
 
 export class CrispHeroes {
@@ -62,25 +74,27 @@ export class CrispHeroes {
     const make = BODIES[h.weapon];
     if (!make) return;
     let c = this.all.get(h.id);
-    if (c && c.weapon !== h.weapon) this.group.remove(c.body.root), c.body.dispose(), (c = undefined);
-    if (!c) this.all.set(h.id, (c = new CrispHero(make(), h.weapon))), this.group.add(c.body.root);
+    const sort = sortOf(h);
+    if (c && c.sort !== sort) this.group.remove(c.body.root), c.body.dispose(), (c = undefined);
+    if (!c) this.all.set(h.id, (c = new CrispHero(make(h), sort))), this.group.add(c.body.root);
     c.seen = this.frame;
-    const dt = Number.isNaN(c.t) ? 0 : Math.max(0, now - c.t), b = c.body, scale = f.root.scale.x;
+    const dt = Number.isNaN(c.t) ? 0 : Math.max(0, now - c.t), b = c.body, scale = f.root.scale.x, she = b instanceof CrispRanger ? b.moves : null;
     c.t = now;
     this.hide(f);
     b.root.visible = f.root.visible;
 
     // Turned the way he faces, on sixteen points, quickly but not at a snap; as today's figure when a move turns him itself.
     const face = Math.atan2(h.fx, h.fy), rig = f.root.rotation.y, off = Math.abs(Math.atan2(Math.sin(rig - face), Math.cos(rig - face)));
-    const want = h.act === 'roll' && WEAPONS[h.weapon].dodge.kind === 'roll' ? Math.atan2(h.rollDx, h.rollDy) : off < 0.45 ? Math.round(face / (Math.PI / 8)) * (Math.PI / 8) : rig, da = Math.atan2(Math.sin(want - c.yaw), Math.cos(want - c.yaw));
+    const want = h.act === 'roll' && WEAPONS[h.weapon].dodge.kind === 'roll' ? Math.atan2(h.rollDx, h.rollDy) : she?.aims(h) ? face : off < 0.45 ? Math.round(face / (Math.PI / 8)) * (Math.PI / 8) : rig, da = Math.atan2(Math.sin(want - c.yaw), Math.cos(want - c.yaw));
     c.yaw += dt ? da * (1 - Math.exp(-dt / 0.045)) : da;
 
     // The pose: his own for the moves drawn for him, else today's.
     const full = fullPace(f, h), fishing = FISH3D.on && FISH3D.who === h.id, u = f.root.userData as RigMarks, p = c.shown;
     c.walk.move(x, y, c.yaw, scale, dt, full, h.moving);
-    const cut = !fishing && ownBlow(h);
+    const cut = !fishing && (she ? she.strikes(h) : ownBlow(h));
     if (cut) p.turn(blowName(h), now, true);
-    const key = fishing ? '' : ownPose(c.own, { h, u, walk: c.walk, full, now, peace: PEACE.on, swing: () => currentSwing(h), was: p.was });
+    const at: Now = { h, u, walk: c.walk, full, now, peace: PEACE.on, swing: () => currentSwing(h), was: p.was }, key = fishing ? '' : she ? she.pose(c.own, at) : ownPose(c.own, at);
+    if (fishing) she?.empty(now);
     if (!key) readRig(f, c.rig);
     if (!cut) p.turn(key || 'rig', now);
     p.show(key ? c.own : c.rig, now);
@@ -92,7 +106,7 @@ export class CrispHeroes {
 
     const w = b.wear;
     w.uFl.value = f.flashed ? FLASH.hit : FLASH.none;
-    w.uFlBone.value = (u as { lit?: boolean }).lit ? b.shape.bones.indexOf(ARMS[h.weapon as KnightKit].shield ? 'sh' : 'sw') : -1;
+    w.uFlBone.value = (u as { lit?: boolean }).lit ? b.shape.bones.indexOf(ARMS[h.weapon as KnightKit]?.shield ? 'sh' : 'sw') : -1;
     if (this.lights) light(w, c.lit, this.lights, x, f.root.position.y, y, dt);
   }
 
@@ -100,12 +114,13 @@ export class CrispHeroes {
   private arc(c: CrispHero, h: Hero, cut: boolean): void {
     const m = c.body.trail;
     m.mesh.visible = false;
-    if (!cut || h.chainOut) return;
-    const arms = ARMS[h.weapon as KnightKit], s = currentSwing(h), end = s.windup + s.active, t = Math.min(h.actT, end), a = Math.max(s.windup, h.actT - arms.trail);
+    const she = c.body instanceof CrispRanger ? c.body.moves : null;
+    if (!cut || h.chainOut || (she && h.heavy)) return;
+    const arms = she ? SHORT : ARMS[h.weapon as KnightKit], s = currentSwing(h), end = s.windup + s.active, t = Math.min(h.actT, end), a = Math.max(s.windup, h.actT - arms.trail);
     if (h.actT <= s.windup + 0.012 || h.actT > end + arms.hang || t - a < 0.012) return;
     m.draw((k, base, tip) => {
       const p = this.spare, at = a + (t - a) * k, hh = { ...h, actT: at } as Hero;
-      ownPose(p, { h: hh, u: {}, walk: c.walk, full: 1, now: 0, peace: false, swing: () => s, was: c.shown.was });
+      she ? she.swing(p, hh, s, c.shown.was) : ownPose(p, { h: hh, u: {}, walk: c.walk, full: 1, now: 0, peace: false, swing: () => s, was: c.shown.was });
       c.body.blade(p, base, tip);
       // (A thrust runs along itself: the streak is given its breadth, a leaf's, about the point's own path.)
       if (arms.thrust) base.copy(tip), (tip.y += 0.04 + 0.08 * Math.sin(Math.PI * k ** 0.7)), (base.y -= 0.06 + 0.16 * Math.sin(Math.PI * k ** 0.7));
