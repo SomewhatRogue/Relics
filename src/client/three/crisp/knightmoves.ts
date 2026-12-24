@@ -6,7 +6,7 @@
  */
 import type { Hero } from '../../../sim/types';
 import { WEAPONS, type Swing } from '../../../shared/weapons';
-import { footAt, type Walker } from './gait';
+import { feet, type Walker } from './gait';
 import { clamp, smooth } from './kit';
 import { BLOWS, EASE, EMPTY, GUARD } from './knightkeys';
 import { keyed, mixInto, newPose, stepInto, type KP } from './pose';
@@ -21,15 +21,6 @@ const breathe = (p: KP, t: number, a: number): KP => {
   (p.hR[1] += b * 0.014), (p.hR[2] += s * 0.012), (p.hL[1] += b * 0.018), (p.wR[0] += s * 0.05), (p.wR[2] += b * 0.05);
   return p;
 };
-
-/** Both feet from the walk's cycle, under hips standing at `z`, along the way he goes. */
-function feet(p: KP, w: Walker, full: number, wide: number, z = 0, small = 1): void {
-  const g = w.gait(full), turn = Math.atan2(w.dx, Math.max(0.2, w.dz)) * 0.6;
-  for (const [f, o, x] of [[p.fL, 0, wide], [p.fR, 0.5, -wide]] as const) {
-    const [fz, fy, pitch] = footAt(w.phase + o, g);
-    (f[0] = x + fz * w.dx * small), (f[1] = fy * small), (f[2] = z + fz * w.dz * small), (f[3] = pitch), (f[4] = turn + Math.sign(x) * 0.05);
-  }
-}
 
 /** How long after a blow or a block he stands on guard before the blade goes back on his shoulder (s). */
 const WARY = 2.5;

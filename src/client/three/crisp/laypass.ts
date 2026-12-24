@@ -40,7 +40,9 @@ void main(){
     if (me > 0.5 && n < 1.5) { me = 0.0; if (n < 0.5) return; }
     if (me > 0.5) {
       if (d > wall) {
-        // Something nearer hides him: a hero still shows through it as a pale ghost, half laid over (xray3d.ts).
+        // Something nearer hides him: a hero still shows through it as a pale ghost, half laid over (xray3d.ts), a
+        // foe only while it is behind a tree (paint.ts TAG.treed), its ghost leaning red.
+        if (c.a < 0.955) gl_FragColor.rgb = mix(under, mix(max(c.rgb, vec3(0.12)) * 1.25, vec3(0.9, 0.62, 0.58), 0.35), 0.5);
         if (c.a > 0.99) gl_FragColor.rgb = mix(under, mix(max(c.rgb, vec3(0.12)) * 1.25, vec3(0.72, 0.8, 0.92), 0.35), 0.5);
         return;
       }

@@ -43,6 +43,7 @@ export class CrispLayer {
   begin(lights: Lights, cam: THREE.Camera): void {
     this.heroes.lights = lights;
     this.heroes.shadows = lights.sky.castShadow;
+    this.heroes.gobs.look(cam);
     if (this.lit === lights) return;
     this.lit = lights;
     lights.group.traverse((o) => o.layers.enable(CRISP_LAYER));

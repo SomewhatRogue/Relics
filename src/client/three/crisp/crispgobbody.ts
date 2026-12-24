@@ -1,0 +1,103 @@
+/**
+ * The crisp goblin in a pose: the bones of crispgob.ts put where a plain pose (pose.ts) has them, elbows and knees
+ * solved, the ball of the foot down when the heel lifts; the jaw, the ears and the eyes by the pose's `face`; the cuts
+ * it has taken shown; its loincloth and scrap of cloak.
+ */
+import * as THREE from 'three';
+import { CrispBody } from './body';
+import { Cloth, type ClothSpec } from './cloth';
+import { FA, GOB_PAINTS, HIPX, SHX, SHY, SN, TH, UA, gobPaint, gobShape, type GobSort } from './crispgob';
+import { V, aim, clamp, joint, lerp } from './kit';
+import { HIDE, RAG, TAG, type Ramp } from './paint';
+import type { KP } from './pose';
+
+const S = V(), h = V(), e = V(), t = V(), n = V(), k = V(), pole = V(), fwd = V(), fore = V(), hip = V(), foot = V(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler();
+const RAG_CUT = [0.04, -0.05, 0.05, -0.04], CLOAK_CUT = [-0.08, 0.05, -0.04, 0.08, -0.03, -0.1];
+/** The chest over the hips, the neck over the chest. */
+const WAIST = 0.04, NECK_Y = 0.37, NECK_Z = 0.05;
+
+export class CrispGoblin extends CrispBody {
+  constructor(sort: GobSort = '', paints: readonly Ramp[] = GOB_PAINTS) {
+    super(gobShape(sort), paints, TAG.foe);
+    const g = this.g, off = V(), nrm = V();
+    g.hd.add(g.jw, g.erR, g.erL, g.eyR, g.eyL), g.ch.add(g.cu0, g.cu1, g.cu2);
+    g.hd.scale.setScalar(1.2);
+    g.jw.position.set(0, -0.012, 0.02);
+    for (const [E, Y, s] of [[g.erL, g.eyL, 1], [g.erR, g.eyR, -1]] as const) E.position.set(s * 0.118, 0.072, 0), Y.position.set(s * 0.062, 0.062, 0.198), (Y.rotation.z = s * 0.42);
+    // (Kept `far` off a bone's middle at height `y`, behind it or in front.)
+    const clear = (v: THREE.Vector3, b: THREE.Bone, y: number, s: number, far: number, near: number): void => {
+      nrm.set(0, 0, s).applyQuaternion(b.quaternion), off.set(0, y, 0).applyQuaternion(b.quaternion).add(b.position);
+      const at = (v.x - off.x) * nrm.x + (v.y - off.y) * nrm.y + (v.z - off.z) * nrm.z;
+      if (at < far && v.distanceTo(off) < near) v.addScaledVector(nrm, (far - at) * 0.6);
+    };
+    const rag = (z: number, s: number, l: number): ClothSpec => ({
+      cols: 4, rows: 4, paint: gobPaint(RAG), pleat: 0.01, drag: 0.93,
+      pin: (i, o) => void o.set((i / 3 - 0.5) * 0.15, 0.01, z).applyMatrix4(g.pel.matrix), len: (i) => l + RAG_CUT[i], width: () => 0.15, out: (v) => clear(v, g.pel, 0, s, 0.08, 9),
+    });
+    this.dress([new Cloth(rag(0.085, 1, 0.27)), new Cloth(rag(-0.08, -1, 0.24)), new Cloth({
+      cols: 6, rows: 5, paint: gobPaint(HIDE), pleat: 0.018, drag: 0.95,
+      pin: (i, o) => { const u = i / 5; o.set(lerp(-0.13, 0.15, u), 0.33 - Math.abs(u - 0.5) * 0.03, -0.075).applyMatrix4(g.ch.matrix); },
+      len: (i) => 0.44 + CLOAK_CUT[i], width: (j) => 0.28 + j * 0.12, out: (v) => clear(v, g.ch, 0.15, -1, 0.15, 0.34),
+    })]);
+  }
+
+  /** So many cuts on it (0 to 3). */
+  cuts(many: number): void {
+    const { cu0, cu1, cu2 } = this.g;
+    cu0.scale.setScalar(many > 0 ? 1 : 0), cu1.scale.setScalar(many > 1 ? 1 : 0), cu2.scale.setScalar(many > 2 ? 1 : 0);
+  }
+
+  /** The chest's place and turn in a pose, into `m4`. */
+  private chest(p: KP): THREE.Matrix4 {
+    t.set(0, WAIST, 0).applyQuaternion(q.setFromEuler(eu.set(p.pr[0], p.pr[1], p.pr[2], 'YXZ'))).add(n.fromArray(p.pel));
+    return m4.compose(t, q.setFromEuler(eu.set(p.ch[0], p.ch[1], p.ch[2], 'YXZ')), k.set(1, 1, 1));
+  }
+  /** One arm: the shoulder into S, the elbow into e, the hand (as far as it reaches) into h, the forearm's line into fore. */
+  private arm(p: KP, chest: THREE.Matrix4, R: boolean): void {
+    S.set((R ? -1 : 1) * SHX, SHY, 0).applyMatrix4(chest);
+    h.fromArray(R ? p.hR : p.hL), pole.fromArray(R ? p.eR : p.eL);
+    joint(S, h, UA, FA, pole, e);
+    fore.copy(h).sub(e).normalize();
+  }
+  blade(p: KP, base: THREE.Vector3, tip: THREE.Vector3): void {
+    this.arm(p, this.chest(p), true);
+    h.addScaledVector(fore, 0.03), n.fromArray(p.wR).normalize();
+    base.copy(h).addScaledVector(n, 0.12), tip.copy(h).addScaledVector(n, 0.58);
+  }
+
+  pose(p: KP): void {
+    const g = this.g, f = p.face;
+    g.pel.position.fromArray(p.pel), g.pel.rotation.set(p.pr[0], p.pr[1], p.pr[2], 'YXZ'), g.pel.updateMatrix();
+    g.ch.position.set(0, WAIST, 0).applyMatrix4(g.pel.matrix), g.ch.rotation.set(p.ch[0], p.ch[1], p.ch[2], 'YXZ'), g.ch.updateMatrix();
+    g.hd.position.set(0, NECK_Y, NECK_Z).applyMatrix4(g.ch.matrix), g.hd.rotation.set(p.hd[0], p.hd[1], p.hd[2], 'YXZ');
+    g.jw.rotation.x = f[0];
+    g.erL.rotation.set(0, 0.45 - f[1] * 0.5, 0.12 + f[2]), g.erR.rotation.set(0, -0.45 + f[1] * 0.5, -0.12 - f[2]);
+    g.eyR.scale.set(f[3], f[4], 1), g.eyL.scale.set(f[3], f[4], 1);
+    this.leg(p, 'R'), this.leg(p, 'L');
+    fwd.set(0, 0, 1);
+    this.arm(p, g.ch.matrix, true);
+    aim(g.uaR, S, e, fwd), aim(g.faR, e, h, t.copy(pole).negate());
+    // The knife hand turned to the knife, the knife a little down the palm.
+    n.fromArray(p.wR).normalize();
+    aim(g.haR, h, t.copy(h).add(fore), n);
+    h.addScaledVector(fore, 0.03);
+    aim(g.kn, h, t.copy(h).add(n), k.set(0, 0, 1).addScaledVector(fore, 0.5));
+    this.arm(p, g.ch.matrix, false);
+    aim(g.uaL, S, e, fwd), aim(g.faL, e, h, t.copy(pole).negate());
+    // The free one open, its claws reaching on ahead.
+    k.set(0, -0.2, 1).lerp(fore, 0.6).add(h);
+    aim(g.haL, h, k, t.set(0, -1, 0.4));
+  }
+  private leg(p: KP, s: 'R' | 'L'): void {
+    const g = this.g, x = s === 'R' ? -1 : 1, f = s === 'R' ? p.fR : p.fL, F = g['ft' + s];
+    hip.set(x * HIPX, 0, 0).applyMatrix4(g.pel.matrix);
+    F.rotation.set(f[3], f[4], 0, 'YXZ');
+    foot.set(f[0], f[1] + 0.045 + Math.max(0, Math.sin(f[3])) * 0.09, f[2]);
+    // (Knees bend the way the feet point; laid out flat, they go over with it.)
+    const lean = Math.sign(p.pr[0]) * clamp(Math.abs(p.pr[0]) - 0.7, 0, 9);
+    q.setFromEuler(eu.set(lean, 0, 0)), fwd.set(Math.sin(f[4]), 0.05, Math.cos(f[4])).applyQuaternion(q);
+    joint(hip, foot, TH, SN, t.set(Math.sin(f[4]) + x * 0.5, 0.15, Math.cos(f[4])).applyQuaternion(q), k);
+    F.position.copy(foot);
+    aim(g['th' + s], hip, k, fwd), aim(g['sn' + s], k, foot, fwd);
+  }
+}

@@ -15,11 +15,22 @@ export const CLOAK: Ramp = { t: [0x1c070d, 0x380b13, 0x5c1119, 0x831b20, 0xa02a2
 export const CLOTH: Ramp = { t: [0x0b0a0f, 0x17151c, 0x26232c, 0x3a3640, 0x4c4752], rim: 0x333645 };
 export const LEATHER: Ramp = { t: [0x170e0a, 0x2c1b12, 0x49301e, 0x6c4a2c, 0x8c6740], rim: 0x4a3a34 };
 export const BLADE: Ramp = { t: [0x4a5162, 0x6d7688, 0xa0aaba, 0xd3dae4, 0xffffff], metal: true, rim: 0x93a4c0 };
+// The goblins': a sick grey-olive, the green only a cast (Kyle, 2026-11-29: "almost too green"), under dark hide and rust.
+export const SKIN: Ramp = { t: [0x141812, 0x272d22, 0x464e37, 0x66724d, 0x8a956a], rim: 0x46554b };
+export const SKIND: Ramp = { t: [0x10130e, 0x1e231b, 0x333a2a, 0x4c5639, 0x66724d], rim: 0x39453b };
+export const BONE: Ramp = { t: [0x2e271b, 0x5c5038, 0x968559, 0xcabb87, 0xf0e8c4], rim: 0x7d745c };
+export const HIDE: Ramp = { t: [0x120c08, 0x23170e, 0x3b2818, 0x563c22, 0x6e5130], rim: 0x3a3430 };
+export const RAG: Ramp = { t: [0x170d0a, 0x2c1a12, 0x47291a, 0x633c24, 0x7a4c2e], rim: 0x453630 };
+export const RUST: Ramp = { t: [0x1c1310, 0x3a2a24, 0x64544c, 0x98897c, 0xdcd0c0], metal: true, rim: 0x6c6e78 };
+export const IRON: Ramp = { t: [0x121216, 0x25262c, 0x41434b, 0x666a74, 0x9da2ac], metal: true, rim: 0x4c5464 };
+export const HAIR: Ramp = { t: [0x08070a, 0x100e13, 0x1d1920, 0x322b33, 0x4a414a], rim: 0x2c3040 };
 const flat = (h: number): Ramp => ({ t: [h, h, h, h, h], glow: true });
 export const BLACK = flat(0x050407), EMBER = flat(0xff9a3c);
+/** A goblin's gape and eye pits, its eyes and the heat in the middle of them, and a fresh cut. */
+export const MAW = flat(0x14060a), PIT = flat(0x080506), EYE = flat(0xff4422), HOT = flat(0xffc070), CUT = flat(0xb01c14);
 
-/** What a pixel is, in the crisp target's alpha (layer.ts reads it): a hero (a ghost where hidden), anyone else, a blade's trail. */
-export const TAG = { hero: 1, foe: 0.965, smear: 0.8 };
+/** What a pixel is, in the crisp target's alpha (layer.ts reads it): a hero (a ghost where hidden), anyone else, a foe behind a tree (a ghost, redder), a blade's trail. */
+export const TAG = { hero: 1, foe: 0.965, treed: 0.945, smear: 0.8 };
 /** `uFl`: what has hold of the body. */
 export const FLASH = { none: 0, hit: 1, ice: 2, burned: 3 };
 

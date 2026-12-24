@@ -13,13 +13,16 @@ export interface KP {
   fL: number[]; fR: number[];
   /** The way each elbow bends. */
   eR: number[]; eL: number[];
+  /** A bare face: the jaw dropped, the ears laid forward (back under 0), the ears lifted, the eyes' width and height. */
+  face: number[];
 }
-export const KEYS = ['pel', 'pr', 'ch', 'hd', 'hR', 'wR', 'hL', 'sh', 'fL', 'fR', 'eR', 'eL'] as const;
+export const KEYS = ['pel', 'pr', 'ch', 'hd', 'hR', 'wR', 'hL', 'sh', 'fL', 'fR', 'eR', 'eL', 'face'] as const;
+const FIVE = new Set<string>(['fL', 'fR', 'face']);
 /** From this place on, a part's numbers are angles (mixed the short way round). */
 const TURNS: Partial<Record<keyof KP, number>> = { pr: 0, ch: 0, hd: 0, fL: 3, fR: 3 };
 const TAU = Math.PI * 2;
 
-export const newPose = (): KP => Object.fromEntries(KEYS.map((k) => [k, k[0] === 'f' ? [0, 0, 0, 0, 0] : [0, 0, 0]])) as unknown as KP;
+export const newPose = (): KP => Object.fromEntries(KEYS.map((k) => [k, FIVE.has(k) ? [0, 0, 0, 0, 0] : [0, 0, 0]])) as unknown as KP;
 export function copyP(out: KP, a: KP): KP {
   for (const k of KEYS) for (let i = 0; i < out[k].length; i++) out[k][i] = a[k][i];
   return out;

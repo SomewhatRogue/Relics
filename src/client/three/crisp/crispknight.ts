@@ -4,8 +4,7 @@
  * ragged cloak, the broad sword and the kite shield. This is his shape; crispknightbody.ts puts it in a pose.
  */
 import * as THREE from 'three';
-import { blob, cut, horn, loft, type Part } from './kit';
-import { sculpt, type Shape } from './body';
+import { blob, cut, horn, loft, sculpt, type Part, type Shape } from './kit';
 import { BLACK, BLADE, CLOAK, CLOTH, CRIMSON, EMBER, GOLD, LEATHER, STEEL, TRIM, type Ramp } from './paint';
 
 /** His palette. A dye or another look is a list of the same length in the same order. */

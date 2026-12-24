@@ -5,6 +5,9 @@
  */
 export interface HitWay { x: number; y: number; dx: number; dy: number; heavy: boolean; /** A burn's, a poison's or a bleed's tick: no blow at all. */ tick: boolean; at: number }
 
+/** How long the recoil is held (s), light and heavy; how long the way back; how long a cut shows. */
+export const HIT = { hold: 0.08, holdHeavy: 0.17, back: 0.1, cuts: 10 };
+
 const WAYS: HitWay[] = [];
 const KEEP = 400;
 

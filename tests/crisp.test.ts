@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { gobShape } from '../src/client/three/crisp/crispgob';
+import { PROWL } from '../src/client/three/crisp/gobkeys';
+import { knifePose, recoil } from '../src/client/three/crisp/gobmoves';
 import { V, joint } from '../src/client/three/crisp/kit';
 import { Walker, cycle, footAt, RUN, WALK } from '../src/client/three/crisp/gait';
 import { GUARD } from '../src/client/three/crisp/knightkeys';
 import { blowPose } from '../src/client/three/crisp/knightmoves';
 import { level } from '../src/client/three/crisp/light';
 import { Shown, copyP, mixInto, newPose } from '../src/client/three/crisp/pose';
-import { WEAPONS } from '../src/shared/tuning';
+import { SCRAPPER, WEAPONS } from '../src/shared/tuning';
 
 // The crisp figures' sums (docs/design/crisp-figures.md): joints, poses mixed, blows on the room's clock, feet on the ground.
 describe('crisp figures', () => {
@@ -56,5 +59,31 @@ describe('crisp figures', () => {
     expect(level(0)).toBeCloseTo(0.42);
     expect(level(1.62)).toBeCloseTo(1, 1);
     expect(level(99)).toBeLessThanOrEqual(1.15);
+  });
+
+  it('holds a goblin\'s threat dead still and lands the knife inside the room\'s active time', () => {
+    const p = newPose(), a = SCRAPPER.stab, tip = V(), hand = (t: number) => (knifePose(p, t, a, PROWL), p.hR[2] + tip.fromArray(p.wR).normalize().z * 0.58);
+    const held = hand(a.windup * 0.31), end = hand(a.windup - 1e-4), hit = hand(a.windup + a.active * 0.7), done = hand(a.windup + a.active), after = hand(a.windup + a.active + a.recover);
+    expect(end).toBe(held);
+    expect(hit - end).toBeGreaterThan(1);
+    expect(hit).toBeCloseTo(done, 5);
+    expect(after).toBeLessThan(done - 0.3);
+  });
+
+  it('throws a goblin the way the blow went, held and then back', () => {
+    const at = (bf: number, bs: number, u: number) => recoil(copyP(newPose(), PROWL), { at: 0, bf, bs, heavy: false, n: 1 }, u, 1);
+    const back = at(-1, 0, 0), on = at(1, 0, 0), left = at(0, 1, 0), right = at(0, -1, 0);
+    expect(back.pel[2]).toBeLessThan(PROWL.pel[2]);
+    expect(on.pel[2]).toBeGreaterThan(PROWL.pel[2]);
+    expect(back.ch[0]).toBeLessThan(0);
+    expect(on.ch[0]).toBeGreaterThan(PROWL.ch[0]);
+    expect(left.pel[0]).toBeGreaterThan(right.pel[0]);
+    expect(left.ch[2]).toBeLessThan(right.ch[2]);
+    expect(at(-1, 0, 0.07)).toEqual(back);
+    expect(at(-1, 0, 0.5)).toEqual(PROWL);
+  });
+
+  it('keeps a goblin light enough for fourteen on a phone', () => {
+    expect(gobShape().geo.index!.count / 3).toBeLessThan(4000);
   });
 });

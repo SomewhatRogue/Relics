@@ -12,12 +12,11 @@ import type { Enemy } from '../../sim/types';
 import type { FoeFig } from './goblins3d';
 import { G } from './mats';
 import { slab } from './roundparts';
-import { hitWay } from '../hitways';
+import { HIT, hitWay } from '../hitways';
 
 /** (Just short of ordinary, so the screen pass's pinhole rule doesn't paint it over with the body round it: post.ts.) */
 const CUT = G(0xb01c14, 0.9);
-/** How long the recoil is held (s), light and heavy; how long the way back; how long a cut shows. */
-export const HIT = { hold: 0.08, holdHeavy: 0.17, back: 0.1, cuts: 10 };
+export { HIT };
 
 interface Hit { stamp: number; at: number; bf: number; bs: number; heavy: boolean; n: number }
 

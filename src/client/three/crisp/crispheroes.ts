@@ -10,6 +10,7 @@ import type { KnightFig } from '../knight3d';
 import { PEACE, fullPace } from '../rigpose3d';
 import { onLayer } from '../xray3d';
 import type { CrispBody } from './body';
+import { CrispGobs } from './crispgobs';
 import { CrispKnight } from './crispknightbody';
 import { UNDRAWN_LAYER } from './crispon';
 import { Walker } from './gait';
@@ -42,12 +43,14 @@ export class CrispHeroes {
   /** The room's lights (layer.ts hands them over), and whether real shadows are on at this quality. */
   lights: RoomLights | null = null;
   shadows = true;
+  /** The goblins (crispgobs.ts), in the same group under the same lights. */
+  readonly gobs = new CrispGobs(this.group, this);
   private all = new Map<string, CrispHero>();
   private frame = 0;
   private spare = newPose();
 
   /** Any to draw? */
-  get any(): boolean { return this.all.size > 0; }
+  get any(): boolean { return this.all.size > 0 || this.gobs.any; }
   begin(): void { this.frame++; }
   end(): void {
     for (const [id, c] of this.all) if (c.seen !== this.frame) this.group.remove(c.body.root), c.body.dispose(), this.all.delete(id);

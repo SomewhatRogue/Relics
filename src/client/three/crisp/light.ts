@@ -40,7 +40,8 @@ export function light(w: Wear, s: Lit, l: RoomLights, x: number, y: number, z: n
     if (!p.isPointLight || p.intensity <= 0) continue;
     d.set(p.position.x - x, p.position.y - y - up, p.position.z - z);
     const r = d.length(), k = (Math.max(0, 1 - r / p.distance) ** p.decay * p.intensity * 0.8) / Math.PI;
-    if (k <= 0) continue;
+    // (Written so a light with no sane place, a NaN, is passed over too: it would stay with the figure for good.)
+    if (!(k > 0)) continue;
     const c = p.color, g = lum(c.r, c.g, c.b) * k;
     rgb[0] += c.r * k, rgb[1] += c.g * k, rgb[2] += c.b * k, (near += g);
     fire.addScaledVector(d, g / Math.max(0.3, r));

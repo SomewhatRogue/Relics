@@ -7,7 +7,7 @@ import { V, clamp } from './kit';
 import { TAG, type Wear } from './paint';
 
 export const TRAIL_N = 14;
-const v = V();
+const v = V(), b = V(), t = V();
 export class Trail {
   readonly mesh: THREE.Mesh;
   private pos = new THREE.BufferAttribute(new Float32Array(TRAIL_N * 9), 3);
@@ -27,7 +27,6 @@ export class Trail {
   }
   /** `at(k, base, tip)`: the blade's two ends, `k` from the tail (0) to now (1). `rate`: how much of the swing it covers. */
   draw(at: (k: number, base: THREE.Vector3, tip: THREE.Vector3) => void, rate = 1): void {
-    const b = V(), t = V();
     for (let i = 0; i < TRAIL_N; i++) {
       const k = i / (TRAIL_N - 1), w = 0.12 + 0.75 * k ** 1.5;
       at(k, b, t);

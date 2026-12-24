@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { CRISP_LAYER, GRID } from './crispon';
-import { Sculpt, V, type Part } from './kit';
+import { V, type Shape } from './kit';
 import { ClothSet, type Cloth } from './cloth';
 import { crispMaterial, wear, type Ramp, type Wear } from './paint';
 import type { KP } from './pose';
@@ -14,14 +14,6 @@ import { PITCH } from '../camera3d';
 
 const ONE = new THREE.Matrix4(), STEP = 1 / 60, MOST = 4;
 const wind = V(), rt = V(), up = V(0, Math.cos(PITCH), -Math.sin(PITCH)), back = V(0, Math.sin(PITCH), Math.cos(PITCH));
-
-/** A body's shape: its bones' names and its sculpted geometry. Made once and kept. */
-export interface Shape { bones: readonly string[]; geo: THREE.BufferGeometry }
-export function sculpt(bones: readonly string[], paints: readonly Ramp[], make: (p: Record<string, Part>) => void): Shape {
-  const s = new Sculpt(paints);
-  make(Object.fromEntries(bones.map((b, bone) => [b, { s, bone }])));
-  return { bones, geo: s.geometry() };
-}
 
 export abstract class CrispBody {
   readonly root = new THREE.Group();
@@ -94,6 +86,9 @@ export abstract class CrispBody {
     const f = Math.floor(now * 20);
     if (!still || Math.abs(da) > 0.01 || f !== this.drawn) (this.drawn = f), this.cloth.draw();
   }
+
+  /** Put by for another to wear (a pool of them): its cloth hangs afresh when it is next stood up. */
+  putBy(): void { this.last.on = false, (this.trail.mesh.visible = false); }
 
   dispose(): void {
     this.root.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isMesh) (m.material as THREE.Material).dispose(), m.isSkinnedMesh ? m.skeleton.dispose() : m.geometry.dispose(); });

@@ -23,3 +23,20 @@ Claude Opus 5.6
   the sprint slide has no trail.
 
 Claude Opus 5.6
+
+## 2026-12-23: slice 2, the knife goblin
+
+- In: the plain knife goblin (`scrapper`, no variant, bow, name, elite or champion): `crispgob.ts` (its shape, 3,170 triangles, one mesh),
+  `crispgobbody.ts` (posed, two rags and a scrap of cloak), `gobkeys.ts` and `gobmoves.ts` (prowl, creep and run, the odd scramble, threat, strike,
+  recovery, hit, staggered), `gobread.ts` (today's figure read for the rest: held, thrown, pinned, netted, asleep, feeding), `crispgobs.ts`
+  (who is drawn crisp; bodies pooled). 2 draws, 2 more in the shadow, one for the knife's trail in a strike.
+- A goblin off the screen (1.7 tiles past the edge) has no crisp body at all: big maps hold 150 of them.
+- The room does not move a goblin in its stab, so the leap reaches out from over its own feet, less far than the mock's.
+- Staggered it stays on its feet (the mock had it down on its knife hand): Kyle's own call of 2026-12-08, "a thing crawling" from this camera.
+- Skin a step greyer than the mock and no brighter. The second and third cuts are on the shoulders and the flank: its cloak covers its back.
+- Dying, it goes back to today's figure on the killing blow's white frame (slice 15). Burned is only ever a dead one, so that look waits too.
+- A foe's ghost behind a tree is a tag of its own in the figures' target (`TAG.treed`), leaning red as today's.
+- A plain pose carries a `face` now (jaw, ears, eyes); a knight's is all noughts. `HIT` moved to hitways.ts, so the poses can be tested in Node.
+- `scripts/watch.cjs --crisp`: any strip or fight with the crisp figures on. Without `?crisp`, pixel for pixel the commit before.
+
+Claude Opus 5.6

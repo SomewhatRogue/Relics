@@ -77,7 +77,7 @@ import { poseGob } from './gobpose3d';
 import { relicCol } from '../relicicons';
 import type { Figure } from './rig';
 import { BOXFIGS } from './look';
-import { CRISP } from './crisp/crispon';
+import { CRISP, UNDRAWN_LAYER } from './crisp/crispon';
 import { CrispHeroes } from './crisp/crispheroes';
 
 /** Heroes are drawn on their own layer, after the rest: as a silhouette wherever a wall or a roof hides them, then over it as themselves. */
@@ -140,6 +140,7 @@ export class Actors {
     // The figures are flat cards (cards3d.ts) unless ?figs=3d: then these, built from boxes.
     for (const h of room.heroes) if (BOXFIGS || route1Hero(h)) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H, room.map, h.id === meId);
     this.crisp?.end();
+    this.crisp?.gobs.begin();
     for (const e of room.enemies) {
       if (BOXFIGS || route1Foe(e)) this.foe(room, e, now, lerp);
       // (Route 1: a small goblin's blow has no floor cone; the goblin flashes just before it lands instead: foe().)
@@ -152,6 +153,7 @@ export class Actors {
         if (ROUTE1 && a.t >= a.windup && !this.marked.has(a) && (isRound(a.kind) || a.kind === 'cleave')) this.marked.add(a), this.marks.push({ a: { ...a }, at: now, floor });
       }
     }
+    this.crisp?.gobs.end();
     // Where big blows landed (route 1): cracks and scorch, and a slam's dust ring, thinning away.
     this.marks = this.marks.filter((k) => now - k.at < MARK_TIME);
     this.marks.forEach((k, i) => {
@@ -256,9 +258,11 @@ export class Actors {
     const r1 = route1Foe(e), straw = r1 && e.kind === 'scrapper' && room.map === ARENA && !BEASTS.has(e.variant ?? ''), f = this.foes.get('e' + e.id, foeLook(e) + (r1 ? (straw ? ':straw' : ':r1') + (isHempen(e) ? ':p' + hempenPhase(e) : '') + (isKeeper3d(e) ? ':' + keeperLook(e) : '') : ''), () => r1 ? (isKeeper3d(e) ? makeKeeper(e) : isHaulier(e) ? makeHaulier(e) : isListener(e) ? makeListener(e) : isLeechman(e) ? makeLeechman(e) : SPIDERS.has(e.kind) ? makeSpiderR1(e) : DUMMIES.has(e.kind) ? makeDummyR1(e) : e.variant === 'wolf' ? makeWolf(e) : e.variant === 'log' ? makeLogCarry(e) : straw ? makeStrawGob(e) : makeGob(e)) : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
     const carrier = room.heroes.find((h) => h.carrying === e.id);
     const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : lerp('e:' + e.id, e.x, e.y);
-    if (!(r1 ? (isKeeper3d(e) ? poseKeeper : isHaulier(e) ? poseHaulier : isListener(e) ? poseListener : isLeechman(e) ? poseLeechman : SPIDERS.has(e.kind) ? poseSpiderR1 : DUMMIES.has(e.kind) ? poseDummyR1 : e.variant === 'wolf' ? poseWolf : e.variant === 'log' ? poseLogCarry : poseGob) : poseFoe)(f, e, room.time, now, this.stride('e' + e.id, x, y))) f.root.visible = false;
+    const walked = this.stride('e' + e.id, x, y), up = carrier ? lift(carrier.z) : bodyLv(room.map, x, y, e.z) * LEDGE_H;
+    if (!(r1 ? (isKeeper3d(e) ? poseKeeper : isHaulier(e) ? poseHaulier : isListener(e) ? poseListener : isLeechman(e) ? poseLeechman : SPIDERS.has(e.kind) ? poseSpiderR1 : DUMMIES.has(e.kind) ? poseDummyR1 : e.variant === 'wolf' ? poseWolf : e.variant === 'log' ? poseLogCarry : poseGob) : poseFoe)(f, e, room.time, now, walked)) f.root.visible = false;
     // (Seen through a tree in front of it, as its card was: xray3d.ts.)
-    if (r1) onLayer(f, e.act !== 'dead' && behindTree(room.map, x, y) ? FOE_LAYER : 0);
+    const crisp = r1 && !straw && this.crisp?.gobs.takes(e, x, up, y) ? this.crisp.gobs : null, treed = r1 && e.act !== 'dead' && behindTree(room.map, x, y);
+    if (r1) onLayer(f, crisp ? UNDRAWN_LAYER : treed ? FOE_LAYER : 0);
     // A small goblin's tell (route 1, in place of its cone): it flashes pale twice in the last moment of its wind-up.
     if (r1) {
       const a = e.attack, left = a && e.act === 'attack' && quietTell(e) ? a.windup - a.t : -1;
@@ -266,10 +270,11 @@ export class Actors {
     }
     f.root.position.x = x;
     f.root.position.z = y;
-    f.root.position.y += carrier ? 1.25 + lift(carrier.z) : bodyLv(room.map, x, y, e.z) * LEDGE_H;
+    f.root.position.y += (carrier ? 1.25 : 0) + up;
     if (carrier && r1) held(f as FoeFig, carrier, now);
     if (carrier) (f.mid.rotation.z = Math.PI / 2), (f.legs[0].rotation.x = Math.sin(now * 14) * 0.6);
     if (asleep(room.map, e)) (f.mid.rotation.z = Math.PI / 2), (f.mid.position.y = 0.15);
+    crisp?.foe(e, f, up, room.time, now, walked, treed);
   }
 
   private hero(h: Hero, lerp: Lerp, now: number, up: number, map: ArenaRoom['map'], me: boolean): void {

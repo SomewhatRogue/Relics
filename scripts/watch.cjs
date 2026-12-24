@@ -2,7 +2,7 @@
 // how it went that a chat can open. It builds nothing: start `npx vite preview --port 4173` on a fresh `npm run build`.
 //   node scripts/watch.cjs <scenario> [--class=WARRIOR] [--kit=] [--skill=] [--party=1] [--level=1] [--seed=1] [--undying]
 //     [--secs=60] [--every=2] [--view=3d|flat] [--device=phone|laptop] [--follow=hero|boss|none] [--out=shots/selfplay] [--full]
-//     [--pose=leap|counter|pounce|rupture|claws|<a boss move>|flail|lane (a champion's)] [--url=http://localhost:4173] [--fps=20] [--night] [--name=]
+//     [--pose=leap|counter|pounce|rupture|claws|<a boss move>|flail|lane (a champion's)] [--url=http://localhost:4173] [--fps=20] [--night] [--crisp] [--name=]
 //     [--from=champion] [--wait=150]   (a job's sheets from the moment its champion is called; how long to wait for it or for a pose)
 // Saves <out>/<name>-sheet-N.png (frames every --every seconds, the time and the fight's state stamped on each),
 // <name>-<follow>-N.png (the same frames cropped round the hero or the boss), <name>-report.json (the same report
@@ -35,6 +35,8 @@ if (gobPose) q.set('foe', flag('foe', 'scrapper')), q.set('way', flag('way', 'ne
 if (has('undying')) q.set('undying', '1');
 if (flag('gear', '')) q.set('gear', flag('gear', ''));
 if (!has('night')) q.set('daylight', '1');
+// (--crisp: the characters at twice the pixels, docs/design/crisp-figures.md.)
+if (has('crisp')) q.set('crisp', '1');
 const DEVICES = { phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, laptop: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } };
 /** A close-up's size round the figure, in CSS pixels. */
 const CROP = Number(flag('crop', gobPose ? '96' : heroPose ? '110' : pose ? '170' : '230'));

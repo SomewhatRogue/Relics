@@ -54,6 +54,14 @@ export class Sculpt {
   }
 }
 
+/** A body's shape: its bones' names and its sculpted geometry. Made once and kept. */
+export interface Shape { bones: readonly string[]; geo: THREE.BufferGeometry }
+export function sculpt(bones: readonly string[], paints: readonly Ramp[], make: (p: Record<string, Part>) => void): Shape {
+  const s = new Sculpt(paints);
+  make(Object.fromEntries(bones.map((b, bone) => [b, { s, bone }])));
+  return { bones, geo: s.geometry() };
+}
+
 /** One ring of a lofted form: height, half width, half depth, centre, squareness, and a ridge pushed out in front. */
 export type Ring = [y: number, rx: number, rz: number, cx?: number, cz?: number, sq?: number, ridge?: number];
 /** A form drawn through rings along y: limbs, plates, boots, heads. Smooth round, creased where a new loft starts. */
@@ -90,8 +98,8 @@ export function loft(p: Part, r: Ramp, rings: Ring[], o: { seg?: number; flat?: 
   p.s.add(p, r, g, o);
 }
 /** A ball pushed into shape by `f`. */
-export function blob(p: Part, r: Ramp, s: N3, at: N3, rot: N3 = [0, 0, 0], f?: (v: THREE.Vector3) => void, flat = false): void {
-  const g = new THREE.SphereGeometry(1, 14, 10), q = g.getAttribute('position'), v = V();
+export function blob(p: Part, r: Ramp, s: N3, at: N3, rot: N3 = [0, 0, 0], f?: (v: THREE.Vector3) => void, flat = false, seg = 14, rows = 10): void {
+  const g = new THREE.SphereGeometry(1, seg, rows), q = g.getAttribute('position'), v = V();
   for (let i = 0; i < q.count; i++) {
     v.fromBufferAttribute(q, i);
     f?.(v);
@@ -100,13 +108,21 @@ export function blob(p: Part, r: Ramp, s: N3, at: N3, rot: N3 = [0, 0, 0], f?: (
   g.computeVertexNormals();
   p.s.add(p, r, g, { at, rot, flat });
 }
-/** A flat cut shape with a bevel: blades, guards, trims, teeth. */
-export function cut(p: Part, r: Ramp, pts: [number, number][], d: number, at: N3 = [0, 0, 0], rot: N3 = [0, 0, 0], bevel = 0): void {
+/** A flat cut shape with a bevel: blades, guards, trims, teeth. `thin`: how much of its thickness it loses for each unit out along x. */
+export function cut(p: Part, r: Ramp, pts: [number, number][], d: number, at: N3 = [0, 0, 0], rot: N3 = [0, 0, 0], bevel = 0, thin = 0): void {
   const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b))), { depth: d, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1 });
-  p.s.add(p, r, g.translate(0, 0, -d / 2), { at, rot, flat: true });
+  g.translate(0, 0, -d / 2);
+  const q = g.getAttribute('position');
+  if (thin) for (let i = 0; i < q.count; i++) q.setZ(i, q.getZ(i) * Math.max(0, 1 - thin * Math.abs(q.getX(i))));
+  p.s.add(p, r, g, { at, rot, flat: true });
 }
 export function horn(p: Part, r: Ramp, rad: number, h: number, at: N3, rot: N3, bend = 0, seg = 8): void {
   loft(p, r, Array.from({ length: 6 }, (_, i): Ring => { const k = i / 5, w = Math.max(0.002, rad * (1 - k)); return [h * k, w, w, 0, bend * k * k]; }), { seg, at, rot });
+}
+
+/** A small sharp point, no more than it needs: teeth, claws, spurs, where a horn's rounding would never show. */
+export function thorn(p: Part, r: Ramp, rad: number, h: number, at: N3, rot: N3, bend = 0, seg = 4): void {
+  loft(p, r, bend ? [[0, rad, rad], [h * 0.5, rad * 0.6, rad * 0.6, 0, bend * 0.25], [h, 0.002, 0.002, 0, bend]] : [[0, rad, rad], [h, 0.002, 0.002]], { seg, at, rot, open: true });
 }
 
 const A = V(), B = V(), C = V(), M4 = new THREE.Matrix4();
