@@ -15,6 +15,8 @@ export const SEEU = { uSeeAt: { value: new THREE.Vector4() }, uSeeUp: { value: n
 export class LowCam {
   readonly cam = new THREE.PerspectiveCamera(46, 1, LOW_NEAR, LOW_FAR);
   lift = 0;
+  /** Pixels drawn for each of the view's own (view3d.ts `fine`). */
+  fine = 1;
   private at = new THREE.Vector3();
   private fresh = true;
   private v = new THREE.Vector3();
@@ -38,7 +40,7 @@ export class LowCam {
     c.rotation.set(-n.down * RAD, 0, 0, 'YXZ');
     c.updateMatrixWorld();
     LOWU.uLow.value.x = 1;
-    LOWU.uLow.value.y = 1 / (n.up * (H / 2 / Math.tan((n.fov * RAD) / 2)));
+    LOWU.uLow.value.y = 1 / (n.up * ((H * this.fine) / 2 / Math.tan((n.fov * RAD) / 2)));
     this.v.set(x, ground + 1.3, z).applyMatrix4(c.matrixWorldInverse);
     SEEU.uSeeAt.value.set(this.v.x, this.v.y, this.v.z, 1);
     this.v.set(0, 1, 0).transformDirection(c.matrixWorldInverse);

@@ -29,11 +29,12 @@ export class CrispLayer {
     this.stage.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.lay));
   }
 
-  resize(gl: THREE.WebGLRenderer, W: number, H: number, ppu: number): void {
+  resize(gl: THREE.WebGLRenderer, W: number, H: number, ppu: number, fine = 1): void {
     for (const t of [this.world, this.figs]) t?.depthTexture?.dispose(), t?.dispose();
-    this.world = makeRT(W, H, false);
+    // (`fine` 2: the world is drawn at the figures' own pixels already, the valley's: vale/valeground.ts.)
+    this.world = makeRT(W * fine, H * fine, false);
     this.figs = makeRT(W * 2, H * 2, true);
-    this.lay.uniforms.uRes.value.set(W, H);
+    this.lay.uniforms.uRes.value.set(W * fine, H * fine), (this.lay.uniforms.uK.value = 2 / fine);
     Object.assign(GRID, { ppu, ox: (W % 2) / 2, oy: (H % 2) / 2 });
     // (The canvas is twice the world across; its place on the screen is view3d.ts's, unchanged.)
     gl.setSize(W * 2, H * 2, false);

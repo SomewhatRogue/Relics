@@ -53,7 +53,8 @@ import { GATE_REACH } from '../../shared/gatehouse';
 export const WALL_H = 2.4;
 export const LEDGE_H = 0.75;
 
-export interface Ground { group: THREE.Group; fires: Spot[]; lights: L3[]; lamps: Lamp3[]; decals(fx: Fx): void; wet(w: Wet, now: number): void; /** Rebuild the trees if one has been felled since (sim/felling.ts). */ trees(): void; dispose(): void }
+/** `near`: each frame, where your hero is (the valley's grass: vale/valeground.ts). */
+export interface Ground { near?(x: number, z: number, now: number): void; group: THREE.Group; fires: Spot[]; lights: L3[]; lamps: Lamp3[]; decals(fx: Fx): void; wet(w: Wet, now: number): void; /** Rebuild the trees if one has been felled since (sim/felling.ts). */ trees(): void; dispose(): void }
 
 const BODY: Record<GameMap['theme']['back'], number> = { stone: 0x2a2733, palisade: 0x2e2016, trees: 0x10160e, rockface: 0x26242c, plaster: 0x2a2018 };
 

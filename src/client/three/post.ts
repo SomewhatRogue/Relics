@@ -78,6 +78,9 @@ export function toonize<T extends THREE.Material>(m: T): T {
 
 export const QUAD_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
+/** How much further off what is behind must be for a dark line, how dark (a share of its own colour), and the bend that makes a crease. The valley's leaves and blades overlap everywhere, so its lines are fewer and softer. */
+export const EDGE: [number, number, number] = [0.32, TILES.on ? 0.16 : 0.42, 0.04], VALE_EDGE: [number, number, number] = [0.85, 0.38, 9];
+
 /** Outlines from depth, creases, and a little bloom from the glowing; drawn straight to the low-res canvas. */
 export function postMaterial(near: number, far: number): THREE.ShaderMaterial {
   if (HD) return hdPostMaterial();
@@ -89,6 +92,7 @@ export function postMaterial(near: number, far: number): THREE.ShaderMaterial {
       // The vignette and the lamps' haze (air3d.ts).
       ...airUniforms(),
       ...LOWU,
+      uEdge: { value: new THREE.Vector3(...EDGE) },
       uSmooth: SMOOTH_U,
     },
     vertexShader: QUAD_VS,
@@ -97,7 +101,7 @@ uniform sampler2D tCol; uniform sampler2D tDep; uniform vec2 uRes; uniform float
 uniform vec4 uFog; uniform vec3 uFogC; uniform float uFogY; uniform float uSmooth;
 ${MIST_GLSL}
 ${AIR_GLSL}
-uniform vec4 uLow; uniform vec3 uHaze;
+uniform vec4 uLow; uniform vec3 uHaze, uEdge;
 // (The low view, ../lowview.ts: a lens, so depth is unbent, an edge must beat how fast the ground runs away there, and the far land goes into haze.)
 float D(vec2 p){ float z = texture2D(tDep, p).x; return uLow.x > 0.5 ? ${LOW_FAR.toFixed(1)} / (${LOW_FAR.toFixed(1)} - z * ${(LOW_FAR - LOW_NEAR).toFixed(1)}) : ${near.toFixed(1)} + z * ${(far - near).toFixed(1)}; }
 vec3 glowAt(vec2 p){ vec4 s = texture2D(tCol, p); return s.rgb * (1.0 - s.a); }
@@ -116,9 +120,9 @@ void main(){
     // An edge in front of something further off: a darker shade of its own colour, not black. (The tile look,
     // ../tilelook.ts: nearly black, the clean dark line of tile art.)
     float run = uLow.x * uLow.y * d * d;
-    if (behind > 0.32 + run * 2.2) { vec3 o = col * ${TILES.on ? '0.16' : '0.42'}; col = max(mix(vec3(dot(o, vec3(0.3, 0.55, 0.15))), o, ${TILES.on ? '0.6' : '1.4'}), 0.0) + vec3(0.006, 0.005, 0.012); }
-    else if (lap > 0.04 + run) col *= 1.4;
-    else if (lap < -0.04 - run) col *= 0.72;
+    if (behind > uEdge.x + run * 2.2) { vec3 o = col * uEdge.y; col = max(mix(vec3(dot(o, vec3(0.3, 0.55, 0.15))), o, ${TILES.on ? '0.6' : '1.4'}), 0.0) + vec3(0.006, 0.005, 0.012); }
+    else if (lap > uEdge.z + run) col *= 1.4;
+    else if (lap < -uEdge.z - run) col *= 0.72;
   }
   // Route 1's characters drawn by pixel-art rules (pixmat.ts tags them): a stray pixel of one dropped and a pinhole in
   // one filled; a clean outline one pixel outside the silhouette, a dark shade of the colour beside it (not black);

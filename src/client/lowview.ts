@@ -23,7 +23,7 @@ export const LOW = ((): boolean => {
 const ALL = q?.get('low') === 'all';
 
 /** Maps it suits: the big land outside, and town (its doors all face the camera, which never turns). Rooms, arenas and small jobs keep today's. */
-export const lowFits = (m: Pick<GameMap, 'h' | 'wallH' | 'name'>): boolean => LOW && (ALL || m.name === 'WICKHOLD' || (!m.wallH && m.h >= 90));
+export const lowFits = (m: Pick<GameMap, 'h' | 'wallH' | 'name' | 'vale'>): boolean => LOW && (ALL || !!m.vale || m.name === 'WICKHOLD' || (!m.wallH && m.h >= 90));
 
 /** `up` above the ground, `behind` the hero (tiles), `down` degrees below level, `fov` upright, `feet` how far down the screen the hero stands. */
 export interface LowNumbers { up: number; behind: number; down: number; fov: number; feet: number }

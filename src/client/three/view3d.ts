@@ -62,7 +62,8 @@ import { drawMendMark } from '../mendmark';
 import { skyFlash } from '../skystrikedraw';
 import { drawFound3 } from './found3d';
 import { Perf } from './perf3d';
-import { makeRT, postMaterial } from './post';
+import { EDGE, VALE_EDGE, makeRT, postMaterial } from './post';
+import { buildVale } from './vale/valeground';
 import { CrispLayer } from './crisp/layer';
 import { placeAir } from './air3d';
 import { roomLights } from './roomlights';
@@ -139,6 +140,8 @@ export class View3D {
   private remains = new Remains();
   /** The town's hens, ducks, cat and pigeons (townbeasts3d.ts). */
   private beasts = new TownBeasts3d();
+  /** Pixels drawn for each of the view's own: 2 in the valley (vale/), where the world is as fine as the crisp figures. */
+  private fine: 1 | 2 = 1;
   private closer = false;
   /** In town (the new look zooms closer there: streetkit.ts `streetScale`). */
   private town = false;
@@ -229,15 +232,18 @@ export class View3D {
     // Fishing: a whole step closer (fishing3d.ts), the pixels still whole, the pond all in view.
     if (this.closer) (S = this.S = S + 1), (W = Math.ceil(Dw / S)), (H = Math.ceil(Dh / S));
     this.view.size(W, H, ppu);
-    this.crisp ? this.crisp.resize(this.gl, W, H, ppu) : this.gl.setSize(W, H, false);
+    const F = this.fine;
+    this.crisp ? this.crisp.resize(this.gl, W, H, ppu, F) : this.gl.setSize(W * F, H * F, false);
     const css: [string, string] = [(W * S) / this.dpr + 'px', (H * S) / this.dpr + 'px'];
     [this.canvas.style.width, this.canvas.style.height] = css;
     this.overlay.resize(W, H, css);
     this.sprites?.resize(W, H, S, css);
     this.rt?.depthTexture?.dispose();
     this.rt?.dispose();
-    this.rt = makeRT(W, H, true);
-    this.post.uniforms.uRes.value.set(W, H);
+    this.rt = makeRT(W * F, H * F, true);
+    this.post.uniforms.uRes.value.set(W * F, H * F);
+    this.post.uniforms.uEdge.value.set(...(F > 1 ? VALE_EDGE : EDGE));
+    if (this.view.low) this.view.low.fine = F;
     const ext = Math.max(W, H) / this.view.ppu / Math.sin(PITCH) / 2 + 4, sc = this.lights.sky.shadow.camera;
     Object.assign(sc, { left: -ext, right: ext, top: ext, bottom: -ext });
     sc.updateProjectionMatrix();
@@ -304,6 +310,7 @@ export class View3D {
     if (this.map !== map) this.setMap(map);
     // (A tree felled since last frame: its mesh alone is rebuilt. ground.ts.)
     this.ground?.trees();
+    if (this.heroAt) this.ground?.near?.(this.heroAt[0], this.heroAt[1], now);
     const lerp: Lerp = (key, x, y) => {
       const p = room.prev.get(key);
       return p ? [p[0] + (x - p[0]) * a, p[1] + (y - p[1]) * a] : [x, y];
@@ -452,7 +459,7 @@ export class View3D {
     // The vignette, and the haze round lit lamps and windows (air3d.ts).
     const panes: THREE.Vector3[] = [];
     this.buildings.panes(panes);
-    placeAir(u, cam, V.W, V.H, V.ppu, NEAR, FAR, ls.slice(0, steady), panes, !!map.theme.day, at);
+    placeAir(u, cam, V.W * this.fine, V.H * this.fine, V.ppu * this.fine, NEAR, FAR, ls.slice(0, steady), panes, !!map.theme.day, at);
     this.post.uniforms.tDep.value = this.rt!.depthTexture;
     this.gl.setRenderTarget(this.crisp?.under ?? null);
     this.gl.render(this.postScene, this.quad);
@@ -499,7 +506,9 @@ export class View3D {
     this.people.clear();
     this.grim.build(map);
     this.witch.build(map);
-    this.ground = buildGround(map, paintMap(map, false));
+    // (The valley, vale/valeground.ts: the world itself at the crisp figures' pixels, so its map sets the size drawn at.)
+    if ((map.vale ? 2 : 1) !== this.fine) (this.fine = map.vale ? 2 : 1), this.resize();
+    this.ground = map.vale ? buildVale(map) : buildGround(map, paintMap(map, false));
     this.scene.add(this.ground.group);
     if ((this.inside = insideKit(map))) this.scene.add(this.inside);
     this.map = map;

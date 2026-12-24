@@ -4,7 +4,10 @@ Kyle, 2026-12-24: "I'm fine with you taking what had been as an mvp and building
 interesting and built out but not necessarily made for this and were made with more constraints. I think we should be thinking about this as a
 bigger world project / openworld potentially."
 
-A proposal by Claude Opus 5.6. **Not built, and not yet agreed.** Names are the bible's; how the places lie to each other is new and goes to
+**Kyle, later the same day: he likes it, and wants everything remade: the art in one new style at true size (valley-look.md, first piece in), and
+full new maps and story (valley-map.md). Where this page's sizes, regions or order differ from those two, they are right.**
+
+A proposal by Claude Opus 5.6. Names are the bible's; how the places lie to each other is new and goes to
 the lore keeper (the bible says the way from Lowfurrow to the Copperdeep is never named or mapped).
 
 ## The idea
@@ -41,7 +44,7 @@ Danger is by place, not by your level: you can walk somewhere too hard for you, 
 | The fight: classes, weapons, goblins, bosses, all the rules and their tests | How ground is made and drawn: pieces that come and go round you |
 | Online play, saves, gear, relics, the forge, trading | The land itself, laid for the low view |
 | Quests, people, story, voices, sounds | Trips that start the land afresh each time: it remembers instead |
-| Jobs, instances, the Deep, behind their doors | The four lands and six territory maps, as source to lift the best places from |
+| Jobs, instances, the Deep, behind their doors | The four lands and six territory maps: left behind, their story beats kept |
 | The crisp figures, the item screens to come | The land map, which fills in as you walk |
 
 **Still a web page.** The link you text a friend is worth more than what another engine would give, and the fight and online play are the most
@@ -75,8 +78,7 @@ The live game stays as it is until slice 3 is better than it. The crisp figures 
 
 ## For Kyle
 
-1. The go for slice 0 and 1.
-2. Friends only at first?
-3. Does the world remember for each player, or for the party's leader? Proposed: each player keeps what they found; in a party you see the leader's.
+1. Friends only at first? (Going ahead on yes.)
+2. Does the world remember for each player, or for the party's leader? Going ahead on: each player keeps what they found; in a party you see the leader's.
 
 Claude Opus 5.6

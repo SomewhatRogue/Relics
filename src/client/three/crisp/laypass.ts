@@ -12,7 +12,7 @@ import { FAR, NEAR } from '../camera3d';
 import { QUAD_VS } from '../post';
 
 const FRAG = /* glsl */ `
-uniform sampler2D tWorld, tNear, tCol, tDep; uniform vec2 uRes; uniform float uAny, uGamma, uSmooth, uFogY; uniform vec4 uFog; uniform vec3 uFogC;
+uniform sampler2D tWorld, tNear, tCol, tDep; uniform vec2 uRes; uniform float uK, uAny, uGamma, uSmooth, uFogY; uniform vec4 uFog; uniform vec3 uFogC;
 ${MIST_GLSL}
 ${AIR_GLSL}
 const float SPAN = ${(FAR - NEAR).toFixed(1)};
@@ -22,11 +22,11 @@ float LN(float z){ return uLow.x > 0.5 ? ${LOW_FAR.toFixed(1)} / (${LOW_FAR.toFi
 float D(vec2 p){ return LN(texture2D(tDep, p).x); }
 float F(vec4 c){ return c.a > 0.93 ? 1.0 : 0.0; }
 void main(){
-  vec2 at = floor(gl_FragCoord.xy), px = floor(at * 0.5), wuv = (px + 0.5) / uRes;
+  vec2 at = floor(gl_FragCoord.xy), px = floor(at / uK), wuv = (px + 0.5) / uRes;
   vec3 under = texture2D(tWorld, wuv).rgb;
   gl_FragColor = vec4(under, 1.0);
   if (uAny < 0.5) return;
-  vec2 t = 0.5 / uRes, uv = (at + 0.5) * t;
+  vec2 t = 1.0 / (uRes * uK), uv = (at + 0.5) * t;
   // (A little grace, so a sole pressed into the floor or a blade of grass is not taken for hidden.)
   float wall = LN(texture2D(tNear, wuv).x) + 0.14;
   vec2 o[4]; o[0] = vec2(-t.x, 0.0); o[1] = vec2(t.x, 0.0); o[2] = vec2(0.0, t.y); o[3] = vec2(0.0, -t.y);
@@ -66,7 +66,7 @@ void main(){
 }`;
 
 export function layMaterial(air: Record<string, THREE.IUniform>): THREE.ShaderMaterial {
-  const own = { tWorld: { value: null }, tNear: { value: null }, tCol: { value: null }, tDep: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uAny: { value: 0 } };
+  const own = { tWorld: { value: null }, tNear: { value: null }, tCol: { value: null }, tDep: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uAny: { value: 0 }, uK: { value: 2 } };
   const m = new THREE.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FRAG, depthTest: false, depthWrite: false });
   // (The same uniforms as the world's post pass, not copies: view3d.ts sets them once a frame for both.)
   for (const k of ['uFog', 'uFogC', 'uFogY', 'uGamma', 'uSmooth', 'uMist', 'uMN', 'uMY', 'uMH', 'uMC', 'uHalo', 'uHaloC', 'uHN', 'uVig']) m.uniforms[k] = air[k];

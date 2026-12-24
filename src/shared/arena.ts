@@ -435,6 +435,8 @@ export interface GameMap {
   fen?: import('./fen.js').FenMap;
   /** Banks of mist on a land that is not Fenmere (shared/fenmist.ts `layFenBanks`): read like Fenmere's, from the map alone. */
   mist?: import('./fenmist.js').Bank[];
+  /** A piece of the valley (shared/vale/, docs/design/valley-look.md): what stands on it, drawn at its true size by three/vale/. */
+  vale?: import('./vale/things.js').Vale;
 }
 /** `span`: a gap a laid log crosses (deep water stops you there unless you're on the log). */
 /** `onlyLog`: of a `span` gap, only what is under a laid log is crossed by goblins on their way (the Staithe's log fills its gap). */

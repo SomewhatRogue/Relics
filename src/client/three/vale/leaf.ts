@@ -1,0 +1,43 @@
+/**
+ * Leaves: not a ball with a texture but sprays of small flat leaves over a dark inside, each spray toned by where it sits
+ * on its bough and on the whole crown. That is what makes a crown read as drawn, at any distance.
+ */
+import type { Rng } from '../../../shared/rng';
+import { facing, type Geo, type Ramp, type V } from './geo';
+
+export interface Bough { x: number; y: number; z: number; r: number; /** Squashed: its height for its width. */ flat?: number }
+
+/** One spray at p, looking along n: a few leaves fanned out of one point, hanging outward and down as they do. (All the way round, close to, they were clovers.) */
+function spray(g: Geo, p: V, n: V, size: number, ramp: Ramp, v: number, r: Rng): void {
+  // (Its own flat frame, tipped to the camera so none is seen edge on.)
+  const nz = n[2] + 0.9, ny = n[1] * 0.7 + 0.25, l = Math.hypot(n[0] * 0.7, ny, nz), N: V = [(n[0] * 0.7) / l, ny / l, nz / l];
+  const ul = Math.hypot(N[2], N[0]) || 1, U: V = [N[2] / ul, 0, -N[0] / ul], W: V = [N[1] * U[2] - N[2] * U[1], N[2] * U[0] - N[0] * U[2], N[0] * U[1] - N[1] * U[0]];
+  const to = (a: number, b: number): V => [p[0] + U[0] * a + W[0] * b, p[1] + U[1] * a + W[1] * b, p[2] + U[2] * a + W[2] * b];
+  const k = 3 + r.int(2), a0 = Math.atan2(n[1] * 0.8 - 0.25, n[0] * (Math.abs(U[0]) > 0.3 ? Math.sign(U[0]) : 1)) + r.range(-0.7, 0.7);
+  for (let i = 0; i < k; i++) {
+    const a = a0 + (i - (k - 1) / 2) * 0.72 + r.range(-0.25, 0.25), s = size * r.range(0.65, 1.2), c = Math.cos(a), q = Math.sin(a);
+    // A leaf: a lozenge from the middle out, lit a touch more if it points up.
+    const m1 = to(c * s * 0.55 - q * s * 0.24, q * s * 0.55 + c * s * 0.24), m2 = to(c * s * 0.45 + q * s * 0.24, q * s * 0.45 - c * s * 0.24), tip = to(c * s, q * s);
+    g.quad(p, m2, tip, m1, ramp, q * 0.05 + r.range(-0.05, 0.05), v, 0.8);
+  }
+}
+
+/** A crown of boughs. `thick`: sprays per square tile; `size`: a leaf's length. */
+export function crown(g: Geo, boughs: readonly Bough[], ramp: Ramp, r: Rng, thick = 5, size = 0.55, dark?: Ramp): void {
+  let x = 0, y = 0, top = -1e9, low = 1e9, wide = 0;
+  for (const b of boughs) (x += b.x / boughs.length), (y += b.y / boughs.length), (top = Math.max(top, b.y + b.r)), (low = Math.min(low, b.y - b.r));
+  for (const b of boughs) wide = Math.max(wide, Math.abs(b.x - x) + b.r);
+  const deep = dark ?? ([ramp[0], ramp[0], ramp[1], ramp[1], ramp[1]] as const);
+  for (const b of boughs) {
+    const f = b.flat ?? 0.78, n = Math.round(4 * Math.PI * b.r * b.r * 0.62 * thick * 0.25);
+    g.lump(b.x, b.y, b.z, b.r * 0.76, b.r * f * 0.74, b.r * 0.72, deep, r, 0.12);
+    for (let i = 0; i < n; i++) {
+      const c = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996 + r.range(-0.3, 0.3), s = Math.sqrt(1 - c * c), d: V = [Math.cos(a) * s, c, Math.sin(a) * s];
+      if (d[2] < -0.35 && d[1] < 0.55) continue;
+      const q = r.range(0.86, 1.08), p: V = [b.x + d[0] * b.r * q, b.y + d[1] * b.r * f * q, b.z + d[2] * b.r * q];
+      // (Half its own bough's light, half the whole crown's, dark toward the crown's foot.)
+      const cx = (p[0] - x) / wide, cy = (p[1] - low) / (top - low), whole = facing(cx * 0.9, cy * 1.7 - 0.85, 0.35);
+      spray(g, p, d, size * r.range(0.8, 1.2), ramp, facing(...d) * 0.56 + whole * 0.44 - Math.max(0, -d[1]) * 0.2, r);
+    }
+  }
+}

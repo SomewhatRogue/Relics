@@ -33,5 +33,5 @@ The numbers and sums are in `src/client/lowview.ts` (tested), the camera in `thr
    straight across the view. (Raised places as they are: Kyle's 2026-11-17 call was flat land with a few, since slopes did not read. In this
    view they might; one hill to try before any more.)
 3. **The marsh** (`land=fenroam`): its mist redrawn for this view.
-4. **New land** built for it: now its own plan, docs/design/open-world.md, which overtakes 1 to 3.
+4. **New land** built for it: now its own plan (open-world.md, valley-look.md, valley-map.md), which overtakes 1 to 3.
 5. The opening glide, and making it the default, once Kyle has walked it.
