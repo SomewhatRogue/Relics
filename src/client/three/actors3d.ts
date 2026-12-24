@@ -77,6 +77,8 @@ import { poseGob } from './gobpose3d';
 import { relicCol } from '../relicicons';
 import type { Figure } from './rig';
 import { BOXFIGS } from './look';
+import { CRISP } from './crisp/crispon';
+import { CrispHeroes } from './crisp/crispheroes';
 
 /** Heroes are drawn on their own layer, after the rest: as a silhouette wherever a wall or a roof hides them, then over it as themselves. */
 export const XRAY_LAYER = 1;
@@ -99,6 +101,8 @@ export class Actors {
   readonly wands = new WandTrails();
   /** The Rogue's dash, a vanish and a reappearing with afterimages between (dashfx3d.ts): added, stepped and drawn by view3d.ts. */
   readonly dashes = new DashFx();
+  /** The heroes drawn at twice the pixels (crisp/, under `?crisp`), over today's figures, which still do the posing. */
+  readonly crisp = CRISP ? new CrispHeroes() : null;
   private villagers = new Pool<VillagerFig>(this.group);
   private teles = new Pool<Held & { root: THREE.Mesh }>(this.group);
   /** Route 1's after-marks: each big blow once (`marked`), where it landed and when. */
@@ -132,8 +136,10 @@ export class Actors {
   update(room: ArenaRoom, meId: string, now: number, lerp: Lerp): void {
     const t = room.time, lift = (z?: number) => (z ?? 0) * LEDGE_H;
     for (const p of [this.heroes, this.foes, this.folk, this.hounds, this.villagers, this.teles, this.things, this.chests]) p.begin();
+    this.crisp?.begin();
     // The figures are flat cards (cards3d.ts) unless ?figs=3d: then these, built from boxes.
-    for (const h of room.heroes) if (BOXFIGS || route1Hero(h)) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H, room.map);
+    for (const h of room.heroes) if (BOXFIGS || route1Hero(h)) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H, room.map, h.id === meId);
+    this.crisp?.end();
     for (const e of room.enemies) {
       if (BOXFIGS || route1Foe(e)) this.foe(room, e, now, lerp);
       // (Route 1: a small goblin's blow has no floor cone; the goblin flashes just before it lands instead: foe().)
@@ -266,7 +272,7 @@ export class Actors {
     if (asleep(room.map, e)) (f.mid.rotation.z = Math.PI / 2), (f.mid.position.y = 0.15);
   }
 
-  private hero(h: Hero, lerp: Lerp, now: number, up: number, map: ArenaRoom['map']): void {
+  private hero(h: Hero, lerp: Lerp, now: number, up: number, map: ArenaRoom['map'], me: boolean): void {
     const r1 = route1Hero(h), [x, y] = lerp('h:' + h.id, h.x, h.y), f = this.heroes.get('h' + h.id, heroKey(h) + (r1 ? ':r1' + wornKey(wornOf(h)) + clothKey(h.clothLook) : ''), () => (r1 ? onLayer(dress(makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0, h.clothLook) as KnightFig, wornOf(h)), HERO_LAYER) : xray(makeHero(clsOf(h.weapon), h.look ?? 0, h.weapon))));
     const walked = this.stride('h' + h.id, x, y);
     poseHero(f, h, now, walked);
@@ -281,6 +287,7 @@ export class Actors {
     else if (r1) unFish(f as KnightFig);
     f.root.position.set(x, f.root.position.y + up, y);
     if (r1) this.dashes.track(h, f.root, x, up, y, now);
+    if (r1) this.crisp?.hero(h, f as KnightFig, x, up, y, now, me);
     if (h.hound && r1) {
       // (Jointed, in its coat, where it plays: houndr1.ts.)
       const d = h.hound, [dx, dy] = lerp('d:' + h.id, d.x, d.y), p = houndPlace(h, d, dx, dy, x, y, now), g = this.hounds.get('d' + h.id, 'r1' + houndKey(h.houndLook), () => makeHoundIn(h.houndLook));

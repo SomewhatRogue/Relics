@@ -63,6 +63,7 @@ import { skyFlash } from '../skystrikedraw';
 import { drawFound3 } from './found3d';
 import { Perf } from './perf3d';
 import { makeRT, postMaterial } from './post';
+import { CrispLayer } from './crisp/layer';
 import { placeAir } from './air3d';
 import { roomLights } from './roomlights';
 import type { Spot } from './rounds3d';
@@ -96,6 +97,8 @@ export class View3D {
   private lights = new Lights(this.q.lights, this.q.shadow);
   private fires = new Fires();
   private actors = new Actors();
+  /** The crisp figures' layer and the last pass at twice the pixels (crisp/layer.ts, under `?crisp`), or null. */
+  private crisp = this.actors.crisp ? new CrispLayer(this.actors.crisp, this.post.uniforms) : null;
   private figs = new Figs();
   // The new look's characters (chars3d.ts, under `?street`).
   private chars = CHARS ? new Chars() : null;
@@ -157,6 +160,7 @@ export class View3D {
     this.overlay.canvas.style.display = 'none';
     this.postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post));
     this.scene.add(this.fishGear.group, this.pondSigns.group, this.actors.wands.group, this.actors.dashes.group, this.lockMark.group, this.vigGobs.group, this.captives.group, this.remains.group, this.beasts.group);
+    if (this.actors.crisp) this.scene.add(this.actors.crisp.group);
     this.scene.add(this.lights.group, this.fires.group, this.actors.group, this.buildings.group, this.people.group, this.grim.group, this.witch.group, this.beacon.group, this.figs.group, this.hazards.group);
     if (this.sky) this.scene.add(this.sky.group);
     if (this.chars) this.scene.add(this.chars.group);
@@ -219,7 +223,7 @@ export class View3D {
     // Fishing: a whole step closer (fishing3d.ts), the pixels still whole, the pond all in view.
     if (this.closer) (S = this.S = S + 1), (W = Math.ceil(Dw / S)), (H = Math.ceil(Dh / S));
     this.view.size(W, H, ppu);
-    this.gl.setSize(W, H, false);
+    this.crisp ? this.crisp.resize(this.gl, W, H, ppu) : this.gl.setSize(W, H, false);
     const css: [string, string] = [(W * S) / this.dpr + 'px', (H * S) / this.dpr + 'px'];
     [this.canvas.style.width, this.canvas.style.height] = css;
     this.overlay.resize(W, H, css);
@@ -326,6 +330,7 @@ export class View3D {
     this.hazards.fires(room, now, fires);
     this.fires.draw(fires, now);
     this.hazards.update(room, now);
+    this.crisp?.begin(this.lights, this.view.cam);
     this.actors.update(room, meId, now, lerp);
     // Footfalls: puffs of whatever's underfoot, by pace (../stepfx.ts).
     if (ROUTE1) footfalls(fx, room, others.length ? [...room.heroes, ...others] : room.heroes);
@@ -385,6 +390,7 @@ export class View3D {
       gl.render(this.scene, cam);
       calls += gl.info.render.calls;
       tris += gl.info.render.triangles;
+      if (this.crisp) this.crisp.draw(gl, this.scene, cam), (calls += this.crisp.calls), (tris += this.crisp.tris);
     } finally {
       this.scene.matrixWorldAutoUpdate = auto;
     }
@@ -415,8 +421,9 @@ export class View3D {
     this.buildings.panes(panes);
     placeAir(u, cam, V.W, V.H, V.ppu, NEAR, FAR, ls.slice(0, steady), panes, !!map.theme.day, at);
     this.post.uniforms.tDep.value = this.rt!.depthTexture;
-    this.gl.setRenderTarget(null);
+    this.gl.setRenderTarget(this.crisp?.under ?? null);
     this.gl.render(this.postScene, this.quad);
+    this.crisp?.finish(this.gl, this.rt!);
     this.sprites?.draw(P, this.view.ppu, this.lights, now);
     const og = this.overlay.g;
     const ex = { room, meId, lerp, P, now, W: this.view.W, H: this.view.H, fanfare: !!marks.fanfare, stains: fx.decals, others, mist: [at.x * this.view.ppu, at.z * this.view.ppu * Math.sin(PITCH)] as [number, number] };

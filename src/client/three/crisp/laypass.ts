@@ -1,0 +1,69 @@
+/**
+ * The crisp layer's last pass (layer.ts), at two pixels to the world's one. The drawing rules are the mock's
+ * (docs/mocks/hd-figures/main.ts bMat): a dark line one pixel outside a figure and where a near part of it crosses a far
+ * one, a lone pixel dropped into the line, a stray speck given its neighbours' tone. Then the room's air on it.
+ */
+import * as THREE from 'three';
+import { FOG_BANDS } from '../../light';
+import { MIST_GLSL } from '../../fenmistdraw';
+import { AIR_GLSL } from '../air3d';
+import { FAR, NEAR } from '../camera3d';
+import { QUAD_VS } from '../post';
+
+const FRAG = /* glsl */ `
+uniform sampler2D tWorld, tNear, tCol, tDep; uniform vec2 uRes; uniform float uAny, uGamma, uSmooth, uFogY; uniform vec4 uFog; uniform vec3 uFogC;
+${MIST_GLSL}
+${AIR_GLSL}
+const float SPAN = ${(FAR - NEAR).toFixed(1)};
+vec4 C(vec2 p){ return texture2D(tCol, p); }
+float D(vec2 p){ return SPAN * texture2D(tDep, p).x; }
+float F(vec4 c){ return c.a > 0.93 ? 1.0 : 0.0; }
+void main(){
+  vec2 at = floor(gl_FragCoord.xy), px = floor(at * 0.5), wuv = (px + 0.5) / uRes;
+  vec3 under = texture2D(tWorld, wuv).rgb;
+  gl_FragColor = vec4(under, 1.0);
+  if (uAny < 0.5) return;
+  vec2 t = 0.5 / uRes, uv = (at + 0.5) * t;
+  // (A little grace, so a sole pressed into the floor or a blade of grass is not taken for hidden.)
+  float wall = SPAN * texture2D(tNear, wuv).x + 0.14;
+  vec2 o[4]; o[0] = vec2(-t.x, 0.0); o[1] = vec2(t.x, 0.0); o[2] = vec2(0.0, t.y); o[3] = vec2(0.0, -t.y);
+  vec4 c = C(uv); float d = D(uv), me = F(c), n = 0.0, seen = 0.0, over = 0.0, same = 0.0; vec3 s = vec3(0.0);
+  for (int i = 0; i < 4; i++) {
+    vec4 q = C(uv + o[i]); float f = F(q), e = D(uv + o[i]);
+    n += f; s += q.rgb * f;
+    if (f > 0.5 && e <= wall) seen = 1.0;
+    if (f > 0.5 && me > 0.5) { if (d - e > 0.075) over = 1.0; if (distance(q.rgb, c.rgb) < 0.02) same += 1.0; }
+  }
+  vec3 col;
+  if (c.a > 0.7 && c.a < 0.9) { if (d > wall) return; col = c.rgb; }
+  else {
+    if (me > 0.5 && n < 1.5) { me = 0.0; if (n < 0.5) return; }
+    if (me > 0.5) {
+      if (d > wall) {
+        // Something nearer hides him: a hero still shows through it as a pale ghost, half laid over (xray3d.ts).
+        if (c.a > 0.99) gl_FragColor.rgb = mix(under, mix(max(c.rgb, vec3(0.12)) * 1.25, vec3(0.72, 0.8, 0.92), 0.35), 0.5);
+        return;
+      }
+      col = over > 0.5 ? c.rgb * vec3(0.36, 0.34, 0.42) : same < 0.5 && n > 3.5 ? s / n : c.rgb;
+    } else if (n > 0.5 && seen > 0.5) col = s / n * 0.13 + vec3(0.016, 0.012, 0.024);
+    else return;
+  }
+  // The air between: fog and mist by the ground he is on, the lamps' haze, the dark at the screen's edges.
+  if (uFog.z > 0.0) {
+    vec2 fd = px - uFog.xy; fd.y /= uFogY;
+    col = mix(col, uFogC, clamp((length(fd) / uFog.w - ${FOG_BANDS.near.toFixed(1)}) / ${(FOG_BANDS.far - FOG_BANDS.near).toFixed(1)}, 0.0, 1.0) * uFog.z);
+  }
+  col = mix(col, uMC, mistRaw(px) * 0.88);
+  if (uHN > 0) col += airHalo(px, ${NEAR.toFixed(1)} + min(d, SPAN), 0.0);
+  if (uVig > 0.0) col *= 1.0 - airVig(px, uRes, 0.0);
+  gl_FragColor = vec4(pow(max(col, 0.0), vec3(uGamma)), 1.0);
+}`;
+
+export function layMaterial(air: Record<string, THREE.IUniform>): THREE.ShaderMaterial {
+  const own = { tWorld: { value: null }, tNear: { value: null }, tCol: { value: null }, tDep: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uAny: { value: 0 } };
+  const m = new THREE.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FRAG, depthTest: false, depthWrite: false });
+  // (The same uniforms as the world's post pass, not copies: view3d.ts sets them once a frame for both.)
+  for (const k of ['uFog', 'uFogC', 'uFogY', 'uGamma', 'uSmooth', 'uMist', 'uMN', 'uMY', 'uMH', 'uMC', 'uHalo', 'uHaloC', 'uHN', 'uVig']) m.uniforms[k] = air[k];
+  Object.assign(m.uniforms, own);
+  return m;
+}

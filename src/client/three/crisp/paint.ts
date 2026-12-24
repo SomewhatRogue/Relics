@@ -1,0 +1,112 @@
+/**
+ * Paint for the crisp figures: a material is five hand-picked flat tones, deep to glint, not a colour times a light.
+ * Which tone a face takes is its turn against the key light; how lit the whole figure is comes in once (`uLit`, light.ts),
+ * so a torch to one side never stripes it. One table of ramps here; a dye or a look is another list in the same order.
+ */
+import * as THREE from 'three';
+
+export interface Ramp { t: [number, number, number, number, number]; metal?: boolean; /** The cool edge on the shadow side. */ rim?: number; /** Its own light: eyes, the visor's slit. */ glow?: boolean }
+
+export const STEEL: Ramp = { t: [0x0e0e15, 0x1d1e28, 0x30333f, 0x545969, 0xa4adbf], metal: true, rim: 0x4a5570 };
+export const TRIM: Ramp = { t: [0x24262f, 0x3f4350, 0x676d7e, 0x99a1b3, 0xdfe6f0], metal: true, rim: 0x707c96 };
+export const GOLD: Ramp = { t: [0x2f1c0e, 0x65401a, 0xa06f26, 0xd2a043, 0xf6dc8c], metal: true, rim: 0xa87a3a };
+export const CRIMSON: Ramp = { t: [0x25080f, 0x4a0d16, 0x7c151d, 0xa82626, 0xc94a36], rim: 0x7a2030 };
+export const CLOAK: Ramp = { t: [0x1c070d, 0x380b13, 0x5c1119, 0x831b20, 0xa02a28], rim: 0x5e1c2a };
+export const CLOTH: Ramp = { t: [0x0b0a0f, 0x17151c, 0x26232c, 0x3a3640, 0x4c4752], rim: 0x333645 };
+export const LEATHER: Ramp = { t: [0x170e0a, 0x2c1b12, 0x49301e, 0x6c4a2c, 0x8c6740], rim: 0x4a3a34 };
+export const BLADE: Ramp = { t: [0x4a5162, 0x6d7688, 0xa0aaba, 0xd3dae4, 0xffffff], metal: true, rim: 0x93a4c0 };
+const flat = (h: number): Ramp => ({ t: [h, h, h, h, h], glow: true });
+export const BLACK = flat(0x050407), EMBER = flat(0xff9a3c);
+
+/** What a pixel is, in the crisp target's alpha (layer.ts reads it): a hero (a ghost where hidden), anyone else, a blade's trail. */
+export const TAG = { hero: 1, foe: 0.965, smear: 0.8 };
+/** `uFl`: what has hold of the body. */
+export const FLASH = { none: 0, hit: 1, ice: 2, burned: 3 };
+
+/** What a figure's materials share: set these and body and cloth both follow. */
+export interface Wear {
+  tPaint: { value: THREE.DataTexture }; uLit: { value: THREE.Color }; uKey: { value: THREE.Vector3 }; uSun: { value: THREE.Vector3 };
+  /** How much of the light is the sun or moon's (its shadow counts only then). */
+  uSunK: { value: number }; uFl: { value: number };
+  /** One bone flashed white alone (a shield's catch), or -1. */
+  uFlBone: { value: number }; uTag: { value: number };
+}
+
+const palettes = new Map<readonly Ramp[], THREE.DataTexture>();
+/** A palette as a small picture: a row a ramp, its five tones and its rim; the first pixel's alpha says metal or glow. */
+function palette(paints: readonly Ramp[]): THREE.DataTexture {
+  let t = palettes.get(paints);
+  if (t) return t;
+  const d = new Uint8Array(6 * paints.length * 4);
+  paints.forEach((r, j) => [...r.t, r.rim ?? r.t[3]].forEach((h, i) => d.set([h >> 16, (h >> 8) & 255, h & 255, i ? 255 : r.glow ? 255 : r.metal ? 128 : 0], (j * 6 + i) * 4)));
+  t = new THREE.DataTexture(d, 6, paints.length);
+  t.minFilter = t.magFilter = THREE.NearestFilter;
+  t.needsUpdate = true;
+  palettes.set(paints, t);
+  return t;
+}
+export const KEY = new THREE.Vector3(-0.5, 0.62, 0.6).normalize();
+export function wear(paints: readonly Ramp[], tag = TAG.hero): Wear {
+  return { tPaint: { value: palette(paints) }, uLit: { value: new THREE.Color(1, 1, 1) }, uKey: { value: KEY.clone() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunK: { value: 0 }, uFl: { value: 0 }, uFlBone: { value: -1 }, uTag: { value: tag } };
+}
+
+// (The sun's shadow is asked for this far toward the sun: a wall or a tree shades him, his own shield never speckles him.)
+const VERT = /* glsl */ `
+#include <common>
+#include <skinning_pars_vertex>
+#include <shadowmap_pars_vertex>
+attribute float paint; uniform vec3 uSun;
+flat varying float vPaint; flat varying float vBone; varying vec3 vN;
+void main(){
+  vec3 objectNormal = normal, transformed = position;
+  vPaint = paint; vBone = -2.0;
+  #ifdef USE_SKINNING
+  vBone = skinIndex.x;
+  #endif
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <skinning_vertex>
+  vec3 transformedNormal = normalMatrix * objectNormal;
+  vN = transformedNormal;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
+  vec4 worldPosition = modelMatrix * vec4(transformed, 1.0);
+  worldPosition.xyz += uSun * 0.9;
+  #include <shadowmap_vertex>
+}`;
+const FRAG = /* glsl */ `
+#include <common>
+#include <packing>
+#include <bsdfs>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+#include <shadowmask_pars_fragment>
+uniform sampler2D tPaint; uniform vec3 uLit, uKey; uniform float uSunK, uFl, uFlBone, uTag;
+flat varying float vPaint; flat varying float vBone; varying vec3 vN;
+vec4 tone(int i){ return texelFetch(tPaint, ivec2(i, int(vPaint + 0.5)), 0); }
+void main(){
+  vec3 N = normalize(vN);
+  #ifdef DOUBLE_SIDED
+  if (!gl_FrontFacing) N = -N;
+  #endif
+  float kind = tone(0).a, v = dot(N, uKey) * 0.5 + 0.5;
+  bool shade = uSunK > 0.2 && getShadowMask() < 0.5, metal = kind > 0.3;
+  if (shade) v = min(v, 0.5);
+  v -= max(0.0, -N.y) * 0.16; // (faces turned down fall away faster: the weight sits low on the figure)
+  vec3 c = v > 0.80 ? tone(3).rgb : v > 0.575 ? tone(2).rgb : v > 0.36 ? tone(1).rgb : tone(0).rgb;
+  if (!shade && (metal ? reflect(-uKey, N).z > 0.90 : v > 0.955)) c = tone(4).rgb;
+  if (N.x > 0.5 && N.z < 0.62 && N.y > -0.35 && v <= 0.575) c = tone(5).rgb; // (a cool edge from behind)
+  c *= uLit;
+  if (kind > 0.9) c = tone(0).rgb;
+  float fl = abs(vBone - uFlBone) < 0.5 ? 1.0 : uFl;
+  if (fl > 2.5) c = c * 0.28 + vec3(0.012, 0.01, 0.012);
+  else if (fl > 1.5) c = (v > 0.80 ? vec3(0.86, 0.96, 1.0) : v > 0.575 ? vec3(0.58, 0.78, 0.92) : v > 0.36 ? vec3(0.36, 0.55, 0.76) : vec3(0.2, 0.34, 0.55)) * max(uLit, vec3(0.6));
+  else if (fl > 0.5 && kind < 0.9) c = v > 0.575 ? vec3(1.0) : v > 0.36 ? vec3(0.95, 0.92, 0.82) : vec3(0.62, 0.64, 0.74);
+  gl_FragColor = vec4(c, uTag);
+}`;
+
+/** The figure's material: one for its body, one (`two`, seen from both sides) for its cloth. */
+export function crispMaterial(w: Wear, two = false): THREE.ShaderMaterial {
+  const m = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.clone(THREE.UniformsLib.lights), vertexShader: VERT, fragmentShader: FRAG, lights: true, side: two ? THREE.DoubleSide : THREE.FrontSide });
+  Object.assign(m.uniforms, w);
+  return m;
+}

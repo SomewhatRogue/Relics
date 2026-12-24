@@ -63,6 +63,7 @@ Every quick start needs `?hero=<CLASS>` (WARRIOR, RANGER, ROGUE, HEALER, MAGE).
 | Stress and big maps | `&stress=<party>`, `&bigmap=1` | load tests |
 | A bot plays the page | `&selfplay=<scenario>` | scenarios in docs/selfplay.md |
 | Art lineups | `?lineup`, `?lineup=heroes`, `?lineup=goblins`, `?gearlook` | |
+| Crisp figures (docs/design/crisp-figures.md) | any query + `&look=3d&crisp` | the sword and shield Warrior at twice the pixels; `crisp=0` off again |
 | Old looks, to compare only | `&redraw=0`, `&tiles=0`, `&light=bands`, `&layout=old`, `&rooms=small` | today's look is the default |
 | Frame timing | `&perf=1` | |
 
