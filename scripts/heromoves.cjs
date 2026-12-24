@@ -1,5 +1,5 @@
 // The moments scripts/hero-sheet.cjs draws: what the room would say a hero is doing, beat by beat (herostage.ts Beat).
-const mage = require('./heromage.cjs');
+const mage = require('./heromage.cjs'), rogue = require('./herorogue.cjs');
 const BACK = 0, FRONT = Math.PI, SIDE = -Math.PI / 2, V = 4.84;
 const idle = (t, more = {}) => ({ t, h: { act: 'idle', ...more } });
 const DRAW = { longbow: 1.52, shortbow: 0.32, crossbow: 0.54 };
@@ -40,14 +40,14 @@ const MOVES = {
   crank: () => ({ beats: [idle(0), { t: 0.3, h: { act: 'attack', heavy: true, xbowEmpty: true, xbowWind: 0 } }, ...Array.from({ length: 62 }, (_, i) => ({ t: 0.75 + i / 60, h: { ...(i ? {} : { act: 'idle' }), xbowEmpty: i < 60, xbowWind: i < 60 ? i / 60 : 0 } }))], from: 0.25, to: 2.1 }),
 };
 exports.sheetOf = (name, opt) => {
-  const [what, weapon, move] = name.split(':'), cls = { sword: 'WARRIOR', greatsword: 'WARRIOR', spear: 'WARRIOR' }[weapon] ?? (mage.MAGE[weapon] ? 'MAGE' : 'RANGER'), look = Number(opt.look ?? 0), dye = Number(opt.dye ?? 0), zoom = Number(opt.zoom ?? 3);
+  const [what, weapon, move] = name.split(':'), cls = { sword: 'WARRIOR', greatsword: 'WARRIOR', spear: 'WARRIOR' }[weapon] ?? (mage.MAGE[weapon] ? 'MAGE' : rogue.ROGUE[weapon] ? 'ROGUE' : 'RANGER'), look = Number(opt.look ?? 0), dye = Number(opt.dye ?? 0), zoom = Number(opt.zoom ?? 3);
   const base = { w: Number(opt.w ?? 104), h: Number(opt.h ?? 150), zoom, tile: Number(opt.tile ?? 48), up: Number(opt.up ?? 0.98) };
   if (what === 'poses') {
     const views = [['', BACK], [' front', FRONT], [' side', SIDE]], only = opt.only?.split(',');
-    return { ...base, cols: Number(opt.cols ?? 9), rows: (cls === 'MAGE' ? mage.poses : poses)(weapon).filter(([n]) => !only || only.includes(n)).map(([n, beats, t, stowed]) => ({ cls, weapon, look, dye, stowed, beats: fix(beats), cells: views.map(([v, yaw]) => ({ label: n + v, t: snap(t), yaw })) })) };
+    return { ...base, cols: Number(opt.cols ?? 9), rows: (cls === 'MAGE' ? mage.poses : cls === 'ROGUE' ? rogue.poses : poses)(weapon).filter(([n]) => !only || only.includes(n)).map(([n, beats, t, stowed]) => ({ cls, weapon, look, dye, stowed, beats: fix(beats), cells: views.map(([v, yaw]) => ({ label: n + v, t: snap(t), yaw })) })) };
   }
   if (what === 'strip') {
-    const m = (cls === 'MAGE' ? mage.moves : MOVES)[move](weapon), n = Number(opt.n ?? 12), yaw = { back: BACK, front: FRONT, side: SIDE, quarter: -0.7 }[opt.view ?? 'back'];
+    const m = (cls === 'MAGE' ? mage.moves : cls === 'ROGUE' ? rogue.moves : MOVES)[move](weapon), n = Number(opt.n ?? 12), yaw = { back: BACK, front: FRONT, side: SIDE, quarter: -0.7 }[opt.view ?? 'back'];
     return { ...base, cols: Number(opt.cols ?? 12), rows: [{ cls, weapon, look, dye, stowed: m.stowed, beats: fix(m.beats), cells: Array.from({ length: n }, (_, i) => { const t = snap(m.from + ((m.to - m.from) * i) / (n - 1)); return { label: t.toFixed(2), t, yaw }; }) }] };
   }
   if (what === 'pair') {
@@ -58,6 +58,7 @@ exports.sheetOf = (name, opt) => {
     const three = [['WARRIOR', 'sword'], ['RANGER', 'longbow'], ['MAGE', 'staff']], run = [{ t: 0, h: { act: 'idle' }, v: V * 0.8 }];
     return { ...base, cols: 6, rows: [[[idle(0)], 1.2, false], [run, 1.3, true]].flatMap(([beats, t, stowed]) => [0, FRONT].flatMap((yaw) => three.map(([c, k]) => ({ cls: c, weapon: k, beats, stowed, cells: [{ label: k, t, yaw }] })))) };
   }
+  if (what === 'four') return rogue.four(base, weapon ?? 'daggers');
   if (what === 'looks') return { ...base, cols: 9, rows: [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2], [0, 5], [0, 6], [0, 10], [0, 13]].flatMap(([l, d]) => [{ cls: weapon ? cls : 'RANGER', weapon: weapon ?? 'longbow', look: l, dye: d, stowed: true, beats: [idle(0)], cells: [{ label: `look ${l + 1} dye ${d}`, t: 1.2, yaw: BACK }] }]).concat([[0, 0], [1, 0], [2, 0], [0, 1], [0, 2], [0, 5], [0, 6], [0, 10], [0, 13]].map(([l, d]) => ({ cls: weapon ? cls : 'RANGER', weapon: weapon ?? 'longbow', look: l, dye: d, beats: [idle(0)], cells: [{ label: 'front', t: 1.2, yaw: FRONT }] }))) };
   throw new Error('no such sheet: ' + name);
 };

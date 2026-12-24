@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import type { Hero } from '../../sim/types';
 import { WEAPONS } from '../../shared/tuning';
+import type { Ghost } from './crisp/rogueghost';
 import { HERO_LAYER } from './xray3d';
 
 /** Gone from this share of the dash to that; the afterimages along it (share of the way), how long they hang after (s). */
@@ -88,23 +89,24 @@ export class DashFx {
    */
   drawAfterimages(gl: THREE.WebGLRenderer, cam: THREE.Camera, now: number): void {
     if (!this.dashes.size) return;
-    cam.layers.set(HERO_LAYER);
-    this.stage.overrideMaterial = AFTER;
     for (const d of this.dashes.values()) {
       const fade = d.on ? 1 : 1 - (now - d.endAt) / HANG;
       if (fade <= 0 || d.from.distanceTo(d.to) < 0.3) continue;
-      const parent = d.root.parent, shown = d.root.visible;
-      this.keep.copy(d.root.position);
-      this.stage.add(d.root);
-      d.root.visible = true;
+      // (Drawn crisp, the afterimages are of that figure: crisp/rogueghost.ts.)
+      const own = d.root.userData.ghost as Ghost | undefined, root = own?.root ?? d.root, mat = own?.mat ?? AFTER;
+      cam.layers.set(own?.layer ?? HERO_LAYER), (this.stage.overrideMaterial = mat);
+      const parent = root.parent, shown = root.visible;
+      this.keep.copy(root.position);
+      this.stage.add(root);
+      root.visible = true;
       AT.forEach((f, i) => {
-        d.root.position.lerpVectors(d.from, d.to, f).setY(this.keep.y);
-        AFTER.uniforms.a.value = (0.18 + 0.14 * i) * fade;
+        root.position.lerpVectors(d.from, d.to, f).setY(this.keep.y);
+        mat.uniforms.a.value = (0.18 + 0.14 * i) * fade;
         gl.render(this.stage, cam);
       });
-      d.root.position.copy(this.keep);
-      d.root.visible = shown;
-      parent?.add(d.root);
+      root.position.copy(this.keep);
+      root.visible = shown;
+      parent?.add(root);
     }
     this.stage.overrideMaterial = null;
   }
