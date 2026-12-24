@@ -14,7 +14,7 @@ const store = new Map<string, string>();
 
 /** Where each is met on the real map: its pack's middle, where the hero starts, and whether other packs stay (a horn wants a camp to call). */
 const MEET = {
-  runner: { at: [250, 592], from: [255, 626], others: false }, runners: { at: [264, 390], from: [282, 432], others: false },
+  runner: { at: [256, 650], from: [255, 682], others: false }, runners: { at: [264, 390], from: [282, 432], others: false },
   horn: { at: [270, 612], from: [259, 645], others: true }, line: { at: [280, 542], from: [283, 574], others: false },
 } as const;
 type Kind = keyof typeof MEET;

@@ -54,8 +54,11 @@ export const OPEN: Partial<Record<Role, Partial<Foe>>> = {
   rankbow: { bow: true },
 };
 
-/** How far each of them sees (tiles, in full daylight; half that behind them), being on the look-out; 0: as any goblin does. */
+/** How far each of them sees (tiles, in full daylight), being on the look-out; 0: as any goblin does. */
 export const farSight = (role?: Role): number => (role === 'runner' ? RUNNER.see : role === 'blower' ? BLOWER.see : role === 'rank' || role === 'rankbow' ? LINE.see : 0);
+
+/** How much of that behind them: the runner and the blower keep turning about (a hero creeping is still seen from less far); a line looks to its front. */
+export const rearSight = (role?: Role): number => (role === 'runner' || role === 'blower' ? 1 : 0.5);
 
 /** A pack just laid: none of these is an elite too (but for the blower's horn), and a shield line stands in its line, facing south, the archers behind. */
 export function drawUp(foes: Foe[], at: { x: number; y: number }): Foe[] {
