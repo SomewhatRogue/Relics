@@ -11,7 +11,7 @@ const skill = (relic) => [idle(0), { t: 0.5, h: { act: 'throw', relic } }];
 const BLINK = [idle(0), { t: 0.5, h: { act: 'roll', rollDx: 0, rollDy: -1 }, v: 31.7 }, idle(0.62)];
 exports.poses = (w) => {
   const f = FULL[w], let_ = 0.5 + f + 0.3, out = let_ + LET[w], hit = 0.5 + TAP[w];
-  const list = [['ease', [idle(0)], 1.2], ['hat', [idle(0)], 5.6], ['look', [idle(0)], 14.8], ['away', [idle(0)], 1.2, true], ['run', [go()], 1.3], ['run 2', [go()], 1.5], ['sprint', [go()], 1.3, true], ['sprint 2', [go()], 1.5, true], ['walk', [{ ...go(), v: 1.4 }], 1.5]];
+  const list = [['ease', [idle(0)], 1.2], ['look', [idle(0)], 3.2], ['hat', [idle(0)], 12, true], ['away', [idle(0)], 1.2, true], ['run', [go()], 1.3], ['run 2', [go()], 1.5], ['sprint', [go()], 1.3, true], ['sprint 2', [go()], 1.5, true], ['walk', [{ ...go(), v: 1.4 }], 1.5]];
   if (w === 'wand') for (const e of ['f', 'i', 's']) { const at = e === 's' ? 0.58 : hit; list.push([EL[e] + ' back', tap(e), 0.5 + (at - 0.5) * 0.66], [EL[e] + ' goes', tap(e), at + 0.017], [EL[e] + ' after', tap(e), at + 0.13]); }
   if (w === 'staff') list.push(['sweep back', tap('f'), hit - 0.02], ['sweep', tap('f'), hit + 0.06], ['sweep end', tap('f'), hit + 0.14]);
   if (w === 'spellblade') for (const c of [0, 1, 2]) { const up = c === 2 ? 0.15 : c ? 0.09 : 0.1; list.push([`cut ${c + 1} back`, tap('f', c), 0.5 + up - 0.017], [`cut ${c + 1}`, tap('f', c), 0.5 + up + 0.06], [`cut ${c + 1} end`, tap('f', c), 0.5 + up + 0.14]); }

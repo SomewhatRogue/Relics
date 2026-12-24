@@ -2,7 +2,7 @@
  * The crisp Mage in a pose: mageshape.ts's bones put where a plain pose (pose.ts) has them, the hat, the beard and the sleeves
  * following late (magesway.ts), the robe hung on him (magerobe.ts). In a pose of his, `wR` is the way the wand or blade points, and
  * for the staff its foot (as today's figure holds it), and `face` is [how much of the left hand is on the staff, how far the
- * light at its end has swelled]. Where a spell leaves from is `tip`; `lead` puts today's figure's own mark (`bladeTip`, which the
+ * light at its end has swelled, how far the blade is turned to show its flat]. Where a spell leaves from is `tip`; `lead` puts today's figure's own mark (`bladeTip`, which the
  * effects read) there.
  */
 import * as THREE from 'three';
@@ -107,7 +107,7 @@ export class CrispMage extends CrispBody {
   private hold(p: KP): void {
     const o = this.gear, w = this.g.sw, u = smooth(clamp(o.over)), by = BY[this.kit];
     const at = (where: MageGear['at']): void => {
-      if (where === 'hand') return n.fromArray(p.wR).normalize(), aim(w, fistR, t.copy(fistR).add(n), this.kit === 'staff' ? k.set(0, 0.4, 1) : foreR);
+      if (where === 'hand') return n.fromArray(p.wR).normalize(), aim(w, fistR, t.copy(fistR).add(n), this.kit === 'staff' ? k.set(0, 0.4, 1) : k.copy(foreR).lerp(X, p.face[2]));
       const c = this.g[by.bone];
       n.fromArray(by.way).normalize();
       if (this.kit === 'spellblade') n.applyEuler(eu.set(SHEATH.rot[0], SHEATH.rot[1], SHEATH.rot[2], 'XYZ'));
@@ -135,8 +135,11 @@ export class CrispMage extends CrispBody {
   }
 
   blow(...o: Parameters<CrispBody['blow']>): void {
+    const [x, y, z, turn, , dt] = o;
+    // (Blinking, he is not dragged through the air between: his robe goes with him.)
+    if (this.gear.thin > 0) Object.assign(this.last, { x, y, z }), (o[6] = 0);
     super.blow(...o);
-    const [x, y, z, turn, , dt] = o, s = this.root.scale.x, c = Math.cos(turn), i = Math.sin(turn), at = this.g.hd.position, k0 = this.gear.thin;
+    const s = this.root.scale.x, c = Math.cos(turn), i = Math.sin(turn), at = this.g.hd.position, k0 = this.gear.thin;
     this.hat.sway.step(x / s + at.x * c + at.z * i, y / s + at.y, z / s - at.x * i + at.z * c, turn, dt);
     // (Blinking out, he is drawn in to a line; the next frame's `stand` sets his size again.)
     if (k0 > 0) this.root.scale.set(lerp(s, s * 0.16, k0), lerp(s, s * 1.22, k0), lerp(s, s * 0.16, k0));

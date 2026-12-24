@@ -5,7 +5,7 @@
  * as today's figure holds it (mage3d.ts). `gl` is the light: a bone of its own, so it can swell as a spell gathers.
  */
 import type { MageKit } from '../../../shared/spellbook';
-import { blob, cut, horn, loft, type Part } from './kit';
+import { blob, cut, loft, type Part } from './kit';
 import { BLADE, GOLD, LEATHER, STEEL } from './paint';
 import { M } from './magepaint';
 
@@ -30,7 +30,7 @@ function staff(w: Part, g: Part): void {
   // The fork: two arms out and round the crystal, a knuckle behind.
   for (const s of [1, -1]) {
     loft(w, M.WOOD, [[0, 0.03, 0.03], [0.09, 0.026, 0.026], [0.17, 0.021, 0.021]], { seg: 6, at: [s * 0.01, 0.68, 0], rot: [0, 0, -s * 0.72] });
-    horn(w, M.WOOD, 0.024, 0.26, [s * 0.118, 0.79, 0], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], 0.075, 6);
+    loft(w, M.WOOD, [[0, 0.023, 0.023], [0.08, 0.023, 0.023, s * 0.006, 0], [0.155, 0.02, 0.02, -s * 0.016, 0], [0.215, 0.014, 0.014, -s * 0.05, 0]], { seg: 6, at: [s * 0.118, 0.79, 0] });
   }
   blob(g, M.GEM, [0.062, 0.094, 0.062], [0, 0, 0], [0, 0.4, 0], undefined, true, 6, 4), blob(g, M.HEART, [0.03, 0.045, 0.03], [-0.02, 0.022, -0.036], [0, 0, 0], undefined, true, 5, 4), blob(g, M.HEART, [0.03, 0.045, 0.03], [-0.02, 0.022, 0.036], [0, 0, 0], undefined, true, 5, 4);
 }

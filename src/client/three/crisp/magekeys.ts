@@ -11,7 +11,7 @@ import { FALLEN as DOWN, KNEEL as ONE_KNEE, KNEES as BUCKLE, STRUCK as KNOCKED, 
 
 /** The staff's way, said by its crystal: a pose holds the way of its foot, as today's figure does. */
 export const up = (x: number, y: number, z: number): number[] => [-x, -y, -z];
-const FACE = [0, 0, 0, 0, 0], BOTH = [1, 0, 0, 0, 0];
+const FACE = [0, 0, 0, 0, 0], BOTH = [1, 0, 0, 0, 0], FLAT = [0, 0, 1, 0, 0];
 
 export const BASE_M: KP = {
   pel: [0.02, 0.915, 0], pr: [0, -0.1, 0.03], ch: [0.02, -0.18, -0.02], hd: [0.04, 0.05, 0.02],
@@ -22,7 +22,7 @@ export const BASE_M: KP = {
 export const EASY_M: Record<MageKit, KP> = {
   wand: BASE_M,
   staff: K({ hR: [-0.4, 1.165, 0.16], wR: up(-0.05, 1, 0.03), eR: [-0.7, -0.6, -0.3] }, BASE_M),
-  spellblade: K({ hR: [-0.38, 0.95, 0.1], wR: [-0.34, -0.72, 0.5], eR: [-0.8, 0.1, -0.6] }, BASE_M),
+  spellblade: K({ hR: [-0.38, 0.95, 0.1], wR: [-0.34, -0.72, 0.5], eR: [-0.8, 0.1, -0.6], face: FLAT }, BASE_M),
 };
 /** It is put by: his hands in front of him, one over the other, up his sleeves. */
 export const AWAY_M = K({ hR: [-0.05, 1.05, 0.25], hL: [0.09, 1.02, 0.24], eR: [-0.9, -0.3, -0.2], eL: [0.9, -0.3, -0.2], ch: [0.03, -0.1, 0] }, BASE_M);
@@ -32,11 +32,12 @@ const WIDE: Partial<KP> = { fL: [0.13, 0, 0.2, 0, 0.1], fR: [-0.14, 0, -0.16, 0,
 export const READY_M: Record<MageKit, KP> = {
   wand: K({ pel: [0, 0.875, 0], pr: [0.02, -0.28, 0], ch: [0.08, -0.42, 0], hd: [0.03, -0.02, 0], hR: [-0.38, 1.32, 0.34], wR: [-0.12, 0.62, 0.78], eR: [-0.8, -0.6, -0.2], hL: [0.2, 1.16, 0.38], eL: [0.8, -0.6, 0], ...WIDE }, BASE_M),
   staff: K({ pel: [0, 0.87, 0], pr: [0.02, -0.3, 0], ch: [0.08, -0.45, 0], hd: [0.03, -0.02, 0], hR: [-0.27, 1.3, 0.34], wR: up(-0.3, 0.92, 0.22), eR: [-0.9, -0.4, -0.2], hL: [-0.04, 0.95, 0.36], eL: [0.8, -0.6, 0], face: BOTH, ...WIDE }, BASE_M),
-  spellblade: K({ pel: [0, 0.83, 0], pr: [0.03, -0.3, 0], ch: [0.12, -0.4, 0], hd: [0.03, -0.02, 0], hR: [-0.42, 1.06, 0.26], wR: [-0.24, 0.66, 0.71], eR: [-0.8, -0.3, -0.5], hL: [0.34, 1.2, 0.14], eL: [0.7, -0.3, -0.7], fL: [0.15, 0, 0.24, 0, 0.1], fR: [-0.16, 0, -0.2, 0, -0.75] }, BASE_M),
+  spellblade: K({ pel: [0, 0.83, 0], pr: [0.03, -0.3, 0], ch: [0.12, -0.4, 0], hd: [0.03, -0.02, 0], hR: [-0.42, 1.06, 0.26], wR: [-0.24, 0.66, 0.71], eR: [-0.8, -0.3, -0.5], hL: [0.34, 1.2, 0.14], eL: [0.7, -0.3, -0.7], fL: [0.15, 0, 0.24, 0, 0.1], fR: [-0.16, 0, -0.2, 0, -0.75], face: FLAT }, BASE_M),
 };
 
-/** Straightening the hat, a hand to its brim; and the light at the end of it held up to be looked at. */
+/** Straightening the hat, a hand to its brim; a hand down his beard; and the light at the end of it held up to be looked at. */
 export const HAT_ON: Partial<KP> = { hL: [0.3, 1.7, 0.1], eL: [1, 0.1, 0.1] };
+export const BEARD: Partial<KP> = { hR: [-0.03, 1.34, 0.26], eR: [-0.9, -0.5, 0.1] };
 export const LOOK_AT: Record<MageKit, Partial<KP>> = {
   wand: { hR: [-0.2, 1.34, 0.36], wR: [0.1, 0.97, 0.2], eR: [-0.9, -0.5, 0] }, staff: { hR: [-0.32, 1.2, 0.24], wR: up(0.12, 0.98, 0.1), eR: [-0.8, -0.6, 0] },
   spellblade: { hR: [-0.3, 1.16, 0.3], wR: [-0.02, 0.99, 0.1], eR: [-0.9, -0.4, -0.2] },

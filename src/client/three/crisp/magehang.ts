@@ -9,7 +9,7 @@ const UP = V(0, 1, 0), turn = (x: number, y: number, z: number) => new THREE.Qua
 /** How the hat sits, and how each fold of the cone leans on the one under it: back, and over to his left. */
 const SIT = turn(-0.1, 0, 0.02), FOLD1 = turn(-0.16, 0, -0.24), FOLD2 = turn(-0.3, 0, -0.62);
 /** Fallen: where it lies, against the figure, and how it is tipped. */
-const LIES = V(-1.12, 0.05, 0.36), TIPPED = turn(0.24, 0.9, -0.12);
+const LIES = V(-1.16, 0.05, 0.26), TIPPED = turn(0.24, 0.9, -0.12);
 const a = V(), b = V(), c = V(), d = V(), n = V(), q = new THREE.Quaternion(), q1 = new THREE.Quaternion(), s1 = new THREE.Quaternion();
 
 export class MageHat {

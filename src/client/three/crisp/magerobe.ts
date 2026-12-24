@@ -27,19 +27,25 @@ class Skirt extends Cloth {
     for (let j = COLS; j < p.length; j += COLS) p[j].lerp(p[j + STRIPS], 0.5), p[j + STRIPS].copy(p[j]);
   }
 }
+/** How far round him a strip may slip from its own place (radians): it never tangles, and his legs never come out between two. */
+const SLIP = 0.55, TAU = Math.PI * 2;
 
 export class Robe {
   flare = 0;
-  readonly all: Cloth[];
+  readonly all: Skirt[];
   private inv = new THREE.Matrix4();
-  /** Each leg's hip, knee and ankle, against the hips. */
+  /** Each leg's hip, knee and ankle, against the hips; how far he is lying down. */
   private legs = [0, 1].map(() => [V(), V(), V()]);
+  private lying = 0;
   private q = V();
+  /** Which point `out` is asked for: cloth.ts asks for every one under the pins, in order, over and over. */
+  private n = 0;
   constructor(private readonly g: Bones) {
     this.all = [new Skirt({
       cols: COLS, rows: ROWS, paint: magePaint(M.ROBE), pleat: 0.004, drag: 0.972,
       pin: (i, o) => { const a = around(i); o.set(Math.sin(a) * CONE[0], TOP, Math.cos(a) * CONE[0] * DEEP).applyMatrix4(g.pel.matrix); },
-      len: (i) => lerp(LONG[0], LONG[1], (0.5 - 0.5 * Math.cos(around(i))) ** 0.7), width: (k) => Math.PI * 2 * (cone(k, this.flare) + 0.02), out: (v) => this.out(v),
+      len: (i) => lerp(LONG[0], LONG[1], (0.5 - 0.5 * Math.cos(around(i))) ** 0.7), width: (k) => TAU * (cone(k, this.flare) + 0.02),
+      out: (v) => { this.out(v, this.n % COLS, 1 + Math.floor(this.n / COLS)), (this.n = (this.n + 1) % (COLS * (ROWS - 1))); },
     })];
   }
 
@@ -48,18 +54,24 @@ export class Robe {
     const { g, legs } = this;
     this.inv.copy(g.pel.matrix).invert();
     ['R', 'L'].forEach((s, i) => ['th', 'sn', 'ft'].forEach((b, j) => legs[i][j].copy(g[b + s].position).applyMatrix4(this.inv)));
+    this.lying = clamp(1.15 - g.pel.matrix.elements[5] * 1.8);
   }
-  /** A point of the robe kept outside all that is in it at its height: the cone, and either leg however far it has swung. */
-  private out(v: THREE.Vector3): void {
-    const q = this.q.copy(v).applyMatrix4(this.inv), k = clamp((TOP - q.y) / DROP), d = Math.hypot(q.x, q.z / DEEP) || 1e-4, l = Math.hypot(q.x, q.z) || 1e-4, x = q.x / l, z = q.z / l;
-    let far = (cone(k, this.flare) * l) / d + fold(Math.atan2(q.x, q.z), k);
-    for (const leg of this.legs) for (let j = 0; j < 2; j++) {
-      const a = leg[j], b = leg[j + 1], r = j ? 0.07 : 0.08, lo = Math.min(a.y, b.y) - r, hi = Math.max(a.y, b.y) + r;
-      if (q.y < lo || q.y > hi) continue;
-      const t = Math.abs(a.y - b.y) < 0.02 ? 1 : clamp((a.y - q.y) / (a.y - b.y));
-      far = Math.max(far, (a.x + (b.x - a.x) * t) * x + (a.z + (b.z - a.z) * t) * z + r);
+  /** A point of the robe (strip `i`, row `j`) kept near its own place round him and outside all that is in there at its height: the cone, and either leg however far it has swung. */
+  private out(v: THREE.Vector3, i: number, j: number): void {
+    const q = this.q.copy(v).applyMatrix4(this.inv), was = Math.hypot(q.x, q.z), a0 = around(i), a1 = Math.atan2(q.x, q.z), off = a1 - a0 - TAU * Math.round((a1 - a0) / TAU), a = a0 + clamp(off, -SLIP, SLIP);
+    // (Lying down, it lies along his legs, and does not run down off him to the floor.)
+    if (this.lying > 0) q.y += (TOP - (j / (ROWS - 1)) * 0.84 - q.y) * 0.3 * this.lying;
+    const k = clamp((TOP - q.y) / DROP), x = Math.sin(a), z = Math.cos(a);
+    let far = cone(k, this.flare) / Math.hypot(x, z / DEEP) + fold(a, k);
+    for (const leg of this.legs) for (let n = 0; n < 2; n++) {
+      const b = leg[n], c = leg[n + 1], r = n ? 0.07 : 0.08;
+      if (q.y < Math.min(b.y, c.y) - r || q.y > Math.max(b.y, c.y) + r) continue;
+      const t = Math.abs(b.y - c.y) < 0.02 ? 1 : clamp((b.y - q.y) / (b.y - c.y));
+      far = Math.max(far, (b.x + (c.x - b.x) * t) * x + (b.z + (c.z - b.z) * t) * z + r);
     }
-    if (l < far) (q.x = x * far), (q.z = z * far), v.copy(q).applyMatrix4(this.g.pel.matrix);
+    if (was >= far && Math.abs(off) <= SLIP && !this.lying) return;
+    const l = lerp(Math.max(was, far), far, 0.4 * this.lying);
+    (q.x = x * l), (q.z = z * l), v.copy(q).applyMatrix4(this.g.pel.matrix);
   }
 
   /** Each square of cloth its own paint. (Both halves of a square end on one point of it, which has its colour: paint.ts reads the last of a triangle.) */

@@ -58,6 +58,7 @@ export class MageMoves {
     if (h.act !== was) {
       if (was === 'down') this.rose = now;
       if (was === 'roll') this.landed = now;
+      if (!was) this.stood = now;
       this.act = h.act;
     }
     if (h.wardAt !== this.wardAt) (this.warded = now), (this.wardAt = h.wardAt);

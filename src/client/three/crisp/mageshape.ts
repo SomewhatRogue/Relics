@@ -55,7 +55,7 @@ function limb(g: Record<string, Part>, s: 'R' | 'L'): void {
   loft(A, INNER, [[0, 0.036, 0.038], [-0.2, 0.034, 0.036], [-0.25, 0.028, 0.032]], { seg: 8 });
   // The hands: the right a fist round what he holds, the left long and open.
   if (s === 'R') loft(A, SKIN, [[-0.23, 0.024, 0.028], [-0.285, 0.036, 0.045, 0, 0.004, 3], [-0.335, 0.029, 0.04, 0, 0.01, 3]], { seg: 9 });
-  else loft(A, SKIN, [[-0.23, 0.024, 0.027], [-0.285, 0.024, 0.044, 0, 0, 3], [-0.335, 0.02, 0.042, 0, 0.004, 3], [-0.385, 0.012, 0.026, 0, 0.012, 3]], { seg: 9 }), loft(A, SKIN, [[-0.265, 0.014, 0.016, 0, 0], [-0.325, 0.01, 0.012, 0, 0]], { seg: 5, at: [0, 0, 0.034], rot: [-0.5, 0, 0] });
+  else loft(A, SKIN, [[-0.23, 0.024, 0.027], [-0.285, 0.024, 0.044, 0, 0, 3], [-0.335, 0.02, 0.042, 0, 0.004, 3], [-0.385, 0.012, 0.026, 0, 0.012, 3]], { seg: 9 }), loft(A, SKIN, [[0.01, 0.014, 0.016], [-0.06, 0.01, 0.011]], { seg: 5, at: [0, -0.27, 0.028], rot: [-0.45, 0, 0] });
   // The bell: cut on the slant, its low side (+z) hanging.
   const bell = (u: number, a: number, o: { set(x: number, y: number, z: number): unknown }, out = 0): void => {
     const low = Math.max(0, Math.cos(a)), r = 0.05 + 0.034 * u ** 1.6 + out;
