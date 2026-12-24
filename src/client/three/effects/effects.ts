@@ -27,6 +27,7 @@ import { type Path, isEl, news } from './news';
 import { AT, along } from './path';
 import { SHADE, STORM_LOW, type El } from './ramps';
 import * as storm from './storm';
+import { Theirs } from './theirs';
 
 /** The most facets that can be up at once, standing and on the ground. */
 export const SOLID_MAX = 5000, GROUND_MAX = 1000;
@@ -43,6 +44,8 @@ export class Effects {
   private kit = new Kit(this.solid, this.ground);
   private flights: Flight[] = Array.from({ length: 48 }, () => ({ x: 0, y: 0, z: 0, g: 0, dx: 0, dz: 1, ox: 0, oy: 0, oz: 0, flew: 0, speed: 1, range: 0, seed: 0, id: -1, arrow: false, ours: true, el: 'fire' as El, burst: 0, seen: 0, stuck: 0, on: false }));
   private tips: Tip[] = Array.from({ length: 8 }, () => ({ id: '', x: 0, y: 0, z: 0, seen: -9 }));
+  private theirs = new Theirs();
+  private under = (x: number, z: number): number => this.floor(x, z);
   private now = 0;
   private step = 0;
   private frame = 0;
@@ -164,6 +167,7 @@ export class Effects {
       const age = this.now - s.t0;
       s.live = s.kind === 'trail' ? arrow.trail(k, s, s.ours, age + 0.001, this.step) : s.el === 'fire' ? fire.strike(k, s, age, this.step) : s.el === 'frost' ? frost.strike(k, s, age) : storm.strike(k, s, age, this.step);
     }
+    if (this.room) this.theirs.draw(k, this.room, this.now, this.step, this.under);
     this.solid.end(), this.ground.end();
   }
   /** A jump that starts at a Mage starts at the wand; one from goblin to goblin, at the chest. */
