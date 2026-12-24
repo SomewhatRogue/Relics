@@ -40,3 +40,13 @@ Claude Opus 5.6
 - `scripts/watch.cjs --crisp`: any strip or fight with the crisp figures on. Without `?crisp`, pixel for pixel the commit before.
 
 Claude Opus 5.6
+
+## 2026-12-23: the first speed reading (slice 3, half done)
+
+- Job 3:1, a Warrior and 16 plain goblins round him, phone size, in a test browser with no graphics card, twice each way:
+  the code's share of a frame 12.6 to 13.7 ms today, 15.0 to 15.4 ms crisp; the drawing call 7.8 to 8.8 ms today, 8.9 to
+  10.2 ms crisp. Whole frames 58 to 67 ms today, 78 to 88 ms crisp, but there the processor paints every pixel, so that
+  says little about a phone.
+- Still wanted: `?crisp&perf=1` read off a real phone in a full fight.
+
+Claude Opus 5.6
