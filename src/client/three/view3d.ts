@@ -81,6 +81,8 @@ import { setMovers } from './wind3d';
 import { LOW, easing, lowFits, lowMarks, wantLift } from '../lowview';
 import { LOWU, farHidden } from './lowcam3d';
 import { LowSky } from './lowsky3d';
+import { EdgeWarns } from '../edgewarndraw';
+import { lowHud } from '../lowhud';
 
 /** How much of the flat view's floor the 2.5D view shows: on a phone held upright a little closer in. */
 const ZOOM = { tall: 0.8, wide: 1 };
@@ -121,6 +123,8 @@ export class View3D {
   private sky = STREET ? new StreetSky() : null;
   /** The low view's sky and far hills (lowsky3d.ts, `?low`). */
   private lowSky = LOW ? new LowSky() : null;
+  /** Foes after your hero from off the screen, marked at its edge in the low view (../edgewarndraw.ts). */
+  private edges = new EdgeWarns();
   private map: GameMap | null = null;
   private overlay = new Overlay();
   /** Loot on the floor as the pack's smooth icons, at full resolution (lootcards.ts). */
@@ -205,6 +209,7 @@ export class View3D {
     const game = document.getElementById('game');
     if (game) game.style.visibility = on ? 'hidden' : '';
     this.perf.show(on);
+    lowHud(on && this.view.lowOn);
   }
 
   resize(): void {
@@ -469,8 +474,13 @@ export class View3D {
     // (The overlay's little life is drawn one size whatever the distance, so in the low view only what is near is drawn: far smoke stood in the sky.)
     const PN: typeof P = this.view.lowOn && ha ? (x, y, z) => (Math.hypot(x - ha[0], z - ha[1]) > 24 ? [-1e4, -1e4] : P(x, y, z)) : P;
     const ex = { room, meId, lerp, P: PN, now, W: this.view.W, H: this.view.H, fanfare: !!marks.fanfare, stains: fx.decals, others, mist: [at.x * this.view.ppu, at.z * this.view.ppu * Math.sin(PITCH)] as [number, number] };
-    if (this.view.lowOn && this.heroAt) marks = { ...marks, marks: lowMarks(marks.marks, { x: this.heroAt[0], y: this.heroAt[1] }) };
+    if (this.view.lowOn && ha) {
+      // (Its middle, not its feet: one whose head and shoulders show is on the screen.)
+      const warned = this.edges.update(room, meId, ha, (x, y) => P(x, bodyLv(map, x, y) * LEDGE_H + 1.1, y), lerp, now, this.view.W, this.view.H, this.S / this.dpr);
+      marks = { ...marks, low: true, marks: lowMarks(marks.marks, { x: ha[0], y: ha[1] }).filter((m) => !warned.some((w) => w.id === m.id)) };
+    }
     this.overlay.draw(room, meId, fx, marks, P, lerp, now, this.view.ppu);
+    if (this.view.lowOn) this.edges.draw(og, now);
     this.loot.draw(room, meId, P, this.S / this.dpr, this.view.ppu, now);
     drawSkills3(og, room, P, lerp, this.view.ppu, now);
     drawSpellGround3(og, room, P, this.view.ppu, lerp);
@@ -514,6 +524,7 @@ export class View3D {
     this.map = map;
     this.view.lowOn = !!this.view.low && lowFits(map);
     if (!this.view.lowOn) this.view.low?.off(), this.lowSky?.off();
+    lowHud(this.view.lowOn);
     this.view.reset();
   }
 }
