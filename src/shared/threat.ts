@@ -19,6 +19,7 @@ export const THREAT_TIER: Record<Role, ThreatTier> = {
   heavy: 'meaty', ironhide: 'meaty', shield: 'meaty', log: 'meaty', planker: 'meaty', swingle: 'meaty', forker: 'meaty',
   kegman: 'meaty', pouncer: 'meaty', gorger: 'meaty',
   butcher: 'heavy',
+  runner: 'special', blower: 'special', rank: 'meaty', rankbow: 'special',
 };
 /**
  * Threat points. Small fry cost `chaff` (Kyle, 2026-11-05: half a point, so a swarm is cheap to lay and

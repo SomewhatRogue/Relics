@@ -72,7 +72,7 @@ const when = (t: number, ago: number) => Math.round((t - ago) * 30) / 30;
 
 /** What of a goblin stays with the leader, and what of its blow (see quietOne). */
 const KEEP = new Set(['cooldown', 'home', 'smokedUntil', 'actT', 'attack']);
-const BLOW = new Set(['t', 'dmg', 'knock', 'recover', 'aimed', 'missed', 'hit', 'done']);
+const BLOW = new Set(['t', 'dmg', 'knock', 'recover', 'aimed', 'missed', 'hit', 'done', 'seenX', 'seenY']);
 /** `e` without the fields in `drop`, in its own order. */
 function without(e: Ent, drop: Set<string>): Ent {
   const out: Ent = {};

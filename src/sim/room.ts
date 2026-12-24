@@ -24,6 +24,7 @@ import { stepFelling, sweepTrees } from './felling';
 import { rouse } from './backline';
 import { newEnemy, stepEnemy } from './enemies';
 import { stepBlasts } from './blast';
+import { afterOpen, beforeOpen } from './openground';
 import { stepCalls } from './hornblow';
 import { stepChampion, type ChampWait } from './champion';
 import { currentSwing, newHero, stepHero, type HeroActs } from './hero';
@@ -495,6 +496,7 @@ export class ArenaRoom {
     stepRushes(this.rushes, this.enemies, this.heroes, this.rushRng, this.time, TICK, this.events);
     OWN_KIT.slicks = this.slicks;
     OWN_KIT.foes = this.enemies;
+    OWN_KIT.all = this.allEnemies;
     OWN_KIT.nooses = this.nooses;
     // A boss's arena: its rules before they move (sim/bossrooms.ts); one clock a hero holds the hungry near them.
     OWN_KIT.bosses = !!this.bosses;
@@ -503,6 +505,7 @@ export class ArenaRoom {
     OWN_KIT.pace = !!this.pace;
     if (this.pace) flankers(this.enemies, this.heroes);
     const dozing = this.pace ? asleep(this.enemies) : null;
+    beforeOpen(this.enemies, this.heroes, this.rng, this.time, TICK, this.events);
     for (const e of this.enemies) stepEnemy(e, this.heroes, this.rng, this.time, TICK, this.events, this.enemies);
     if (dozing) stepPacing(this.enemies, this.heroes, dozing, this.pace!.index, this.time, this.level);
     stepSleds(w);
@@ -511,6 +514,7 @@ export class ArenaRoom {
     // The second wave's (sim/blast.ts, hornblow.ts): kegs, oil and embers going up; Hornblowers' calls.
     stepBlasts(w);
     stepCalls(w, (x, y) => this.spawn('scrapper', x, y));
+    afterOpen(this.enemies, this.allEnemies, this.time, this.events);
     // The job's champion (sim/champion.ts): its call, its coming in, its chest.
     if (this.champ) stepChampion(this);
     this.slicks = afterFoes(w, this.pickups, this.slicks, this.crows, TICK);

@@ -24,6 +24,7 @@ import { CROWS } from './prowlers.js';
 import { weightIn } from './debut.js';
 import { eliteExtra, eliteRoller, type EliteRoll } from './eliteroll.js';
 import { STAGED, stagedSort } from './meatystage.js';
+import { OPEN } from './vale/foes.js';
 import { championOf, championRoom, courtBudget } from './champions.js';
 import { ASKS, asksFor, asksSomething } from './roomasks.js';
 
@@ -51,6 +52,8 @@ export const roofsIn = (blocks: Block[]) => blocks.filter((b) => (b.kind === 'ho
 export function cast(f: Foe, role: Role): Foe {
   delete f.variant, delete f.bow;
   f.role = role;
+  // (The valley's four are ordinary sorts with a part to play: vale/foes.ts.)
+  if (OPEN[role]) return Object.assign(f, OPEN[role]);
   if (role === 'butcher') f.kind = 'butcher';
   else if (role === 'archer') f.bow = true;
   else if (role === 'roofer') (f.bow = true), (f.variant = 'roofer');

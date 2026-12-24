@@ -1,4 +1,5 @@
 /** Damage to an enemy from anything (blades, shots, blasts, burning), and what death resets. */
+import { RUNNER } from '../shared/vale/foes';
 import { fallsInstead } from './pairfall';
 import { BROOD, BUTCHER, GUARD, OVERKILL, SCRAPPER, SPIDER, STORM, SWING_DUMMY, TRAIT, WEAK_POP, weakOn, MARK, MEAL, type Hurt } from '../shared/tuning';
 import type { DeathKind, Enemy, FightEvent } from './types';
@@ -132,7 +133,7 @@ export function damage(e: Enemy, n: number, now: number, ev: FightEvent[], o: Da
     const how = o.tick ? o.how ?? 'burn' : -e.hp >= OVERKILL ? 'burst' : o.how ?? 'fall';
     return kill(e, ev, how, o.dx ?? 0, o.dy ?? 0), true;
   }
-  // (Quick shots don't break a rush's wind-up, POISE; a heavy one does.)
-  if (o.flinch && small(e) && !held(e, now) && !(e.attack?.rush && !o.heavy)) Object.assign(e, { attack: null, act: 'flinch', actT: 0, actDur: o.flinch });
+  // (Quick shots don't break a rush's wind-up, POISE, nor a spear runner's run: a heavy one does, and trips him.)
+  if (o.flinch && small(e) && !held(e, now) && !((e.attack?.rush || e.attack?.run) && !o.heavy)) Object.assign(e, { attack: null, act: 'flinch', actT: 0, actDur: e.attack?.run ? RUNNER.trip : o.flinch });
   return false;
 }
