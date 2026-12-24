@@ -10,6 +10,7 @@
  * - it won't start (no WebGL on this phone) or breaks while drawing: the flat view carries on, the
  *   switch says 2.5D FAILED, and flipping it again tries afresh.
  */
+import type { GameMap } from '../../shared/arena';
 import { idleSweep, idleWorld } from '../idles';
 import type { ArenaRoom } from '../../sim/room';
 import type { Hero } from '../../sim/types';
@@ -114,6 +115,11 @@ export class Views {
   /** Whether the 3D view is the one showing. */
   get is3d(): boolean {
     return this.on3d;
+  }
+
+  /** Make a little of a map's ground ahead of time (three/vale/warm.ts). True once it is ready; the flat view needs none. */
+  warm(m: GameMap, ms: number): boolean {
+    return !this.on3d || this.v3!.warm(m, ms);
   }
 
   heroScreen(): [number, number, number, number?] | null {

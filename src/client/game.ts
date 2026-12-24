@@ -852,7 +852,8 @@ export class Game {
 
   /** `area`: start at this room of the job (the quick-start's ?area=, to look at an instance's later area). */
   /** (`area`, `way`: a test link straight to an instance's area, and which way at a fork: main.ts ?cut=N&area=N&way=N.) */
-  startJob(job: Job, party = 1, area = 0, way?: number): void {
+  /** `ready`: its ground is already made, so no loading page (walking out of the gate: gateout.ts). */
+  startJob(job: Job, party = 1, area = 0, way?: number, ready = false): void {
     this.eatMeal();
     this.followers.clear();
     this.mode = 'run';
@@ -869,7 +870,7 @@ export class Game {
     this.place(runRoom(this.run));
     this.rooms.reset(this.room);
     // The page over the map while it is built, and the party gets in (loadpage.ts).
-    loading.ask(job.title || job.place.name, job.seed + this.run.index);
+    if (!ready) loading.ask(job.title || job.place.name, job.seed + this.run.index);
     // A coin in the well: you set out blessed.
     if (this.profile.wish) (this.hero.blessedUntil = 20), (this.profile.wish = false), store(this.save);
   }

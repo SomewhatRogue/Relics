@@ -60,6 +60,7 @@ import { Lobby } from './lobby';
 import { session, touchSession } from './session';
 import { MAX_DOWNS } from '../sim/run';
 import { WayWatch, wayTarget } from './wayfind';
+import { GateOut } from './gateout';
 import { GateWalk, zoneAt } from './gatewalk';
 import { walkOff } from './landwayui';
 import { targets } from '../sim/targets';
@@ -452,7 +453,7 @@ const goBack = () => {
   ]);
 };
 $('#leave').addEventListener('click', goBack);
-const gateWalk = new GateWalk();
+const gateWalk = new GateWalk(), gateOut = new GateOut();
 $('#skipcut').addEventListener('click', () => game.skipCut());
 $('#skipcut').addEventListener('touchstart', (e) => (e.preventDefault(), game.skipCut()), { passive: false });
 $('.tb.use').addEventListener('touchstart', (e) => (e.preventDefault(), use()), { passive: false });
@@ -808,7 +809,9 @@ function tick(t: number): void {
   // The way on just opened: say which way, over you.
   expedUi.landFrame(game.room, game.mode === 'run' ? game.run?.job : undefined, game.run?.index ?? 0, game.profile, ME);
   const walked = gateWalk.check(game);
-  if (walked) walkOff(game, panel, walked, goBack);
+  // (In the low view you just walk out and in: gateout.ts. A party in the valley is still asked.)
+  gateOut.frame(game, t / 1000, panel.open || title.open || !!game.greeting, (m, ms) => views.warm(m, ms), () => openSpot('gate', game, panel));
+  if (walked && !gateOut.plain(game)) walkOff(game, panel, walked, goBack);
   shelterTick(game, panel, game.mode === 'run');
   const opened = ways.check(game);
   if (opened) objFlash.done(t / 1000);

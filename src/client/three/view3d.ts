@@ -63,7 +63,8 @@ import { skyFlash } from '../skystrikedraw';
 import { drawFound3 } from './found3d';
 import { Perf } from './perf3d';
 import { EDGE, VALE_EDGE, makeRT, postMaterial } from './post';
-import { VALE_COST, buildVale } from './vale/valeground';
+import { VALE_COST } from './vale/valeground';
+import { takeVale, warmVale } from './vale/warm';
 import { CrispLayer } from './crisp/layer';
 import { placeAir } from './air3d';
 import { roomLights } from './roomlights';
@@ -493,6 +494,11 @@ export class View3D {
     return { land: VALE_COST.worst, ...this.perf.stats, W: this.view.W, H: this.view.H, S: this.S, calls: this.calls, tris: this.tris, figs: this.figs.ms, cards: this.figs.count };
   }
 
+  /** Make the land outside the gate while you are still in town, a little a frame. True once it is ready. */
+  warm(map: GameMap, ms: number): boolean {
+    return warmVale(map, ms);
+  }
+
   private setMap(map: GameMap): void {
     this.sky?.build(map);
     // (Wickhold's halls in the new look take the town's zoom; a house on a job keeps the job's: insidedress.ts.)
@@ -500,7 +506,8 @@ export class View3D {
     if (STREET && town !== this.town) (this.town = town), this.resize();
     // (Weapons away in town: rigpose3d.ts PEACE.)
     PEACE.on = map.name === 'WICKHOLD' || !!(globalThis as { __peace?: boolean }).__peace;
-    if (this.ground) this.scene.remove(this.ground.group), this.ground.dispose();
+    // (The valley's is put by, not thrown away: vale/warm.ts.)
+    if (this.ground) this.scene.remove(this.ground.group), (this.map?.vale ? undefined : this.ground.dispose());
     if (this.inside) this.scene.remove(this.inside), disposeInside(this.inside), (this.inside = null);
     this.buildings.clear();
     this.people.clear();
@@ -508,8 +515,8 @@ export class View3D {
     this.witch.build(map);
     // (The valley, vale/valeground.ts: the world itself at the crisp figures' pixels, so its map sets the size drawn at.)
     if ((map.vale ? 2 : 1) !== this.fine) (this.fine = map.vale ? 2 : 1), this.resize();
-    this.ground = map.vale ? buildVale(map) : buildGround(map, paintMap(map, false));
-    this.scene.add(this.ground.group);
+    const ground = (this.ground = map.vale ? takeVale(map) : buildGround(map, paintMap(map, false)));
+    this.scene.add(ground.group);
     if ((this.inside = insideKit(map))) this.scene.add(this.inside);
     this.map = map;
     this.view.lowOn = !!this.view.low && lowFits(map);

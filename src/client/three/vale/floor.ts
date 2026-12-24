@@ -109,9 +109,11 @@ function square(x0: number, z0: number, w: number, h: number, up: (x: number, z:
 }
 
 export interface Floor { group: THREE.Group; dispose(): void }
-export function buildFloor(m: GameMap, v: Vale): Floor {
+/** The floor, a little at a time: a step is some tens of milliseconds on a phone at most (warm.ts). */
+export function* floorSteps(m: GameMap, v: Vale): Generator<void, Floor> {
   const S = v.skirt, x0 = -S, z0 = -S, sw = m.w + S * 2, sh = m.h + S * 2, up = groundUp(m, v);
   const maps = { tWhat: whatLies(m, v, m.w > 200 ? 2 : 4), tGrass: grassTile(), tEarth: earthTile(), tMud: mudTile(), tStub: stubbleTile() };
+  yield;
   const mat = toonize(new THREE.MeshLambertMaterial({ color: 0xffffff })), was = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh2, r) => {
     was.call(mat, sh2, r);
@@ -125,6 +127,7 @@ export function buildFloor(m: GameMap, v: Vale): Floor {
   for (let z = z0; z < z0 + sh; z += BLOCK) for (let x = x0; x < x0 + sw; x += BLOCK) {
     const mesh = new THREE.Mesh(square(x, z, Math.min(BLOCK, x0 + sw - x), Math.min(BLOCK, z0 + sh - z), up), mat);
     (mesh.receiveShadow = true), (mesh.matrixAutoUpdate = false), group.add(mesh);
+    yield;
   }
   return { group, dispose: () => (group.children.forEach((c) => (c as THREE.Mesh).geometry.dispose()), mat.dispose(), Object.values(maps).forEach((t) => t.dispose())) };
 }

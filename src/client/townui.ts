@@ -27,6 +27,7 @@ import { landJob, territoryPlan } from '../shared/territory';
 import { BOARDW } from './boardwords';
 import { postedToast, toast } from './partytoast';
 import { canGoOut } from '../shared/gatefieldsquest';
+import { OUTSIDE } from './gateout';
 import { bountyButtons, bountyHtml } from './bountyui';
 import { CLASS_NAME } from '../shared/classes';
 
@@ -212,7 +213,7 @@ export function openSpot(id: SpotId, g: Game, panel: Panel, arg = 0, key = ''): 
     panel.show(who.name, say(who.name.split(' ').slice(-1)[0], said ?? who.line) + (arg === 0 ? say('Wenna', RUMOURS[w.day % RUMOURS.length]) : ''));
   } else {
     // The way out into the land (docs/design/outside-the-gate.md): alone, or a party gathered as the board does it.
-    const out = landJob('gatefields', w.day), pt = g.parties;
+    const out = landJob(OUTSIDE, w.day), pt = g.parties;
     const gateText = 'Oak and iron, and the hungry on the other side of it. ';
     if (!canGoOut(pr.level)) return panel.show('THE NORTH GATE', p(gateText + ERRANDW.gateShut));
     const bo = { posted: true, day: w.day };
