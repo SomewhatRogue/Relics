@@ -9,7 +9,7 @@ import type { Reads } from '../aimreach';
 import { Geo, type Ramp } from './vale/geo';
 
 /** You locked on: gold, as a Mage's chosen foe always was. Marked for you: pale bone. */
-export const LOCKED: Ramp = [0x5a3812, 0x9a6620, 0xc98f2e, 0xe8b94c, 0xf8dc86], MARKED: Ramp = [0x54524c, 0x86837a, 0xaeaa9d, 0xcfcabb, 0xebe7da];
+export const LOCKED: Ramp = [0x5a3812, 0x9a6620, 0xc98f2e, 0xe8b94c, 0xf8dc86], MARKED: Ramp = [0x46433c, 0x716c60, 0x99927f, 0xbdb5a0, 0xdcd4be];
 const FOOT: Ramp = [0x14100c, 0x14100c, 0x14100c, 0x1a1510, 0x1a1510];
 /** The kerb cut across, from the outside in: how far out from its line, and how high. */
 const CUT: readonly [number, number][] = [[0.17, 0], [0.09, 0.05], [0, 0.17], [-0.12, 0.05], [-0.2, 0]];
@@ -39,12 +39,12 @@ function kerb(g: Geo, line: P[], ramp: Ramp): void {
   if (!shut) for (const i of [0, n - 1]) g.tri(at(i, 1), at(i, 2), at(i, 3), ramp);
 }
 
-/** Flat paint, its own whatever the light, but never a glow; drawn a little nearer the eye than it lies, so grass before it does not hide it. */
-const NEARER = 0.7;
+/** Flat paint, its own whatever the light, but never a glow; drawn a little nearer the eye than it lies, by this share of its size, so grass before it does not hide it (and never so near that its far side crosses the one standing in it). */
+const NEARER = 0.75;
 export function ringPaint(): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => void (sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-    gl_Position = projectionMatrix * vec4(mvPosition.xyz * (1.0 - ${NEARER.toFixed(2)} / max(1.5, length(mvPosition.xyz))), 1.0);`));
+    gl_Position = projectionMatrix * vec4(mvPosition.xyz * (1.0 - ${NEARER.toFixed(2)} * length(modelMatrix[0].xyz) / max(3.0, length(mvPosition.xyz))), 1.0);`));
   m.customProgramCacheKey = () => 'aim-ring';
   return m;
 }

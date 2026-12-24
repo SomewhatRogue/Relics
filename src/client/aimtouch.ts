@@ -11,7 +11,7 @@ import { Aiming } from './aiming';
 import { flicked } from './aimscreen';
 import type { Game } from './game';
 import type { Input } from './input';
-import { LOCK, lockedFoe, pickTarget } from './targetlock';
+import { LOCK, MARK, lockedFoe, pickTarget } from './targetlock';
 import type { Views } from './three/views';
 
 /** A tap: let go within this long (ms), moved less than this (pixels). A drag off ATTACK: aiming from this far (pixels), at the weapon's full reach this far out, and still aimed this long after the let-go (s), as the shot leaves a moment later. */
@@ -36,7 +36,9 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
     // (A panel over the game: your hero stands still, and whoever you had chosen stays chosen.)
     if (shut()) return undefined;
     const now = clock(), on = drag.to && (drag.id !== null || now < drag.until) ? drag.to : null, far = aiming.arms ? Math.max(aiming.arms.tap.reach, aiming.arms.hold.reach) : 6;
-    return aiming.step(game.room, game.hero, i, { hand: on ? [on[0] * far, on[1] * far] : hand, pointer: input.pointer, drag: !!on }, now);
+    const aim = aiming.step(game.room, game.hero, i, { hand: on ? [on[0] * far, on[1] * far] : hand, pointer: input.pointer, drag: !!on }, now);
+    if (aiming.show) Object.assign(MARK, aiming.show);
+    return aim;
   };
 
   /** A finger clear of the buttons: where and when it came down, who was under it then, and whether it may flick (the walking thumb may not). */

@@ -11,12 +11,12 @@ import type { Hero, Intent } from '../sim/types';
 import { barOf, candOf, fair, inPicture, Sight, type Eye } from './aimfoes';
 import { Paces, led } from './aimlead';
 import { SoftMark, type Cand } from './aimpick';
-import { FRIENDLY, ROOMS_OWN, THROWN, armsOf, readsAt, wayNow, type Arms, type Way } from './aimreach';
-import { POINTER, inTurn, nextOver, tapped, type Bar } from './aimscreen';
+import { FRIENDLY, ROOMS_OWN, THROWN, armsOf, readsAt, wayNow, type Arms } from './aimreach';
+import { FINGER, POINTER, inTurn, nextOver, tapped, type Bar } from './aimscreen';
 import { LOCK, MARK } from './targetlock';
 
-/** `lock`: how far off one can be locked (tiles), `grace`: out of that this long lets it go (s). `press`: a press counts as attacking this long. `mouse`, `blade`: how wide of the pointer a foe is still the one it means (radians), for a shot and a blade. `snap`: a thumb's drag this near a foe is at it. */
-const AIM = { lock: 34, grace: 2, press: 0.35, mouse: 0.22, blade: 0.8, snap: 0.1, mouseGo: 30 };
+/** `lock`: how far off one can be locked (tiles), `grace`: out of that this long lets it go (s). `press`: a press counts as attacking this long. `mouse`, `blade`: how wide of the pointer a foe is still the one it means (radians), for a shot and a blade. `snap`: a thumb's drag this near a foe is at it. `reaction`: how far back a tap looks (s). */
+const AIM = { lock: 34, grace: 2, press: 0.35, mouse: 0.22, blade: 0.8, snap: 0.1, mouseGo: 30, reaction: 0.16 };
 
 /** Where the aim comes from this frame besides the marks: `hand`, tiles from the hero (the mouse, or a drag); `pointer`, the mouse on the screen; `drag`: a thumb's drag off ATTACK is on. */
 export interface Hand { hand: [number, number] | null; pointer: [number, number] | null; drag: boolean }
@@ -26,9 +26,13 @@ export class Aiming {
   readonly paces = new Paces();
   bars: Bar[] = [];
   arms: Arms | null = null;
+  /** For pictures (scripts/aim-look.cjs): this ring, whatever is so. */
+  show: Partial<typeof MARK> | null = null;
   private sight = new Sight();
   private seq = { attack: -1, relic: -1, sign: -1 };
   private at = { attack: -9, relic: -9, sign: -9, near: -9 };
+  /** Where they were on the screen a moment ago: a finger lands on where one was. */
+  private was: { t: number; bars: Bar[] }[] = [];
   private lockedAt: [number, number] | null = null;
   private pointer: [number, number] | null = null;
 
@@ -40,12 +44,16 @@ export class Aiming {
     (LOCK.id = MARK.id = this.soft.id = null), (MARK.hard = false), (this.bars = []);
   }
 
+  /** Who is locked and marked now (for scripts/aim-play.cjs). */
+  locked = () => ({ lock: LOCK.id, mark: MARK.id, hard: MARK.hard, reads: MARK.reads });
+
   /** The aim to send (tiles from the hero), or null for none. `now`: seconds, any clock that only goes on. */
   step(room: Pick<ArenaRoom, 'enemies' | 'time' | 'map'>, h: Hero, i: Intent, hand: Hand, now: number): [number, number] | null {
     if (h.act === 'down' || h.out) return this.clear(), hand.hand;
     this.presses(i, now);
     const map = room.map as GameMap, arms = (this.arms = armsOf(map, h)), [W, H] = this.size(), t = room.time, foes = room.enemies.filter((e) => fair(e, h) && Math.hypot(e.x - h.x, e.y - h.y) < Math.max(AIM.lock, arms.look) + 6);
     this.paces.watch(foes, t);
+    if (!this.was.length || now - this.was[this.was.length - 1].t >= 0.05 || now < this.was[0].t) this.was = [...this.was.filter((q) => now - q.t < AIM.reaction && now >= q.t), { t: now, bars: this.bars }];
     this.bars = [];
     const list: Cand[] = foes.map((e) => {
       const b = barOf(map, e, h, this.eye), seen = inPicture(b, W, H);
@@ -58,13 +66,14 @@ export class Aiming {
     const relic = this.skill(h, i, now), fighting = this.fighting(h, i, now, relic), way = wayNow(arms, drawing);
     // Who is marked: the one locked on (unless a thumb is aiming for itself), the one under the mouse, or the best placed.
     const locked = LOCK.id !== null && !hand.drag ? LOCK.id : null, ways = hand.hand ?? (Math.hypot(i.mx, i.my) > 0.25 ? [i.mx, i.my] as [number, number] : [h.fx, h.fy] as [number, number]);
-    const id = locked ?? (over !== null ? (this.soft.id = over) : this.soft.step(list, { way: ways, ...(fighting && !hand.hand ? { facing: [h.fx, h.fy] } : {}), ...(hand.hand ? { widest: way.shot ? AIM.mouse : AIM.blade } : {}), look: arms.look, reach: way.reach }, t, fighting, (c) => this.sight.open(h, c, t)));
+    const id = locked ?? (over !== null ? (this.soft.id = over) : this.soft.step(list, { way: ways, ...(fighting && !hand.hand ? { facing: [h.fx, h.fy] } : {}), ...(hand.hand ? { widest: way.shot ? AIM.mouse : AIM.blade } : {}), look: arms.look, reach: way.reach }, t, drawing, (c) => this.sight.open(h, c, t)));
     if (locked !== null) this.soft.id = locked;
     const c = id === null ? undefined : list.find((q) => q.id === id), was = MARK.id === id ? MARK.reads : undefined;
     (MARK.id = c ? c.id : null), (MARK.hard = locked !== null && !!c);
     if (!c) return hand.hand;
     const d = Math.hypot(c.dx, c.dy);
-    MARK.reads = readsAt(arms, d, c.r, drawing, was);
+    // (A wall between you: whatever the distance, it will not get there.)
+    MARK.reads = this.sight.open(h, c, t) ? readsAt(arms, d, c.r, drawing, was) : 'far';
     // A skill for a friend is never turned by a foe.
     if (relic && FRIENDLY.has(relic)) return hand.pointer ? hand.hand : null;
     const [vx, vy] = this.paces.of(c.id), at = led(c.dx, c.dy, vx, vy, (relic && THROWN[relic]) || (drawing ? arms.hold : arms.tap));
@@ -75,7 +84,7 @@ export class Aiming {
 
   /** A finger on the screen (CSS pixels): who it is on, or null. Asked as it lands, so one that runs on is still the one you meant. */
   touched(x: number, y: number): number | null {
-    return tapped(this.bars, x, y);
+    return tapped(this.bars, x, y, FINGER, this.was[0]?.bars.filter((b) => this.bars.some((q) => q.id === b.id)));
   }
   /** Lock on, or let go of the one you have. */
   toggle(id: number | null): void {
@@ -130,4 +139,3 @@ export class Aiming {
     return Math.acos(Math.max(-1, Math.min(1, k))) < AIM.snap + Math.atan2(r, d);
   }
 }
-export type { Way };

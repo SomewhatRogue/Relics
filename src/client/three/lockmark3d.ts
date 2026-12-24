@@ -11,6 +11,8 @@ import { LOCKED, MARKED, ringPaint, ringShape } from './aimring3d';
 import { G } from './mats';
 import type { Enemy } from '../../sim/types';
 
+/** Far off the eye is so low that a ring on the ground is a line: its back is lifted till it is seen at least this steeply (radians). */
+const OPEN = 0.31;
 /** The ring from its middle to its ridge: a body and this much more (tiles), and never less than this share of how far off the eye is. `lands`: how it settles as it moves to another: from this many times its size, in this long (s). */
 const SIZE = { more: 0.42, far: 0.036 }, LANDS = { from: 1.45, time: 0.14 };
 
@@ -53,9 +55,12 @@ export class LockMark {
     for (const q of this.rings) q.mesh.visible = q.k === MARK.reads && q.hard === MARK.hard;
     const h = up(x, y), off = Math.hypot(eye.x - x, eye.y - h, eye.z - y), lands = Math.max(0, 1 - (now - this.on.at) / LANDS.time);
     const r = Math.max(e.radius + SIZE.more, off * SIZE.far) * (1 + (LANDS.from - 1) * lands);
-    this.group.position.set(x, h + 0.02, y);
-    // (Laid along the slope it is on.)
-    this.group.rotation.set(Math.atan((up(x, y - r) - up(x, y + r)) / (2 * r)), 0, Math.atan((up(x + r, y) - up(x - r, y)) / (2 * r)));
+    // (Laid along the slope it is on, but never edge on to the eye.)
+    const lean = Math.atan((up(x, y - r) - up(x, y + r)) / (2 * r)), seen = Math.asin(Math.min(1, (eye.y - h) / off));
+    const tip = Math.max(lean, OPEN - seen);
+    // (Lifted at the back, not dug in at the front.)
+    this.group.position.set(x, h + 0.02 + Math.sin(tip - lean) * r, y);
+    this.group.rotation.set(tip, 0, Math.atan((up(x + r, y) - up(x - r, y)) / (2 * r)));
     this.low.scale.setScalar(r);
   }
 }

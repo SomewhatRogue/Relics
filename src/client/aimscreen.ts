@@ -15,13 +15,14 @@ export function gap(b: Bar, x: number, y: number): number {
   return Math.hypot(Math.max(0, Math.abs(x - b.x) - b.half), Math.max(0, b.top - y, y - b.foot));
 }
 
-/** The foe under a finger, or none. Of several as good, the one whose middle is nearest, then the nearer to you. */
-export function tapped(bars: readonly Bar[], x: number, y: number, reach = FINGER): number | null {
+/** A thumb lands this much lower than it means to (CSS pixels). */
+const LOW = 4;
+/** The foe under a finger, or none: of those it is near enough to, the one whose middle is nearest. `was`: where they stood a moment ago too, when the finger set out for one of them. */
+export function tapped(bars: readonly Bar[], x: number, y: number, reach = FINGER, was: readonly Bar[] = []): number | null {
   let best: Bar | null = null, bs = Infinity;
-  for (const b of bars) {
-    const g = gap(b, x, y);
-    if (g > reach) continue;
-    const s = g + 0.25 * Math.hypot(x - b.x, y - (b.top + b.foot) / 2) + b.d * 0.05;
+  for (const b of [...bars, ...was]) {
+    if (gap(b, x, y) > reach) continue;
+    const s = Math.hypot(x - b.x, (y - LOW - (b.top + b.foot) / 2) * 0.8) + b.d * 0.02;
     if (s < bs) (bs = s), (best = b);
   }
   return best?.id ?? null;

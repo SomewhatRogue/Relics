@@ -26,14 +26,14 @@ export interface Want {
 }
 
 /** The scales, each a share of one: `turn` radians off is as bad as the whole `look` away; `short`: out of reach; `blow`, `roused`: better by; `face`: within `near` of you and before you, better by; `past`: over its shoulder this far (radians) only within `close` tiles; `aside`: how much worse the way you face counts than the way you push. */
-export const PICK = { turn: 0.8, far: 0.9, short: 0.35, blow: 0.25, roused: 0.1, face: 0.5, near: 2.2, past: 1.9, close: 4, aside: 0.5, keep: 0.22, held: 0.6, wait: 0.25, gone: 0.6 };
+export const PICK = { turn: 0.8, far: 0.9, short: 0.35, blow: 0.2, roused: 0.1, face: 0.5, near: 2.2, past: 1.9, close: 4, aside: 0.5, keep: 0.3, held: 0.6, pushed: 0.45, wait: 0.25, gone: 0.6 };
 
 const off = (c: Cand, w: [number, number], d: number): number => {
   const l = Math.hypot(w[0], w[1]);
   return l < 0.01 || d < 0.01 ? 0 : Math.acos(Math.max(-1, Math.min(1, (c.dx * w[0] + c.dy * w[1]) / (l * d))));
 };
 
-/** How badly placed one is: less is better, Infinity not at all. `mine`: it has the mark now. */
+/** How badly placed one is: less is better, Infinity not at all. `mine`: it has the mark now, and you are not pushing at another. */
 export function cost(c: Cand, w: Want, mine = false): number {
   const d = Math.hypot(c.dx, c.dy);
   if (d - c.r > w.look || (!c.seen && d > PICK.close + 1)) return Infinity;
@@ -54,10 +54,12 @@ export class SoftMark {
   private since = -9;
   private last = -9;
 
-  /** Once a frame. `held`: an attack is under way or drawn (it holds on harder). `clear`: nothing stands between (asked of few). */
+  /** Once a frame. `held`: an attack is being drawn (it holds on harder: who you drew on is who you loose at). `clear`: nothing stands between (asked of few). */
   step(list: readonly Cand[], w: Want, now: number, held: boolean, clear: (c: Cand) => boolean): number | null {
     if (now < this.since) (this.since = this.last = -9);
-    const all = list.map((c) => ({ c, n: cost(c, w, c.id === this.id) })).filter((q) => q.n < Infinity).sort((a, b) => a.n - b.n);
+    // (The thumb pushed at somebody else within reach: the one you face has no more claim than they do.)
+    const other = !!w.facing && list.some((c) => { const d = Math.hypot(c.dx, c.dy); return c.id !== this.id && c.seen && d - c.r <= w.reach + 1 && off(c, w.way, d) < PICK.pushed; });
+    const all = list.map((c) => ({ c, n: cost(c, w, c.id === this.id && !other) })).filter((q) => q.n < Infinity).sort((a, b) => a.n - b.n);
     const mine = all.find((q) => q.c.id === this.id);
     if (mine && clear(mine.c)) this.last = now;
     // (Behind a tree for a step, or just past the edge of what is looked at: kept a moment.)
