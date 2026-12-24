@@ -386,8 +386,8 @@ export class View3D {
     const fface = fisher ? fishFacing(fisher.x, fisher.y, fisher.fx, fisher.fy) : [1, 0];
     this.fishGear.update(fisher ? this.actors.fishTip : null, fisher?.x ?? 0, fisher?.y ?? 0, fface[0], fface[1], -0.06, now);
     this.pondSigns.update(-0.06);
-    // (A Mage's chosen foe, ringed: targetlock.ts.)
-    this.lockMark.update(room.enemies, (e) => bodyLv(room.map, e.x, e.y, levelAt(room.map, e.x, e.y)) * LEDGE_H, now);
+    // (Who you are aiming at, ringed: targetlock.ts.)
+    this.lockMark.update(room.enemies, (x, y) => bodyLv(room.map, x, y, levelAt(room.map, x, y)) * LEDGE_H, now, (e) => lerp('e:' + e.id, e.x, e.y), this.view.lowOn ? this.view.cam.position : null);
     this.actors.wands.step(now);
     this.actors.dashes.step(now);
     this.people.update(room, map, others, now);
