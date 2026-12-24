@@ -31,8 +31,8 @@ export const BOARD_COWER = K({ pel: [0.02, 0.31, -0.24], ch: [0.5, -0.3, 0.08], 
 
 /** Its arms and back over the run: the board up off the ground and still square before it, the body small behind it. */
 export function boardRun(p: KP, s: number, two: number): void {
-  (p.pel[1] -= 0.01), (p.pel[2] = -0.12), (p.pr[0] = 0.3), (p.pr[1] = -0.2 + s * 0.12), (p.ch[0] = 0.55 + two * 0.04), (p.ch[1] = -0.3 - s * 0.1), (p.hd[0] = -0.05 - two * 0.04), (p.hd[1] = 0);
+  (p.pel[1] += 0.03), (p.pel[2] = -0.13), (p.pr[0] = 0.24), (p.pr[1] = -0.2 + s * 0.12), (p.ch[0] = 0.46 + two * 0.04), (p.ch[1] = -0.3 - s * 0.1), (p.hd[0] = -0.05 - two * 0.04), (p.hd[1] = 0);
   (p.hR[0] = -0.42), (p.hR[1] = 0.54 + two * 0.02), (p.hR[2] = -0.02 - s * 0.14), (p.wR[0] = -0.3), (p.wR[1] = 0.75), (p.wR[2] = -0.3);
-  (p.hL[0] = 0.05 + s * 0.02), (p.hL[1] = 0.56 + two * 0.025), (p.hL[2] = 0.36), (p.sh[0] = s * 0.08), (p.sh[1] = 0.02), (p.sh[2] = 1);
+  (p.hL[0] = 0.05 + s * 0.02), (p.hL[1] = 0.54 + two * 0.03), (p.hL[2] = 0.36), (p.sh[0] = s * 0.08), (p.sh[1] = 0.02), (p.sh[2] = 1);
   (p.eR[0] = -0.9), (p.eR[1] = 0.1), (p.eR[2] = -0.6), (p.eL[0] = 0.9), (p.eL[1] = 0.1), (p.eL[2] = 0);
 }

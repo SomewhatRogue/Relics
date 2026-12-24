@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import type { Bones } from './gobarms';
 import { V, aim, blob, clamp, cut, horn, loft, thorn, type Part } from './kit';
-import { BONE, CLOTH, HAIR, HIDE, IRON, RAG, WOOD } from './paint';
+import { BONE, CLOTH, HAIR, HIDE, IRON, PALE, RAG, WOOD } from './paint';
 
 /** A rib's end from the grip, along the bow and back from it; the string's rest behind the grip; a full draw, and how far a rib bends to it. */
 const TIP = 0.63, BACK = 0.17, FULL = 0.62, BEND = 0.34;
@@ -15,18 +15,18 @@ const LONG = 0.8;
 
 function rib(p: Part, s: number): void {
   const ring = ([y, x, z, back]: number[]): [number, number, number, number, number] => [y * s, x, z, 0, back];
-  loft(p, BONE, [[0.02, 0.024, 0.03, 0], [0.16, 0.03, 0.034, 0.045], [0.34, 0.028, 0.032, 0.02], [0.5, 0.023, 0.028, -0.07], [TIP, 0.018, 0.022, -BACK]].map(ring), { seg: 6 });
+  loft(p, PALE, [[0.02, 0.028, 0.03, 0], [0.16, 0.038, 0.034, 0.045], [0.34, 0.037, 0.032, 0.02], [0.5, 0.032, 0.028, -0.07], [TIP, 0.025, 0.022, -BACK]].map(ring), { seg: 6 });
   // (The ends turned forward again, to a point.)
-  loft(p, BONE, [[TIP - 0.01, 0.018, 0.022, -BACK], [TIP + 0.06, 0.014, 0.018, -BACK + 0.005], [TIP + 0.13, 0.003, 0.004, -BACK + 0.075]].map(ring), { seg: 5 });
+  loft(p, PALE, [[TIP - 0.01, 0.025, 0.022, -BACK], [TIP + 0.06, 0.019, 0.018, -BACK + 0.005], [TIP + 0.13, 0.003, 0.004, -BACK + 0.075]].map(ring), { seg: 5 });
   for (const [y, z] of [[0.22, 0.055], [0.4, 0.0]]) loft(p, HIDE, [[y * s, 0.035, 0.04, 0, z], [(y + 0.035) * s, 0.034, 0.039, 0, z - 0.008]], { seg: 6, open: true });
-  thorn(p, BONE, 0.02, 0.09, [0, 0.3 * s, 0.05], [Math.PI / 2 - s * 0.5, 0, 0]);
+  thorn(p, PALE, 0.02, 0.09, [0, 0.3 * s, 0.05], [Math.PI / 2 - s * 0.5, 0, 0]);
 }
 
 /** The arrow (its nock at the fist, its -y the point): a thick shaft, three ragged vanes, a barbed head of bone. */
 function arrow(p: Part): void {
   loft(p, WOOD, [[0.02, 0.011, 0.011], [-LONG + 0.1, 0.011, 0.011]], { seg: 5, open: true });
-  for (const a of [0, 2.1, 4.2]) cut(p, BONE, [[0.01, -0.01], [0.042, -0.0], [0.036, -0.1], [0.01, -0.15]], 0.006, [0, 0, 0], [0, a, 0]);
-  for (const a of [0, Math.PI / 2]) cut(p, BONE, [[-0.008, -LONG + 0.12], [-0.045, -LONG + 0.17], [-0.03, -LONG + 0.09], [0, -LONG], [0.03, -LONG + 0.09], [0.045, -LONG + 0.17], [0.008, -LONG + 0.12]], 0.012, [0, 0, 0], [0, a, 0]);
+  for (const a of [0, 2.1, 4.2]) cut(p, PALE, [[0.01, -0.01], [0.042, -0.0], [0.036, -0.1], [0.01, -0.15]], 0.006, [0, 0, 0], [0, a, 0]);
+  for (const a of [0, Math.PI / 2]) cut(p, PALE, [[-0.008, -LONG + 0.12], [-0.045, -LONG + 0.17], [-0.03, -LONG + 0.09], [0, -LONG], [0.03, -LONG + 0.09], [0.045, -LONG + 0.17], [0.008, -LONG + 0.12]], 0.012, [0, 0, 0], [0, a, 0]);
 }
 
 /** A long bag of hide across the back, its mouth over the right shoulder, five arrows' feathers standing out of it. */

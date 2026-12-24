@@ -11,6 +11,7 @@ import { BOW_BACK, BOW_COWER, BOW_EASE, BOW_GLARE, BOW_HURT, BOW_STAND, BRINK, D
 import { BACK, COWER, GLARE, HURT, PROWL, SNARLS, STRIKE, THREAT } from './gobkeys';
 import { MAUL_BACK, MAUL_COWER, MAUL_EASE, MAUL_GLARE, MAUL_HURT, MAUL_STAND, SWEEP, WOUND, maulRun } from './maulkeys';
 import { COIL, LANDED, PIKE_BACK, PIKE_COWER, PIKE_EASE, PIKE_GLARE, PIKE_HURT, PIKE_STAND, THRUST, VAULT, pikeRun } from './pikekeys';
+import type { Gait } from './gait';
 import { clamp } from './kit';
 import { copyP, keyed, mixInto, stepInto, type Key, type KP } from './pose';
 
@@ -23,6 +24,8 @@ export interface Ways {
   run?: (p: KP, s: number, two: number, back: boolean) => void;
   /** Down on one hand now and then at a run. */
   scrambles?: boolean;
+  /** Its walk and its run. */
+  gait: [Gait, Gait];
   /** Has it a pose of its own for this blow? And that pose, `t` into it, from the one it began in. */
   has: (a: EnemyAttack) => boolean;
   blow: (out: KP, t: number, a: Swing, was: KP) => KP;
@@ -91,13 +94,16 @@ export function maulPose(out: KP, t: number, a: Swing, was: KP): KP {
 }
 
 const stab = (a: EnemyAttack) => a.kind === 'stab' && a.arc > 40;
-const KNIFE: Ways = { stand: SNARLS, restless: 1, hurt: HURT, glare: GLARE, cower: COWER, scrambles: true, has: stab, blow: knifePose, cuts: 'edge' };
+/** A creep, and a run, quick and low; a shuffle behind a board; a brute's long heavy tread. */
+const CREEP: Gait = { stance: 0.62, reach: 0.42, lift: 0.1 }, SCURRY: Gait = { stance: 0.38, reach: 0.52, lift: 0.24 };
+const SHUFFLE: Gait = { stance: 0.52, reach: 0.4, lift: 0.13 }, TREAD: Gait = { stance: 0.6, reach: 0.66, lift: 0.13 };
+const KNIFE: Ways = { gait: [CREEP, SCURRY], stand: SNARLS, restless: 1, hurt: HURT, glare: GLARE, cower: COWER, scrambles: true, has: stab, blow: knifePose, cuts: 'edge' };
 export const WAYS: Record<GobSort, Ways> = {
   '': KNIFE, looter: KNIFE, thief: KNIFE,
-  bow: { stand: BOW_STAND, ease: BOW_EASE, restless: 0.45, hurt: BOW_HURT, glare: BOW_GLARE, cower: BOW_COWER, run: bowRun, has: (a) => a.kind === 'shot' && !a.stone, blow: shotPose },
-  shield: { stand: BOARD_STAND, ease: BOARD_EASE, restless: 0.35, hurt: BOARD_HURT, glare: BOARD_GLARE, cower: BOARD_COWER, run: boardRun, has: stab, blow: chopPose, cuts: 'edge' },
-  lunger: { stand: PIKE_STAND, ease: PIKE_EASE, restless: 0.5, hurt: PIKE_HURT, glare: PIKE_GLARE, cower: PIKE_COWER, run: pikeRun, has: (a) => a.kind === 'stab' || a.kind === 'pounce', blow: pikePose, cuts: 'point' },
-  heavy: { stand: MAUL_STAND, ease: MAUL_EASE, restless: 0.25, hurt: MAUL_HURT, glare: MAUL_GLARE, cower: MAUL_COWER, run: maulRun, has: (a) => a.kind === 'cleave', blow: maulPose, cuts: 'edge' },
+  bow: { gait: [CREEP, SCURRY], stand: BOW_STAND, ease: BOW_EASE, restless: 0.45, hurt: BOW_HURT, glare: BOW_GLARE, cower: BOW_COWER, run: bowRun, has: (a) => a.kind === 'shot' && !a.stone, blow: shotPose },
+  shield: { gait: [CREEP, SHUFFLE], stand: BOARD_STAND, ease: BOARD_EASE, restless: 0.35, hurt: BOARD_HURT, glare: BOARD_GLARE, cower: BOARD_COWER, run: boardRun, has: stab, blow: chopPose, cuts: 'edge' },
+  lunger: { gait: [CREEP, SCURRY], stand: PIKE_STAND, ease: PIKE_EASE, restless: 0.5, hurt: PIKE_HURT, glare: PIKE_GLARE, cower: PIKE_COWER, run: pikeRun, has: (a) => a.kind === 'stab' || a.kind === 'pounce', blow: pikePose, cuts: 'point' },
+  heavy: { gait: [TREAD, TREAD], stand: MAUL_STAND, ease: MAUL_EASE, restless: 0.25, hurt: MAUL_HURT, glare: MAUL_GLARE, cower: MAUL_COWER, run: maulRun, has: (a) => a.kind === 'cleave', blow: maulPose, cuts: 'edge' },
 };
 /** What a goblin flung by a blow holds its left hand's gear like (gobmoves.ts recoil): the rest of it is the same for all. */
 export const FLUNG: Partial<Record<GobSort, KP>> = { bow: { ...PROWL, sh: [0.5, 0.8, 0.1] }, shield: { ...PROWL, sh: [0.75, 0.3, 0.6] } };

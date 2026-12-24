@@ -8,7 +8,7 @@ const TIMES = { bow: [1, 0.08, 0.7], heavy: [1, 0.1, 0.9], lunger: [0.8, 0.1, 0.
 const poses = ([w, a, r]) => [['stand', 0.2], ['stand', 3.9], ['walk:1', 1], ['walk', 1.05], ['walk', 1.2], ['blow', w * 0.12], ['blow', w * 0.6], ['blow', w + a * 0.5], ['blow', w + a], ['blow', w + a + r * 0.35], ['blow', w + a + r * 0.75], ['tap:180', 0.04], ['hurt', 0.5], ['thrown', 0.2], ['thrown', 1]]
   // (--only=stand,blow: just those of them.)
   .filter(([k]) => !opt.only || opt.only.split(',').includes(k.split(':')[0]));
-const strip = ([w, a, r]) => { const n = Number(opt.n ?? 16), f = Number(opt.from ?? 0), t = Number(opt.to ?? w + a + r); return Array.from({ length: n }, (_, i) => [opt.what ?? 'blow', +(f + ((t - f) * i) / (n - 1)).toFixed(3)]); };
+const strip = ([w, a, r]) => { const n = Number(opt.n ?? 16), f = Number(opt.from ?? 0), t = Number(opt.to ?? w + a + r); return Array.from({ length: n }, (_, i) => [opt.what ?? 'blow', +(f + ((t - f) * i) / Math.max(1, n - 1)).toFixed(3)]); };
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const js = esbuild.buildSync({ entryPoints: [path.join(__dirname, 'crispsheet/main.ts')], bundle: true, write: false, format: 'iife', banner: { js: 'var __glob = () => ({});' }, define: { 'import.meta.env': '{}', 'import.meta.glob': '__glob' }, loader: { '.png': 'dataurl', '.woff2': 'dataurl' } }).outputFiles[0].text;

@@ -7,9 +7,9 @@
 import { KITS, type GobSort } from './gobarms';
 import { helmed, mark } from './gobmarks';
 import { blob, cut, loft, sculpt, thorn, type Part, type Shape } from './kit';
-import { BONE, CLOAK, CLOTH, CUT, EMBER, EYE, GOLD, HAIR, HIDE, HOT, IRON, MAW, PIT, PLANK, RAG, RUST, SACK, SKIN, SKIND, STONE, WOOD, type Ramp } from './paint';
+import { BONE, CLOAK, CLOTH, CUT, EMBER, EYE, GOLD, HAIR, HIDE, HOT, IRON, MAW, PALE, PIT, PLANK, RAG, RUST, SACK, SKIN, SKIND, STONE, WOOD, type Ramp } from './paint';
 
-export const GOB_PAINTS: readonly Ramp[] = [SKIN, SKIND, BONE, HIDE, RAG, RUST, IRON, HAIR, MAW, PIT, EYE, HOT, CUT, WOOD, CLOTH, PLANK, CLOAK, STONE, SACK, GOLD, EMBER];
+export const GOB_PAINTS: readonly Ramp[] = [SKIN, SKIND, BONE, HIDE, RAG, RUST, IRON, HAIR, MAW, PIT, EYE, HOT, CUT, WOOD, CLOTH, PLANK, CLOAK, STONE, SACK, GOLD, EMBER, PALE];
 export const gobPaint = (r: Ramp) => GOB_PAINTS.indexOf(r);
 /** Thigh, shin, upper arm, forearm; where the hips and shoulders joint. */
 export const TH = 0.27, SN = 0.27, UA = 0.27, FA = 0.29, HIPX = 0.075, SHX = 0.145, SHY = 0.31;

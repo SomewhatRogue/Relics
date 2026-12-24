@@ -2,17 +2,17 @@ import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { boardOut } from '../src/sim/board';
 import type { Enemy, EnemyAttack } from '../src/sim/types';
-import { KITS, type GobSort } from '../src/client/three/crisp/gobarms';
+import { KITS, sortOf, type GobSort } from '../src/client/three/crisp/gobarms';
 import { gobShape } from '../src/client/three/crisp/crispgob';
 import { CrispGoblin } from '../src/client/three/crisp/crispgobbody';
-import { sortOf } from '../src/client/three/crisp/crispgobs';
 import { marksOf } from '../src/client/three/crisp/gobmarks';
 import { WAYS, string } from '../src/client/three/crisp/gobways';
 import { newPose, type KP } from '../src/client/three/crisp/pose';
 import { ARCHER, SCRAPPER, VARIANTS } from '../src/shared/tuning';
 
-// (The view's files read the page's address as they load.)
-vi.hoisted(() => { Object.assign(globalThis, { location: { search: '' } }); });
+// (Not the switch that asks the page whether the crisp figures are on, nor the camera: each brings the whole view with it.)
+vi.mock('../src/client/three/camera3d', () => ({ PITCH: 0.64 }));
+vi.mock('../src/client/three/crisp/crispon', () => ({ CRISP: true, CRISP_LAYER: 5, UNDRAWN_LAYER: 6, GRID: { ppu: 20, ox: 0, oy: 0 } }));
 
 // The crisp goblin sorts (docs/design/crisp-figures.md, slice 9): what is drawn agrees with what the room says, and hands stay on weapons.
 const SORTS = Object.keys(KITS) as GobSort[];

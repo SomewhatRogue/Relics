@@ -5,6 +5,7 @@
  * the lunger the leaf of a spear longer than a man, the brute a block of pale stone, the thieves somebody's gold candlestick.
  */
 import { board, hatchet } from './gobboard';
+import type { Enemy } from '../../../sim/types';
 import { archer } from './gobbow';
 import { BRUTE, brute } from './gobmaul';
 import { lunger } from './gobpike';
@@ -50,3 +51,11 @@ export const KITS: Record<GobSort, GobKit> = {
   looter: thief,
   thief,
 };
+
+const SORTS = new Set<string>(Object.keys(KITS));
+/** Which crisp body a goblin has, if any (gobarms.ts has them all; a pack's leader wears its marks, gobmarks.ts): no champion or named one yet. */
+export function sortOf(e: Enemy): GobSort | null {
+  if (e.kind !== 'scrapper' || e.boss || e.champ || e.name) return null;
+  const s = e.bow ? (e.variant && e.variant !== 'roofer' ? null : 'bow') : e.variant ?? '';
+  return s !== null && SORTS.has(s) ? (s as GobSort) : null;
+}

@@ -7,14 +7,12 @@
 import type { Enemy } from '../../../sim/types';
 import { sprinting } from '../../../sim/chase';
 import { HIT } from '../../hitways';
-import { feet, type Gait, type Walker } from './gait';
+import { feet, type Walker } from './gait';
 import { clamp, lerp } from './kit';
 import { PROWL } from './gobkeys';
 import { WAYS, type Ways } from './gobways';
 import { copyP, keyed, mixInto, newPose, type KP } from './pose';
 
-/** Its walk, a creep, and its run, quick and low. */
-export const CREEP: Gait = { stance: 0.62, reach: 0.42, lift: 0.1 }, SCURRY: Gait = { stance: 0.38, reach: 0.52, lift: 0.24 };
 /** The last of a wind-up, with the eyes wide (s), as gobthreat3d.ts. */
 const WIDE = 0.16;
 
@@ -111,10 +109,10 @@ export function recoil(p: KP, h: Blow, u: number, id: number, held: KP = PROWL):
   return mixInto(p, p, r, k);
 }
 
-/** The eyes by what it is doing, over any pose: slits in the threat, wide in the last of it and through the strike, guttering staggered. */
+/** The eyes by what it is doing, over any pose: slits in the threat (an archer's stay open, all that shows under its hood), wide in the last of it and through the strike, guttering staggered. */
 export function gobEyes(p: KP, e: Enemy, t: number): void {
   const a = e.act === 'attack' ? e.attack : null, f = p.face;
-  if (a && a.t < a.windup - WIDE) (f[3] = 1.25), (f[4] = 0.5);
+  if (a && a.t < a.windup - WIDE) (f[3] = 1.25), (f[4] = e.bow ? 1.15 : 0.5);
   else if (a && a.t < a.windup + a.active) (f[3] = 1.6), (f[4] = 1.7);
   else if (e.act === 'stunned' && Math.floor(t * 9 + e.id) % 3 === 0) f[3] = f[4] = 0;
 }

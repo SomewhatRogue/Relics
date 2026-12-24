@@ -61,7 +61,8 @@ const shot = (t, windup = 1) => ({ act: 'attack', attack: { kind: 'shot', aimed:
   else for (let turn = 0; turn < 2; turn++) for (const crisp of [1, 0]) {
     const [p] = await open('phone', crisp), read = async (n) => {
       await p.evaluate(([n, sorts]) => window.__stand(Array.from({ length: n }, (_, i) => [sorts[i % sorts.length], ((i % 6) - 2.5) * 1.5, 7 + Math.floor(i / 6) * 2.6, 0, 1, { moving: i % 2 === 1 }])), [n, SORTS]);
-      await p.waitForTimeout(12000);
+      // (Long enough that the frames they were made in are out of the last sixty it averages.)
+      await p.waitForTimeout(n ? 30000 : 12000);
       return p.evaluate(() => { const s = window.__views.stats; return { ms: +s.draw.toFixed(1), calls: s.calls, tris: s.tris }; });
     };
     const none = await read(0), full = await read(30);

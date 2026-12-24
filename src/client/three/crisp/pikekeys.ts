@@ -31,8 +31,8 @@ export const PIKE_GLARE = K({ hd: [-0.2, 0.05, 0], face: [0.6, -0.8, 0.2, 1.3, 0
 export const PIKE_COWER = K({ hR: [-0.26, 0.46, 0.14], wR: [0.86, 0.36, 0.3], hL: [0.06, 0.6, 0.3] }, COWER);
 
 export function pikeRun(p: KP, s: number, two: number, back: boolean): void {
-  // Low, the point out in front of it at your knees, both hands on.
+  // Low, the spear slung across it point high, so it is a long line from in front too, not a dot.
   (p.ch[0] = (back ? 0.55 : 0.85) + two * 0.05), (p.pr[1] = -0.2 + s * 0.2), (p.ch[1] = -0.4 - s * 0.15), (p.hd[1] = 0);
-  (p.hR[0] = -0.28), (p.hR[1] = 0.46 + two * 0.02), (p.hR[2] = -0.02 - s * 0.05), (p.wR[0] = 0.3), (p.wR[1] = 0.24), (p.wR[2] = 0.92);
+  (p.hR[0] = -0.3), (p.hR[1] = 0.42 + two * 0.02), (p.hR[2] = 0.12 - s * 0.05), (p.wR[0] = 0.72), (p.wR[1] = 0.42), (p.wR[2] = 0.56);
   (p.hL[0] = 0.02), (p.hL[1] = 0.55 + two * 0.02), (p.hL[2] = 0.4), (p.eR[0] = -0.8), (p.eR[1] = 0.6), (p.eR[2] = -0.4), (p.eL[0] = 0.8), (p.eL[1] = -0.3), (p.eL[2] = 0);
 }

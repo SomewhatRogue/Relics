@@ -7,12 +7,13 @@ import * as THREE from 'three';
 import type { Enemy } from '../../../sim/types';
 import { SCRAPPER } from '../../../shared/tuning';
 import type { FoeFig } from '../goblins3d';
+import { LOWU } from '../lowcam3d';
 import { HIT } from '../../hitways';
 import { CrispGoblin } from './crispgobbody';
 import { Walker } from './gait';
 import { readGob } from './gobread';
-import type { GobSort } from './gobarms';
-import { CREEP, SCURRY, gobEyes, gobPose, recoil, scrambling, type Blow } from './gobmoves';
+import { sortOf, type GobSort } from './gobarms';
+import { gobEyes, gobPose, recoil, scrambling, type Blow } from './gobmoves';
 import { marksOf } from './gobmarks';
 import { FLUNG, WAYS, string, type Swing } from './gobways';
 import { clamp } from './kit';
@@ -24,25 +25,19 @@ import { Shown, copyP, newPose, type KP } from './pose';
 const GROW = 1.45 / 1.35, SPARE = 14;
 /** How much of the strike its trail covers (s), and how long the last of it hangs. */
 const TRAIL = 0.06, HANG = 0.05;
+/** Further from the eye than this (tiles; only the low view has any so far) its rags are a pixel or two, and are stepped one frame in three. */
+const RAGS = 30;
 /** How far (tiles) round it must be off the screen to be left out. */
 const ROUND = 1.7;
-const SORTS = new Set<string>(Object.keys(WAYS));
-/** Which crisp body a goblin has, if any (gobarms.ts has them all; a pack's leader wears its marks, gobmarks.ts): no champion or named one yet. */
-export function sortOf(e: Enemy): GobSort | null {
-  if (e.kind !== 'scrapper' || e.boss || e.champ || e.name) return null;
-  const s = e.bow ? (e.variant && e.variant !== 'roofer' ? null : 'bow') : e.variant ?? '';
-  return s !== null && SORTS.has(s) ? (s as GobSort) : null;
-}
-
 class CrispGob {
   readonly body: CrispGoblin;
   readonly ways;
-  constructor(readonly sort: GobSort, readonly marks: string) { (this.body = new CrispGoblin(sort, marks)), (this.ways = WAYS[sort]); }
+  constructor(readonly sort: GobSort, readonly marks: string) { (this.body = new CrispGoblin(sort, marks)), (this.ways = WAYS[sort]), (this.walk = new Walker(...this.ways.gait)); }
   readonly rig = newPose();
   readonly own = newPose();
   readonly final = newPose();
   readonly shown = new Shown();
-  readonly walk = new Walker(CREEP, SCURRY);
+  readonly walk: Walker;
   readonly lit = newLit();
   f!: FoeFig;
   seen = 0;
@@ -50,6 +45,9 @@ class CrispGob {
   scr = 0;
   turning = 0;
   yaw = 0;
+  /** Time its rags have yet to be stepped by; which way an archer's bow is tipped (1 to its left). */
+  rags = 0;
+  tip = 1;
   /** The last blow's time in, to tell a new blow from the same; laid out flat last frame. */
   at = 0;
   flat = false;
@@ -62,6 +60,7 @@ export class CrispGobs {
   private view = new THREE.Frustum();
   private ball = new THREE.Sphere(new THREE.Vector3(), ROUND);
   private m = new THREE.Matrix4();
+  private eye = new THREE.Vector3();
   private tail = newPose();
   /** The strike being drawn, for its trail. */
   private s = { a: { windup: 0, active: 0, recover: 0, kind: 'stab' as Swing['kind'] }, from: 0, to: 0, c: null as CrispGob | null };
@@ -70,7 +69,7 @@ export class CrispGobs {
   constructor(private group: THREE.Group, private room: { lights: RoomLights | null; shadows: boolean }) {}
   get any(): boolean { return this.live.size > 0; }
   /** What the camera sees, before anyone is posed (layer.ts). */
-  look(cam: THREE.Camera): void { this.view.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); }
+  look(cam: THREE.Camera): void { this.eye.copy(cam.position), this.view.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); }
   begin(): void { this.frame++; }
   end(): void { for (const [id, c] of this.live) if (c.seen !== this.frame) this.live.delete(id), this.putBy(c); }
 
@@ -84,7 +83,7 @@ export class CrispGobs {
   }
   private take(e: Enemy, f: FoeFig, sort: GobSort, marks: string): CrispGob {
     const i = this.spare.findIndex((s) => s.sort === sort && s.marks === marks), c = i < 0 ? new CrispGob(sort, marks) : this.spare.splice(i, 1)[0];
-    Object.assign(c, { f, t: NaN, scr: 0, turning: 0, flat: false, at: 0 });
+    Object.assign(c, { f, t: NaN, scr: 0, turning: 0, flat: false, at: 0, rags: 0 });
     c.lit.at = -1, (c.walk.phase = (e.id * 0.37) % 1), (c.walk.v = 0);
     c.shown.turn('new', -9, true);
     this.group.add(c.body.root);
@@ -122,15 +121,21 @@ export class CrispGobs {
 
     // (Frozen solid, it stays as it was caught.)
     let key = '', hit = false;
-    if (!frozen || first) [key, hit] = this.pose(c, e, t, now);
+    if (!frozen || first) {
+      [key, hit] = this.pose(c, e, t, now);
+      // (An archer tips its bow away from the way it is turned, so the bow never crosses its face from where you are.)
+      if (sort === 'bow') (c.tip += ((Math.sin(yaw) < -0.15 ? -1 : 1) - c.tip) * (first ? 1 : 1 - Math.exp(-dt / 0.07))), (c.final.sh[0] *= c.tip);
+    }
     // (Both hands on it but when it is flung, leant on or laid out: then the left is wherever it was thrown.)
-    b.grip += ((!hit && key && key !== 'ease' ? 1 : 0) - b.grip) * (first ? 1 : 1 - Math.exp(-dt / 0.04));
+    if (!frozen || first) b.grip += ((!hit && key && key !== 'ease' ? 1 : 0) - b.grip) * (first ? 1 : 1 - Math.exp(-dt / 0.04));
     if (sort === 'bow' && !frozen) string(b.bowed, e, hit ? 'rig' : key, c.walk.back, dt);
     b.stand(at.x, at.y, at.z, yaw, scale, 2);
     b.cuts(u.hit && t - u.hit.at < HIT.cuts ? u.hit.n : 0);
     b.pose(c.final);
     this.trail(c, e, hit);
-    if (!frozen) b.blow(at.x, at.y, at.z, yaw, now, dt, e.moving ? c.walk.v : 0, c.walk.dx * (c.walk.back ? -1 : 1), c.walk.dz * (c.walk.back ? -1 : 1), (ground - at.y) / scale, key === 'prowl' || key === 'ease');
+    if (!frozen) c.rags = Math.min(0.3, c.rags + dt);
+    const far = LOWU.uLow.value.x > 0.5 && this.eye.distanceToSquared(at) > RAGS * RAGS;
+    if (!frozen && (first || !far || (this.frame + e.id) % 3 === 0)) b.blow(at.x, at.y, at.z, yaw, now, c.rags, e.moving ? c.walk.v : 0, c.walk.dx * (c.walk.back ? -1 : 1), c.walk.dz * (c.walk.back ? -1 : 1), (ground - at.y) / scale, key === 'prowl' || key === 'ease'), (c.rags = 0);
 
     const w = b.wear;
     w.uFl.value = frozen ? FLASH.ice : f.flashed || u.lit ? FLASH.hit : FLASH.none;

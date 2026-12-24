@@ -1,7 +1,7 @@
 /** The lunger's gear: a spear longer than a man, its leaf of iron filed bright, a bloody rag under it; a crest of black spines raked back off its skull. */
 import type { Bones } from './gobarms';
 import { cut, horn, loft, thorn, type Part } from './kit';
-import { BONE, CLOAK, HAIR, HIDE, IRON, RUST, WOOD } from './paint';
+import { CLOAK, HAIR, HIDE, IRON, PALE, RUST, WOOD } from './paint';
 
 /** Its butt behind the right fist, the root of its head and its point ahead of it. */
 export const BUTT = 0.55, NECK = -0.98, POINT = -1.36;
@@ -13,7 +13,7 @@ function pike(w: Part): void {
   // The leaf: dark down its middle, bright along both edges, two hooks turned back at its root; two leaves crossed, so it is never edge on.
   for (const a of [0, Math.PI / 2]) {
     const k = a ? 0.6 : 1;
-    cut(w, BONE, [[0, POINT], [0.055 * k, NECK - 0.2], [0.07 * k, NECK - 0.1], [0.03, NECK - 0.03], [0.1 * k, NECK + 0.06], [0.025, NECK], [-0.025, NECK], [-0.1 * k, NECK + 0.06], [-0.03, NECK - 0.03], [-0.07 * k, NECK - 0.1], [-0.055 * k, NECK - 0.2]], 0.014, [0, 0, 0], [0, a, 0]);
+    cut(w, PALE, [[0, POINT], [0.055 * k, NECK - 0.2], [0.07 * k, NECK - 0.1], [0.03, NECK - 0.03], [0.1 * k, NECK + 0.06], [0.025, NECK], [-0.025, NECK], [-0.1 * k, NECK + 0.06], [-0.03, NECK - 0.03], [-0.07 * k, NECK - 0.1], [-0.055 * k, NECK - 0.2]], 0.014, [0, 0, 0], [0, a, 0]);
     cut(w, IRON, [[0, POINT + 0.09], [0.026 * k, NECK - 0.17], [0.03 * k, NECK - 0.05], [-0.03 * k, NECK - 0.05], [-0.026 * k, NECK - 0.17]], 0.026, [0, 0, 0], [0, a, 0]);
   }
   for (const [x, z, l] of [[0.03, 0, 0.24], [-0.02, 0.02, 0.18], [0, -0.03, 0.2]]) cut(w, CLOAK, [[-0.03, 0], [0.03, 0], [0.02, l * 0.6], [0.0, l], [-0.022, l * 0.7]], 0.01, [x, NECK + 0.07, z], [0, x * 30, 0]);

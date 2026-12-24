@@ -20,8 +20,10 @@ export const BLADE: Ramp = { t: [0x4a5162, 0x6d7688, 0xa0aaba, 0xd3dae4, 0xfffff
 export const SKIN: Ramp = { t: [0x141812, 0x272d22, 0x464e37, 0x66724d, 0x8a956a], rim: 0x46554b };
 export const SKIND: Ramp = { t: [0x10130e, 0x1e231b, 0x333a2a, 0x4c5639, 0x66724d], rim: 0x39453b };
 export const BONE: Ramp = { t: [0x2e271b, 0x5c5038, 0x968559, 0xcabb87, 0xf0e8c4], rim: 0x7d745c };
+/** Scraped bone and a filed edge: pale from any side, even away from the light, where a weapon has to be seen from behind. */
+export const PALE: Ramp = { t: [0x7d7050, 0x9a8b63, 0xbcab7a, 0xdccf9a, 0xf6eecc], rim: 0xa09a84 };
 /** Old barn boards, gone grey. */
-export const PLANK: Ramp = { t: [0x14110e, 0x28211b, 0x43382c, 0x5e5040, 0x7c6d58], rim: 0x46484c };
+export const PLANK: Ramp = { t: [0x14110e, 0x28211b, 0x43382c, 0x5e5040, 0x7c6d58], rim: 0x3c362e };
 /** A block of dressed stone; sacking. */
 export const STONE: Ramp = { t: [0x2b2a28, 0x4d4b47, 0x7b786f, 0xa9a598, 0xd2cdbc], rim: 0x6c707a };
 export const SACK: Ramp = { t: [0x1c1711, 0x393023, 0x5e503a, 0x82714f, 0xa08d66], rim: 0x565450 };
