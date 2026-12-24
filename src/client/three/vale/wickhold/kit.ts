@@ -5,7 +5,7 @@
 import type { Rng } from '../../../../shared/rng';
 import { SIZE } from '../../../../shared/vale/scale';
 import type { Geo, Ramp, V } from '../geo';
-import { face, stones, type Face } from '../places/lowfurrowkit';
+import { face, stones as laid, type Face } from '../places/lowfurrowkit';
 import { CHAR, DAUB, LIT, OLDSTONE, PLANK, STONE, THATCH, TIMBER } from '../ramps';
 
 export const LIME: Ramp = [0x27251f, 0x46433a, 0x6b6759, 0x908b78, 0xb3ad95];
@@ -20,6 +20,13 @@ export const RED: Ramp = [0x2c0f0e, 0x521a17, 0x7d2620, 0xa53a2c, 0xc65a40];
 export const STONEWORK: Ramp = STONE;
 export const DARK: Ramp = [CHAR[0], CHAR[0], CHAR[0], CHAR[0], CHAR[1]];
 export const shade = (q: Ramp): Ramp => [q[0], q[0], q[0], q[1], q[1]];
+/** How far a wall is turned from the light, 0 to 1: one facing east, on whatever way its house is turned. */
+export function away(g: Geo, P: Face): number { const a = P(0, 0), b = P(0, 0, 1), c = Math.cos(g.turned), s = Math.sin(g.turned); return Math.max(0, (b[0] - a[0]) * c + (b[2] - a[2]) * s); }
+const mixed = (a: number, b: number, k: number): number => [16, 8, 0].reduce((v, q) => v | (Math.round(((a >> q) & 255) * (1 - k) + ((b >> q) & 255) * k) << q), 0);
+/** A paint for a wall in shade: brought up from black, so it is read as a wall and not a hole. */
+export const inShade = (q: Ramp, k = 1): Ramp => (k < 0.3 ? q : [mixed(q[0], q[1], 0.75 * k), mixed(q[1], q[2], 0.45 * k), mixed(q[2], q[3], 0.12 * k), q[3], q[4]]);
+/** Stone in courses, as Lowfurrow's builder lays it, a wall in shade a tone up. */
+export const stones: typeof laid = (g, P, u0, u1, y0, y1, r, ramp = STONE, big, skip) => laid(g, P, u0, u1, y0, y1, r, inShade(ramp, away(g, P)), big, skip);
 export const PAINT: Record<string, Ramp> = { timber: DAUB, lime: LIME, madder: MADDER, stone: OLDSTONE, plank: PLANK };
 
 /** A slope of slabs laid in rows. A, B its ridge left and right as you face it; C, D its eave right and left. `gone`: where they are off. */
@@ -71,7 +78,8 @@ export function roof(g: Geo, b: Mass, r: Rng): void {
 
 /** Timber and daub from y0 to y1 between u0 and u1: posts, rails, a brace at each end. `lift`: a side turned from the light brought up from black. */
 export function timbered(g: Geo, P: Face, u0: number, u1: number, y0: number, y1: number, r: Rng, paint: Ramp, bays: number, lift = 0, brace = true): void {
-  const at = (i: number) => u0 + ((u1 - u0) * i) / bays;
+  const at = (i: number) => u0 + ((u1 - u0) * i) / bays, q = away(g, P);
+  (lift += 0.1 * q), (paint = inShade(paint, q));
   for (let i = 0; i < bays; i++) for (let k = 0; k < 2; k++) { const a = y0 + ((y1 - y0) * k) / 2, b = y0 + ((y1 - y0) * (k + 1)) / 2; g.quad(P(at(i), a), P(at(i + 1), a), P(at(i + 1), b), P(at(i), b), paint, lift + r.range(-0.05, 0.05) - (k ? 0.06 : 0.1)); }
   for (let i = 0; i <= bays; i++) g.beam(P(at(i), y0, 0.05), P(at(i) + r.range(-0.04, 0.04), y1, 0.05), 0.28, TIMBER, r.range(-0.02, 0.1));
   for (const y of [y0 + 0.08, y1 - 0.1]) g.beam(P(u0, y, 0.07), P(u1, y, 0.07), 0.32, TIMBER, 0.05);
@@ -79,7 +87,8 @@ export function timbered(g: Geo, P: Face, u0: number, u1: number, y0: number, y1
 }
 /** The three-cornered top of an end wall. */
 export function gable(g: Geo, P: Face, L: number, E: number, R: number, r: Rng, ramp: Ramp, studs = 3, lift = 0): void {
-  const y = (u: number) => E + (R - E) * (1 - Math.abs(u - L / 2) / (L / 2)), n = Math.max(6, Math.round(L / 0.8));
+  const y = (u: number) => E + (R - E) * (1 - Math.abs(u - L / 2) / (L / 2)), n = Math.max(6, Math.round(L / 0.8)), q = away(g, P);
+  (lift += 0.1 * q), (ramp = inShade(ramp, q));
   for (let i = 0; i < n; i++) { const a = (i / n) * L, b = ((i + 1) / n) * L; g.quad(P(a, E), P(b, E), P(b, y(b)), P(a, y(a)), ramp, lift + r.range(-0.06, 0.03) - 0.03); }
   for (let i = 1; i <= studs; i++) { const u = (i / (studs + 1)) * L; g.beam(P(u, E, 0.05), P(u, y(u) - 0.1, 0.05), 0.25, TIMBER, 0.05); }
   if (studs) g.beam(P(L * 0.25, E + (R - E) * 0.5, 0.07), P(L * 0.75, E + (R - E) * 0.5, 0.07), 0.25, TIMBER, 0.06);
@@ -145,4 +154,4 @@ export function sign(g: Geo, P: Face, u: number, y: number, draw: (q: (x: number
 /** Flat shapes for signs: a box of colour, and a many-sided spot. */
 export const patch = (g: Geo, q: (x: number, y: number) => V, x0: number, y0: number, x1: number, y1: number, ramp: Ramp, v = 0.8): void => g.quad(q(x0, y0), q(x1, y0), q(x1, y1), q(x0, y1), ramp, 0, v);
 export const spot = (g: Geo, q: (x: number, y: number) => V, x: number, y: number, rad: number, ramp: Ramp, v = 0.8, n = 8): void => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832, b = ((i + 1) / n) * 6.2832; g.tri(q(x, y), q(x + Math.cos(a) * rad, y + Math.sin(a) * rad), q(x + Math.cos(b) * rad, y + Math.sin(b) * rad), ramp, 0, v); } };
-export { face, stones, type Face };
+export { face, type Face };

@@ -31,7 +31,7 @@ export function wallOf(b: Block): { ox: number; oy: number; ax: number; ay: numb
 const cache = new WeakMap<GameMap, Beast[]>();
 
 export function frontFigs(m: GameMap, _now: number): Beast[] {
-  if (m.name !== 'WICKHOLD') return [];
+  if (m.name !== 'WICKHOLD' || m.vale) return [];
   let out = cache.get(m);
   if (!out) cache.set(m, (out = place(m)));
   return out;

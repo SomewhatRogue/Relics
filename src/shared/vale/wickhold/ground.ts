@@ -55,7 +55,7 @@ const p = (mat: Pave['mat'], x: number, y: number, w: number, h: number, more: P
 export function paving(swept: boolean): Pave[] {
   return [
     // Outside the walls, the churchyard, the tower's green, the drying green, the pond's banks, Perrin's plot.
-    p('grass', -60, -70, 200, 70), p('grass', 11.6, 24, 15.6, 28), p('grass', 3, 3, 40, 21), p('grass', 60, 29.4, 13.5, 12.4), p('grass', 58.4, 84.4, 15, 10.6), p('grass', 43.6, 92, 12, 10.6, { round: true }), p('grass', 8.4, 79.6, 9.4, 7),
+    p('grass', -60, -70, 200, 70), p('earth', -60, 108, 200, 20), p('grass', 11.6, 24, 15.6, 28), p('grass', 3, 3, 40, 21), p('grass', 60, 29.4, 13.5, 12.4), p('grass', 58.4, 84.4, 15, 10.6), p('grass', 43.6, 92, 12, 10.6, { round: true }), p('grass', 8.4, 79.6, 9.4, 7),
     // Trodden earth: the butts, the masons' yard, the lower quarter's yards, the Old Quarter, the verges of the Gate Road.
     p('earth', 59.4, 51.4, 13.6, 11.4), p('earth', 58.4, 64.4, 15, 10), p('earth', 57.8, 80.4, 15.8, 4.4), p('earth', 3, 87.4, 13.2, 12), p('earth', 30.2, 91, 4.4, 9), p('earth', 60, 14, 13.4, 8), p('earth', 50.2, 6, 2.8, 32), p('earth', 59, 6, 2.6, 34),
     p('earth', 3, 101.4, 14, 6), p('earth', 57.8, 101.4, 15.8, 6), p('earth', 17.4, 80, 13, 9.6), p('earth', 60, 14, 1.6, 16),
@@ -63,6 +63,6 @@ export function paving(swept: boolean): Pave[] {
     p('mud', 5, 104.4, 66, 0, { line: 0.9 }), p('mud', 17.6, 101.6, 12.4, 3.6, { round: true }), p('mud', 42.6, 99.6, 14, 4, { round: true }),
     ...(swept ? [] : [p('mud', 52.6, 4, 7, 9, { round: true }), p('mud', 44.6, 83, 7, 5, { round: true }), p('mud', 19, 81.6, 9, 5, { round: true }), p('mud', 55.4, 14, 0.8, 24, { line: 0.7 })]),
     // Flagstones: round the Lantern, before the hall, the landing and the terrace, the Kirk Close.
-    p('flags', 32.6, 70.4, 12.8, 12.8, { round: true }), p('flags', 23, 63.5, 12, 2.8), p('flags', 35, 57, 7, 6.6), p('flags', 28.4, 37, 31, 5), p('flags', 35, 42, 7, 15), p('flags', 42, 50.2, 17, 2.6), p('flags', 38.5, 57, 0, 26, { line: 1.3 }),
+    p('flags', 30.4, 70, 12.4, 12.8, { round: true }), p('flags', 23, 63.5, 12, 2.8), p('flags', 35, 57, 7, 6.6), p('flags', 28.4, 37, 31, 5), p('flags', 35, 42, 7, 15), p('flags', 42, 50.2, 17, 2.6), p('flags', 38.5, 57, 0, 26, { line: 1.3 }),
   ];
 }

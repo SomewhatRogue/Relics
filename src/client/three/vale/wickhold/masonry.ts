@@ -1,7 +1,7 @@
 /** Stone with holes in it: arched windows and doorways cut in a wall, each a true recess (or right through, with the sky in it), its edge dressed. */
 import type { Rng } from '../../../../shared/rng';
 import type { Geo, Ramp } from '../geo';
-import { DARK, STONEWORK, face, shade, stones, type Face } from './kit';
+import { DARK, STONEWORK, away, face, inShade, shade, stones, type Face } from './kit';
 
 /** A hole: its middle, width, foot and whole height; `arch`: how much of the height is the pointed or round head. `fill`: what is seen in it. `through`: nothing. */
 export interface Hole { u: number; w: number; y: number; h: number; arch?: number; fill?: Ramp; through?: boolean; deep?: number; round?: boolean }
@@ -9,6 +9,7 @@ const headAt = (h: Hole, u: number): number => { const k = Math.min(1, Math.abs(
 
 export function pierced(g: Geo, P: Face, L: number, y0: number, y1: number, r: Rng, ramp: Ramp, size: number, holes: readonly Hole[], trim: Ramp = STONEWORK): void {
   const cuts = new Set<number>([0, L]);
+  ramp = inShade(ramp, away(g, P));
   for (const h of holes) for (let i = 0; i <= 8; i++) cuts.add(h.u - h.w / 2 + (i / 8) * h.w);
   const us = [...cuts].filter((u) => u >= 0 && u <= L).sort((a, b) => a - b), at = (u: number) => holes.filter((h) => Math.abs(u - h.u) < h.w / 2).sort((p, q) => p.y - q.y), back = shade(ramp);
   for (let i = 1; i < us.length; i++) {

@@ -7,6 +7,7 @@ import { isPost } from '../postkind';
 import { POST_WORD_Y } from './posts3d';
 import type { GameMap } from '../../shared/arena';
 import { levelAt, npcAt } from '../../shared/arena';
+import { groundLv } from '../../shared/heights';
 import { nameAt, roofNamed } from '../hallnames';
 import { TALL, blockState } from './houses3d';
 import { isCardBlock } from './propcards';
@@ -18,10 +19,12 @@ import type { Hero } from '../../sim/types';
 import { drawText, textWidth } from '../pixfont';
 import type { Proj } from './overlay3d';
 import { BOXFIGS } from './look';
+import { doorNames } from './vale/wickhold/names';
 
 
 export function drawTags(g: CanvasRenderingContext2D, map: GameMap, t: number, me: { x: number; y: number } | null, others: Hero[], P: Proj, _now: number): void {
-  for (const b of map.blocks) {
+  if (map.vale) doorNames(g, map, me, P);
+  else for (const b of map.blocks) {
     if (!b.label || b.kind === 'wall') continue;
     // A building's name up over its roof's ridge, on top of everything (../hallnames.ts), lifted with its level.
     if (roofNamed(b)) {
@@ -51,7 +54,7 @@ export function drawTags(g: CanvasRenderingContext2D, map: GameMap, t: number, m
     }
   }
   for (const h of others) {
-    const [x, y] = P(h.x, BOXFIGS ? 1.75 : 1.5, h.y), name = (h.tag ?? h.id).toUpperCase();
+    const [x, y] = P(h.x, (BOXFIGS ? 1.75 : 1.5) + (map.vale ? groundLv(map, h.x, h.y) * LEDGE_H + 1 : 0), h.y), name = (h.tag ?? h.id).toUpperCase();
     drawText(g, name, Math.round(x - textWidth(name) / 2), Math.round(y - 6), '#9ad8a8');
   }
 }

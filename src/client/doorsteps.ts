@@ -5,7 +5,8 @@
  * near. Drawn on the glow layer of either view through its projection `P(x, up, y)` (tiles), as the spells'
  * ground marks are (spellground.ts). Doors locked, burning or in ruins get none.
  */
-import { doorAt, levelAt, pushDir, type GameMap } from '../shared/arena';
+import { doorAt, pushDir, type GameMap } from '../shared/arena';
+import { groundLv } from '../shared/heights';
 import type { ArenaRoom } from '../sim/room';
 
 type Proj = (x: number, y: number, z: number) => [number, number];
@@ -50,7 +51,7 @@ export function drawDoorsteps(g: CanvasRenderingContext2D, room: ArenaRoom, meId
   let any = false;
   for (const b of map.blocks) {
     if (!b.door || b.locked || b.ruined || (b.burning ?? -1) >= 0) continue;
-    const d = doorAt(b), [dx, dy] = pushDir(b), up = levelAt(map, d.x, d.y) * LEVEL;
+    const d = doorAt(b), [dx, dy] = pushDir(b), up = groundLv(map, d.x, d.y) * LEVEL;
     // Off the canvas, skipped (the pen still ends warm, as if it had been drawn).
     any = true;
     if (offCanvas(g, P, d.x, up, d.y)) continue;

@@ -25,8 +25,8 @@ export const HOUSES: House[] = [
   h(4, 6, 7, 6, 0, 6, 11.2, 'stone', 'slate', {}), h(13, 5, 6.6, 6, 0, 6.6, 12.2, 'lime', 'slate', { gable: true }), h(21.6, 5, 7, 6, 0, 6.2, 11.6, 'timber', 'shingle', {}), h(30.4, 5, 6.4, 6, 0, 6.4, 11.8, 'madder', 'slate', { gable: true, hurt: true }),
   // The Gate Road's left hand: one roofless, two that stood.
   h(43.4, 6.4, 6.4, 6, 1, 6, 11.4, 'timber', 'shingle', { hurt: true, gable: true }), h(43, 12.8, 6.8, 6, 1, 6.8, 12.6, 'lime', 'slate', { jut: 0.5, gable: true }), h(43.8, 19, 6, 4.6, 1, 6, 10.8, 'timber', 'thatch', { lit: true }),
-  // Against the east wall behind the tower's green, and past the lodge.
-  h(67.6, 14.8, 5.8, 6, -1, 5.8, 10.6, 'stone', 'slate', {}), h(70.4, 51.8, 3, 5.6, -1, 5.4, 9, 'plank', 'shingle', {}),
+  // Past the lodge, against the east wall.
+  h(70.4, 51.8, 3, 5.6, -1, 5.4, 9, 'plank', 'shingle', {}),
 ];
 
 /** Rescue Row's eight homes, two rows of four, filled in turn from either row (one per two people home). */

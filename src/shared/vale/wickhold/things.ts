@@ -15,7 +15,7 @@ const mk = (kind: Mark['kind'], x: number, y: number, w: number, h: number): Mar
 const at = (kind: Block['kind'], x: number, y: number, w: number, h: number, more: Partial<Block> = {}): Block => ({ kind, x: x - w / 2, y: y - h / 2, w, h, ...more });
 
 /** The Last Lantern on its dais, and the plinth on its south step. */
-export const LANTERN = { x: 38.5, y: 76.6, r: 2.6 }, STATUE_AT = { x: 38.5, y: 78.6, r: 0.8 };
+export const LANTERN = { x: 36.5, y: 76.4, r: 2.6 }, STATUE_AT = { x: 36.5, y: 78.4, r: 0.8 };
 /** The millpond: rows of deep water stepped to an oval, as today's town has it, by the bank you fish from. */
 const POND = { x: 45.5, y: 94, rows: [[27.2, 31.6], [26.2, 33.1], [26, 33.8], [25.9, 34], [25.9, 34], [26, 33.8], [26.3, 33.3], [26.9, 32.6], [28, 31.4]] };
 export const POND_WATER = POND.rows.map(([a, b], i) => ({ x: POND.x + a - 25.9, y: POND.y + i * 0.8, w: b - a, h: i === POND.rows.length - 1 ? 0.7 : 0.8, deep: true, soft: true }));
@@ -23,7 +23,7 @@ export const POND_WATER = POND.rows.map(([a, b], i) => ({ x: POND.x + a - 25.9, 
 export const POND_AT = { x: 49.55, y: 97.55, rx: 4.05, ry: 3.55 };
 
 /** Lamp posts that always stood, and the ones the lanes get back (shared/mend.ts LANE_LAMPS, one for one). */
-const LAMPS: [number, number][] = [[34.2, 64.9], [42.9, 64.9], [43.1, 54.6], [34.3, 40.2], [43, 37.8], [52.2, 88.6], [31.4, 88.4], [59.8, 12.6], [52.2, 24.6], [43.2, 99.4], [57.4, 95.2]];
+const LAMPS: [number, number][] = [[22.6, 64.9], [42.9, 64.9], [43.1, 54.6], [34.3, 40.2], [43, 37.8], [52.2, 88.6], [31.4, 88.4], [59.8, 12.6], [52.2, 24.6], [43.2, 99.4], [57.4, 95.2]];
 const LANES: [number, number][] = [[20.4, 79.9], [10.8, 79.9], [51.2, 70.4], [52.2, 34.4], [60, 34], [30.6, 101.9], [17.2, 103.2], [60.2, 57.4]];
 const GRAVES: [number, number][] = [0, 1, 2, 3, 4].flatMap((i) => [0, 1, 2, 3].map((j): [number, number] => [13.6 + i * 2.7 + (j % 2) * 0.9 + ((i * 7 + j * 3) % 5) * 0.12, 26.6 + j * 2.7 + ((i * 3 + j * 5) % 4) * 0.16]));
 
@@ -52,7 +52,7 @@ export function streetBlocks(w: WorldState, market: boolean): Block[] {
   const m = mending(w);
   return [
     at('stall', 45.4, 80.6, 4.2, 2.2, { label: 'TAILOR' }), at('stall', 46.4, 74.8, 4.2, 2.2, { label: 'PAWN' }), ...(market ? [at('stall', 47.6, 69.3, 4.2, 2.2, { label: 'TRADER' })] : []),
-    at('stall', 31.6, 65.3, 3, 0.5, { label: 'JOBS' }), at('stall', 44.2, 102.6, 3.4, 0.6, { label: 'PUBLIC WORKS' }), at('stall', 33.4, 74.2, 1.9, 0.4, { label: 'BESTS' }),
+    at('stall', 33, 65.2, 2.9, 0.5, { label: 'JOBS' }), at('stall', 44.2, 102.6, 3.4, 0.6, { label: 'PUBLIC WORKS' }), at('stall', 42.3, 73.6, 1.9, 0.4, { look: 9 }),
     at('bench', 34.4, 87.4, 2, 0.5), at('bench', 44.8, 87.6, 2, 0.5), at('bench', 47.4, 92.4, 1.8, 0.5), at('cart', 49.8, 104.4, 2.4, 1.2), at('gallows', 50.4, 65.2, 1.8, 0.8), at('rack', 18.4, 76.3, 2.2, 0.5),
     ...(workDone(w, 'timber') ? [] : [at('hurdle', 52, 8.2, 2.2, 0.45), at('hurdle', 60.4, 8.2, 2, 0.45)]),
     ...(workDone(w, 'wash') ? [] : [at('cart', 24.6, 38.4, 2.4, 1.2, { look: 3 })]),
@@ -73,7 +73,7 @@ export function streetMarks(w: WorldState): Mark[] {
     ...[[46.6, 72.8, 3, 1.2], [47.4, 84, 2.6, 1], [62.4, 82.8, 2.4, 1], [27, 79.4, 2.6, 0.9], [22.4, 102.6, 4, 1.2]].map(([x, y, a, b]) => mk('straw', x, y, a, b)),
   ];
 }
-export const streetFires = (w: WorldState): (Circle & { wild?: boolean })[] => [{ x: 34.4, y: 68.4, r: 0.35 }, { x: 42.8, y: 67.4, r: 0.35 }, ...(workDone(w, 'shutters') ? [] : [{ x: 51.1, y: 11.5, r: 0.35, wild: true }])];
+export const streetFires = (w: WorldState): (Circle & { wild?: boolean })[] => [{ x: 34.6, y: 69.6, r: 0.35 }, { x: 43.2, y: 67.2, r: 0.35 }, ...(workDone(w, 'shutters') ? [] : [{ x: 51.1, y: 11.5, r: 0.35, wild: true }])];
 
 export const LIVES: Life[] = [
   { kind: 'hens', x: 69, y: 91.6, n: 5, r: 1.9, seed: 3 }, { kind: 'cat', x: 49.7, y: 80, up: CRATES_UP, seed: 1 }, { kind: 'cat', x: 45.9, y: 101.25, up: 0.42, seed: 2 },

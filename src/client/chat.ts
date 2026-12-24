@@ -7,6 +7,7 @@
  * touches the fight, which never hears a word. The hero stands still while the box is open
  * (main.ts treats `typing` like an open panel); the shared world goes on.
  */
+import { placeName } from './townplace';
 import { ONLINE } from './relay';
 import type { Game } from './game';
 import type { Scene } from './scene';
@@ -128,14 +129,14 @@ export class Chat {
   pet(dog: Dog, r: number): boolean {
     const g = this.game, w = petWord(dog, r, g.profile.name);
     if (this.where === 'party') return (g.remote || (g.coop?.friends.size ?? 0) > 0) && (this.net.sendPet(w, true), true);
-    if (this.where === 'town' && this.town?.here(g.room.map.name).length) return this.net.sendPet(w, false), true;
+    if (this.where === 'town' && this.town?.here(placeName(g.room.map)).length) return this.net.sendPet(w, false), true;
     return false;
   }
 
   private petHeard(from: string, w: PetWord, party: boolean): void {
     const g = this.game;
     if (party !== (this.where === 'party') || this.where === 'off' || from === g.profile.id) return;
-    const h = party ? this.partyHero(from, w.n || '\u0001') : this.town?.where(from)?.at === g.room.map.name ? this.town.where(from)?.hero : undefined;
+    const h = party ? this.partyHero(from, w.n || '\u0001') : this.town?.where(from)?.at === placeName(g.room.map) ? this.town.where(from)?.hero : undefined;
     if (h) this.onPet(h, w);
   }
 
@@ -158,7 +159,7 @@ export class Chat {
   /** In the same place in town as me, and within `range` tiles. */
   private near(id: string, range = NEAR): boolean {
     const w = this.town?.where(id), me = this.game.hero;
-    return !!w && !!me && w.at === this.game.room.map.name && Math.hypot(w.hero.x - me.x, w.hero.y - me.y) <= range;
+    return !!w && !!me && w.at === placeName(this.game.room.map) && Math.hypot(w.hero.x - me.x, w.hero.y - me.y) <= range;
   }
 
   /** A party member's hero in the room as this page has it (the leader is '@lead' on a friend's page). */

@@ -79,7 +79,7 @@ import { flashOf } from '../../sim/stormshape';
 import { drawChalkMarks } from '../chalkdraw';
 import { PITCH_TODAY, REDRAW, REDRAW_PPU, TILES } from '../tilelook';
 import { setMovers } from './wind3d';
-import { LOW, easing, lowFits, lowMarks, wantLift } from '../lowview';
+import { LENS, LOW, easing, lowFits, lowMarks, wantLift } from '../lowview';
 import { LOWU, farHidden } from './lowcam3d';
 import { LowSky } from './lowsky3d';
 
@@ -327,7 +327,7 @@ export class View3D {
         HOLE.value.set(sx, this.view.H - sy, this.view.ppu * 5.5);
       }
       // A cutscene's point of interest (the Stoker coming): the camera eases there instead.
-      if (this.view.lowOn) f ? this.view.lowFollow(f.x, 0, f.y, 0.6, f.snap ? 99 : dt * 0.36, fx.shake) : this.view.lowFollow(hx, this.heroUp, hy, wantLift(this.goingDown(me.id, hy, dt), { x: hx, y: hy }, room.enemies), dt, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined);
+      if (this.view.lowOn) f ? this.view.lowFollow(f.x, map.vale ? groundLv(map, f.x, f.y) * LEDGE_H : 0, f.y, 0.6, f.snap ? 99 : dt * 0.36, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined) : this.view.lowFollow(hx, this.heroUp, hy, wantLift(this.goingDown(me.id, hy, dt), { x: hx, y: hy }, room.enemies), dt, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined);
       else if (f) this.view.follow(map, f.x, f.y, f.snap ? 99 : dt * 0.36, fx.shake);
       else {
         // Upright: the hero's feet kept between the top HUD and the touch cluster (phoneband.ts).
@@ -521,6 +521,7 @@ export class View3D {
     if ((this.inside = insideKit(map))) this.scene.add(this.inside);
     this.map = map;
     this.view.lowOn = !!this.view.low && lowFits(map);
+    LENS.town = !!map.vale?.town;
     if (!this.view.lowOn) this.view.low?.off(), this.lowSky?.off();
     this.view.reset();
   }

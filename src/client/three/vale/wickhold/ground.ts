@@ -44,29 +44,36 @@ function blades(g: Geo, m: GameMap, up: (x: number, z: number) => number): void 
   }
 }
 
-export function* townSteps(m: GameMap): Generator<void, Ground> {
-  const v = m.vale!, group = new THREE.Group(), hard = paint(false), soft = paint(true), floor = yield* paveSteps(m), up = (x: number, z: number) => reliefAt(v, m.w, m.h, x, z), cells = new Map<string, Thing[]>(), made: THREE.Mesh[] = [];
-  group.add(floor.group);
-  for (const o of v.things) { const x = o.x2 === undefined ? o.x : (o.x + o.x2) / 2, z = o.y2 === undefined ? o.y : (o.y + o.y2) / 2, k = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`; const l = cells.get(k); l ? l.push(o) : cells.set(k, [o]); }
-  const put = (g: Geo, mat: THREE.Material, cast: boolean): void => {
-    if (!g.count) return;
-    const q = new THREE.Mesh(g.build(), mat);
-    (q.castShadow = cast), (q.receiveShadow = true), (q.matrixAutoUpdate = false), group.add(q), made.push(q);
-  };
+/** Everything that stands on it, a neighbourhood at a time, then the woods outside (`far`), then the grass (`lawn`). */
+export function* pieces(m: GameMap, up: (x: number, z: number) => number): Generator<{ g: Geo; what: 'cell' | 'far' | 'lawn' }, void> {
+  const cells = new Map<string, Thing[]>();
+  for (const o of m.vale!.things) { const x = o.x2 === undefined ? o.x : (o.x + o.x2) / 2, z = o.y2 === undefined ? o.y : (o.y + o.y2) / 2, k = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`, l = cells.get(k); l ? l.push(o) : cells.set(k, [o]); }
   for (const list of cells.values()) {
     const g = new Geo();
     for (const o of list) {
       const from = g.count, make = TOWN_MAKERS[o.k] ?? VALLEYS[o.k];
       if (!make) { MISSING.add(o.k); continue; }
       make(g, o);
-      if (!AT_HEIGHT.has(o.k)) { const at = up(o.x, o.y + 0.05); g.lift(from, at); }
+      if (!AT_HEIGHT.has(o.k)) g.lift(from, up(o.x, o.y + 0.05));
     }
-    put(g, hard, true);
+    yield { g, what: 'cell' };
+  }
+  const far = new Geo(); outside(far, up);
+  yield { g: far, what: 'far' };
+  const lawn = new Geo(); blades(lawn, m, () => 0), lawn.drape(0, up);
+  yield { g: lawn, what: 'lawn' };
+}
+
+export function* townSteps(m: GameMap): Generator<void, Ground> {
+  const v = m.vale!, group = new THREE.Group(), hard = paint(false), soft = paint(true), floor = yield* paveSteps(m), up = (x: number, z: number) => reliefAt(v, m.w, m.h, x, z), made: THREE.Mesh[] = [];
+  group.add(floor.group);
+  for (const { g, what } of pieces(m, up)) {
+    if (g.count) {
+      const q = new THREE.Mesh(g.build(), what === 'lawn' ? soft : hard);
+      (q.castShadow = what === 'cell'), (q.receiveShadow = true), (q.matrixAutoUpdate = false), group.add(q), made.push(q);
+    }
     yield;
   }
-  const far = new Geo(); outside(far, up), put(far, hard, false);
-  yield;
-  const lawn = new Geo(); blades(lawn, m, () => 0), lawn.drape(0, up), put(lawn, soft, false);
   const { lights, lamps, fires } = glowsOf(m, up);
   return {
     group, fires, lights, lamps, near: (x, z, now) => void BLOW.uBlow.value.set(x, z, now, 0), trees: () => {}, decals: () => {}, wet: () => {},

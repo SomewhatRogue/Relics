@@ -17,10 +17,12 @@ import { KEEPING_DOOR } from '../shared/keepingroom';
 import { deed } from '../shared/titles';
 import { TITLEW } from './titlewords';
 import { openTitles } from './titlesui';
-import { SPOTS } from '../shared/town';
+import { LAYOUT, SPOTS, townSpots } from '../shared/town';
 
 /** Where the grate is in town: the way back out of the room. */
 const GRATE = SPOTS.find((s) => s.id === 'sewer') ?? { x: 23.5, y: 35.4 };
+/** Where it is in the town being played, in the town remade; you come back out in front of it. */
+const grateIn = (g: Game) => (LAYOUT.vale ? townSpots(g.world).find((s) => s.id === 'sewer') ?? GRATE : GRATE);
 import { wantOpen, wantTalked } from '../shared/wanterrands';
 import { WANTQW } from './wanterrandwords';
 
@@ -33,7 +35,7 @@ export function archButton(g: Game, panel: Panel, _back: () => void): Button[] {
   if (!findsRoom(g.profile) && !wantOpen(g.profile, 'under')) return [];
   // Through the arch as through a door: the walkable room (shared/keepingroom.ts); out at the bottom, back at the grate.
   return [{ label: KEEPW.arch, act: () => {
-    panel.show(KEEPW.title, dim(KEEPW.door), [{ label: KEEPW.goIn, primary: true, act: () => (panel.hide(), g.enter({ kind: 'wall', x: GRATE.x - 0.5, y: GRATE.y - 0.5, w: 1, h: 1, door: KEEPING_DOOR })) }]);
+    panel.show(KEEPW.title, dim(KEEPW.door), [{ label: KEEPW.goIn, primary: true, act: () => { const at = grateIn(g); panel.hide(), g.enter({ kind: 'wall', x: at.x - 0.5, y: at.y - 0.5, w: 1, h: 1, door: KEEPING_DOOR }); } }]);
   } }];
 }
 

@@ -76,7 +76,8 @@ function spark(c: Parameters<Beast['draw']>[0], px: number, py: number, now: num
 }
 
 export function townAmbient(m: GameMap, now: number, heroes: At[]): Beast[] {
-  if (m.name !== 'WICKHOLD' || !heroes.length) return [];
+  // (Cards, and at the old houses' heights: none in the town remade.)
+  if (m.name !== 'WICKHOLD' || m.vale || !heroes.length) return [];
   const T = town(m), out: Beast[] = [], d = dusk();
   // Moths: round the lit lamps nearest the heroes, once it is properly dark.
   if (d > 0.5) {

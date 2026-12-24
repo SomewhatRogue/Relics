@@ -68,14 +68,15 @@ function burnt(g: Geo, o: House & { w: number; d: number }, r: Rng): void {
 
 /** A cottage on Rescue Row, put back up by whoever lives in it: patched, one room over one, a pot of something by the door. */
 export function home(g: Geo, t: Thing): void {
-  const { w, d } = t.more as { w: number; d: number }, r = new Rng(1500 + (t.seed ?? 0) * 13), W = w / 2, i = t.seed ?? 0, E = 4.6 + (i % 3) * 0.25, R = 8 + ((i * 5) % 3) * 0.35, paint = [PAINT.lime, PAINT.timber, PAINT.madder, PAINT.timber][i % 4];
+  const { w, d } = t.more as { w: number; d: number }, r = new Rng(1500 + (t.seed ?? 0) * 13), W = w / 2, i = ((t.seed ?? 0) >> 1) + ((t.seed ?? 0) % 2) * 3, E = 4.6 + (i % 3) * 0.25, R = 8 + ((i * 5) % 3) * 0.35, paint = [PAINT.lime, PAINT.timber, PAINT.madder, PAINT.timber][i % 4];
   g.at(t.x, 0, t.y);
   const f = face([-W, 0], [W, 0]);
   stones(g, f.P, 0, w, -0.4, 1, r, OLDSTONE, 0.7), timbered(g, f.P, 0, w, 1, E, r, paint, 2, 0, false), g.beam(f.P(0, 3.1, 0.08), f.P(w, 3.1, 0.08), 0.26, TIMBER, 0.06);
   for (const s of [-1, 1]) { const q = s < 0 ? face([-W, -d], [-W, 0]) : face([W, 0], [W, -d]); stones(g, q.P, 0, d, -0.4, E, r, OLDSTONE, 1), gable(g, q.P, d, E, R, r, PLANK, 0, s > 0 ? 0.1 : 0); }
   roof(g, { x: 0, z: -d / 2, w, d, eave: E, ridge: R, along: 'x', roof: i % 3 === 1 ? 'thatch' : 'shingle', out: 0.5 }, r);
   // (New boards over the old, where the roof was mended.)
-  for (let q = 0; q < 3; q++) { const x = -W + 0.7 + r.range(0, w - 2); g.quad([x, E + 0.6 + q * 0.7, 0.05 - q * 0.6], [x + 1.1, E + 0.6 + q * 0.7, 0.05 - q * 0.6], [x + 1.1, E + 1.3 + q * 0.7, -0.62 - q * 0.6], [x, E + 1.3 + q * 0.7, -0.62 - q * 0.6], PLANK, 0.06); }
+  const up = (k: number, x: number): V => [x, E - 0.42 + (R - E + 0.42) * k + 0.14, 0.5 - (d / 2 + 0.5) * k + 0.1];
+  for (let q = 0; q < 1 + (i % 3); q++) { const x = r.range(-W + 0.2, W - 1.4), k = 0.12 + r.range(0, 0.55); for (let b = 0; b < 3; b++) g.quad(up(k, x + b * 0.4), up(k, x + b * 0.4 + 0.36), up(k + 0.24, x + b * 0.4 + 0.36), up(k + 0.24, x + b * 0.4), PLANK, r.range(-0.12, 0.08)); }
   door(g, f.P, W, r, 1.5, 2.6, { step: 0.6, ramp: i % 2 ? PLANK : RED }), window(g, f.P, w * 0.5, 3.3, 1, 1, r, i % 2 ? 'dark' : 'lit');
   window(g, f.P, 0.62, 1.35, 0.7, 0.9, r, i % 3 === 0 ? 'dark' : 'lit', TIMBER, 0);
   chimney(g, W - 0.7, -d * 0.6, E, R + 1.2, r, 1, OLDSTONE);
@@ -87,6 +88,6 @@ export function plot(g: Geo, t: Thing): void {
   g.quad([-W, 0.03, -0.3], [W, 0.03, -0.3], [W, 0.03, -d + 0.4], [-W, 0.03, -d + 0.4], CHAR, 0.06);
   const edge = (x0: number, z0: number, x1: number, z1: number) => { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.62); for (let i = 0; i < n; i++) if (r.next() < 0.8) knob(g, x0 + ((x1 - x0) * i) / n, 0.12, z0 + ((z1 - z0) * i) / n, 0.33, 0.24, 0.27, OLDSTONE, r, 0.2, 0, 3, 6); };
   edge(-W, -0.3, W, -0.3), edge(-W, -d + 0.4, W, -d + 0.4), edge(-W, -d + 0.4, -W, -0.3);
-  for (const [x, z] of [[-W, -0.4], [W, -d + 0.5], [-W, -d + 0.5]]) { const h = r.range(0.8, 2.4), q: V = [x + r.range(-0.2, 0.2), h, z]; g.beam([x, 0, z], q, 0.28, CHAR, 0.14); }
+  for (const [x, z] of [[-W, -0.4], [W, -d + 0.5], [-W, -d + 0.5]]) { const h = r.range(0.8, 2.2), q: V = [x + r.range(-0.2, 0.2), h, z]; g.beam([x, 0, z], q, 0.28, CHAR, 0.14); }
   g.beam([-0.8, 0.16, -1.6], [1.2, 0.3, -2.9], 0.3, CHAR, 0.14);
 }

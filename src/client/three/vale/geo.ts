@@ -32,6 +32,7 @@ export class Geo {
     return this;
   }
   get count(): number { return this.pos.length / 9; }
+  get turned(): number { return this.rot; }
 
   /** Everything since `from` (a count) set on ground of this height; how high each point stood over it is kept, for the wind. */
   private over: number[] = [];

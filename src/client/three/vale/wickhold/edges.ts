@@ -14,11 +14,12 @@ import { CHAR, OLDSTONE, PLANK, STONE, TIMBER } from '../ramps';
 const seed = (t: Thing) => new Rng(Math.round(t.x * 13 + t.y * 7) + 5);
 /** The face of a drop: great rough courses with buttresses, moss where the wet runs down, a string course under the rail. */
 export function scarp(g: Geo, t: Thing): void {
-  const { lo, hi } = t.more as { lo: number; hi: number }, r = seed(t), across = t.y === t.y2, a: [number, number] = across ? [t.x, t.y] : [t.x, Math.max(t.y, t.y2!)], b: [number, number] = across ? [t.x2!, t.y] : [t.x, Math.min(t.y, t.y2!)], { P, L } = face(a, b), tall = hi - lo;
+  const { lo, hi, clear } = t.more as { lo: number; hi: number; clear?: number }, r = seed(t), across = t.y === t.y2, a: [number, number] = across ? [t.x, t.y] : [t.x, Math.max(t.y, t.y2!)], b: [number, number] = across ? [t.x2!, t.y] : [t.x, Math.min(t.y, t.y2!)], { P, L } = face(a, b), tall = hi - lo;
   g.at(0, 0, 0);
   stones(g, P, 0, L, lo - 0.3, hi, r, OLDSTONE, tall > 4 ? 1.25 : 0.95);
   g.quad(P(0, hi - 0.34, 0.2), P(L, hi - 0.34, 0.2), P(L, hi, 0.2), P(0, hi, 0.2), STONE, 0.05), g.quad(P(0, hi, 0.2), P(L, hi, 0.2), P(L, hi, -0.5), P(0, hi, -0.5), STONE, 0.04);
   for (let u = 3; u < L - 2; u += tall > 4 ? 6.4 : 5) {
+    if (clear !== undefined && Math.abs(u - clear) < 2.8) continue;
     const w = tall > 4 ? 0.8 : 0.5, o = tall > 4 ? 0.95 : 0.5, y = hi - tall * 0.22;
     stones(g, (s, h, q = 0) => P(u - w + s, h, o * (1 - 0.45 * ((h - lo) / tall)) + q), 0, w * 2, lo - 0.3, y, r, STONE, 0.9);
     for (const s of [-1, 1]) { const q: V[] = [P(u + s * w, lo - 0.3, 0), P(u + s * w, lo - 0.3, o), P(u + s * w, y, o * 0.64), P(u + s * w, y, 0)]; s < 0 ? g.quad(q[0], q[1], q[2], q[3], OLDSTONE, -0.04) : g.quad(q[1], q[0], q[3], q[2], OLDSTONE, -0.04); }
