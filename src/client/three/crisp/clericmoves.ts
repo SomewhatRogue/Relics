@@ -65,7 +65,7 @@ export class ClericMoves {
     const kneel = h.act === 'idle' && !h.moving && !h.blocking ? kneelOf(h) : null, away = !!u.stowed || u.stowAt !== undefined;
     if (h.act !== 'idle' || h.moving || h.blocking || kneel) this.stood = now;
     if (this.aims(h) || h.blocking) this.fought = now;
-    Object.assign(g, { read: false, flare: 0, streak: NaN, end: 'right', left: h.act === 'throw' || h.blocking || !!kneel });
+    Object.assign(g, { read: false, flare: 0, tuck: 0, streak: NaN, end: 'right', left: h.act === 'throw' || h.blocking || !!kneel });
     this.hold(h.act === 'carry' || h.act === 'slam' || (away && h.act === 'idle' && !h.blocking && !kneel) || (kneel && this.kit === 'flail') ? 'away' : 'hand', now);
     out.face.fill(0), out.sh.fill(0);
     const key = kneel ? this.raise(out, kneel, h, now) : this.doing(out, n, away);
@@ -133,7 +133,7 @@ export class ClericMoves {
   }
 
   private roll(out: KP, k: number): void {
-    rollPose(out, k), out.sh.fill(0), (out.face[1] = 0.3);
+    rollPose(out, k), out.sh.fill(0), (out.face[1] = 0.3), (this.gear.tuck = Math.min(1, k / 0.15) * (1 - smooth(clamp((k - 0.72) / 0.28))));
     // (Round, and up out of it on bent knees. Its angles have gone once about: a turn is taken off them.)
     if (k > 0.72) { for (const p of [out.pr, out.ch, out.hd]) p[0] -= TAU; for (const f of [out.fL, out.fR]) f[3] -= TAU; mixInto(out, out, under(CAUGHT, this.ready), smooth((k - 0.72) / 0.28)); }
   }

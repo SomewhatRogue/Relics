@@ -2,7 +2,7 @@
 import { loft, type Part, type Ring } from './kit';
 import type { Ramp } from './paint';
 
-const ROW = 0.05, OUT = 0.007, IN = -0.003;
+const ROW = 0.056, OUT = 0.013, IN = -0.006;
 /** `rings` from the top down, as `loft` takes them. */
 export function mail(p: Part, r: Ramp, rings: Ring[], seg = 12, o: Parameters<typeof loft>[3] = {}): void {
   const top = rings[0][0], end = rings[rings.length - 1][0], n = Math.max(1, Math.round((top - end) / ROW)), h = (top - end) / n, all: Ring[] = [];
@@ -14,5 +14,5 @@ export function mail(p: Part, r: Ramp, rings: Ring[], seg = 12, o: Parameters<ty
   };
   for (let i = 0; i < n; i++) all.push(at(top - i * h, IN), at(top - (i + 0.78) * h, OUT));
   all.push(at(end, IN));
-  loft(p, r, all, { seg, ...o });
+  loft(p, r, all, { seg, flat: true, ...o });
 }

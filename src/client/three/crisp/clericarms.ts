@@ -22,7 +22,7 @@ export const LINKS = 6;
 const side: [number, number, number] = [0, Math.PI / 2, 0];
 
 function mace(w: Part, g: Part): void {
-  loft(w, WOOD, [[0.2, 0.02, 0.02], [0.02, 0.023, 0.023], [-0.36, 0.021, 0.021]], { seg: 7 });
+  loft(w, IRON, [[0.2, 0.02, 0.02], [0.02, 0.023, 0.023], [-0.36, 0.021, 0.021]], { seg: 7 });
   loft(w, LEATHER, [[0.14, 0.026, 0.026], [-0.09, 0.028, 0.028]], { seg: 7 });
   blob(w, GOLD, [0.034, 0.034, 0.034], [0, 0.21, 0], [0, 0, 0], undefined, false, 8, 6);
   loft(w, GOLD, [[-0.335, 0.03, 0.03], [-0.35, 0.044, 0.044], [-0.375, 0.044, 0.044], [-0.385, 0.034, 0.034]], { seg: 9 });
@@ -69,8 +69,17 @@ function censer(b: Part, c: Part): void {
   loft(b, BRASS, [[0.108, 0.008, 0.008], [0.085, 0.022, 0.022], [0.075, 0.04, 0.04], [0.05, 0.066, 0.066], [0.036, 0.07, 0.07], [0.032, 0.05, 0.05]], { seg: 10 });
   for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; loft(b, BRASS, [[0.04, 0.011, 0.011], [-0.01, 0.011, 0.011]], { seg: 4, at: [Math.sin(a) * 0.066, 0, Math.cos(a) * 0.066] }); }
   loft(b, BLACK, [[0.035, 0.03, 0.03], [-0.004, 0.03, 0.03]], { seg: 6 });
-  loft(c, COAL, [[0.036, 0.05, 0.05], [0.02, 0.06, 0.06], [0, 0.06, 0.06]], { seg: 9, flat: true });
-  blob(c, HEART, [0.03, 0.016, 0.03], [0, 0.034, 0], [0, 0, 0], undefined, true, 6, 4);
+  loft(c, COAL, [[0.036, 0.05, 0.05], [0.02, 0.06, 0.06], [-0.004, 0.06, 0.06]], { seg: 9 });
+}
+
+/** A held light: a hard bright heart and points every way, long and short, so it is a star from any side and never a disc. */
+function star(p: Part): void {
+  const put = (r: typeof LIGHT, x: number, y: number, z: number, l: number, w: number): void => {
+    const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x, y, z).normalize()));
+    thorn(p, r, w, l, [0, 0, 0], [e.x, e.y, e.z], 0, 4);
+  };
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; put(LIGHT, Math.sin(a), 0, Math.cos(a), 0.12, 0.034), put(COAL, Math.sin(a + 0.52), 0.8, Math.cos(a + 0.52), 0.088, 0.034), put(COAL, Math.sin(a + 0.52), -0.8, Math.cos(a + 0.52), 0.088, 0.034); }
+  put(LIGHT, 0, 1, 0, 0.16, 0.036), put(LIGHT, 0, -1, 0, 0.16, 0.036), blob(p, HEART, [0.046, 0.05, 0.046], [0, 0, 0], [0, 0, 0], undefined, true, 7, 5);
 }
 
 function links(g: Record<string, Part>, h: Hung): void {
@@ -89,5 +98,5 @@ export function makeClericArms(g: Record<string, Part>, kit: ClericKit): void {
   else censer(g.bo, g.ce);
   if (kit === 'mace') mace(g.sw, g.gl);
   if (kit === 'censer') sword(g.sw, g.bl, g.pel);
-  blob(g.pa, LIGHT, [0.05, 0.05, 0.05], [0, 0, 0], [0, 0, 0], undefined, true, 7, 5), blob(g.pa, HEART, [0.036, 0.036, 0.036], [0, 0, 0], [0, 0, 0], (v) => v.multiplyScalar(1 + 0.5 * Math.max(0, Math.cos(Math.atan2(v.z, v.x) * 3)) ** 3), true, 9, 5);
+  star(g.pa);
 }

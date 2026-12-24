@@ -55,10 +55,10 @@ export function head(g: Record<string, Part>, look: number): void {
 export function shoulders(c: Part, look: number): void {
   const cowl = look === 1;
   const at = (u: number, a: number, o: P3, out = 0): void => {
-    const k = Math.sin(Math.min(1, u * 1.2) * Math.PI * 0.5), dag = cowl ? 0.01 * Math.cos(5 * a) : 0.03 * Math.abs(Math.cos(4 * a)) - 0.015, ridge = cowl ? 0 : Math.round(u * 6) % 2 ? 0.006 : -0.003, r = ridge + out;
-    o.set(Math.sin(a) * (0.082 + 0.185 * k + r), 0.5 - 0.2 * u ** 1.35 + dag * u ** 4, Math.cos(a) * (0.08 + 0.112 * k + r) - 0.01);
+    const k = Math.sin(Math.min(1, u * 1.2) * Math.PI * 0.5), dag = cowl ? 0.01 * Math.cos(5 * a) : 0.03 * Math.abs(Math.cos(4 * a)) - 0.015, ridge = cowl ? 0 : Math.round(u * 8) % 2 ? 0.011 : -0.005, r = ridge + out;
+    o.set(Math.sin(a) * (0.082 + 0.2 * k + r), 0.5 - 0.165 * u ** 1.3 + dag * u ** 4, Math.cos(a) * (0.08 + 0.12 * k + r) - 0.01);
   };
-  wrap(c, cowl ? HEM : MAIL, 6, 24, (u, a, o) => at(u, a, o), { two: true });
+  wrap(c, cowl ? HEM : MAIL, 8, 22, (u, a, o) => at(u, a, o), { two: true, flat: !cowl });
   if (!cowl) return;
   // The roll of it round his neck, and the hood fallen open down his back.
   loft(c, HEM, [[0.545, 0.098, 0.094, 0, -0.012], [0.53, 0.126, 0.122, 0, -0.018], [0.485, 0.14, 0.134, 0, -0.02], [0.45, 0.12, 0.116, 0, -0.016]], { seg: 14 });

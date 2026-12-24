@@ -15,7 +15,7 @@ exports.poses = (w) => {
   CUT[w].forEach(([up, on], c) => list.push([`blow ${c + 1} back`, tap(c), 0.5 + up - 0.017], [`blow ${c + 1}`, tap(c), 0.5 + up + on * 0.6], [`blow ${c + 1} end`, tap(c), 0.5 + up + on + 0.03]));
   list.push(['held half', held(w), 0.5 + FULL[w] * 0.35], ['held full', held(w), 0.5 + FULL[w] + 0.12], ['let go', held(w), out + 0.05], ['let go 2', held(w), out + 0.12], ['held walking', [go(), { t: 0.6, h: { act: 'charge' }, v: V * 0.5 }], 0.6 + FULL[w]]);
   list.push(['light up', LIT, 1.1], ['struck', LIT, 1.26], ['light walking', [go(), { t: 0.6, h: { blocking: true }, v: V * 0.45 }], 1.3]);
-  for (const [r, at] of [['sanctuary', 0.25], ['chain', 0.15], ['light', 0.3]]) list.push([r + ' up', skill(r), 0.5 + at - 0.07], [r, skill(r), 0.5 + at + 0.04], [r + ' end', skill(r), 0.5 + at + 0.16]);
+  for (const [r, at] of [['sanctuary', 0.25], ['chain', 0.15], ['light', 0.3]]) list.push([(r === 'light' ? 'open' : r) + ' up', skill(r), 0.5 + at - 0.07], [r === 'light' ? 'open' : r, skill(r), 0.5 + at + 0.04], [(r === 'light' ? 'open' : r) + ' end', skill(r), 0.5 + at + 0.16]);
   list.push(['raise', KNEEL, 2.2], ['roll', ROLL, 0.62], ['roll out', ROLL, 0.8], ['slide', [go(), { t: 0.6, h: { act: 'attack', heavy: false, combo: 0, slide: true }, v: 5 }], 0.95],
     ['hurt', [idle(0), { t: 0.5, h: { act: 'hurt', actDur: 0.25 } }], 0.58], ['down', [idle(0), DOWN], 1.8], ['raised', [idle(0), DOWN, idle(1.8)], 2.05]);
   return list;

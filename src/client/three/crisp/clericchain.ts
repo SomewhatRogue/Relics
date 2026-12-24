@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import type { Hung } from './clericarms';
 import { V, aim, clamp } from './kit';
 
-const GRAVITY = 15, STEP = 1 / 120, ROUNDS = 8, FASTEST = 34, PULL = 62;
-const d = V(), t = V(), q = V(), at = V(), front = V(), inv = new THREE.Matrix4();
+const GRAVITY = 23, STEP = 1 / 120, ROUNDS = 8, FASTEST = 34, PULL = 62;
+const going = V(), d = V(), t = V(), q = V(), at = V(), front = V(), inv = new THREE.Matrix4();
 type Bones = Record<string, THREE.Bone>;
 
 export class Chain {
@@ -43,6 +43,8 @@ export class Chain {
     if (!this.on || dt > 0.25) return this.reset(pin);
     if (!(dt > 0)) return;
     const { p, v, was, s } = this, n = Math.min(12, Math.max(1, Math.ceil(dt / STEP - 1e-6))), h = dt / n, last = p.length - 1, hard = Math.min(1, fling.length());
+    // (The air drags at it; and it settles under the hand that carries it, not under where the hand was.)
+    going.copy(pin).sub(this.from).divideScalar(dt).multiplyScalar(1 - Math.exp(-h * 3));
     for (let k = 1; k <= n; k++) {
       p[0].lerpVectors(this.from, pin, k / n);
       for (let i = 1; i <= last; i++) {
@@ -60,8 +62,8 @@ export class Chain {
       }
       // (And never a gap between two links, however hard it is swung.)
       for (let i = 1; i <= last; i++) p[i].addScaledVector(d.copy(p[i]).sub(p[i - 1]), this.len(i) / (d.length() || 1e-4) - 1);
-      const drag = Math.exp(-h * 1.5);
-      for (let i = 1; i <= last; i++) v[i].copy(p[i]).sub(was[i]).divideScalar(h).multiplyScalar(drag).clampLength(0, FASTEST);
+      const drag = Math.exp(-h * 4.2);
+      for (let i = 1; i <= last; i++) v[i].copy(p[i]).sub(was[i]).divideScalar(h).multiplyScalar(drag).add(going).clampLength(0, FASTEST);
     }
     this.from.copy(pin);
   }

@@ -2,7 +2,8 @@
  * The crisp Cleric in a pose: clericshape.ts's bones put where a plain pose (pose.ts) has them, the vestment's skirts hung on him
  * (clericskirt.ts), the censer or the flail's ball let hang on its chain (clericchain.ts). In a pose of his, `wR` is the way the mace's
  * head, the sword's point or the flail's haft goes from his fist, `sh` is which way what is on the chain is thrown, its length how hard
- * (nought: it hangs), and `face` is [the light in the mace's head, how high the coals burn, the light in his left palm]. Where light
+ * (nought: it hangs), and `face` is [the light in the mace's head, how high the coals burn, the light he holds: in the censer, or in his bare
+ * left palm]. Where light
  * leaves him is `tip`; `lead` puts today's figure's own mark (`bladeTip`, which the effects read) there.
  */
 import * as THREE from 'three';
@@ -25,14 +26,14 @@ export interface ClericGear {
   at: 'hand' | 'away'; was: 'hand' | 'away'; over: number;
   /** The pose is today's figure's: `sh` and `face` say nothing of his. */
   read: boolean;
-  /** How far the vestment is thrown open. */
-  flare: number;
+  /** How far the vestment is thrown open; how far it is gathered in under him (a roll). */
+  flare: number; tuck: number;
   /** A streak behind what he swings, from this moment on (the room's clock), and which: the weapon in his right hand, or the thing on the chain. */
   streak: number; end: 'right' | 'chain';
   /** Light leaves by his left hand (the censer, his palm), not by what is in his right. */
   left: boolean;
 }
-export const newClericGear = (): ClericGear => ({ at: 'hand', was: 'hand', over: 1, read: false, flare: 0, streak: NaN, end: 'right', left: false });
+export const newClericGear = (): ClericGear => ({ at: 'hand', was: 'hand', over: 1, read: false, flare: 0, tuck: 0, streak: NaN, end: 'right', left: false });
 
 const HAND = 0.03, SOLE = 0.076, NONE = 0.001;
 /** As fast as his vestment is ever carried through the air (his own units a second): a little over his run. */
@@ -50,6 +51,7 @@ export class CrispCleric extends CrispBody {
   readonly chain: Chain;
   readonly skirts: Skirts;
   private readonly streak = new Streak();
+  private readonly was = { x: 0, y: 0, z: 0, a: 0 };
   constructor(readonly kit: ClericKit = 'mace', paints: readonly Ramp[] = CLERIC_PAINTS, look = 0) {
     super(clericShape(kit, look), paints);
     (this.moves = new ClericMoves(kit, this.gear)), (this.chain = new Chain(hungOf(kit))), (this.skirts = new Skirts(this.g));
@@ -65,12 +67,12 @@ export class CrispCleric extends CrispBody {
     const [light, coal, palm] = read ? [0, 0.4, 0] : p.face, flail = this.kit === 'flail';
     // The light in the mace's head; the coals; the light in his palm.
     g.gl.position.set(0, -MACE_HEAD, 0).applyMatrix4(g.sw.matrix), g.gl.quaternion.copy(g.sw.quaternion), g.gl.scale.setScalar(this.kit === 'mace' && light > 0.02 ? 0.55 + 0.75 * light : NONE);
-    g.pa.position.copy(fistL).addScaledVector(k.copy(fistL).sub(g.faL.position).normalize(), 0.075), g.pa.quaternion.copy(g.faL.quaternion), g.pa.scale.setScalar(palm > 0.02 ? 0.3 + palm : NONE);
-    this.coal = 0.8 + 0.55 * coal;
+    g.pa.position.copy(fistL).addScaledVector(k.copy(fistL).sub(g.faL.position).normalize(), 0.075), g.pa.quaternion.copy(g.faL.quaternion), g.pa.scale.setScalar(palm > 0.02 ? 0.35 + palm * (flail ? 1 : 1.25) : NONE);
+    this.coal = 0.95 + 0.2 * clamp(coal);
     for (const x of Object.values(g)) x.updateMatrix();
     flail ? pin.set(0, -REACH.flail.tip, 0).applyMatrix4(g.sw.matrix) : pin.copy(fistL);
     read ? fling.set(0, 0, 0) : fling.fromArray(p.sh);
-    (this.skirts.flare = this.gear.flare), this.skirts.set();
+    (this.skirts.flare = this.gear.flare), (this.skirts.tuck = this.gear.tuck), this.skirts.set();
   }
   private coal = 1;
 
@@ -130,13 +132,16 @@ export class CrispCleric extends CrispBody {
   }
 
   blow(...o: Parameters<CrispBody['blow']>): void {
-    const [x, y, z, turn, now, dt] = o, s = this.root.scale.x, l = this.last, c = this.chain, g = this.g;
-    // The chain keeps its place in the world while he goes (a leap across the map, and it hangs afresh).
-    const dx = (x - l.x) / s, dy = (y - l.y) / s, dz = (z - l.z) / s, c0 = Math.cos(l.a), s0 = Math.sin(l.a);
+    const [x, y, z, turn, now, dt] = o, s = this.root.scale.x, l = this.last, w = this.was, c = this.chain, g = this.g;
+    // The chain keeps its place in the world while he goes (a leap across the map, and it hangs afresh). It is stepped every
+    // frame, the cloth not (body.ts), so it has its own word on where he was.
+    const dx = (x - w.x) / s, dy = (y - w.y) / s, dz = (z - w.z) / s, c0 = Math.cos(w.a), s0 = Math.sin(w.a);
     if (!l.on || dt > 0.25 || Math.hypot(dx, dy, dz) > 1.5) c.lose();
-    else c.carry(dx * c0 - dz * s0, dy, dx * s0 + dz * c0, Math.atan2(Math.sin(turn - l.a), Math.cos(turn - l.a)));
+    else c.carry(dx * c0 - dz * s0, dy, dx * s0 + dz * c0, Math.atan2(Math.sin(turn - w.a), Math.cos(turn - w.a)));
+    Object.assign(w, { x, y, z, a: turn });
     c.step(dt, pin, fling, g, o[9] ?? 0), c.lay(g);
     g.ce.position.copy(g.bo.position), g.ce.quaternion.copy(g.bo.quaternion), g.ce.scale.setScalar(this.kit === 'flail' ? NONE : this.coal), g.ce.updateMatrix();
+    if (this.kit !== 'flail') g.pa.position.copy(g.bo.position), g.pa.quaternion.copy(g.bo.quaternion), g.pa.updateMatrix();
     // (Nor is his vestment blown out like a bell by a roll.)
     const d = Math.hypot(x - l.x, y - l.y, z - l.z), most = MOST * s * dt;
     if (d > most && d < 1.5) (l.x = lerp(x, l.x, most / d)), (l.y = lerp(y, l.y, most / d)), (l.z = lerp(z, l.z, most / d));
