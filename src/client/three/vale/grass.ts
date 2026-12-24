@@ -1,9 +1,9 @@
 /** What grows out of the ground: grass by the blade, in tufts, taller where nobody treads; the standing wheat; a few flowers. Built a piece at a time and drawn only near your hero. */
 import type { GameMap } from '../../../shared/arena';
 import { Rng } from '../../../shared/rng';
-import { COTTAGE, type Vale } from '../../../shared/vale/things';
+import { COTTAGE, inField, type Vale } from '../../../shared/vale/things';
 import { SIZE } from '../../../shared/vale/scale';
-import { inField, roadAt } from './floor';
+import { roadAt } from './floor';
 import { Geo, type Ramp } from './geo';
 import { GRASS, HAY, PETAL, WHEAT } from './ramps';
 
@@ -11,8 +11,17 @@ const DRY: Ramp = [0x2b2a17, 0x474223, 0x676033, 0x8b8144, 0xb0a35c];
 const PALE: Ramp = [0x6a6a58, 0x8b8b74, 0xa9a88e, 0xc6c4a8, 0xe2dfc4];
 const roll = (x: number, y: number) => Math.sin(x * 0.31 + Math.sin(y * 0.21) * 2) * 0.5 + Math.sin(y * 0.37 + x * 0.13 + 2) * 0.5;
 
-/** Everything growing on the box (x0, y0) to (x1, y1). */
-export function growBox(m: GameMap, v: Vale, x0: number, y0: number, x1: number, y1: number): Geo {
+/** Only what of the valley touches a box, so a blade of grass is not asked about a road three miles off. */
+export function nearBox(v: Vale, x0: number, y0: number, x1: number, y1: number, by = 5): Vale {
+  const hit = (a: number, b: number, c: number, d: number) => a < x1 + by && c > x0 - by && b < y1 + by && d > y0 - by;
+  const roads: Vale['roads'] = [];
+  for (const { pts, half } of v.roads) for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; if (hit(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.max(a.x, b.x), Math.max(a.y, b.y))) roads.push({ half, pts: [a, b] }); }
+  return { ...v, roads, fields: v.fields.filter((f) => hit(f.x, f.y, f.x + f.w, f.y + f.h)), things: v.things.filter((o) => o.x2 === undefined && hit(o.x - 6, o.y - 6, o.x + 6, o.y + 6)) };
+}
+
+/** Everything growing on the box (x0, y0) to (x1, y1), stood on ground `up` high. */
+export function growBox(m: GameMap, all: Vale, x0: number, y0: number, x1: number, y1: number, up: (x: number, z: number) => number): Geo {
+  const v = nearBox(all, x0, y0, x1, y1);
   const g = new Geo(), r = new Rng(Math.round(x0 * 31 + y0 * 17) + 7), crops = v.fields.filter((f) => f.mat === 'crop'), bare = v.fields.filter((f) => f.mat !== 'crop'), homes = v.things.filter((o) => o.k === 'cottage' || o.k === 'fire');
   const feet = v.things.filter((o) => o.x2 === undefined && o.k !== 'bush' && o.x > x0 - 4 && o.x < x1 + 4 && o.y > y0 - 4 && o.y < y1 + 4);
   for (let i = 0, n = Math.round((x1 - x0) * (y1 - y0) * 3.1); i < n; i++) {
@@ -42,5 +51,6 @@ export function growBox(m: GameMap, v: Vale, x0: number, y0: number, x1: number,
     }
   }
   void m;
+  g.drape(0, up);
   return g;
 }

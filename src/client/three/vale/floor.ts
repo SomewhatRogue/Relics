@@ -6,16 +6,15 @@
 import * as THREE from 'three';
 import type { GameMap } from '../../../shared/arena';
 import { Rng } from '../../../shared/rng';
-import { offRoad, type Field, type Vale } from '../../../shared/vale/things';
+import { STEP, reliefAt } from '../../../shared/vale/relief';
+import { inField, offRoad, type Vale } from '../../../shared/vale/things';
 import { toonize } from '../post';
 import { hillAt } from './hills';
 
-const PER = 4, TILE = 256, PX = 32;
+const TILE = 256, PX = 32;
 const css = (h: number) => '#' + h.toString(16).padStart(6, '0');
 
-/** How far inside a field a spot is (tiles; less than 0 outside). */
-export const inField = (f: Field, x: number, y: number): number => Math.min(x - f.x, f.x + f.w - x, y - f.y, f.y + f.h - y);
-export const roadAt = (v: Vale, x: number, y: number): number => Math.max(...v.roads.map((q) => q.half - offRoad(q.pts, x, y)));
+export const roadAt = (v: Vale, x: number, y: number): number => v.roads.reduce((k, q) => Math.max(k, q.half - offRoad(q.pts, x, y)), -9);
 
 /** A tiling picture: a base tone, then strokes and specks laid over it, wrapping at the edges. */
 function tile(seed: number, base: number, draw: (put: (x: number, y: number, w: number, h: number, col: number) => void, r: Rng) => void): THREE.CanvasTexture {
@@ -72,24 +71,47 @@ const PICK = /* glsl */ `
   diffuseColor.rgb = c;
 }`;
 
-export interface Floor { mesh: THREE.Mesh; dispose(): void }
-export function buildFloor(m: GameMap, v: Vale): Floor {
-  const S = v.skirt, x0 = -S, z0 = -S, sw = m.w + S * 2, sh = m.h + S * 2, W = sw * PER, H = sh * PER, d = new Uint8Array(W * H * 4), q = (t: number) => Math.max(0, Math.min(255, Math.round((0.5 + t / 4) * 255)));
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const x = x0 + (i + 0.5) / PER, z = z0 + (j + 0.5) / PER, o = (j * W + i) * 4;
-    d[o] = q(Math.max(-2, roadAt(v, x, z)));
-    let crop = -2, mud = -2, stub = -2;
-    for (const f of v.fields) { const e = inField(f, x, z); if (f.mat === 'crop') crop = Math.max(crop, e); else if (f.mat === 'mud') mud = Math.max(mud, e); else stub = Math.max(stub, e); }
-    (d[o + 1] = q(mud)), (d[o + 2] = q(crop)), (d[o + 3] = q(stub));
+/** The ground's height for drawing: the valley's own hills, or a test piece's painted ones past its edge. */
+export const groundUp = (m: GameMap, v: Vale) => (x: number, z: number): number => (v.relief ? reliefAt(v, m.w, m.h, x, z) : hillAt(m.w, m.h, x, z));
+
+/** What lies where, `per` numbers to a tile, each how far inside a thing's edge the spot is (road, mud, crop, stubble). Only worked out near something. */
+function whatLies(m: GameMap, v: Vale, per: number): THREE.DataTexture {
+  const S = v.skirt, W = (m.w + S * 2) * per, H = (m.h + S * 2) * per, d = new Uint8Array(W * H * 4), q = (t: number) => Math.max(0, Math.min(255, Math.round((0.5 + t / 4) * 255)));
+  const each = (x0: number, y0: number, x1: number, y1: number, k: number, at: (x: number, y: number) => number) => {
+    const i0 = Math.max(0, Math.floor((x0 + S - 2) * per)), i1 = Math.min(W - 1, Math.ceil((x1 + S + 2) * per)), j0 = Math.max(0, Math.floor((y0 + S - 2) * per)), j1 = Math.min(H - 1, Math.ceil((y1 + S + 2) * per));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const o = (j * W + i) * 4 + k, n = q(at((i + 0.5) / per - S, (j + 0.5) / per - S)); if (n > d[o]) d[o] = n; }
+  };
+  for (const { pts, half } of v.roads) for (let n = 1; n < pts.length; n++) {
+    // (A long leg in short ones, so the box round it stays small.)
+    const a = pts[n - 1], b = pts[n], cut = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 12));
+    for (let c = 0; c < cut; c++) {
+      const at = (t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }), p = at(c / cut), e = at((c + 1) / cut), leg = [p, e];
+      each(Math.min(p.x, e.x) - half, Math.min(p.y, e.y) - half, Math.max(p.x, e.x) + half, Math.max(p.y, e.y) + half, 0, (x, y) => half - offRoad(leg, x, y));
+    }
   }
-  const what = new THREE.DataTexture(d, W, H);
-  (what.magFilter = what.minFilter = THREE.LinearFilter), (what.needsUpdate = true);
-  const maps = { tWhat: what, tGrass: grassTile(), tEarth: earthTile(), tMud: mudTile(), tStub: stubbleTile() };
-  const g = new THREE.PlaneGeometry(sw, sh, Math.round(sw / 4), Math.round(sh / 4));
-  g.rotateX(-Math.PI / 2), g.translate(x0 + sw / 2, 0, z0 + sh / 2);
-  const p = g.getAttribute('position') as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) p.setY(i, hillAt(m.w, m.h, p.getX(i), p.getZ(i)));
-  g.computeVertexNormals();
+  for (const f of v.fields) each(f.x, f.y, f.x + f.w, f.y + f.h, f.mat === 'mud' ? 1 : f.mat === 'crop' ? 2 : 3, (x, y) => inField(f, x, y));
+  const t = new THREE.DataTexture(d, W, H);
+  (t.magFilter = t.minFilter = THREE.LinearFilter), (t.needsUpdate = true);
+  return t;
+}
+
+/** Ground in one square, `n` steps a side, on the very lattice the heights are kept on (relief.ts). */
+function square(x0: number, z0: number, w: number, h: number, up: (x: number, z: number) => number): THREE.PlaneGeometry {
+  const g = new THREE.PlaneGeometry(w, h, Math.round(w / STEP), Math.round(h / STEP));
+  g.rotateX(-Math.PI / 2), g.translate(x0 + w / 2, 0, z0 + h / 2);
+  const p = g.getAttribute('position') as THREE.BufferAttribute, n = g.getAttribute('normal') as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), dx = up(x + 2, z) - up(x - 2, z), dz = up(x, z + 2) - up(x, z - 2), l = Math.hypot(dx, 4, dz);
+    p.setY(i, up(x, z)), n.setXYZ(i, -dx / l, 4 / l, -dz / l);
+  }
+  g.computeBoundingSphere();
+  return g;
+}
+
+export interface Floor { group: THREE.Group; dispose(): void }
+export function buildFloor(m: GameMap, v: Vale): Floor {
+  const S = v.skirt, x0 = -S, z0 = -S, sw = m.w + S * 2, sh = m.h + S * 2, up = groundUp(m, v);
+  const maps = { tWhat: whatLies(m, v, m.w > 200 ? 2 : 4), tGrass: grassTile(), tEarth: earthTile(), tMud: mudTile(), tStub: stubbleTile() };
   const mat = toonize(new THREE.MeshLambertMaterial({ color: 0xffffff })), was = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh2, r) => {
     was.call(mat, sh2, r);
@@ -99,7 +121,10 @@ export function buildFloor(m: GameMap, v: Vale): Floor {
     sh2.fragmentShader = SHADE + '\n' + sh2.fragmentShader.replace('#include <map_fragment>', PICK);
   };
   mat.customProgramCacheKey = () => 'vale-floor';
-  const mesh = new THREE.Mesh(g, mat);
-  mesh.receiveShadow = true;
-  return { mesh, dispose: () => (g.dispose(), mat.dispose(), Object.values(maps).forEach((t) => t.dispose())) };
+  const group = new THREE.Group(), BLOCK = 128;
+  for (let z = z0; z < z0 + sh; z += BLOCK) for (let x = x0; x < x0 + sw; x += BLOCK) {
+    const mesh = new THREE.Mesh(square(x, z, Math.min(BLOCK, x0 + sw - x), Math.min(BLOCK, z0 + sh - z), up), mat);
+    (mesh.receiveShadow = true), (mesh.matrixAutoUpdate = false), group.add(mesh);
+  }
+  return { group, dispose: () => (group.children.forEach((c) => (c as THREE.Mesh).geometry.dispose()), mat.dispose(), Object.values(maps).forEach((t) => t.dispose())) };
 }

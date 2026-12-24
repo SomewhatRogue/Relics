@@ -33,6 +33,13 @@ export class Geo {
   }
   get count(): number { return this.pos.length / 9; }
 
+  /** Everything since `from` (a count) set on ground of this height; how high each point stood over it is kept, for the wind. */
+  private over: number[] = [];
+  drape(from: number, up: (x: number, z: number) => number): void {
+    const p = this.pos;
+    for (let i = from * 9; i < p.length; i += 3) (this.over[i / 3] = p[i + 1]), (p[i + 1] += up(p[i], p[i + 2]));
+  }
+
   /** One facet. `v`: how lit (left out: by its own facing), `soft`: 0 to 1, how much the room's light treats it as facing up (leaves, grass: no flicker from facet to facet). */
   tri(p: V, q: V, r: V, ramp: Ramp, jit = 0, v?: number, soft = 0): void {
     const { a, b, c, n } = this;
@@ -98,8 +105,8 @@ export class Geo {
   }
 
   /** A rough lump (a rock, a crown's dark inside): a ball knocked about, its flats left flat. */
-  lump(x: number, y: number, z: number, rx: number, ry: number, rz: number, ramp: Ramp, r: Rng, rough = 0.2, dim = 0): void {
-    const rows = 5, cols = 8, g: V[][] = [];
+  lump(x: number, y: number, z: number, rx: number, ry: number, rz: number, ramp: Ramp, r: Rng, rough = 0.2, dim = 0, rows = 5, cols = 8): void {
+    const g: V[][] = [];
     for (let i = 0; i <= rows; i++) {
       const p = (i / rows) * Math.PI, ring: V[] = [];
       for (let k = 0; k < cols; k++) {
@@ -120,6 +127,7 @@ export class Geo {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new THREE.Int8BufferAttribute(new Int8Array(this.nor.map((v) => Math.round(v * 127))), 3, true));
     g.setAttribute('color', new THREE.Uint8BufferAttribute(new Uint8Array(this.col.map((v) => Math.round(v * 255))), 3, true));
+    if (this.over.length) g.setAttribute('over', new THREE.Float32BufferAttribute(this.over, 1));
     g.computeBoundingSphere();
     return g;
   }

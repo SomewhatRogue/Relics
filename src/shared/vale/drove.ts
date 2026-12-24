@@ -42,7 +42,8 @@ const things: Thing[] = [
 // Bushes, walked through: at the feet of things and along the hedges, never scattered evenly.
 for (const [x, y, s] of [[24.6, 86, 1.1], [23, 82.6, 0.8], [49.6, 80.4, 0.9], [51.2, 77.9, 0.7], [70, 58.6, 1.1], [68.6, 53.4, 0.9], [8.6, 54, 1], [28.8, 54, 0.8], [31.4, 53.2, 0.6], [68.4, 40.4, 1], [64, 36.6, 0.8], [53.6, 30.4, 0.9], [61.6, 24.4, 1.1], [30.6, 11, 0.9], [26.4, 7, 0.8], [10.6, 24.6, 0.8], [6, 14, 1.1], [71, 14.6, 1], [47.8, 5.6, 0.7], [62.6, 5.4, 1]]) things.push({ k: 'bush', x, y, s, seed: Math.round(x * 7 + y) });
 
-const vale: Vale = {
+/** (Set down by the gate in the whole valley too: valley.ts.) */
+export const DROVE: Vale = {
   things, roads: [{ pts: road, half: 1.9 }, { pts: [{ x: 38, y: 69.5 }, { x: 47, y: 72.6 }, { x: 53, y: 69 }, { x: 56.4, y: 66.4 }], half: 1.2 }, { pts: [{ x: 35, y: 36 }, { x: 28, y: 31 }, { x: 21, y: 27.4 }], half: 0.9 }],
   fields: [{ x: 5, y: 54.6, w: 23.5, h: 15, mat: 'crop' }, { x: 5, y: 69.6, w: 25, h: 7, mat: 'stubble' }, { x: 47, y: 64.8, w: 22, h: 10, mat: 'mud' }, { x: 15.6, y: 23, w: 9.6, h: 8.4, mat: 'mud' }],
   skirt: 60,
@@ -60,7 +61,7 @@ export function drovePlan(job: Job): TerrPlan {
   const edge = solids([run('fence', 2.6, 1, 2.6, H - 1), run('fence', W - 2.6, 1, W - 2.6, H - 1), run('fence', 2.6, 1, 38, 1), run('fence', 43.6, 1, W - 2.6, 1), run('fence', 2.6, H - 1, W - 2.6, H - 1)]);
   const map: GameMap = {
     name: 'THE DROVE', w: W, h: H, wallFace: 3, rounds: [...solids(things.filter((o) => o.y > 0)), ...edge], blocks: [], braziers: [], torches: [],
-    hero: { x: 36.6, y: 90 }, exit: { x: 39, y: 0, w: 3.6, h: 0.9 }, theme, water: [], soil: [], marks: [], vale,
+    hero: { x: 36.6, y: 90 }, exit: { x: 39, y: 0, w: 3.6, h: 0.9 }, theme, water: [], soil: [], marks: [], vale: DROVE,
     stretches: [{ name: 'THE DROVE', keep: [], packs: [401, 402, 403] }],
   };
   return { map, foes: k.foes, props: k.props, chests: k.chests, zones: [{ name: 'The Drove', kind: 'zone', x: 0, y: 0, w: W, h: H, stretch: 0 }] };

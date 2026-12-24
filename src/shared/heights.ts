@@ -5,9 +5,13 @@
  * Pure. Nothing in the fight reads it.
  */
 import { raised, inArea, levelAt, type Area, type GameMap, type Ledge } from './arena.js';
+import { reliefAt } from './vale/relief.js';
 
 /** Whether a map is land (its heights are earth, laid with shared/terrkit.ts), not the town's stone levels. */
-export const isLand = (m: GameMap) => !!m.ledges?.some(raised);
+/** (The valley's hills are earth too, for the eye only: shared/vale/relief.ts.) */
+export const isLand = (m: GameMap) => !!m.vale?.relief || !!m.ledges?.some(raised);
+/** Levels to a tile of the valley's height (a level is drawn 0.75 tiles high: client/three/ground.ts LEDGE_H). */
+const LV = 1 / 0.75;
 
 /** A ramp's run: the level at its low edge, at its high edge, its axis, and whether its high edge is at its start (north or west). */
 export interface Run { lo: number; hi: number; alongY: boolean; hiFirst: boolean }
@@ -28,6 +32,7 @@ export function upRamp(q: Area, r: Run, x: number, y: number): number {
 
 /** The ground's height at a point, in levels: whole on the flat, running smoothly up an earth slope. */
 export function heightAt(m: GameMap, x: number, y: number): number {
+  if (m.vale?.relief) return reliefAt(m.vale, m.w, m.h, x, y) * LV;
   let h = -1;
   for (const l of m.ledges ?? []) {
     if (!raised(l)) continue;

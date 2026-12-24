@@ -26,7 +26,7 @@ export class LowCam {
   }
 
   /** x, z: your hero. ground: the ground's height under them. want: how much to lift, 0 to 1. */
-  update(x: number, ground: number, z: number, want: number, W: number, H: number, dt: number, shake: number): void {
+  update(x: number, ground: number, z: number, want: number, W: number, H: number, dt: number, shake: number, under: (x: number, z: number) => number = () => -99): void {
     const c = this.cam, at = this.at;
     this.lift = nextLift(this.lift, want, dt);
     const n = lowMix(W, H, this.lift);
@@ -37,6 +37,8 @@ export class LowCam {
     c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
     const j = shake > 0.2 ? shake * 0.02 : 0;
     c.position.set(at.x + (Math.random() - 0.5) * j, at.y + n.up + (Math.random() - 0.5) * j, at.z + n.behind);
+    // (Coming down a hill, the ground behind your hero stands higher than they do: the lens keeps clear of it.)
+    c.position.y = Math.max(c.position.y, under(at.x, at.z + n.behind) + 2.6);
     c.rotation.set(-n.down * RAD, 0, 0, 'YXZ');
     c.updateMatrixWorld();
     LOWU.uLow.value.x = 1;

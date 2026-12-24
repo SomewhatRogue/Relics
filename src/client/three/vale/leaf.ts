@@ -23,21 +23,23 @@ function spray(g: Geo, p: V, n: V, size: number, ramp: Ramp, v: number, r: Rng):
 }
 
 /** A crown of boughs. `thick`: sprays per square tile; `size`: a leaf's length. */
-export function crown(g: Geo, boughs: readonly Bough[], ramp: Ramp, r: Rng, thick = 5, size = 0.55, dark?: Ramp): void {
+export function crown(g: Geo, boughs: readonly Bough[], ramp: Ramp, r: Rng, thick = 5, size = 0.55, q = 1): void {
   let x = 0, y = 0, top = -1e9, low = 1e9, wide = 0;
   for (const b of boughs) (x += b.x / boughs.length), (y += b.y / boughs.length), (top = Math.max(top, b.y + b.r)), (low = Math.min(low, b.y - b.r));
   for (const b of boughs) wide = Math.max(wide, Math.abs(b.x - x) + b.r);
-  const deep = dark ?? ([ramp[0], ramp[0], ramp[1], ramp[1], ramp[1]] as const);
+  // (`q` under 1: for a tree further off, fewer leaves, each that much bigger, over a rougher inside.)
+  const deep = [ramp[0], ramp[0], ramp[1], ramp[1], ramp[1]] as const, big = size / Math.sqrt(q);
   for (const b of boughs) {
-    const f = b.flat ?? 0.78, n = Math.round(4 * Math.PI * b.r * b.r * 0.62 * thick * 0.25);
-    g.lump(b.x, b.y, b.z, b.r * 0.76, b.r * f * 0.74, b.r * 0.72, deep, r, 0.12);
+    const f = b.flat ?? 0.78, n = Math.round(4 * Math.PI * b.r * b.r * 0.62 * thick * 0.25 * q);
+    const in2 = q < 0.5 ? 0.66 : 0.76;
+    g.lump(b.x, b.y, b.z, b.r * in2, b.r * f * in2 * 0.97, b.r * in2 * 0.95, deep, r, 0.12, 0, q < 0.5 ? 3 : 4, q < 0.5 ? 5 : 7);
     for (let i = 0; i < n; i++) {
       const c = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996 + r.range(-0.3, 0.3), s = Math.sqrt(1 - c * c), d: V = [Math.cos(a) * s, c, Math.sin(a) * s];
       if (d[2] < -0.35 && d[1] < 0.55) continue;
-      const q = r.range(0.86, 1.08), p: V = [b.x + d[0] * b.r * q, b.y + d[1] * b.r * f * q, b.z + d[2] * b.r * q];
+      const o = r.range(0.86, 1.08), p: V = [b.x + d[0] * b.r * o, b.y + d[1] * b.r * f * o, b.z + d[2] * b.r * o];
       // (Half its own bough's light, half the whole crown's, dark toward the crown's foot.)
       const cx = (p[0] - x) / wide, cy = (p[1] - low) / (top - low), whole = facing(cx * 0.9, cy * 1.7 - 0.85, 0.35);
-      spray(g, p, d, size * r.range(0.8, 1.2), ramp, facing(...d) * 0.56 + whole * 0.44 - Math.max(0, -d[1]) * 0.2, r);
+      spray(g, p, d, big * r.range(0.8, 1.2), ramp, facing(...d) * 0.56 + whole * 0.44 - Math.max(0, -d[1]) * 0.2, r);
     }
   }
 }

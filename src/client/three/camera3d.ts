@@ -63,8 +63,8 @@ export class Cam {
   }
 
   /** The low view's own frame, in place of `follow`: `at` still says where the lights and the shadow gather, a little ahead of you. */
-  lowFollow(x: number, ground: number, z: number, want: number, dt: number, shake: number): void {
-    this.low!.update(x, ground, z, want, this.W, this.H, dt, shake);
+  lowFollow(x: number, ground: number, z: number, want: number, dt: number, shake: number, under?: (x: number, z: number) => number): void {
+    this.low!.update(x, ground, z, want, this.W, this.H, dt, shake, under);
     this.at.set(x, 0, z - 5);
   }
 

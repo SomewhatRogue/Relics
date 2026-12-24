@@ -30,7 +30,7 @@ import { Cam, FAR, NEAR, PITCH } from './camera3d';
 import { Fires } from './fire3d';
 import { burningAt } from '../../shared/blaze';
 import { buildGround, LEDGE_H, type Ground } from './ground';
-import { bodyLv } from '../../shared/heights';
+import { bodyLv, groundLv } from '../../shared/heights';
 import { levelAt } from '../../shared/arena';
 import { disposeInside, insideKit } from './insidekit';
 import { townInside } from './insidedress';
@@ -63,7 +63,7 @@ import { skyFlash } from '../skystrikedraw';
 import { drawFound3 } from './found3d';
 import { Perf } from './perf3d';
 import { EDGE, VALE_EDGE, makeRT, postMaterial } from './post';
-import { buildVale } from './vale/valeground';
+import { VALE_COST, buildVale } from './vale/valeground';
 import { CrispLayer } from './crisp/layer';
 import { placeAir } from './air3d';
 import { roomLights } from './roomlights';
@@ -326,7 +326,7 @@ export class View3D {
         HOLE.value.set(sx, this.view.H - sy, this.view.ppu * 5.5);
       }
       // A cutscene's point of interest (the Stoker coming): the camera eases there instead.
-      if (this.view.lowOn) f ? this.view.lowFollow(f.x, 0, f.y, 0.6, f.snap ? 99 : dt * 0.36, fx.shake) : this.view.lowFollow(hx, this.heroUp, hy, wantLift(this.goingDown(me.id, hy, dt), { x: hx, y: hy }, room.enemies), dt, fx.shake);
+      if (this.view.lowOn) f ? this.view.lowFollow(f.x, 0, f.y, 0.6, f.snap ? 99 : dt * 0.36, fx.shake) : this.view.lowFollow(hx, this.heroUp, hy, wantLift(this.goingDown(me.id, hy, dt), { x: hx, y: hy }, room.enemies), dt, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined);
       else if (f) this.view.follow(map, f.x, f.y, f.snap ? 99 : dt * 0.36, fx.shake);
       else {
         // Upright: the hero's feet kept between the top HUD and the touch cluster (phoneband.ts).
@@ -490,7 +490,7 @@ export class View3D {
   }
 
   get stats() {
-    return { ...this.perf.stats, W: this.view.W, H: this.view.H, S: this.S, calls: this.calls, tris: this.tris, figs: this.figs.ms, cards: this.figs.count };
+    return { land: VALE_COST.worst, ...this.perf.stats, W: this.view.W, H: this.view.H, S: this.S, calls: this.calls, tris: this.tris, figs: this.figs.ms, cards: this.figs.count };
   }
 
   private setMap(map: GameMap): void {

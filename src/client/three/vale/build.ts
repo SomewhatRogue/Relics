@@ -200,16 +200,15 @@ export function post(g: Geo, o: Thing): void {
 export function mill(g: Geo, o: Thing, up: number): void {
   const r = new Rng(43), H = SIZE.tower, n = 10, rad = (y: number) => 5 - (y / H) * 1.7;
   g.at(o.x, up, o.y, 0, o.s ?? 1);
+  // Laid in rings of stone two tiles high, each stepped in a hair; scorched from two thirds up.
   for (let k = 0; k < n; k++) {
     const a = (k / n) * 6.283, b = ((k + 1) / n) * 6.283;
     if (Math.sin((a + b) / 2) < -0.4) continue;
-    const top = H * (0.86 + 0.14 * Math.sin(k * 2.3)), rows = 20;
-    for (let i = 0; i < rows; i++) for (let q = 0; q < 3; q++) {
-      const y0 = -1 + ((top + 1) * i) / rows, y1 = -1 + ((top + 1) * (i + 1)) / rows, m = (u: number, y: number): V => { const g0 = a + (b - a) * u; return [Math.cos(g0) * rad(y), y, Math.sin(g0) * rad(y)]; }, s = ((i % 2) * 0.17 + q) / 3;
-      g.quad(m(Math.min(1, s + 0.33), y0), m(s, y0), m(s, y1), m(Math.min(1, s + 0.33), y1), i > rows * 0.72 ? CHAR : OLDSTONE, r.range(-0.12, 0.08) + (i > rows * 0.72 ? 0.12 : 0));
-    }
+    const top = H * (0.86 + 0.14 * Math.sin(k * 2.3));
+    for (let y = -1; y < top; y += 2) { const q = rad(y + 1), y1 = Math.min(top, y + 2); courses(g, [Math.cos(b) * q, Math.sin(b) * q], [Math.cos(a) * q, Math.sin(a) * q], y, y1, r, y > H * 0.7 ? CHAR : y > H * 0.58 ? STONE : OLDSTONE, 1.05); }
   }
-  g.box(0.4, 0, rad(1) + 0.02, 2.2, 3.4, 0.2, CHAR, -0.2);
+  for (let k = 0; k < 5; k++) g.box(-0.55 + k * 0.48, 0, rad(1) - 0.02, 0.44, 3.1 - (k === 3 ? 0.7 : 0), 0.24, CHAR, r.range(0, 0.22));
+  g.box(0.4, 3.15, rad(3) + 0.1, 3, 0.5, 0.4, OLDSTONE);
   for (const y of [9, 15]) g.box(-0.6, y, rad(y) + 0.02, 1.2, 1.7, 0.15, CHAR, -0.2);
   const hub: V = [0.3, H * 0.86, rad(H * 0.86) + 1.2];
   g.beam([0, H * 0.86, 0], hub, 0.9, CHAR, 0.1);
