@@ -30,7 +30,8 @@ The numbers and sums are in `src/client/lowview.ts` (tested), the camera in `thr
 1. **Town.** It holds up as it is: every door faces the camera. Wanting: the drop at the south edge (its face is stretched planks up close);
    the narrow lanes behind the forge and the counting house, where the cut-out does a lot of work; something tall on the skyline to steer by.
 2. **The North Fields and the High Wood.** Both work. Wanting: landmarks seen from far off that quests can point at; fewer rows of hedge
-   straight across the view; ground that rises and falls.
+   straight across the view. (Raised places as they are: Kyle's 2026-11-17 call was flat land with a few, since slopes did not read. In this
+   view they might; one hill to try before any more.)
 3. **The marsh** (`land=fenroam`): its mist redrawn for this view.
-4. **New land** built for it: long sight lines north, one landmark each, a reason to look up.
+4. **New land** built for it: now its own plan, docs/design/open-world.md, which overtakes 1 to 3.
 5. The opening glide, and making it the default, once Kyle has walked it.
