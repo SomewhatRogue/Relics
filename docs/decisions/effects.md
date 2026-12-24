@@ -24,6 +24,8 @@ A frost or storm spark, and a burst of either, are drawn too if the room ever se
 - A shot leaves the wand's tip and comes in to the room's line over 7 tiles, so from behind him it goes past his shoulder, not behind his hat. The
   room's line and its shadow on the ground are untouched.
 - An arrow comes down a little over its range and stands up out of the ground where it lands (feathers high), or he could not see it from behind.
+- A goblin archer has no bolt in the room: the shot is judged along its whole line at the end of the wind-up. Nothing flew before. Now its arrow is
+  flown down that line over the blow's own `active` time (0.08 s), to the first hero the room's own test covers, or into the ground (`theirs.ts`).
 - What is left standing (spikes, low flames) ducks to a fifth of its height inside a telegraph; scorch, rime and shadows lie under telegraphs.
 - Thick ice takes the world's dark outline; anything a few pixels thin goes without, or it is all outline.
 - The words, sounds, shakes and flashes of light are the old calls.
@@ -52,11 +54,13 @@ all bursting in the same twelfth of a second touch it, and what is over is left 
 - In long grass the scorch, rime and shadows show only between the blades.
 - The staff is held head down while it is drawn (`heropose3d.ts`, the charge pose, from before this), so its flame gathers at his waist.
 - The biggest fireball's burst is a loose ring of flames; it wants a taller middle.
+- A goblin's missed arrow that takes another goblin in its line (sim/enemies.ts `friendly`) is drawn going on past it.
 - Not measured on a phone, only looked at in a phone's shape.
 
 **For slice 2 (everything thrown):** `Kit.shard` and `Kit.stroke` make most of a knife or a javelin; `arrow.ts` has the trail, the shadow, the
 quiver and the puff ready to share. `Effects.bolt` says which kinds are ours: add the kind there and `makeBolt` stops being asked. A lobbed thing
 needs its own height in `path.ts` (today a hand's and an arrow's), from the bolt's `t` and `flight`, and its landing mark on the ground pool.
+A goblin's thrown stone is a `shot` with `stone` set, judged like its arrow: `theirs.ts` passes it over, and is the place for it.
 Javelins are `room.javelins`, not bolts: hook them where `placeJavelin` is called.
 
 Claude Opus 5.6

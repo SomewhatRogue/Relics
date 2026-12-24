@@ -7,7 +7,7 @@ import { DUST, OURS, SHADE, THEIRS, type ArrowPaint } from './ramps';
 /** Its length in tiles: three quarters of a metre, against a person of 2.2 (shared/vale/scale.ts). */
 export const ARROW = 0.95;
 /** How far back the two trails run. */
-const LONG = 6.5, SHORT = 1.5;
+const LONG = 6.5, SHORT = 2.2;
 
 /** The arrow itself, its middle at (x, y, z), pointing along (dx, up, dz). Its thin parts are never less than a drawn pixel, so it can be followed down the field. */
 function body(k: Kit, x: number, y: number, z: number, dx: number, up: number, dz: number, p: ArrowPaint): void {
