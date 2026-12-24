@@ -320,7 +320,9 @@ export class Relay {
     c.alive = true;
     // Anything from the host, its heartbeat included, says it's still there. A host alone in its
     // room sends nothing but heartbeats, and must not look gone to the first friend who joins.
-    safe(this.touch(c), 'touch');
+    const bye = c.host && !!(m.d as { bye?: unknown } | undefined)?.bye;
+    if (bye) await this.stepsDown(c);
+    else safe(this.touch(c), 'touch');
     // The game's own heartbeat: answered here, never relayed.
     if ((m as { ping?: unknown }).ping) return this.tell(c, { t: 'pong' });
     // A page's own word on its connection (client/netreport.ts), for the logs: numbers only, never relayed.
@@ -393,6 +395,16 @@ export class Relay {
   /** `text` (a message already made JSON) to `c`, if it's open. */
   private tellText(c: Conn, text: string): void {
     if (c.sock.readyState === 1) c.sock.send(text);
+  }
+
+  /**
+   * A host's own goodbye, heard before its socket has closed: the room is free at once. (2026-12-24: a leader walking home
+   * froze for three seconds building the town, its close came late, and the friend taking the job on two and a half
+   * seconds after the goodbye was told the one who had left still led, and sat waiting for them.)
+   */
+  private async stepsDown(c: Conn): Promise<void> {
+    c.host = false;
+    if ((await this.b.store.get(hostKey(c.room))) === c.id) await this.b.store.del(seenKey(c.room));
   }
 
   private async gone(c: Conn): Promise<void> {

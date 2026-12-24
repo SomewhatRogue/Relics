@@ -814,7 +814,7 @@ function tick(t: number): void {
   expedUi.landFrame(game.room, game.mode === 'run' ? game.run?.job : undefined, game.run?.index ?? 0, game.profile, ME);
   const walked = gateWalk.check(game);
   // (In the low view you just walk out and in: gateout.ts. A party in the valley is still asked.)
-  gateOut.frame(game, t / 1000, panel.open || title.open || !!game.greeting, (m, ms) => views.warm(m, ms), () => openSpot('gate', game, panel));
+  gateOut.frame(game, t / 1000, panel.open || title.open || !!game.greeting, (m, ms) => views.warm(m, ms), !views.is3d, () => openSpot('gate', game, panel));
   if (walked && !gateOut.plain(game)) walkOff(game, panel, walked, goBack);
   shelterTick(game, panel, game.mode === 'run');
   const opened = ways.check(game);

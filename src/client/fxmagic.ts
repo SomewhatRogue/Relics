@@ -6,6 +6,7 @@ import { COAL } from './copy';
 import { POTIONS, TIERS, TIER_ORDER } from '../shared/tuning';
 import type { FightEvent } from '../sim/types';
 import type { Fx } from './fx';
+import { burstAt, isEl, jumpTo, news, quickHit } from './three/effects/news';
 import { EL_COL, EL_LIGHT } from './palette';
 import { toPx } from './world';
 import { shown } from '../shared/shown';
@@ -24,12 +25,19 @@ export function magicFx(fx: Fx, ev: FightEvent, x: number, y: number): void {
         for (let i = 0; i < 5; i++) fx.parts.push({ x: x - ev.dx * i * 1.6, y: y - 10 - ev.dy * i * 1.6, vx: ev.dx * sp, vy: ev.dy * sp, life, max: life, col: i < 2 ? '#e8dfb8' : '#8a7a56', glow: true, grav: 0, stick: false });
         break;
       }
-      if (ev.kind !== 'arrow') fx.burst(x + ev.dx * 10, y - 10 + ev.dy * 6, ev.primed ? 14 : 5, [EL_COL[ev.el], '#ffffff'], ev.primed ? 70 : 40, true);
+      // (Under `?crisp` a spell's, a strike's and a jump's squares, rings and lines are three/effects/ instead; the light, the shake and the words stay.)
+      if (ev.kind !== 'arrow' && !(news.on && isEl(ev.el) && (ev.kind === 'spark' || ev.kind === 'lance'))) fx.burst(x + ev.dx * 10, y - 10 + ev.dy * 6, ev.primed ? 14 : 5, [EL_COL[ev.el], '#ffffff'], ev.primed ? 70 : 40, true);
       // A primed spell (the first after a channel) goes with a ring and a flash.
-      if (ev.primed) fx.rings.push({ x: x + ev.dx * 10, y: y - 10 + ev.dy * 6, life: 0.25, max: 0.25, col: EL_COL[ev.el], size: 14 }), flash(fx, x, y - 10, 60, 1, EL_LIGHT[ev.el]);
+      if (ev.primed) news.on || fx.rings.push({ x: x + ev.dx * 10, y: y - 10 + ev.dy * 6, life: 0.25, max: 0.25, col: EL_COL[ev.el], size: 14 }), flash(fx, x, y - 10, 60, 1, EL_LIGHT[ev.el]);
       break;
     case 'burst': {
       const col = ev.el ? EL_COL[ev.el] : '#ffb44c', r = ev.r * 16;
+      if (news.on && isEl(ev.el)) {
+        burstAt(ev.el, ev.x, ev.y, ev.r);
+        fx.shake = Math.max(fx.shake, 3);
+        flash(fx, x, y - 6, r * 3, 1.2, EL_LIGHT[ev.el], 0.18);
+        break;
+      }
       fx.burst(x, y - 6, 26, [col, '#ffffff', ev.el === 'frost' ? '#9fd8ff' : '#ff6a20'], r * 5, true);
       fx.burst(x, y - 4, 10, ['#6a647a', '#4f4a5c'], r * 3, false, 200, true);
       fx.rings.push({ x, y, life: 0.3, max: 0.3, col, size: r * 1.2 });
@@ -40,22 +48,25 @@ export function magicFx(fx: Fx, ev: FightEvent, x: number, y: number): void {
     }
     case 'shock': {
       const [x2, y2] = toPx(ev.x2, ev.y2);
-      fx.arcs.push({ x, y, x2, y2, life: 0.18 });
-      fx.burst(x2, y2 - 10, 6, ['#fff27a', '#ffffff'], 60, true);
+      if (news.on) jumpTo(ev.x, ev.y, ev.x2, ev.y2);
+      else fx.arcs.push({ x, y, x2, y2, life: 0.18 }), fx.burst(x2, y2 - 10, 6, ['#fff27a', '#ffffff'], 60, true);
       flash(fx, (x + x2) / 2, (y + y2) / 2 - 10, 60, 1, [1, 0.95, 0.6], 0.1);
       break;
     }
     case 'ignite':
       fx.say(x, y - 30, 'BURNING', '#ff9a3c');
-      fx.burst(x, y - 10, 8, ['#ffd27a', '#ff9a3c', '#ff6a20'], 40, true);
+      if (news.on) quickHit('fire', ev.x, ev.y);
+      else fx.burst(x, y - 10, 8, ['#ffd27a', '#ff9a3c', '#ff6a20'], 40, true);
       break;
     case 'chill':
       fx.say(x, y - 30, 'CHILLED', '#bfe8ff');
-      fx.burst(x, y - 10, 8, ['#dff4ff', '#9fd8ff'], 35, true);
+      if (news.on) quickHit('frost', ev.x, ev.y);
+      else fx.burst(x, y - 10, 8, ['#dff4ff', '#9fd8ff'], 35, true);
       break;
     case 'freeze':
       fx.say(x, y - 32, 'FROZEN', '#dff4ff');
-      fx.rings.push({ x, y: y - 8, life: 0.3, max: 0.3, col: '#bfe8ff' });
+      if (news.on) quickHit('frost', ev.x, ev.y);
+      else fx.rings.push({ x, y: y - 8, life: 0.3, max: 0.3, col: '#bfe8ff' });
       flash(fx, x, y - 8, 50, 0.9, [0.6, 0.85, 1]);
       break;
     case 'shatter':

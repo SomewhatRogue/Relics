@@ -45,6 +45,7 @@ export class GateWalk {
   private far = false;
   private farOn = false;
   private run: unknown = null;
+  private at: P = { x: 0, y: 0 };
 
   /** 'in' the moment the way back in should be offered, 'on' the way on into the next land; else null. */
   check(game: Game): 'in' | 'on' | null {
@@ -52,6 +53,11 @@ export class GateWalk {
     // (A new run, or the same run moved onto the next land: crossLand changes its job.)
     const key = game.run.job.id;
     if (this.run !== key) (this.run = key), (this.far = this.farOn = false);
+    // (Put down somewhere, not walked there: a friend is still at their spot in town for a moment, which is far from the gate,
+    // and then beside it, and was asked whether to go back in as they arrived.)
+    const jump = Math.hypot(game.hero.x - this.at.x, game.hero.y - this.at.y) > 5;
+    this.at = { x: game.hero.x, y: game.hero.y };
+    if (jump) return (this.far = this.farOn = false), null;
     const w = watchBack(this.far, game.hero, gateOf(game.run.job, game.run.index));
     this.far = w.far;
     const on = game.run.job.land ? ONWARD[game.run.job.land] : undefined;

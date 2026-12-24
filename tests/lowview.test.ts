@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SIDE, TALL, WIDE, easing, lowMarks, lowMix, nextLift, slide, wantLift } from '../src/client/lowview';
+import { CLUSTER_H } from '../src/client/phoneband';
 
 describe('the low view', () => {
   it('stands low by default and high when lifted, for each shape of screen', () => {
@@ -14,6 +15,13 @@ describe('the low view', () => {
       expect(y).toBeGreaterThan(0.3);
       expect(y).toBeLessThan(0.95);
     }
+  });
+  it('on an upright phone puts the horizon 22 to 28% down, the hero over the thumbs, and keeps a goblin at 20 tiles readable', () => {
+    const n = TALL.low, half = Math.tan((n.fov * Math.PI) / 360), horizon = (1 - (Math.tan((n.down * Math.PI) / 180) / half + slide(n))) / 2;
+    expect(horizon).toBeGreaterThan(0.22);
+    expect(horizon).toBeLessThan(0.28);
+    expect(n.feet * 844).toBeLessThan(844 - CLUSTER_H);
+    expect((1.55 * 422) / half / (n.behind + 20)).toBeGreaterThan(29.5);
   });
   it('lifts faster than it settles, the same at any frame rate', () => {
     expect(nextLift(0, 1, 0.1)).toBeGreaterThan(1 - nextLift(1, 0, 0.1));

@@ -82,12 +82,17 @@ import { setMovers } from './wind3d';
 import { LENS, LOW, easing, lowFits, lowMarks, wantLift } from '../lowview';
 import { LOWU, farHidden } from './lowcam3d';
 import { LowSky } from './lowsky3d';
+import { EdgeWarns } from '../edgewarndraw';
+import { lowHud } from '../lowhud';
 
 /** How much of the flat view's floor the 2.5D view shows: on a phone held upright a little closer in. */
 const ZOOM = { tall: 0.8, wide: 1 };
 
 /** How far above its feet the middle of a body is (world units): the mouse's aim is measured from there. */
 const AIM_UP = 0.5;
+
+/** What town's ground is made from: the same, and the ground is. */
+const townKey = (m: GameMap): string => JSON.stringify([m.blocks, m.rounds, m.marks, m.soil, m.water, m.torches, m.braziers, m.breach, m.theme.floor, m.theme.back]);
 
 export class View3D {
   readonly canvas: HTMLCanvasElement;
@@ -122,6 +127,8 @@ export class View3D {
   private sky = STREET ? new StreetSky() : null;
   /** The low view's sky and far hills (lowsky3d.ts, `?low`). */
   private lowSky = LOW ? new LowSky() : null;
+  /** Foes after your hero from off the screen, marked at its edge in the low view (../edgewarndraw.ts). */
+  private edges = new EdgeWarns();
   private map: GameMap | null = null;
   private overlay = new Overlay();
   /** Loot on the floor as the pack's smooth icons, at full resolution (lootcards.ts). */
@@ -168,7 +175,7 @@ export class View3D {
     game?.after(this.canvas, ...(this.sprites ? [this.sprites.canvas] : []), this.overlay.canvas, this.loot.host);
     this.overlay.canvas.style.display = 'none';
     this.postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post));
-    this.scene.add(this.fishGear.group, this.pondSigns.group, this.actors.wands.group, this.actors.dashes.group, this.lockMark.group, this.vigGobs.group, this.captives.group, this.remains.group, this.beasts.group);
+    this.scene.add(this.fishGear.group, this.pondSigns.group, this.actors.wands.group, this.actors.dashes.group, ...(this.actors.fxs ? [this.actors.fxs.group] : []), this.lockMark.group, this.vigGobs.group, this.captives.group, this.remains.group, this.beasts.group);
     if (this.actors.crisp) this.scene.add(this.actors.crisp.group);
     this.scene.add(this.lights.group, this.fires.group, this.actors.group, this.buildings.group, this.people.group, this.grim.group, this.witch.group, this.beacon.group, this.figs.group, this.hazards.group);
     if (this.sky) this.scene.add(this.sky.group);
@@ -206,6 +213,7 @@ export class View3D {
     const game = document.getElementById('game');
     if (game) game.style.visibility = on ? 'hidden' : '';
     this.perf.show(on);
+    lowHud(on && this.view.lowOn);
   }
 
   resize(): void {
@@ -368,7 +376,9 @@ export class View3D {
     this.fires.draw(fires, now);
     this.hazards.update(room, now);
     this.crisp?.begin(this.lights, this.view.cam);
+    this.actors.fxs?.begin(room, now, this.view.cam, this.view.H * this.fine, this.lights, at);
     this.actors.update(room, meId, now, lerp);
+    this.actors.fxs?.streams(lerp), this.actors.fxs?.finish();
     // Footfalls: puffs of whatever's underfoot, by pace (../stepfx.ts).
     if (ROUTE1) footfalls(fx, room, others.length ? [...room.heroes, ...others] : room.heroes);
     // Fishing: the line, the float and the fish, from the rod's tip (fishing3d.ts); the camera in a step.
@@ -471,8 +481,13 @@ export class View3D {
     // (The overlay's little life is drawn one size whatever the distance, so in the low view only what is near is drawn: far smoke stood in the sky.)
     const PN: typeof P = this.view.lowOn && ha ? (x, y, z) => (Math.hypot(x - ha[0], z - ha[1]) > 24 ? [-1e4, -1e4] : P(x, y, z)) : P;
     const ex = { room, meId, lerp, P: PN, now, W: this.view.W, H: this.view.H, fanfare: !!marks.fanfare, stains: fx.decals, others, mist: [at.x * this.view.ppu, at.z * this.view.ppu * Math.sin(PITCH)] as [number, number] };
-    if (this.view.lowOn && this.heroAt) marks = { ...marks, marks: lowMarks(marks.marks, { x: this.heroAt[0], y: this.heroAt[1] }) };
+    if (this.view.lowOn && ha) {
+      // (Its middle, not its feet: one whose head and shoulders show is on the screen.)
+      const warned = this.edges.update(room, meId, ha, (x, y) => P(x, bodyLv(map, x, y) * LEDGE_H + 1.1, y), lerp, now, this.view.W, this.view.H, this.S / this.dpr);
+      marks = { ...marks, low: true, marks: lowMarks(marks.marks, { x: ha[0], y: ha[1] }).filter((m) => !warned.some((w) => w.id === m.id)) };
+    }
     this.overlay.draw(room, meId, fx, marks, P, lerp, now, this.view.ppu);
+    if (this.view.lowOn) this.edges.draw(og, now);
     this.loot.draw(room, meId, P, this.S / this.dpr, this.view.ppu, now);
     drawSkills3(og, room, P, lerp, this.view.ppu, now);
     drawSpellGround3(og, room, P, this.view.ppu, lerp);
@@ -500,6 +515,22 @@ export class View3D {
     return warmVale(map, ms);
   }
 
+  /** Town's ground while you are out in the valley: coming home built it again each time, a second or more. Only if nothing in town has changed. */
+  private town3: { key: string; ground: Ground } | null = null;
+  private putBy(to: GameMap): void {
+    const was = this.map;
+    if (was?.vale) return;
+    if (was?.name === 'WICKHOLD' && to.vale) return this.town3?.ground.dispose(), void (this.town3 = { key: townKey(was), ground: this.ground! });
+    this.ground!.dispose();
+  }
+  private streets(map: GameMap): Ground | null {
+    const kept = this.town3;
+    if (!kept) return null;
+    this.town3 = null;
+    if (map.name === 'WICKHOLD' && townKey(map) === kept.key) return kept.ground;
+    return kept.ground.dispose(), null;
+  }
+
   private setMap(map: GameMap): void {
     this.sky?.build(map);
     // (Wickhold's halls in the new look take the town's zoom; a house on a job keeps the job's: insidedress.ts.)
@@ -507,8 +538,8 @@ export class View3D {
     if (STREET && town !== this.town) (this.town = town), this.resize();
     // (Weapons away in town: rigpose3d.ts PEACE.)
     PEACE.on = map.name === 'WICKHOLD' || !!(globalThis as { __peace?: boolean }).__peace;
-    // (The valley's is put by, not thrown away: vale/warm.ts.)
-    if (this.ground) this.scene.remove(this.ground.group), (this.map?.vale ? undefined : this.ground.dispose());
+    // (The valley's is put by, not thrown away: vale/warm.ts. Town's too, as long as you are only out in the valley.)
+    if (this.ground) this.scene.remove(this.ground.group), this.putBy(map);
     if (this.inside) this.scene.remove(this.inside), disposeInside(this.inside), (this.inside = null);
     this.buildings.clear();
     this.people.clear();
@@ -516,13 +547,14 @@ export class View3D {
     this.witch.build(map);
     // (The valley, vale/valeground.ts: the world itself at the crisp figures' pixels, so its map sets the size drawn at.)
     if ((map.vale ? 2 : 1) !== this.fine) (this.fine = map.vale ? 2 : 1), this.resize();
-    const ground = (this.ground = map.vale ? takeVale(map) : buildGround(map, paintMap(map, false)));
+    const ground = (this.ground = map.vale ? takeVale(map) : this.streets(map) ?? buildGround(map, paintMap(map, false)));
     this.scene.add(ground.group);
     if ((this.inside = insideKit(map))) this.scene.add(this.inside);
     this.map = map;
     this.view.lowOn = !!this.view.low && lowFits(map);
     LENS.town = !!map.vale?.town;
     if (!this.view.lowOn) this.view.low?.off(), this.lowSky?.off();
+    lowHud(this.view.lowOn);
     this.view.reset();
   }
 }

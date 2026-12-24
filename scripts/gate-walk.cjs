@@ -13,6 +13,9 @@ const out = path.resolve(opt.out ?? 'shots/gate');
   await p.waitForFunction(() => window.__game, null, { timeout: 120000 });
   await p.evaluate(() => { window.__game.create('WARRIOR', 'KYLE'); if (window.__game.mode === 'wood') window.__game.skipWood(); document.getElementById('title').hidden = true; window.__title.open = false; window.__game.greeting = null; });
   await p.waitForTimeout(3000);
+  // (A new hero is met in the street first: talked through to its end.)
+  for (let i = 0; i < 60 && (await p.evaluate(() => document.body.classList.contains('cutscene'))); i++) await p.keyboard.press('e'), await p.waitForTimeout(500);
+  await p.keyboard.press('Escape'), await p.evaluate(() => window.__panel?.hide()), await p.waitForTimeout(500);
   const at = () => p.evaluate(() => { const g = window.__game; return [g.mode, g.room.map.name, +g.hero.x.toFixed(1), +g.hero.y.toFixed(1)]; });
   console.log('in town', JSON.stringify(await at()));
   await p.evaluate(() => { const g = window.__game; Object.assign(g.hero, { x: g.hero.x, y: 9 }); window.__long = []; let l = performance.now(); const f = () => { const n = performance.now(); window.__long.push([Math.round(n - l), g.room.map.name]); l = n; requestAnimationFrame(f); }; requestAnimationFrame(f); });
@@ -23,6 +26,7 @@ const out = path.resolve(opt.out ?? 'shots/gate');
   const shoot = (name) => p.screenshot({ path: path.join(out, `${String(n++).padStart(2, '0')}-${name}.png`) });
   await shoot('town');
   await p.keyboard.down('w');
+  await p.waitForTimeout(800), console.log('walking', JSON.stringify(await p.evaluate(() => ({ stick: window.__game.stick, panel: window.__panel?.open, cut: document.body.className, act: window.__game.hero.act, over: window.__game.walkOverride }))));
   for (let i = 0; i < 40 && (await at())[1] === 'WICKHOLD'; i++) await p.waitForTimeout(250);
   await shoot('out');
   await p.waitForTimeout(3000), await shoot('road');

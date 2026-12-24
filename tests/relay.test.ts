@@ -83,6 +83,20 @@ for (const be of backends) {
       [host, sam].forEach((p) => p.close());
     });
 
+    it('a host that says goodbye frees the room at once, though its socket is slow to close', async () => {
+      const room = code();
+      const host = player(A.port, room, 'kyle-0077', 'host');
+      await host.until((m) => m.t === 'role' && m.role === 'host');
+      const sam = player(B.port, room, 'sam-00077', 'join');
+      await sam.until((m) => m.t === 'role');
+      host.send('*', { save: '{}' }), host.send('*', { bye: 1 });
+      await sam.until((m) => m.t === 'msg' && (m.d as { bye?: number }).bye === 1);
+      await wait(150);
+      const sam2 = player(B.port, room, 'sam-00077', 'take');
+      expect(await sam2.until((m) => m.t === 'role')).toMatchObject({ role: 'host' });
+      [host, sam, sam2].forEach((p) => p.close());
+    });
+
     it('when the host leaves, friends hear it, and a player who was in the room can take it over', async () => {
       const room = code();
       const host = player(A.port, room, 'kyle-0003', 'host');

@@ -28,7 +28,9 @@ const height = (p: P) => { const m = currentMap(); return m.vale ? reliefAt(m.va
 
 /** The highest open ground round him that is as far from every hero as he likes and no further, where they can see him if it can be; where he is, if nothing is better. */
 function rise(e: Enemy, hs: Hero[]): P {
-  const worth = (p: P) => height(p) + (hs.some((h) => inPicture(h, p)) ? BLOWER.shown : 0);
+  // (Not so far over their heads that he is up behind the bars at the top of a phone's screen.)
+  const over = height(hs.reduce((a, b) => (off(b, e) < off(a, e) ? b : a))) + BLOWER.over;
+  const worth = (p: P) => height(p) - Math.max(0, height(p) - over) * 2 + (hs.some((h) => inPicture(h, p, 0.7)) ? BLOWER.shown : 0);
   let best: P = { x: e.x, y: e.y }, score = least(e, hs) <= BLOWER.far ? worth(e) : -99;
   for (const r of [BLOWER.look * 0.5, BLOWER.look]) for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2, p = open({ x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r });

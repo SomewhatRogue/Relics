@@ -10,6 +10,7 @@ import type { Hero, Zone } from '../sim/types';
 import type { Light } from './light';
 import { EL_LIGHT } from './palette';
 import { drawStreams, streamLights } from './streamdraw';
+import { news } from './three/effects/news';
 import { drawSkyBolts, drawSkyMarks, skyLights } from './skystrikedraw';
 import { OX, OY, PX } from './world';
 import { drawLadderGround } from './ladderground';
@@ -126,7 +127,8 @@ function draw(g: CanvasRenderingContext2D, room: ArenaRoom, P: Proj, ppu: number
   // Heartseeker's aim and goblins lost in smoke (skillmarks.ts).
   drawSkillMarks(g, room, P, ppu, at);
   drawSkyMarks(g, room, P, ppu);
-  drawStreams(g, room, P, at);
+  // (Under `?crisp` the stream is three/effects/storm.ts.)
+  if (!news.on) drawStreams(g, room, P, at);
   g.globalAlpha = 1;
 }
 

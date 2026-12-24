@@ -1,0 +1,52 @@
+/* The low view on a phone held upright (lowhud.ts puts `lowview` on the page): one slim row at the top, 34 px tall where it
+   was 66, and the place's name close under it, so the horizon and its landmark stand clear. Everything is still there and
+   every button still takes a 44 px touch; what goes is plate, not information. Nothing here applies with the low view off. */
+@media (orientation: portrait) {
+  body.lowview.touch { --row: calc(4px + env(safe-area-inset-top)); --icons: 132px; }
+  body.lowview.touch.chat-on { --icons: 176px; }
+
+  /* The face: its middle, in a thin iron rim; the touch round it 44 px. */
+  body.lowview.touch #hud { left: calc(4px + env(safe-area-inset-left)); top: 0; }
+  body.lowview.touch #hud .face { width: 44px; height: calc(40px + var(--row)); border: 0; border-image: none; background: none; }
+  body.lowview.touch #hud .face canvas { position: absolute; left: -1px; top: calc(var(--row) - 1px); clip-path: inset(3px 5px 5px 5px); }
+  body.lowview.touch #hud .face::after { content: ''; position: absolute; left: 2px; top: var(--row); width: 36px; height: 32px; pointer-events: none;
+    border: 2px solid; border-color: var(--i-hi) var(--i-lo) var(--i-lo) var(--i-hi); outline: 2px solid var(--i-outline); outline-offset: -1px; }
+  body.lowview.touch #hud .lv { right: 1px; bottom: 5px; min-width: 14px; height: 14px; padding: 0 2px; font: 400 9px/14px var(--i-label); z-index: 1; }
+
+  /* Health with the hearts at its end, then stamina, magic or faith, still named. Your own name is on your sheet and over your friends' screens. */
+  body.lowview.touch #hud .col { display: grid; grid-template-columns: 1fr auto; column-gap: 4px; row-gap: 3px; align-items: center; width: min(168px, calc(100vw - 54px - var(--icons))); padding-top: calc(var(--row) + 1px); }
+  body.lowview.touch #hud .who { display: none; }
+  body.lowview.touch #hud .hp { height: 16px; }
+  body.lowview.touch #hud .st { grid-column: 1 / -1; height: 12px; }
+  body.lowview.touch #hud .ups { position: relative; top: auto; right: auto; padding: 0; }
+  body.lowview.touch #hud .ups::before { content: ''; position: absolute; inset: -14px -4px -14px -22px; }
+  /* What is on you, and the streak: at the right, under the corner's icons, clear of the place's name and of the landmark. */
+  body.lowview.touch #hud .buffs { position: fixed; right: calc(8px + env(safe-area-inset-right)); top: calc(46px + env(safe-area-inset-top)); flex-direction: row-reverse; }
+  body.lowview.touch #hud .streak { position: fixed; right: calc(8px + env(safe-area-inset-right)); top: calc(72px + env(safe-area-inset-top)); margin: 0; }
+
+  /* The corner: the icons on the scene in their own dark outline, no plate; each still 44 px to touch. */
+  body.lowview.touch #corner { top: 0; right: env(safe-area-inset-right); border: 0; border-image: none; }
+  body.lowview.touch #corner button, body.lowview.touch.chat-on #corner #chatbtn { height: calc(40px + var(--row)); border: 0; border-image: none; background: none; }
+  body.lowview.touch #corner button::before { inset: calc(var(--row) + 1px) 0 auto; filter: drop-shadow(0 2px 0 #07080a90); }
+  body.lowview.touch #corner #chatbtn.new::after { top: var(--row); right: 6px; }
+
+  /* The place's name on its own short line at the left. The thread under it says its piece, then tucks to one line; a tap brings it back. */
+  body.lowview.touch #banner { left: calc(4px + env(safe-area-inset-left)); top: calc(41px + var(--boss-push, 0px) + env(safe-area-inset-top)); }
+  body.lowview.touch #banner.small { max-width: min(150px, 40vw); padding: 0 16px 0 2px; border-width: 0; }
+  body.lowview.touch #banner.small::before { content: ''; position: absolute; inset: 0 -8px -22px -4px; }
+  body.lowview.touch #banner.small .ln { margin: 0; }
+  body.lowview.touch #banner.small:has(.thread) { max-width: 58vw; }
+  body.lowview.touch #banner.small .thread { animation: low-tuck 0.1s linear 6s forwards; }
+  body.lowview.touch #banner.small .thread em { max-width: 100%; animation: low-tuck-em 0.1s linear 6s forwards; }
+  body.lowview.touch #banner.small .thread i { max-height: 6em; overflow: hidden; animation: low-tuck-why 0.1s linear 6s forwards; }
+  /* What else docks at the top moves up with it. */
+  body.lowview.touch #boss { top: calc(42px + env(safe-area-inset-top)); }
+  body.lowview.touch #tip { top: calc(62px + var(--boss-push, 0px) + env(safe-area-inset-top)); }
+  body.lowview.touch:not(.panel-up) #partyhud { top: calc(62px + var(--boss-push, 0px) + env(safe-area-inset-top)); }
+  body.lowview.touch #chatpeek { top: calc(44px + env(safe-area-inset-top)); }
+  /* The prompt under your hero's feet, which stand lower in this view, and left of the buttons. */
+  body.lowview.touch #prompt { left: calc(50% - 32px); bottom: calc(252px + env(safe-area-inset-bottom)); max-width: calc(100vw - 170px); }
+}
+@keyframes low-tuck { to { max-width: 40vw; background: none; padding: 0 2px; } }
+@keyframes low-tuck-em { to { white-space: nowrap; } }
+@keyframes low-tuck-why { to { max-height: 0; } }

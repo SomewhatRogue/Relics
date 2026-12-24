@@ -57,9 +57,9 @@ describe('the horn', () => {
 
 describe('where he stands', () => {
   it('he keeps his distance, and makes for a rise if there is one', () => {
-    const { room, h, e } = yard({ hills: [{ x: 60, y: 74, r: 9, h: 6 }] });
+    const { room, h, e } = yard({ hills: [{ x: 56, y: 74, r: 9, h: 3.8 }] });
     run(room, BLOWER.first + 2);
-    expect(far(e, { x: 60, y: 74 })).toBeLessThan(5);
+    expect(far(e, { x: 56, y: 74 })).toBeLessThan(5);
     expect(far(e, h)).toBeGreaterThan(BLOWER.keep);
   });
 

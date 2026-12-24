@@ -142,6 +142,9 @@ export const ME = 'me';
 const SET_BACK: DreadRule = { by: 'setback' };
 const NAMES: Record<string, string> = { cottage: 'THE COTTAGE', barn: 'THE BARN', home: 'THE HOUSE' };
 
+/** Back in the gate sooner than this (s) and it was a look outside, not a job. */
+const BRIEF = 180;
+
 export class Game {
   mode: Mode = 'town';
   /** Grown on the last job: say so over the hero once, back in town (main.ts). */
@@ -211,6 +214,10 @@ export class Game {
   private keys = new WeakMap<ArenaRoom, number>();
   /** The last input given (a new room's hero takes its presses as already seen). */
   private lastIntent: Intent = NO_INTENT;
+  /** How the stick is held now (y south). */
+  get stick(): { x: number; y: number } {
+    return { x: this.lastIntent.mx, y: this.lastIntent.my };
+  }
   /** Friends whose press counters have been matched to their hero's (so no old press fires). */
   private synced = new Set<string>();
   /** Levels grown, counted out to the room (sim/grow.ts); and how many of this job's are lit already. */
@@ -1187,11 +1194,14 @@ export class Game {
 
   /** The fish kept for this job (shared/fishmeal.ts), sent on the input while it runs. */
   mealOn: HeroMeal | null = null;
+  /** The kept meal as it was before this job took its share, for a trip too short to count (finish). */
+  private mealWas: Profile['meal'] | null = null;
   /** Setting out: the kept fish goes with you, a job of it spent; none kept, none. */
   private eatMeal(): void {
     // (Already out on a job, as when a dropped guest follows again: the same meal, nothing more spent.)
     if (this.mode === 'run') return;
     const m = this.profile.meal;
+    this.mealWas = m ? { ...m } : null;
     this.mealOn = m && m.left > 0 ? { fish: m.fish, oz: m.oz } : null;
     if (!m) return;
     m.left -= 1;
@@ -1436,9 +1446,12 @@ export class Game {
     growKit(p, jobUnits(run.job, won ? 'won' : how));
     const xp = jobXp(run.xp, won, crowd), rescued = won ? run.rescued : 0;
     p.gold += gold;
-    p.runs++;
+    // A few steps out of the gate and back is not a job: the meal, the church's light, the weapons' elements and the town's day are as they were.
+    const brief = how === 'left' && run.job.land === 'valley' && this.fightRoom.time < BRIEF;
+    if (brief) (p.meal = this.mealWas ?? undefined);
+    else p.runs++;
     // Each job finished wears an element on the weapons in hand down by one (shared/edges.ts).
-    const spent = tickEdges(Object.values(p.arms));
+    const spent = brief ? [] : tickEdges(Object.values(p.arms));
     // The recap's counts, before the deep relic and the treasure go in the pack (recaptally.ts).
     const recap = recapOf(run, this.mode === 'run' ? this.fightRoom : null, p, this.startKit, won, ME);
     this.startKit = null;
@@ -1453,7 +1466,7 @@ export class Game {
     noteHunt(p, run.job, won);
     // The church's light: one job less (any job, won or not).
     const lit = p.lit ?? 0;
-    if (lit > 0) p.lit = lit - 1;
+    if (lit > 0 && !brief) p.lit = lit - 1;
     // The treasure at the end: yours alone. What won't fit in the pack is sold on the spot.
     const found = won && !deep ? treasure(run.job, p.cls, p.id, p.runs, crowd, (run.sides ?? 0) + (way?.treasure ?? 0), run.level ?? 1) : [], kept = found.slice(0, Math.max(0, bagSize(p) - p.bag.length)), sold = found.slice(kept.length);
     p.bag.push(...kept);
@@ -1468,7 +1481,7 @@ export class Game {
     // Paid: marked so in the same store as the pay (the give below), then the tallies let go.
     if (key) p.paid = [...(p.paid ?? []), key].slice(-12);
     this.give({
-      stats: { jobs: won ? 1 : 0, saved: rescued, kills: run.kills, dens: run.dens, butchers: run.butchers ?? 0, gold, raised: mine(run.raised, ME), falls: mine(run.falls, ME), carried: mine(run.carried, ME), teamkills: mine(run.teamkills, ME), rescueHits: run.rescueHits?.[ME] ?? 0, rescueKills: run.rescueKills?.[ME] ?? 0 }, rescued, dens: run.dens, days: 1,
+      stats: { jobs: won ? 1 : 0, saved: rescued, kills: run.kills, dens: run.dens, butchers: run.butchers ?? 0, gold, raised: mine(run.raised, ME), falls: mine(run.falls, ME), carried: mine(run.carried, ME), teamkills: mine(run.teamkills, ME), rescueHits: run.rescueHits?.[ME] ?? 0, rescueKills: run.rescueKills?.[ME] ?? 0 }, rescued, dens: run.dens, days: brief ? 0 : 1,
       story: won && run.job.objective === 'story' ? run.job.id : undefined,
       deed: won && !followed ? { title: run.job.title, place: run.job.place.name, party } : undefined,
       ...(claim && deep ? { deep: { ...claim, g: deep.gold } } : {}),
