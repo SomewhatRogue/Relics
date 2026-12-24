@@ -10,7 +10,7 @@ The spear runner, the horn blower and the shield line (docs/design/far-and-near.
     Ranger's at each. On a raised shield, a quarter of that.
   - The horn is answered 12 times in 24 against a Warrior, 1 in 24 against a longbow, never in 24 against a Rogue (he runs him down), 5 in 8 against a shortbow. A
     Warrior who lets it be answered ends about 30% down.
-  - The line costs a Warrior 13 to 20% of his health, a Ranger or a Rogue 0 to 9%, and breaks after 10 to 24 s. It is not deadlier to a bot that goes straight at
+  - The line costs a Warrior 12 to 20% of his health, a Ranger or a Rogue 0 to 9%, and breaks after 10 to 24 s. It is not deadlier to a bot that goes straight at
     it: a Warrior's block and counter, a net and a hound all open it from the front. What it does for sure is waste every arrow from there.
 
 - **Where it is.** Every number in `src/shared/vale/foes.ts`. Rules: `src/sim/spearrun.ts`, `valehorn.ts` (with `valecamp.ts`, the camp that
