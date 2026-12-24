@@ -11,7 +11,9 @@ import { Rng } from '../rng.js';
 import { THEMES } from '../terrain.js';
 import type { TerrPlan } from '../territory.js';
 import { lightFor, timeOf } from '../timeofday.js';
+import type { Role } from '../encounters.js';
 import { DROVE } from './drove.js';
+import { drawUp } from './foes.js';
 import { PLACES } from './places/index.js';
 import { inField, offRoad, solids, type Field, type Thing, type Vale } from './things.js';
 
@@ -69,12 +71,19 @@ const vale = (): Vale => (laid ??= {
   },
 });
 
+/** The packs along the roads: where, and how many of the usual, or who. (A runner, a horn blower and a shield line wants a straight look at you down a road: foes.ts.) */
+const USUAL: Role[] = ['fodder', 'fodder', 'archer', 'shield', 'fodder'], RANKS: Role[] = ['rank', 'rank', 'rank', 'rankbow', 'rankbow'];
+const packs: [number, number, number | Role[]][] = [
+  [DX + 20.6, DY + 30, 3], [DX + 40, DY + 40, 2], [DX + 52, DY + 14, 3], [270, B + 100, ['fodder', 'runner', 'archer']], [250, B + 80, ['fodder', 'fodder', 'blower']], [200, B + 134, 3], [118, B + 112, 4],
+  [340, B + 108, ['fodder', 'fodder', 'blower']], [386, B + 92, ['fodder', 'archer', 'runner', 'fodder']], [280, 470, 3], [264, 390, ['fodder', 'runner', 'runner']], [104, 420, RANKS], [100, 270, 4], [300, 230, ['fodder', 'blower', 'fodder']], [384, 104, 5], [280, B + 30, RANKS],
+];
+
 export function valleyPlan(job: Job): TerrPlan {
   const k = newKit(new Rng(job.seed * 7919 + 23)), v = vale();
   Object.assign(k, { mw: W, mh: H });
   let id = 401;
-  for (const [x, y, n] of [[DX + 20.6, DY + 30, 3], [DX + 40, DY + 40, 2], [DX + 52, DY + 14, 3], [270, B + 100, 3], [250, B + 80, 3], [200, B + 134, 3], [118, B + 112, 4], [340, B + 108, 3], [386, B + 92, 4], [280, 470, 3], [264, 390, 3], [104, 420, 4], [100, 270, 4], [300, 230, 3], [384, 104, 5]] as const) if (!owned(x, y)) pack(k, id++, { x, y }, (['fodder', 'fodder', 'archer', 'shield', 'fodder'] as const).slice(0, n), 2.4);
-  for (const q of PLACES) for (const p of q.packs ?? []) pack(k, id++, p, p.who, p.spread ?? 2.4);
+  for (const [x, y, who] of packs) if (!owned(x, y)) drawUp(pack(k, id++, { x, y }, typeof who === 'number' ? USUAL.slice(0, who) : who, 2.4), { x, y });
+  for (const q of PLACES) for (const p of q.packs ?? []) drawUp(pack(k, id++, p, p.who, p.spread ?? 2.4), p);
   const lit = lightFor(THEMES.field, 'field', timeOf(job)), theme = { ...lit, ambient: [lit.ambient[0] * 0.55, lit.ambient[1] * 0.68, lit.ambient[2] * 0.84] as [number, number, number] };
   const map: GameMap = {
     name: 'THE VALLEY', w: W, h: H, wallFace: 3, rounds: solids(v.things, Object.assign({}, ...PLACES.map((q) => q.solid ?? {}))), blocks: [], braziers: [], torches: [],

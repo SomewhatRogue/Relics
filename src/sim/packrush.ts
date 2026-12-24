@@ -15,6 +15,7 @@ import type { Rng } from '../shared/rng';
 import { begin } from './enemies';
 import { frozen, isDead, snared } from './damage';
 import { netted } from './netter';
+import { inLine } from './valeline';
 import type { Enemy, FightEvent, Hero } from './types';
 
 /** `want`: how many it's for, the caller with them (it goes with fewer, from 1 + RUSH.join[0], once the call closes). */
@@ -25,7 +26,7 @@ export const newRushes = (): Rushes => ({ next: 1, fought: new Map(), due: new M
 
 /** Sorts that fight with a blade up close (no archers, back-liners, wolves or the newer sorts' own tricks). */
 const MELEE = new Set(['lunger', 'shield', 'heavy', 'ironhide']);
-export const melee = (e: Enemy) => e.kind === 'scrapper' && !e.bow && (!e.variant || MELEE.has(e.variant));
+export const melee = (e: Enemy) => e.kind === 'scrapper' && !e.bow && !inLine(e) && (!e.variant || MELEE.has(e.variant));
 /** Its blow already landed and it's only getting its breath back: free to answer a call. */
 const spent = (e: Enemy) => e.act === 'attack' && !!e.attack && !e.attack.rush && e.attack.kind !== 'charge' && e.attack.t >= e.attack.windup + e.attack.active;
 /** Free to join: awake, on its feet and chasing or past its blow (not stunned, frozen, carried, winding up, routed or blinded). */

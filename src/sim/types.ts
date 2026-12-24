@@ -507,6 +507,12 @@ export interface EnemyAttack {
   pot?: boolean;
   stone?: boolean;
   spin?: boolean;
+  /** A spear runner's run (sim/spearrun.ts): its line is this attack's own, from where he is, `range` ahead; `lock` once it is fixed;
+   *  where his hero was last tick (the room's alone). */
+  run?: boolean;
+  lock?: boolean;
+  seenX?: number;
+  seenY?: number;
   /** One blow of a pack rush (sim/packrush.ts): the rush, the room time every blow of it lands, and the
    *  fan's middle (a guard facing it covers every blow). */
   rush?: number;
@@ -774,6 +780,13 @@ export interface Enemy extends Body {
   /** A Hornblower's call (sim/hornblow.ts): begun at `at`, blown at `until`, its small ones coming from (x, y)
    *  at the room's edge; `cut` if it was stopped, `blown` once they're called. Each set once. */
   call?: { at: number; until: number; x: number; y: number; cut?: boolean; blown?: boolean };
+  /** Open ground (shared/vale/foes.ts). A spear runner: when he last ran. A horn blower: when he may lift it next, where he is making
+   *  for and when he looks again, `done` with nobody left to call. One of a camp a horn has called: the leg it is on, when it is aimed
+   *  again, since when. One of a shield line: how many shields stood when it last closed up, 0 broken. */
+  ranAt?: number;
+  horn?: { next: number; look: number; x: number; y: number; done?: boolean };
+  called?: { x: number; y: number; at: number; from: number } | null;
+  line?: { n: number };
   /** A Pouncer's last leap and the time it was stuck after it (sim/meaty2.ts): room times, each set once a leap. */
   leapAt?: number;
   stuckAt?: number;

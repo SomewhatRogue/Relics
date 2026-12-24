@@ -60,6 +60,7 @@ import { poseFoe } from './foepose3d';
 import { makeFolk, makeHound, poseFolk, poseHound } from './folk3d';
 import { Pool, type Held } from './pool3d';
 import { makeTele, shapeTele } from './teleg3d';
+import { OpenFoes, openPose } from './vale/openfoes3d';
 import { strikeShape } from '../../sim/stormshape';
 import { sparkShapes } from '../../sim/sparkshape';
 import { trackShapes } from '../../sim/trackshape';
@@ -110,6 +111,8 @@ export class Actors {
   /** The heroes drawn at twice the pixels (crisp/, under `?crisp`), over today's figures, which still do the posing. */
   readonly crisp = CRISP ? new CrispHeroes() : null;
   private villagers = new Pool<VillagerFig>(this.group);
+  /** The spear runner's line and the horn's rings (vale/openfoes3d.ts). */
+  private open = new OpenFoes();
   private teles = new Pool<Held & { root: THREE.Mesh }>(this.group);
   /** Route 1's after-marks: each big blow once (`marked`), where it landed and when. */
   private marked = new WeakSet<object>();
@@ -152,7 +155,7 @@ export class Actors {
       const off = here ? Math.hypot(e.x - here.x, e.y - here.y) : 0;
       if ((BOXFIGS || route1Foe(e)) && off < FOE_SEEN) this.foe(room, e, now, lerp, off < FOE_NOW || performance.now() < until);
       // (Route 1: a small goblin's blow has no floor cone; the goblin flashes just before it lands instead: foe().)
-      if (e.attack && (e.act === 'attack' || (e.boss?.who === 'listener' && e.boss.lmove === 'rise')) && !(route1Foe(e) && quietTell(e))) {
+      if (e.attack && !e.attack.run && (e.act === 'attack' || (e.boss?.who === 'listener' && e.boss.lmove === 'rise')) && !(route1Foe(e) && quietTell(e))) {
         // A round one on water lies on its surface, with the oil it's about (hazards3d.ts).
         const m = this.teles.get('t' + e.id, '', () => ({ root: makeTele() })).root, a = e.attack;
         const floor = isLand(room.map) ? (isRound(a.kind) ? groundTop(room.map, a.cx, a.cy, a.radius) : bodyLv(room.map, e.x, e.y, e.z)) * LEDGE_H : e.z ? lift(e.z) : isRound(a.kind) ? surfAt(room.map, a.cx, a.cy) : 0;
@@ -162,6 +165,8 @@ export class Actors {
       }
     }
     this.crisp?.gobs.end();
+    if (!this.open.group.parent) this.group.add(this.open.group);
+    this.open.update(room, now, (e) => lerp('e:' + e.id, e.x, e.y));
     // Where big blows landed (route 1): cracks and scorch, and a slam's dust ring, thinning away.
     this.marks = this.marks.filter((k) => now - k.at < MARK_TIME);
     this.marks.forEach((k, i) => {
@@ -264,13 +269,14 @@ export class Actors {
   /** `make`: its figure may be made now if it hasn't one (else it waits for a frame with time to spare). */
   private foe(room: ArenaRoom, e: ArenaRoom['enemies'][number], now: number, lerp: Lerp, make = true): void {
     const lift = (z?: number) => (z ?? 0) * LEDGE_H;
-    const r1 = route1Foe(e), straw = r1 && e.kind === 'scrapper' && room.map === ARENA && !BEASTS.has(e.variant ?? ''), look = foeLook(e) + (r1 ? (straw ? ':straw' : ':r1') + (isHempen(e) ? ':p' + hempenPhase(e) : '') + (isKeeper3d(e) ? ':' + keeperLook(e) : '') : '');
+    const r1 = route1Foe(e), straw = r1 && e.kind === 'scrapper' && room.map === ARENA && !BEASTS.has(e.variant ?? ''), look = foeLook(e) + (e.role === 'blower' ? ':blower' : '') + (r1 ? (straw ? ':straw' : ':r1') + (isHempen(e) ? ':p' + hempenPhase(e) : '') + (isKeeper3d(e) ? ':' + keeperLook(e) : '') : '');
     if (!make && !this.foes.has('e' + e.id, look)) return;
     const f = this.foes.get('e' + e.id, look, () => r1 ? (isKeeper3d(e) ? makeKeeper(e) : isHaulier(e) ? makeHaulier(e) : isListener(e) ? makeListener(e) : isLeechman(e) ? makeLeechman(e) : SPIDERS.has(e.kind) ? makeSpiderR1(e) : DUMMIES.has(e.kind) ? makeDummyR1(e) : e.variant === 'wolf' ? makeWolf(e) : e.variant === 'log' ? makeLogCarry(e) : straw ? makeStrawGob(e) : makeGob(e)) : (e.kind === 'spider' || e.kind === 'brood' || e.kind === 'nest' ? makeSpider(e) : e.kind === 'dummy' || e.kind === 'swingDummy' ? makeDummy(e) : makeGoblin(e)));
     const carrier = room.heroes.find((h) => h.carrying === e.id);
     const [x, y] = carrier ? lerp('h:' + carrier.id, carrier.x, carrier.y) : lerp('e:' + e.id, e.x, e.y);
     const walked = this.stride('e' + e.id, x, y), up = carrier ? lift(carrier.z) : bodyLv(room.map, x, y, e.z) * LEDGE_H;
     if (!(r1 ? (isKeeper3d(e) ? poseKeeper : isHaulier(e) ? poseHaulier : isListener(e) ? poseListener : isLeechman(e) ? poseLeechman : SPIDERS.has(e.kind) ? poseSpiderR1 : DUMMIES.has(e.kind) ? poseDummyR1 : e.variant === 'wolf' ? poseWolf : e.variant === 'log' ? poseLogCarry : poseGob) : poseFoe)(f, e, room.time, now, walked)) f.root.visible = false;
+    if (e.attack?.run || e.call) openPose(f as FoeFig, e, room.time, now);
     // (Seen through a tree in front of it, as its card was: xray3d.ts.)
     const crisp = r1 && !straw && this.crisp?.gobs.takes(e, x, up, y) ? this.crisp.gobs : null, treed = r1 && e.act !== 'dead' && behindTree(room.map, x, y);
     if (r1) onLayer(f, crisp ? UNDRAWN_LAYER : treed ? FOE_LAYER : 0);

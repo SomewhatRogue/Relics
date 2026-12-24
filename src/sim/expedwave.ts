@@ -52,7 +52,7 @@ export function waveFoe(room: ArenaRoom, role: Role, px: number, py: number, pac
   const e = room.addFoe(role === 'butcher' ? 'butcher' : 'scrapper', px, py);
   Object.assign(e, { pack, role });
   if (role === 'archer') e.bow = true;
-  else if (role !== 'fodder' && role !== 'butcher') (e.variant = role), (e.hp = e.maxHp = VARIANTS[role as keyof typeof VARIANTS].hp);
+  else if (role !== 'fodder' && role !== 'butcher') (e.variant = role as Enemy['variant']), (e.hp = e.maxHp = VARIANTS[role as keyof typeof VARIANTS].hp);
   if (role === 'fodder' && bunch) e.hp = e.maxHp = ENCOUNTER.bunchHp;
   shapeFoe(e);
   return e;

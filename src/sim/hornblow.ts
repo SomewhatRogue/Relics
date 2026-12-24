@@ -57,7 +57,8 @@ export function callSpot(e: Enemy, t: Hero, heroes: Hero[]): P {
 export function stepCalls(w: World, spawn: (x: number, y: number) => Enemy): void {
   const { now, ev, heroes } = w;
   for (const e of w.enemies) {
-    if (!hasAffix(e, 'horn')) continue;
+    // (The valley's horn blower has a call of his own: sim/valehorn.ts.)
+    if (!hasAffix(e, 'horn') || e.role === 'blower') continue;
     const c = e.call;
     if (c && !c.cut && !c.blown) {
       // Burst down, stunned, frozen, netted or knocked off balance: cut off.

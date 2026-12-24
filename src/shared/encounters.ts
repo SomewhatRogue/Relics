@@ -17,7 +17,9 @@ import { GORGER, KEGMAN, POUNCER } from './meaty2.js';
 /** What a goblin in a pack is for. `fodder` is the small ones; every other role is a special. */
 export type Role = 'fodder' | 'lunger' | 'shield' | 'heavy' | 'hexer' | 'drummer' | 'butcher' | 'archer'
   | 'banner' | 'netter' | 'thief' | 'log' | 'roofer' | 'keeper' | 'wolf' | 'oiler' | 'torch' | 'sapper' | 'blind' | 'ironhide'
-  | 'chalker' | 'snarer' | 'planker' | 'swingle' | 'forker' | 'kegman' | 'pouncer' | 'gorger';
+  | 'chalker' | 'snarer' | 'planker' | 'swingle' | 'forker' | 'kegman' | 'pouncer' | 'gorger'
+  // The valley's, for open ground, in no template: a spear runner, a horn blower, a shield line's shields and its archers (vale/foes.ts).
+  | 'runner' | 'blower' | 'rank' | 'rankbow';
 
 export interface Template {
   id: string;

@@ -66,11 +66,16 @@ import { flankSpot } from './flank';
 import { FLANK_PACK } from '../shared/foepatterns';
 import { spinOn, throwAt, volleyWith, whirlAt } from './foethrow';
 import { deepAhead, flung, intoWater, stepDrown } from './drown';
+import { RUNNER, farSight } from '../shared/vale/foes';
+import { openTurn } from './openground';
+import { stepRun } from './spearrun';
+import { stepCalled } from './valecamp';
+import { inLine } from './valeline';
 
 /** The room's oil slicks, for the torch-bearers (the room sets it before its goblins move). */
 /** `pace`: this room plays the pacing rules (sim/pacing.ts, chase.ts): a job's or an expedition's, not the wood or the yard. */
 /** `bosses`: this room has bosses of the kit (sim/bosskit.ts): one clock a hero holds the hungry near them. */
-export const OWN_KIT: { slicks: Slick[]; freed: Survivor[]; foes: Enemy[]; nooses: Noose[]; pace: boolean; bosses: boolean } = { slicks: [], freed: [], foes: [], nooses: [], pace: false, bosses: false };
+export const OWN_KIT: { slicks: Slick[]; freed: Survivor[]; foes: Enemy[]; all: Enemy[]; nooses: Noose[]; pace: boolean; bosses: boolean } = { slicks: [], freed: [], foes: [], all: [], nooses: [], pace: false, bosses: false };
 
 const SPECS: Partial<Record<Enemy['kind'], EnemySpec>> = { butcher: BUTCHER, scrapper: SCRAPPER, spider: SPIDER, brood: BROOD };
 
@@ -173,6 +178,7 @@ function runAttack(e: Enemy, heroes: Hero[], now: number, dt: number, ev: FightE
   a.t = rushClock(a, now) ?? a.t + (a.t < a.windup && e.chillUntil > now ? dt * FROST.windup : dt);
   // Netted: no running at you and no throwing the hook. Whatever it was winding up for is lost.
   if ((a.kind === 'charge' || a.kind === 'draw') && e.snareUntil > now) return ev.push({ k: 'snared', x: e.x, y: e.y }), (e.strung = undefined), true;
+  if (a.run) return stepRun(e, a, heroes, now, dt, ev, others);
   if (a.kind === 'charge' || a.kind === 'pounce') return runCharge(e, a, heroes, now, ev, others);
   if (!a.done && a.t >= a.windup) {
     a.done = true;
@@ -230,7 +236,7 @@ const covers = (a: EnemyAttack, o: Enemy) => attackCovers(a, o as unknown as Her
 
 /** Goblins hit by their own: an arrow that missed you, or a butcher's sweep, slam or charge. */
 function friendly(e: Enemy, a: EnemyAttack, others: Enemy[], landed: boolean, now: number, ev: FightEvent[]): void {
-  const near = others.filter((o) => o !== e && !isDead(o) && o.kind === 'scrapper' && (o.z ?? 0) === (e.z ?? 0));
+  const near = others.filter((o) => o !== e && !isDead(o) && o.kind === 'scrapper' && (o.z ?? 0) === (e.z ?? 0) && !(e.line && o.pack === e.pack && inLine(o)));
   if (a.kind === 'shot') {
     if (landed) return;
     const inLine = near.filter((o) => attackCovers(a, o as unknown as Hero)).sort((p, q) => Math.hypot(p.x - e.x, p.y - e.y) - Math.hypot(q.x - e.x, q.y - e.y));
@@ -293,7 +299,7 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
       // (A boss's charge: stuck DOORKEEPERS.stuck, the punish; its lock stops as its shove would.)
       if (e.boss && e.attack?.kind === 'charge' && e.attack.t >= e.attack.windup) return void (bossStun(e, e.attack.boss === 'lock' ? DOORKEEPERS.lock.recover : DOORKEEPERS.stuck), ev.push({ k: 'stunned', x: e.x, y: e.y }));
       if (e.attack?.kind === 'charge' && e.attack.t >= e.attack.windup) {
-        Object.assign(e, { attack: null, act: 'stunned', actT: 0, actDur: e.variant === 'log' ? LOGS.stun : VARIANTS.stoker.chargeStun, kvx: 0, kvy: 0 });
+        Object.assign(e, { attack: null, act: 'stunned', actT: 0, actDur: e.attack.run ? RUNNER.wall : e.variant === 'log' ? LOGS.stun : VARIANTS.stoker.chargeStun, kvx: 0, kvy: 0 });
         ev.push({ k: 'stunned', x: e.x, y: e.y });
         return;
       }
@@ -346,11 +352,13 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
   if (e.task && stepTask(e, heroes, now, dt, ev, () => notice(e, heroes, others, now, ev))) return;
   // Gave up at a way station's edge and walking home (sim/homing.ts).
   if (e.homing && stepHoming(e, dt)) return;
+  // Got up at a horn far off, and on the way (sim/valecamp.ts).
+  if (e.called && stepCalled(e, heroes, others, now, dt, ev)) return;
   if (e.alert === false && e.feeding) {
     if (!notice(e, heroes, others, now, ev)) return;
     e.feeding = false;
   }
-  if (e.alert === false && !notice(e, heroes, others, now, ev)) return wander(e, rng, now, dt);
+  if (e.alert === false && !notice(e, heroes, others, now, ev)) return e.role === 'rank' || e.role === 'rankbow' ? undefined : wander(e, rng, now, dt);
   // Held back while the screen is full (sim/pacing.ts): it stays at its spot, jeering, and strikes nothing.
   if (e.held) return standHeld(e, heroes);
   // Called into a pack rush: to its place in the fan (sim/packrush.ts).
@@ -367,6 +375,8 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
     return;
   }
   if (!spec) return;
+  // The valley's runner, horn blower and shield line (sim/openground.ts).
+  if (currentMap().vale && openTurn(e, t, d, heroes, others, OWN_KIT.all, now, dt, ev)) return;
   // On any level, round water and anything long in the way, up a slope or off a face to another level: by the
   // ford, the bridge, the gap (sim/pathing.ts). An archer just faces you and shoots.
   const level = (t.z ?? 0) === (e.z ?? 0), via = !level && !e.bow;
@@ -477,8 +487,8 @@ function notice(e: Enemy, heroes: Hero[], others: Enemy[], now: number, ev: Figh
     const ahead = (dx * e.fx + dy * e.fy) / (d || 1) > -0.2;
     // Looters picking the dead don't look up until something comes close.
     // Darker hours, less far (shared/timeofday.ts); a censer's glow carries less by day.
-    const far = (e.kind === 'spider' ? SPIDER.sight : ALERT.sight) * sightIn(theme) * seeing(m);
-    const sight = e.variant === 'looter' ? 1.6 : e.feeding ? far * 0.5 : ahead ? far : ALERT.behind;
+    const far = Math.max((e.kind === 'spider' ? SPIDER.sight : ALERT.sight) * seeing(m), m.vale ? farSight(e.role) : 0) * sightIn(theme);
+    const sight = e.variant === 'looter' ? 1.6 : e.feeding ? far * 0.5 : ahead ? far : m.vale && farSight(e.role) ? far * 0.5 : ALERT.behind;
     // Rain covers your feet and fog hides you: noticed from less far (shared/sky.ts).
     // Fenmere's mist hides you too, the thicker it lies where you stand (shared/fenmist.ts).
     const mist = m.fen || m.mist ? mistSight(m, h.x, h.y, now) : 1;
