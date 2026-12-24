@@ -25,3 +25,21 @@
 - Not tried: more than two, real phones, friends further apart than this piece allows.
 
 Claude Opus 5.6
+
+## 2026-12-24: the whole valley, with friends in it, and a crew on it
+
+- Kyle: "this is the style I want, lock it", reach by weapon, an effects builder; then "proper swarms ... complete with checkers", the upright phone first.
+- `?land=valley`: 512 by 768, hills for the eye, woods, roads, 15 packs (`shared/vale/valley.ts`, `relief.ts`). Only what is round you is made (`flock.ts`,
+  `valeground.ts`). Road walk at a quarter speed processor: 2 ms a step, p99 9 ms, memory flat.
+- Reach by weapon, and the hungry's answer to it: `reach.ts`, docs/design/reach.md.
+- **Friends.** Three faults found with `LAND=valley node scripts/vale-online.cjs`, all fixed: (1) the old maps' ground clutter was worked out over the whole
+  valley and never drawn, half a minute of a frozen page (`scatter.ts`); (2) a friend whose own page had been frozen counted that as the leader gone quiet and
+  took the job on from an old save (`coop.ts awake`), and the party's save is now sent as a land is crossed (`saveNow`); (3) the save carried half a megabyte
+  of trees (`bigsave.ts packVale`: only what changed, about 17 KB). Two players 591 tiles apart now play in one valley, at 12 KB/s where the drove was 50.
+- Goblins' figures are made only within 72 tiles of you, a few a frame (`actors3d.ts`).
+- Places are their own files (`shared/vale/place.ts`, `places/`), so many can be laid at once. The crew's rules: docs/design/valley-crew.md.
+- The plan for aiming: aiming.md. A list of attacks and abilities for Kyle to pick from: far-and-near.md.
+- Full suite: exped, hempen and perfparity.sim failed as on main before; idles failed once under load and passes alone.
+- Not tried: a real phone, three or four players.
+
+Claude Opus 5.6
