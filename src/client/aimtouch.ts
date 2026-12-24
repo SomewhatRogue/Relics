@@ -89,9 +89,10 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
   if (input.touch) return aiming;
   addEventListener('keydown', (e) => {
     if (e.key !== 'Tab' || !playing() || !low() || (e.target as HTMLElement).closest?.('input')) return;
-    e.preventDefault();
+    // (Heard first and kept: out in the valley TAB is for aiming, and the pack is on I. In town it still opens the pack.)
+    e.preventDefault(), e.stopImmediatePropagation();
     if (!e.repeat) aiming.turn(e.shiftKey ? -1 : 1);
-  });
+  }, { capture: true });
   addEventListener('mousedown', (e) => {
     if (e.button !== 1 || !playing() || !low()) return;
     e.preventDefault(), aiming.wheel();

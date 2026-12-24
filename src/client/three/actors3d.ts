@@ -308,12 +308,14 @@ export class Actors {
     // (It hangs from the shoulders but falls straight down whatever the lean, not tilted out with the body like a board.)
     if (cape) cape.rotation.x = (h.moving ? 0.45 + Math.sin(now * 11) * 0.08 : 0.06 + Math.sin(now * 1.7) * 0.03) - f.mid.rotation.x;
     // Fishing in 2.5D (fishing3d.ts): sat on the bank, the rod out; the tip kept for the line.
-    if (r1 && (f as KnightFig).cls === 'MAGE') this.fxs ? this.fxs.hand(h, (f as KnightFig).bladeTip) : this.wands.track(h, f as KnightFig, now);
+    if (r1 && (f as KnightFig).cls === 'MAGE' && !this.fxs) this.wands.track(h, f as KnightFig, now);
     if (r1 && FISH3D.on && FISH3D.s && h.id === FISH3D.who) this.fishTip = poseFisher(f as KnightFig, FISH3D.s, now, fishFacing(x, y, h.fx, h.fy));
     else if (r1) unFish(f as KnightFig);
     f.root.position.set(x, f.root.position.y + up, y);
     if (r1) this.dashes.track(h, f.root, x, up, y, now);
     if (r1) this.crisp?.hero(h, f as KnightFig, x, up, y, now, me);
+    // (After the crisp pose: spells gather at the wand's tip as it is drawn this frame, not the last.)
+    if (r1 && (f as KnightFig).cls === 'MAGE') this.fxs?.hand(h, (f as KnightFig).bladeTip);
     if (h.hound && r1) {
       // (Jointed, in its coat, where it plays: houndr1.ts.)
       const d = h.hound, [dx, dy] = lerp('d:' + h.id, d.x, d.y), p = houndPlace(h, d, dx, dy, x, y, now), g = this.hounds.get('d' + h.id, 'r1' + houndKey(h.houndLook), () => makeHoundIn(h.houndLook));
