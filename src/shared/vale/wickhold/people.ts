@@ -9,7 +9,7 @@ import type { Npc } from '../../arena.js';
 type P = readonly [number, number];
 /** The spots, by id (shared/town.ts SPOTS). */
 export const SPOT_AT: Record<string, P> = {
-  board: [33, 66.5], works: [44.2, 104], best: [42.3, 74.8], roll: [36.5, 80.3], well: [32.8, 83.4], market: [47.6, 72.2], gate: [56, 3.2], sewer: [31.9, 94.2], locked: [10.1, 101.7],
+  board: [33, 66.5], works: [44.2, 104], best: [42.3, 74.8], roll: [35.9, 80.3], well: [32.8, 83.4], market: [47.6, 72.2], gate: [56, 3.2], sewer: [31.9, 94.2], locked: [10.1, 101.7],
 };
 /** The seats you play a pastime from, by today's spot: the millpond's bank, the line at the butts. */
 export const SEATS: { at: P; to: P }[] = [{ at: [48.85, 33.4], to: [44.9, 97.4] }, { at: [45.4, 23.6], to: [65, 60.4] }];
@@ -24,13 +24,13 @@ export const FALLBACK: P = [38.5, 85];
 interface Stand { at: P; face?: P; path?: P[]; stops?: number[] }
 const s = (x: number, y: number, face?: P): Stand => ({ at: [x, y], face });
 const go = (path: P[], stops?: number[]): Stand => ({ at: path[0], path, stops });
-const RING: P[] = [[33.4, 73], [40, 73], [40, 80.4], [33.6, 80.4]];
+const RING: P[] = [[32.8, 73], [39.4, 73], [39.4, 80.2], [33.2, 80.2]];
 
 /** By name; where there are two of a name, one each in their order. */
 export const FOLK_AT: Record<string, Stand[]> = {
   // Lantern Square.
-  'OLD WENNA': [s(35, 85.6)], TAM: [s(39.4, 80.6)], 'ROWAN THE BARD': [s(41.6, 79.4, [-0.4, 1])], 'GOODWIFE MAB': [s(34.6, 81.9, [-1, 0.1])], 'SERGEANT DUNN': [go([[33.6, 70.8], [40.8, 70.8], [40.8, 85.6], [37, 85.6]])],
-  'TOBIN THE PAWNBROKER': [s(46.2, 77.4)], 'HESTER THE TAILOR': [s(45.4, 83.2)], 'DESSA THE TRADER': [s(47.6, 71.9)], 'A CHILD': [go(RING, [0, 0, 0, 0]), go([[35, 73], ...RING.slice(1), RING[0]], [0, 0, 0, 0, 0])],
+  'OLD WENNA': [s(35, 85.6)], TAM: [s(39.4, 80.6)], 'ROWAN THE BARD': [s(41.6, 79.4, [-0.4, 1])], 'GOODWIFE MAB': [s(34.6, 81.9, [-1, 0.1])], 'SERGEANT DUNN': [go([[32.6, 70.8], [40.8, 70.8], [40.8, 85.6], [37, 85.6]])],
+  'TOBIN THE PAWNBROKER': [s(46.2, 77.4)], 'HESTER THE TAILOR': [s(45.4, 83.2)], 'DESSA THE TRADER': [s(47.6, 71.9)], 'A CHILD': [go(RING, [0, 0, 0, 0]), go([[34.4, 73], ...RING.slice(1), RING[0]], [0, 0, 0, 0, 0])],
   // Smiths' Lane, and Perrin's plot across it.
   'A SMITH': [go([[29.95, 77.9], [28.2, 76.9]], [9, 3])], 'RECRUIT WAT': [s(13.2, 77.2)], 'WATCHMAN HOB': [go([[4.6, 78.8], [31, 78.8]])], 'WIDOW PERRIN': [s(18.6, 82.6, [-1, 0.3])],
   // Up on Kirkhill.

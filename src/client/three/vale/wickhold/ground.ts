@@ -42,6 +42,12 @@ function blades(g: Geo, m: GameMap, up: (x: number, z: number) => number): void 
     const lush = Math.sin(x * 0.6 + Math.sin(z * 0.4) * 2) * 0.5 + Math.sin(z * 0.7 + x * 0.3) * 0.5, k = lush > 0.3 ? 5 : 3, y = up(x, z), dry = Math.sin(x * 0.3 + 4) * Math.cos(z * 0.23) > 0.4;
     for (let j = 0; j < k; j++) { const a = r.range(-1, 1), h = SIZE.grass * (lush > 0.3 ? 1.5 : 0.9) * r.range(0.7, 1.3), w = r.range(0.035, 0.06), bx = x + a * 0.12, bz = z + r.range(-0.1, 0.1); g.tri([bx - w, y, bz], [bx + w, y, bz], [bx + a * h * 0.5, y + h, bz + r.range(-0.05, 0.12)], dry ? HAY : GRASS, dry ? -0.2 : 0, 0.36 + r.range(0, 0.36), 1); }
   }
+  // Weeds at the foot of every wall, where nobody treads.
+  for (const b of m.blocks) if (b.w * b.h > 5 && b.x > 2 && b.y > 2) for (let i = 0, n = Math.round((b.w + b.h * 2) * 0.8); i < n; i++) {
+    const q = r.range(0, b.w + b.h * 2), o = r.range(0.06, 0.34), [x, z] = q < b.w ? [b.x + q, b.y + b.h + o] : q < b.w + b.h ? [b.x - o, b.y + q - b.w] : [b.x + b.w + o, b.y + q - b.w - b.h];
+    if ((b.door && q < b.w && Math.abs(q - b.w / 2) < 1.8) || x < 3 || x > m.w - 3 || m.blocks.some((c) => c !== b && x > c.x && x < c.x + c.w && z > c.y && z < c.y + c.h)) continue;
+    for (let j = 0, y = up(x, z), dry = r.next() < 0.3; j < 4; j++) { const a = r.range(-1, 1), h = r.range(0.25, 0.75), w = r.range(0.035, 0.06); g.tri([x + a * 0.14 - w, y, z], [x + a * 0.14 + w, y, z], [x + a * h * 0.6, y + h, z + 0.06], dry ? HAY : GRASS, dry ? -0.2 : 0, r.range(0.36, 0.72), 1); }
+  }
 }
 
 /** Everything that stands on it, a neighbourhood at a time, then the woods outside (`far`), then the grass (`lawn`). */

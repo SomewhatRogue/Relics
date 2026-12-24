@@ -14,7 +14,7 @@ export function chapel(g: Geo, t: Thing): void {
   pierced(g, f.P, w, -0.4, E, r, OLDSTONE, 0.95, wins);
   for (const u of [0.4, 3.2, w - 3.2, w - 0.4]) buttress(g, f.P, u, 0.7, 0.6, -0.4, E - 0.6, r, STONE);
   for (const s of [-1, 1]) { const q = s < 0 ? face([-W, -d], [-W, 0]) : face([W, 0], [W, -d]); stones(g, q.P, 0, d, -0.4, E, r, OLDSTONE, 1.05), gable(g, q.P, d, E, R, r, OLDSTONE, 0, s > 0 ? 0.08 : 0); }
-  roof(g, { x: 0, z: -d / 2, w, d, eave: E, ridge: R, along: 'x', roof: 'slate', gone: (u, k) => Math.hypot((u - 0.68) / 0.17, (k - 0.35) / 0.4) < 1 + 0.2 * Math.sin(u * 60 + k * 9) }, r);
+  roof(g, { x: 0, z: -d / 2, w, d, eave: E, ridge: R, along: 'x', roof: 'slate', open: true, gone: (u, k) => Math.hypot((u - 0.68) / 0.17, (k - 0.35) / 0.4) < 1 + 0.2 * Math.sin(u * 60 + k * 9) }, r);
   for (let i = 0; i < 5; i++) g.beam([0.3 + i * 0.7, E, 0.2], [0.3 + i * 0.7, R - 0.3, -d / 2 + 0.2], 0.22, TIMBER, 0.08);
   // The bellcote at its west end, both its arches empty; the door boarded over.
   const c = face([-W - 0.2, -d / 2 + 1], [-W + 2.6, -d / 2 + 1]);

@@ -44,7 +44,7 @@ export function bank(g: Geo, t: Thing): void {
   for (const u of [1.25, w - 1.25]) for (const [y, h] of [[1.3, 1.6], [4.2, 1.5]]) { window(g, f.P, u, y, 1.1, h, r, y < 2 && u < 2 ? 'lit' : 'dark', STONE, 0); for (let i = 0; i < 4; i++) g.beam(f.P(u - 0.42 + i * 0.28, y - 0.1, 0.24), f.P(u - 0.42 + i * 0.28, y + h + 0.1, 0.24), 0.09, CHAR, 0.24); }
   window(g, f.P, W, 4.3, 0.9, 1.4, r, 'dark', STONE, 0);
   // The roof: what is left at the west end, its ribs over the rest.
-  roof(g, { x: 0, z: -d / 2, w, d, eave: E, ridge: R, along: 'x', roof: 'slate', out: 0.4, gone: (u, k) => u > 0.42 + 0.08 * Math.sin(k * 14) + 0.05 * Math.sin(k * 37) }, r);
+  roof(g, { x: 0, z: -d / 2, w, d, eave: E, ridge: R, along: 'x', roof: 'slate', out: 0.4, open: true, gone: (u, k) => u > 0.42 + 0.08 * Math.sin(k * 14) + 0.05 * Math.sin(k * 37) }, r);
   for (let i = 0; i < 5; i++) { const x = -0.2 + i * 0.85, l = [1, 0.86, 1, 0.55, 0.3][i]; g.beam([x, E - 0.1, 0.1], [x, E + (R - E) * l, -d * 0.5 * l], 0.26, TIMBER, 0.1), g.beam([x, E - 0.1, -d], [x, E + (R - E) * l, -d + d * 0.5 * l], 0.26, CHAR, 0.14); }
   g.beam([-0.4, R - 0.05, -d / 2], [1.5, R - 0.25, -d / 2], 0.3, TIMBER, 0.08), g.beam([2.6, E + 1.2, -d * 0.2], [-0.4, E - 0.6, -d * 0.55], 0.3, CHAR, 0.14), heap(g, W - 1.6, -d * 0.5, 1.8, 1.4, r, STONE, 0);
   sign(g, f.P, 0.8, 3.2, (q) => (spot(g, q, 0, 0, 0.46, GILT, 0.7, 10), spot(g, q, 0, 0, 0.3, GILT, 0.95, 10), patch(g, q, -0.06, -0.2, 0.06, 0.2, CHAR, 0.6)), 1.6);

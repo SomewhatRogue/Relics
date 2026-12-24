@@ -30,12 +30,18 @@ export const stones: typeof laid = (g, P, u0, u1, y0, y1, r, ramp = STONE, big, 
 export const PAINT: Record<string, Ramp> = { timber: DAUB, lime: LIME, madder: MADDER, stone: OLDSTONE, plank: PLANK };
 
 /** A slope of slabs laid in rows. A, B its ridge left and right as you face it; C, D its eave right and left. `gone`: where they are off. */
-export interface Cover { ramp: Ramp; row?: number; wide?: number; moss?: number; gone?: (u: number, k: number) => boolean }
+export interface Cover { ramp: Ramp; row?: number; wide?: number; moss?: number; gone?: (u: number, k: number) => boolean; /** Open to the sky there, not to a loft. */ open?: boolean }
 export function cover(g: Geo, A: V, B: V, C: V, D: V, r: Rng, c: Cover): void {
   const m = (p: V, q: V, k: number): V => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k], len = (p: V, q: V) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
   const e: V = [C[0] - D[0], C[1] - D[1], C[2] - D[2]], a = m(D, C, 0.5), b = m(A, B, 0.5), s: V = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], n: V = [e[1] * s[2] - e[2] * s[1], e[2] * s[0] - e[0] * s[2], e[0] * s[1] - e[1] * s[0]], l = Math.hypot(...n) || 1;
   const at = (u: number, k: number, o = 0): V => { const p = m(m(A, B, u), m(D, C, u), k); return [p[0] + (n[0] / l) * o, p[1] + (n[1] / l) * o, p[2] + (n[2] / l) * o]; };
   if (!c.gone) g.quad(at(0, 1), at(1, 1), at(1, 0), at(0, 0), shade(c.ramp));
+  // (With a hole in it: the sheet under it in pieces, and the dark of the loft seen through where they are off.)
+  else for (let i = 0; i < 18; i++) for (let j = 0; j < 9; j++) {
+    const cell = (q: number, ramp: Ramp) => g.quad(at(i / 18, (j + 1) / 9, q), at((i + 1) / 18, (j + 1) / 9, q), at((i + 1) / 18, j / 9, q), at(i / 18, j / 9, q), ramp);
+    if (!c.gone((i + 0.5) / 18, (j + 0.5) / 9)) cell(0, shade(c.ramp));
+    if (!c.open && [0, 1, 2].some((p) => [0, 1, 2].some((q) => c.gone!((i + p / 2) / 18, (j + q / 2) / 9)))) cell(-0.9, DARK);
+  }
   const rows = Math.max(2, Math.round(len(a, b) / (c.row ?? 0.74))), top = len(A, B), low = len(D, C), f = r.range(0, 9);
   for (let i = 0; i < rows; i++) {
     const k0 = i / rows, k1 = (i + 0.97) / rows, L = top + (low - top) * k1, w = L / Math.max(1, Math.round(L / (c.wide ?? 0.7)));
@@ -50,12 +56,12 @@ export function cover(g: Geo, A: V, B: V, C: V, D: V, r: Rng, c: Cover): void {
 export const TILE = { slate: { ramp: SLATE, moss: 0.16 }, shingle: { ramp: SHINGLE, row: 0.66, wide: 0.5, moss: 0.34 }, lead: { ramp: LEAD, row: 2.2, wide: 0.9 } } as const;
 
 /** A box of a building: its middle, its plan, from what height, its eave and ridge. */
-export interface Mass { x: number; z: number; w: number; d: number; foot?: number; eave: number; ridge: number; along: 'x' | 'z'; roof: keyof typeof TILE | 'thatch'; out?: number; gone?: Cover['gone']; /** Its gables stand up past the roof, coped in stone. */ coped?: boolean }
+export interface Mass { x: number; z: number; w: number; d: number; foot?: number; eave: number; ridge: number; along: 'x' | 'z'; roof: keyof typeof TILE | 'thatch'; out?: number; gone?: Cover['gone']; open?: boolean; /** Its gables stand up past the roof, coped in stone. */ coped?: boolean }
 
 /** Its roof: eaves over the walls, verges boarded or coped, the ridge capped. The far slope is one dark sheet. */
 export function roof(g: Geo, b: Mass, r: Rng): void {
   const W = b.w / 2, D = b.d / 2, { x, z, eave: E, ridge: R } = b, fat = b.roof === 'thatch', out = b.out ?? (fat ? 0.85 : 0.6), y = E - (fat ? 0.55 : 0.42), side = b.coped ? -0.1 : 0.5, cap = fat ? THATCH : b.roof === 'shingle' ? SHINGLE : STONE;
-  const lay = (A: V, B: V, C: V, Q: V, gone?: Cover['gone']) => cover(g, A, B, C, Q, r, fat ? { ramp: THATCH, row: 0.8, wide: 0.42, moss: 0.4, gone } : { ...TILE[b.roof as keyof typeof TILE], gone });
+  const lay = (A: V, B: V, C: V, Q: V, gone?: Cover['gone']) => cover(g, A, B, C, Q, r, fat ? { ramp: THATCH, row: 0.8, wide: 0.42, moss: 0.4, gone, open: b.open } : { ...TILE[b.roof as keyof typeof TILE], gone, open: b.open });
   if (b.along === 'x') {
     const X = W + side, sag = 0.14;
     lay([x - X, R, z], [x + X, R - sag, z], [x + X, y, z + D + out], [x - X, y, z + D + out], b.gone);

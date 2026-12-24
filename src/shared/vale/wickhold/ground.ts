@@ -63,6 +63,6 @@ export function paving(swept: boolean): Pave[] {
     p('mud', 5, 104.4, 66, 0, { line: 0.9 }), p('mud', 17.6, 101.6, 12.4, 3.6, { round: true }), p('mud', 42.6, 99.6, 14, 4, { round: true }),
     ...(swept ? [] : [p('mud', 52.6, 4, 7, 9, { round: true }), p('mud', 44.6, 83, 7, 5, { round: true }), p('mud', 19, 81.6, 9, 5, { round: true }), p('mud', 55.4, 14, 0.8, 24, { line: 0.7 })]),
     // Flagstones: round the Lantern, before the hall, the landing and the terrace, the Kirk Close.
-    p('flags', 30.4, 70, 12.4, 12.8, { round: true }), p('flags', 23, 63.5, 12, 2.8), p('flags', 35, 57, 7, 6.6), p('flags', 28.4, 37, 31, 5), p('flags', 35, 42, 7, 15), p('flags', 42, 50.2, 17, 2.6), p('flags', 38.5, 57, 0, 26, { line: 1.3 }),
+    p('flags', 29.8, 70, 12.4, 12.8, { round: true }), p('flags', 23, 63.5, 12, 2.8), p('flags', 35, 57, 7, 6.6), p('flags', 28.4, 37, 31, 5), p('flags', 35, 42, 7, 15), p('flags', 42, 50.2, 17, 2.6), p('flags', 38.5, 57, 0, 26, { line: 1.3 }),
   ];
 }

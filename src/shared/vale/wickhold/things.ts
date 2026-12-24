@@ -15,7 +15,7 @@ const mk = (kind: Mark['kind'], x: number, y: number, w: number, h: number): Mar
 const at = (kind: Block['kind'], x: number, y: number, w: number, h: number, more: Partial<Block> = {}): Block => ({ kind, x: x - w / 2, y: y - h / 2, w, h, ...more });
 
 /** The Last Lantern on its dais, and the plinth on its south step. */
-export const LANTERN = { x: 36.5, y: 76.4, r: 2.6 }, STATUE_AT = { x: 36.5, y: 78.4, r: 0.8 };
+export const LANTERN = { x: 35.9, y: 76.4, r: 2.6 }, STATUE_AT = { x: 35.9, y: 78.4, r: 0.8 };
 /** The millpond: rows of deep water stepped to an oval, as today's town has it, by the bank you fish from. */
 const POND = { x: 45.5, y: 94, rows: [[27.2, 31.6], [26.2, 33.1], [26, 33.8], [25.9, 34], [25.9, 34], [26, 33.8], [26.3, 33.3], [26.9, 32.6], [28, 31.4]] };
 export const POND_WATER = POND.rows.map(([a, b], i) => ({ x: POND.x + a - 25.9, y: POND.y + i * 0.8, w: b - a, h: i === POND.rows.length - 1 ? 0.7 : 0.8, deep: true, soft: true }));
