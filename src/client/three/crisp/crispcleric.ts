@@ -162,7 +162,7 @@ export class CrispCleric extends CrispBody {
     this.root.updateMatrix();
     if (o.end === 'right') a.set(0, -r.base, 0).applyMatrix4(w), b.set(0, -r.tip, 0).applyMatrix4(w);
     else a.copy(p[3]), b.copy(end).addScaledVector(t.copy(end).sub(p[p.length - 2]).normalize(), this.chain.s.round);
-    this.streak.see(now, a, b, this.root.matrix);
+    this.streak.see(o.end, now, a, b, this.root.matrix);
     if (now >= o.streak) this.streak.draw(this.trail, now, o.streak, this.root.matrix);
   }
 

@@ -9,7 +9,7 @@ import { head, shoulders } from './clerichead';
 import { mail } from './clericmail';
 import { C, CLERIC_PAINTS } from './clericpaint';
 import { blob, cut, loft, sculpt, type Part, type Ring, type Shape } from './kit';
-import { BLACK, GOLD, LEATHER } from './paint';
+import { GOLD, LEATHER } from './paint';
 
 /** Upper arm and forearm; where the hips and shoulders joint; the neck over the chest. (Thigh and shin are the knight's.) */
 export const UA = 0.3, FA = 0.285, HIPX = 0.105, SHX = 0.235, SHY = 0.405, NKY = 0.485, TH = 0.475, SN = 0.445;
@@ -31,8 +31,7 @@ export function lantern(p: Part, at: [number, number, number], rot: [number, num
 function trunk(g: Record<string, Part>, look: number): void {
   const p = g.pel, c = g.ch;
   // The mail shirt's skirt to mid thigh; a broad belt over the vestment, a pouch and keys at it.
-  mail(p, DEEP, [[0.1, 0.155, 0.132], [-0.06, 0.188, 0.162], [-0.32, 0.216, 0.192]], 14, { open: true });
-  loft(p, BLACK, [[-0.28, 0.2, 0.176], [-0.312, 0.21, 0.186]], { seg: 14 });
+  mail(p, DEEP, [[0.1, 0.155, 0.132], [-0.06, 0.188, 0.162], [-0.2, 0.205, 0.18]], 14);
   loft(p, LEATHER, [[0.168, 0.178, 0.152], [0.158, 0.198, 0.17], [0.082, 0.205, 0.178], [0.072, 0.19, 0.166]], { seg: 16 });
   cut(p, GOLD, [[-0.038, 0.036], [0.038, 0.036], [0.038, -0.036], [-0.038, -0.036]], 0.022, [0, 0.12, 0.178], [0, 0, 0], 0.006);
   blob(p, LEATHER, [0.05, 0.062, 0.04], [0.15, 0.03, -0.12], [0, -0.9, 0], undefined, false, 8, 6), blob(p, GOLD, [0.014, 0.014, 0.014], [0.17, 0.05, -0.155], [0, 0, 0], undefined, false, 5, 4);

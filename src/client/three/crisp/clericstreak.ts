@@ -13,11 +13,13 @@ function through(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.
 }
 export class Streak {
   private seen: Seen[] = [];
-  /** The two ends now, in his space, `m` where he stands. */
-  see(t: number, base: THREE.Vector3, tip: THREE.Vector3, m: THREE.Matrix4): void {
+  private of = '';
+  /** The two ends now, in his space, `m` where he stands; `of` what they are the ends of. */
+  see(of: string, t: number, base: THREE.Vector3, tip: THREE.Vector3, m: THREE.Matrix4): void {
     const l = this.seen, last = l[l.length - 1];
-    if (last && (t < last.t || t - last.t > 0.25)) l.length = 0;
+    if (last && (t < last.t || t - last.t > 0.25 || of !== this.of)) l.length = 0;
     else if (last && t === last.t) l.pop();
+    this.of = of;
     const o = l.length >= KEEP ? l.shift()! : { t, base: V(), tip: V() };
     (o.t = t), o.base.copy(base).applyMatrix4(m), o.tip.copy(tip).applyMatrix4(m), l.push(o);
   }
