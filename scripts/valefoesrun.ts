@@ -14,8 +14,8 @@ const store = new Map<string, string>();
 
 /** Where each is met on the real map: its pack's middle, where the hero starts, and whether other packs stay (a horn wants a camp to call). */
 const MEET = {
-  runner: { at: [270, 612], from: [259, 645], others: false }, runners: { at: [264, 390], from: [282, 432], others: false },
-  horn: { at: [340, 620], from: [306, 627], others: true }, line: { at: [280, 542], from: [283, 574], others: false },
+  runner: { at: [256, 650], from: [255, 682], others: false }, runners: { at: [264, 390], from: [282, 432], others: false },
+  horn: { at: [270, 612], from: [259, 645], others: true }, line: { at: [280, 542], from: [283, 574], others: false },
 } as const;
 type Kind = keyof typeof MEET;
 const far = (a: { x: number; y: number }, x: number, y: number) => Math.hypot(a.x - x, a.y - y);
@@ -33,7 +33,7 @@ export function meet(kind: Kind, cls: HeroClass, o: { level: number; seed: numbe
   (play as unknown as { sc: { prep: (r: ArenaRoom) => { x: number; y: number } } }).sc.prep = (room) => {
     const near = room.allEnemies.reduce((a, b) => (far(b, q.at[0], q.at[1]) < far(a, q.at[0], q.at[1]) ? b : a));
     pack = near.pack!;
-    room.enemies = room.enemies.filter((e) => e.pack === pack || (q.others && far(e, q.at[0], q.at[1]) < 90 && far(e, q.from[0], q.from[1]) > 40));
+    room.enemies = room.enemies.filter((e) => e.pack === pack || (q.others && far(e, q.at[0], q.at[1]) < 90 && far(e, q.from[0], q.from[1]) > 42));
     // (A little to one side or the other, and further on or back, by the seed: no two the same.)
     return { x: q.from[0] + Math.sin(o.seed * 2.4) * 2.5, y: q.from[1] + Math.cos(o.seed * 1.7) * 4 };
   };
