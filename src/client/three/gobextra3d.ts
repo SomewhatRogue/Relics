@@ -67,6 +67,8 @@ export function extras(e: Enemy, tor: THREE.Object3D, head: THREE.Object3D, wpn:
   // Elites' marks: a gorging jaw, an oiled sheen, the horn at the belt, embers.
   if (e.elite?.includes('gorging')) lump(head, [0.12, 0.04, 0.04], BLOOD, 0, -0.1, 0.17);
   if (e.elite?.includes('oiled')) tube(tor, 0.135, 0.105, 0.26, OIL, 0, 0.21, 0, 0.8);
-  if (e.elite?.includes('horn')) tube(body, 0.03, 0.045, 0.22, BONE, 0.16, 0.36, 0.14, 1, 0.4);
+  // (The valley's horn blower has his in his hand, and a bigger one: a bound cow's horn, its mouth pale.)
+  if (e.role === 'blower') tube(off, 0.03, 0.065, 0.3, BONE, 0, -0.1, 0.06, 1, 0.35), tube(off, 0.065, 0.13, 0.26, BONE, 0, -0.33, -0.08, 1, 0.75), tube(off, 0.07, 0.07, 0.04, IRON, 0, -0.22, 0.01, 1, 0.5);
+  else if (e.elite?.includes('horn')) tube(body, 0.03, 0.045, 0.22, BONE, 0.16, 0.36, 0.14, 1, 0.4);
   if (e.elite?.includes('ember')) for (const [x, y] of [[0.08, 0.1], [-0.07, 0.24], [0.03, 0.34]]) lump(tor, [0.025, 0.025, 0.025], EMBER, x, y, 0.12).castShadow = false;
 }

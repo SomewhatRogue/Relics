@@ -4,12 +4,13 @@
  * far as he means to go (`range`), so what is drawn, what a bot reads and what he does are one. He turns after his hero till he is
  * RUNNER.lock off (`lock`: the line is fixed from there), so a step aside late is what beats him. Then his back is to you.
  */
-import { FRIENDLY, FROST, CLASS_DODGES, WEAPONS } from '../shared/tuning';
-import { RUNNER } from '../shared/vale/foes';
+import { collide } from '../shared/arena';
+import { FRIENDLY, FROST, CLASS_DODGES, SCRAPPER, WEAPONS } from '../shared/tuning';
+import { RUNNER, inPicture } from '../shared/vale/foes';
 import { shove } from './bodies';
 import { attackCovers, hitHero } from './combat';
-import { damage, isDead } from './damage';
-import { begin } from './enemies';
+import { damage, held, isDead } from './damage';
+import { begin, walk } from './enemies';
 import { wayTo } from './pathing';
 import { count } from './score';
 import type { Enemy, EnemyAttack, FightEvent, Hero } from './types';
@@ -19,20 +20,43 @@ export const spearDown = (e: Pick<Enemy, 'attack'>): boolean => !!e.attack?.run 
 /** How fast he runs `s` seconds in. */
 export const paceAt = (s: number): number => Math.min(RUNNER.top, RUNNER.pace + RUNNER.gain * Math.max(0, s));
 
-/** Is it his moment: far enough off, a clear way there, nobody else running at this hero, none of his own in front of him? He lowers his spear if so. */
-export function beginRun(e: Enemy, t: Hero, d: number, others: Enemy[], now: number, ev: FightEvent[]): boolean {
-  // (The first run he need not get his breath for.)
-  if ((e.cooldown > 0 && e.ranAt !== undefined) || d < RUNNER.least || d > RUNNER.from || now - (e.ranAt ?? -99) < RUNNER.again || (t.z ?? 0) !== (e.z ?? 0)) return false;
+/** The runs under way this tick (the room asks before its goblins move). */
+let runs: Enemy[] = [];
+export const noteRuns = (enemies: Enemy[]): void => void (runs = enemies.filter((e) => spearDown(e) && !isDead(e)));
+/** A friend of his in his way steps out of it (true: it has), unless it is busy with a hero `d` off. */
+export function standAside(e: Enemy, d: number, dt: number): boolean {
+  if (!runs.length || d <= RUNNER.aside || e.act !== 'chase') return false;
+  for (const r of runs) {
+    const a = r.attack;
+    if (r === e || !a?.run || (r.z ?? 0) !== (e.z ?? 0)) continue;
+    const px = e.x - a.ox, py = e.y - a.oy, along = px * a.dx + py * a.dy, across = px * a.dy - py * a.dx, s = across >= 0 ? 1 : -1;
+    if (along < 0 || along > a.range || Math.abs(across) > a.radius + e.radius + 0.5) continue;
+    return walk(e, a.dy * s, -a.dx * s, SCRAPPER.speed * 1.3, dt), true;
+  }
+  return false;
+}
+
+/** His turn before a run: with room for one he turns to his hero and comes on slowly till his moment, then lowers his spear. False: too near, out of their picture, or he has run lately, and he fights as any spear goblin does. */
+export function stepRunner(e: Enemy, t: Hero, d: number, others: Enemy[], now: number, dt: number, ev: FightEvent[]): boolean {
+  if (d < RUNNER.least || now - (e.ranAt ?? -99) < RUNNER.again || (t.z ?? 0) !== (e.z ?? 0) || !inPicture(t, e)) return false;
+  const to = wayTo(e, t.x, t.y, t.z ?? 0), l = Math.hypot(to.x - e.x, to.y - e.y) || 1, have = Math.atan2(e.fy, e.fx), diff = Math.atan2(to.y - e.y, to.x - e.x) - have, turn = Math.max(-5 * dt, Math.min(5 * dt, Math.atan2(Math.sin(diff), Math.cos(diff))));
+  (e.fx = Math.cos(have + turn)), (e.fy = Math.sin(have + turn));
+  if (to.x === t.x && to.y === t.y && beginRun(e, t, d, others, now, ev)) return true;
+  walk(e, (to.x - e.x) / l, (to.y - e.y) / l, RUNNER.wait * (d > RUNNER.from ? 2 : 1), dt);
+  return true;
+}
+
+/** Is it his moment (the way is clear): near enough, facing them, nobody else running at this hero, none of his own in front of him? */
+function beginRun(e: Enemy, t: Hero, d: number, others: Enemy[], now: number, ev: FightEvent[]): boolean {
   const dx = (t.x - e.x) / d, dy = (t.y - e.y) / d;
-  if (e.fx * dx + e.fy * dy < 0.8) return false;
+  // (The first run he need not get his breath for.)
+  if ((e.cooldown > 0 && e.ranAt !== undefined) || d > RUNNER.from || e.fx * dx + e.fy * dy < 0.8) return false;
   for (const o of others) {
     if (o === e || isDead(o)) continue;
     if (spearDown(o) && o.attack!.aimed === t.id) return false;
     const px = o.x - e.x, py = o.y - e.y, along = px * dx + py * dy;
     if (along > 0 && along < RUNNER.friend && Math.abs(px * dy - py * dx) < 0.9) return false;
   }
-  const way = wayTo(e, t.x, t.y, t.z ?? 0);
-  if (way.x !== t.x || way.y !== t.y) return false;
   begin(e, 'charge', RUNNER.spec, t, ev);
   if (!e.attack) return false;
   Object.assign(e.attack, { run: true, range: d + RUNNER.past, seenX: t.x, seenY: t.y });
@@ -48,6 +72,13 @@ function follow(e: Enemy, a: EnemyAttack, h: Hero, most: number, dt: number): vo
   (a.dx = Math.cos(have + turn)), (a.dy = Math.sin(have + turn));
   a.range = d + RUNNER.past;
   if (d <= RUNNER.lock) a.lock = true;
+}
+
+/** Something solid a hand's breadth ahead of him? */
+function blocked(e: Enemy, a: EnemyAttack): boolean {
+  const x = e.x + a.dx * 0.25, y = e.y + a.dy * 0.25, q = { x, y, z: e.z };
+  collide(q, e.radius);
+  return Math.hypot(q.x - x, q.y - y) > 0.12;
 }
 
 /** Stopped hard: down and dazed. */
@@ -66,8 +97,8 @@ export function stepRun(e: Enemy, a: EnemyAttack, heroes: Hero[], now: number, d
   else if (s > 0) a.range -= went;
   (e.fx = a.dx), (e.fy = a.dy), (a.ox = e.x), (a.oy = e.y), (a.cx = e.x + a.dx * 0.4), (a.cy = e.y + a.dy * 0.4);
   if (s < 0) return (e.kvx = e.kvy = 0), false;
-  // Shouldering something too slowly to be thrown back off it: that stops him too.
-  if (a.done && s > 0.2 && went < paceAt(s) * dt * 0.3) return crash(e, ev);
+  // Shouldering something too slowly to be thrown back off it: that stops him too. (Checked only when he has hardly moved: an arrow checks his step as well.)
+  if (a.done && s > 0.2 && went < paceAt(s) * dt * 0.3 && blocked(e, a)) return crash(e, ev);
   a.done = true;
   if (s >= RUNNER.longest - 0.1) a.range = 0;
   for (const q of heroes) {
@@ -78,8 +109,9 @@ export function stepRun(e: Enemy, a: EnemyAttack, heroes: Hero[], now: number, d
     // Met: it carries him on a step or two, no further.
     (a.lock = true), (a.range = Math.min(a.range, RUNNER.carry));
   }
-  // A friend of his in the way: both go down.
-  const o = s > 0.25 ? others.find((q) => q !== e && !isDead(q) && q.act !== 'carried' && isFinite(q.weight) && (q.z ?? 0) === (e.z ?? 0) && Math.hypot(q.x - a.cx, q.y - a.cy) < q.radius + 0.25) : undefined;
+  // A friend of his in the way, one busy with a hero or held where it stands (the rest are quick enough): both go down.
+  const stuck = (q: Enemy) => held(q, now) || heroes.some((p) => p.act !== 'down' && Math.hypot(p.x - q.x, p.y - q.y) <= RUNNER.aside);
+  const o = s > 0.25 ? others.find((q) => q !== e && !isDead(q) && q.act !== 'carried' && isFinite(q.weight) && (q.z ?? 0) === (e.z ?? 0) && Math.hypot(q.x - a.cx, q.y - a.cy) < q.radius + 0.25 && stuck(q)) : undefined;
   if (o) return damage(o, Math.round(a.dmg * FRIENDLY.blow), now, ev, { heavy: true, how: 'burst' }), shove(o, a.dx, a.dy, a.knock * 0.6, o.weight), crash(e, ev);
   if (a.range > 0) {
     const v = paceAt(s) * (e.chillUntil > now ? FROST.slow : 1);

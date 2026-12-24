@@ -67,7 +67,7 @@ import { FLANK_PACK } from '../shared/foepatterns';
 import { spinOn, throwAt, volleyWith, whirlAt } from './foethrow';
 import { deepAhead, flung, intoWater, stepDrown } from './drown';
 import { RUNNER, farSight } from '../shared/vale/foes';
-import { hasPart, openTurn } from './openground';
+import { openTurn } from './openground';
 import { stepRun } from './spearrun';
 import { stepCalled } from './valecamp';
 import { inLine } from './valeline';
@@ -376,7 +376,7 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
   }
   if (!spec) return;
   // The valley's runner, horn blower and shield line (sim/openground.ts).
-  if (hasPart(e) && openTurn(e, t, d, heroes, others, OWN_KIT.all, now, dt, ev)) return;
+  if (currentMap().vale && openTurn(e, t, d, heroes, others, OWN_KIT.all, now, dt, ev)) return;
   // On any level, round water and anything long in the way, up a slope or off a face to another level: by the
   // ford, the bridge, the gap (sim/pathing.ts). An archer just faces you and shoots.
   const level = (t.z ?? 0) === (e.z ?? 0), via = !level && !e.bow;
@@ -488,7 +488,7 @@ function notice(e: Enemy, heroes: Hero[], others: Enemy[], now: number, ev: Figh
     // Looters picking the dead don't look up until something comes close.
     // Darker hours, less far (shared/timeofday.ts); a censer's glow carries less by day.
     const far = Math.max((e.kind === 'spider' ? SPIDER.sight : ALERT.sight) * seeing(m), m.vale ? farSight(e.role) : 0) * sightIn(theme);
-    const sight = e.variant === 'looter' ? 1.6 : e.feeding ? far * 0.5 : ahead ? far : ALERT.behind;
+    const sight = e.variant === 'looter' ? 1.6 : e.feeding ? far * 0.5 : ahead ? far : m.vale && farSight(e.role) ? far * 0.5 : ALERT.behind;
     // Rain covers your feet and fog hides you: noticed from less far (shared/sky.ts).
     // Fenmere's mist hides you too, the thicker it lies where you stand (shared/fenmist.ts).
     const mist = m.fen || m.mist ? mistSight(m, h.x, h.y, now) : 1;

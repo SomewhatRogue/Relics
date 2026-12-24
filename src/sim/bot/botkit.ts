@@ -18,6 +18,7 @@ import type { Enemy, EnemyAttack, Hero, Intent } from '../types';
 import { rollsNow } from './slip';
 import { PLAYERS } from './react';
 import type { Seq } from './brain';
+import { openReach } from './valesee';
 
 /** The bot's presses so far, as the counters an Intent carries. */
 export const presses = (s: Seq): Partial<Intent> => ({ grabSeq: s.g, relicSeq: s.rel ?? 0, signSeq: s.sign ?? 0, potionSeq: s.pot ?? 0, reload: !!s.reload, sax: s.sax ?? 0, say: s.say ?? 0 });
@@ -37,7 +38,7 @@ const HOLD_EVERY: Record<string, number> = { sword: 5, greatsword: 3, spear: 0, 
 
 export function kitPlan(h: Hero, tgt: Enemy): KitPlan {
   const w = WEAPONS[h.weapon], c = w.combo[0], ranged = w.cls === 'RANGER' || !!c.shot, claws = !!w.heavy.pounce;
-  const reach = ranged ? Math.min(6, w.heavy.range * 0.6) : Math.max(0.95, c.range * 0.75 + tgt.radius * 0.6);
+  const reach = ranged ? openReach(h, Math.min(6, w.heavy.range * 0.6)) : Math.max(0.95, c.range * 0.75 + tgt.radius * 0.6);
   const every = c.windup + c.active + c.recover + 0.05, n = HOLD_EVERY[h.weapon] ?? 4;
   // (The claws begin their pounce from a few tiles off; everything else strikes from where it stands.)
   const far = (td: number) => claws && td > reach + 0.6 && td <= 4.6 + tgt.radius;

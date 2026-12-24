@@ -24,9 +24,11 @@ import { blink, newEyes, sees, PLAYERS, type Eyes, type PlayerKind } from './rea
 import { haulFloors, roundAbout } from './haulsee';
 import { CLEAR, unstick, unstuck, wary } from './clear';
 import { answerFloor, holdOver, kitPlan, presses, useKit } from './botkit';
+import { openMark, roundLine, runDue } from './valesee';
+import { paceAt } from '../spearrun';
 
 /** A bot's own counters and clocks (its presses, so a tap is never lost; what it is holding). `full`: the self-play bot. */
-export type Seq = { a: number; r: number; g: number; next: number; hold: number; side?: number; full?: boolean; rel?: number; sign?: number; pot?: number; relAt?: number; signAt?: number; potAt?: number; reload?: boolean; sax?: number; say?: number; px?: number; py?: number; slide?: number; stuck?: number; eyes?: Eyes };
+export type Seq = { a: number; r: number; g: number; next: number; hold: number; side?: number; full?: boolean; rel?: number; sign?: number; pot?: number; relAt?: number; signAt?: number; potAt?: number; reload?: boolean; sax?: number; say?: number; px?: number; py?: number; slide?: number; stuck?: number; eyes?: Eyes; about?: number };
 /** `player`, `seed`: the self-play bot's eyes (sim/bot/react.ts: its reaction time, seeded by the run). */
 export const newSeq = (full = false, player: PlayerKind = 'good', seed = 1): Seq => ({ a: 0, r: 0, g: 0, next: 0, hold: -1, ...(full ? { full, rel: 0, sign: 0, pot: 0, relAt: -9, signAt: -9, potAt: -9, eyes: newEyes(player, seed) } : {}) });
 
@@ -57,7 +59,7 @@ function outOf(a: EnemyAttack, h: Hero, s?: Seq): [number, number] {
 export function floors(foes: Enemy[], now: number): { e: Enemy; a: EnemyAttack }[] {
   const out: { e: Enemy; a: EnemyAttack }[] = [];
   for (const e of foes) {
-    if (e.attack && e.attack.t >= (e.attack.tell ?? 0) && e.attack.t < e.attack.windup + (e.attack.kind === 'charge' && e.boss ? e.attack.active : 0.02)) out.push({ e, a: e.attack });
+    if (e.attack && e.attack.t >= (e.attack.tell ?? 0) && e.attack.t < e.attack.windup + (e.attack.kind === 'charge' && (e.boss || e.attack.run) ? e.attack.active : 0.02)) out.push({ e, a: e.attack });
     if (e.attack && e.attack.t >= (e.attack.tell ?? 0)) for (const a of [...quakeShapes(e), ...sackShapes(e)]) out.push({ e, a });
     for (const a of haulFloors(e, now)) out.push({ e, a });
     for (const r of e.boss?.ropes ?? []) {
@@ -84,14 +86,16 @@ export function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
   const shown = floors(foes, now).filter((q) => !eyes || (read.set(q.a, sees(eyes, h, q.e, q.a, now)), read.get(q.a) !== 'no')), clear = (q: { e: Enemy; a: EnemyAttack }) => full && !!q.e.boss && isRound(q.a.kind);
   // (A boss's wind-up pose, too: noticed before the bot holds off for it.)
   const posed = eyes ? foes.filter((e) => !e.attack || sees(eyes, h, e, e.attack, now, true) !== 'no') : foes;
-  const threats = shown.filter((q) => onFloor(q.a, h, clear(q) ? CLEAR : 0.15) && (!full || q.a.unblockable || !!q.e.boss || q.a.windup - q.a.t < 0.5));
+  // (A spear runner's line is stepped off once it is fixed: sim/bot/valesee.ts.)
+  const runs = new Map(shown.filter((q) => q.a.run).map((q) => [q.a, runDue(q.e, q.a, h, eyes, now)])), due = (a: EnemyAttack) => !a.run || runs.get(a) !== 'no';
+  const threats = shown.filter((q) => due(q.a) && onFloor(q.a, h, clear(q) ? CLEAR : 0.15) && (!full || q.a.unblockable || !!q.e.boss || q.a.windup - q.a.t < 0.5));
   // (The self-play bot answers the one landing soonest first.)
   if (full) threats.sort((p, q) => p.a.windup - p.a.t - (q.a.windup - q.a.t));
   if (!threats.length) (s.side = 0), unstuck(s);
   for (const { e, a } of threats) {
-    const left = a.windup - a.t, round = isRound(a.kind), out = round ? roundAbout(e, a, h.x, h.y, ...outOf(a, h, s)) : outOf(a, h, s);
+    const left = a.run ? Math.hypot(e.x - h.x, e.y - h.y) / paceAt(a.t - a.windup) : a.windup - a.t, round = isRound(a.kind), out = round ? roundAbout(e, a, h.x, h.y, ...outOf(a, h, s)) : outOf(a, h, s);
     // (Misread: a moment's step the wrong way, then the right one.)
-    const [ox, oy] = (clear({ e, a }) ? unstick(h, s, ...out) : out).map((v) => (read.get(a) === 'wrong' ? -v : v));
+    const [ox, oy] = (clear({ e, a }) ? unstick(h, s, ...out) : out).map((v) => ((a.run ? runs : read).get(a) === 'wrong' ? -v : v));
     (i.ax = e.x - h.x), (i.ay = e.y - h.y);
     // The self-play bot's own answers first: the COUNTER stance, the LEAP over it, a roll out at the last moment.
     const own = full ? answerFloor(h, e, a, left, [ox, oy], s, i, now) : null;
@@ -109,7 +113,7 @@ export function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
   }
   // A target: anything open (staggered, its door down or swung aside), else the nearest from behind.
   const open = foes.filter((e) => !e.boss || !doorShut(e, now));
-  const tgt = (open.length ? open : foes).reduce((a, b) => (d(b) < d(a) ? b : a));
+  const nearest = (open.length ? open : foes).reduce((a, b) => (d(b) < d(a) ? b : a)), tgt = (full && openMark(h, foes, kitPlan(h, nearest).reach, now)) || nearest;
   const plan = full ? kitPlan(h, tgt) : null;
   const reach = plan ? plan.reach : h.weapon === 'staff' ? 1.7 : h.weapon === 'sword' ? 1.4 : 1.05;
   let gx = tgt.x, gy = tgt.y;
@@ -123,6 +127,10 @@ export function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
   if (gd > 0.35 && !(td <= reach && !(tgt.boss && doorShut(tgt, now) && ((h.x - tgt.x) * tgt.fx + (h.y - tgt.y) * tgt.fy) / (td || 1) > -0.2))) (i.mx = mx), (i.my = my);
   // A kit that shoots keeps its distance: back off from anything that gets close.
   if (plan?.ranged && td < plan.reach * 0.45) (i.mx = h.x - tgt.x), (i.my = h.y - tgt.y);
+  // A shield line in front: round it (sim/bot/valesee.ts), nothing begun on the way.
+  const about = full && s.hold < 0 ? roundLine(h, tgt, foes, !!plan?.ranged, i, s.about ?? 0) : null;
+  s.about = about?.side ?? 0;
+  if (about) return about.way;
   // Holding for a staff's spell, or a sword's charged blow (the self-play bot: till the kit's own full draw).
   if (s.hold >= 0) {
     if (full ? !holdOver(h, s, now) : now - s.hold < (w.draw ?? 0.9) + 0.05) return { ...i, attack: true, mx: 0, my: 0 };

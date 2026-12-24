@@ -5,7 +5,7 @@
  * Nothing here rolls: where he stands and who he wakes follow from the ground and who is where.
  */
 import { collide, currentMap } from '../shared/arena';
-import { BLOWER } from '../shared/vale/foes';
+import { BLOWER, inPicture } from '../shared/vale/foes';
 import { reliefAt } from '../shared/vale/relief';
 import { held, isDead } from './damage';
 import { walk } from './enemies';
@@ -26,13 +26,14 @@ function open(p: P): P | null {
 }
 const height = (p: P) => { const m = currentMap(); return m.vale ? reliefAt(m.vale, m.w, m.h, p.x, p.y) : 0; };
 
-/** The highest open ground round him that is as far from every hero as he likes and no further; where he is, if nothing is better. */
+/** The highest open ground round him that is as far from every hero as he likes and no further, where they can see him if it can be; where he is, if nothing is better. */
 function rise(e: Enemy, hs: Hero[]): P {
-  let best: P = { x: e.x, y: e.y }, score = least(e, hs) <= BLOWER.far ? height(e) : -99;
+  const worth = (p: P) => height(p) + (hs.some((h) => inPicture(h, p)) ? BLOWER.shown : 0);
+  let best: P = { x: e.x, y: e.y }, score = least(e, hs) <= BLOWER.far ? worth(e) : -99;
   for (const r of [BLOWER.look * 0.5, BLOWER.look]) for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2, p = open({ x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r });
     if (!p) continue;
-    const d = least(p, hs), s = d < BLOWER.keep + 1 ? -99 : height(p) - r * 0.08 - Math.max(0, d - BLOWER.far) * 2;
+    const d = least(p, hs), s = d < BLOWER.keep + 1 ? -99 : worth(p) - r * 0.08 - Math.max(0, d - BLOWER.far) * 2;
     if (s > score + 0.2) (score = s), (best = p);
   }
   return best;
