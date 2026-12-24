@@ -57,8 +57,8 @@ async function rows(g: Game, touch: boolean): Promise<Row[]> {
   if (lowFits(currentMap())) {
     const close = me.weapon === 'longbow' ? '<br><i>Notched ring</i> Too close: your longbow does less damage.' : '', far = '<br><i>Broken ring</i> Too far.' + close;
     out.push({ face: round(icon('aim')), name: 'AIM', key: 'TAB', text: "The ring is under the goblin you're aiming at." + (touch
-      ? '<br><i>Tap a goblin</i> Keeps your aim on it. Tap it again to let go.<br><i>Then flick your right thumb sideways</i> Next goblin that way.<br><i>Drag off ATTACK</i> Aim by hand.'
-      : '<br><i>TAB</i> Keeps your aim on it. TAB again for the next.<br><i>Wheel button</i> Lets go.') + far });
+      ? '<br><i>Tap a goblin</i> Keeps your aim on it till you tap it again.<br><i>Then flick your right thumb sideways</i> Next goblin that way.<br><i>Drag off ATTACK</i> Aim by hand.'
+      : '<br><i>TAB</i> Keeps your aim on that goblin. TAB again for the next.<br><i>WHEEL CLICK</i> Frees your aim.') + far });
   }
   // A Mage's ELEMENT: the small ring by ATTACK, in the element's colour (cluster.ts).
   if (cls === 'MAGE') out.push({ face: { shape: 'round', size: 22, grade: 'iron', icon: skillCanvas('channel', castElement(me)), ring: EL_RING[castElement(me)] }, name: 'ELEMENT', key: 'X', text: `Switch element: fire, frost, storm. It changes what your tap and hold do. The first spell after a switch is primed: it does 50% more damage.` });
