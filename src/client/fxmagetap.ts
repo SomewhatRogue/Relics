@@ -12,6 +12,7 @@ import type { Fx } from './fx';
 import { EL_COL, EL_LIGHT } from './palette';
 import { TAP_SRC, heroAt, hitEl, noteBolts, tapCast, tapEl } from './magetap';
 import { toPx } from './world';
+import { isEl, news, quickHit } from './three/effects/news';
 
 /** Each element's motes: colours, drift (px/s; fire rises), life (s) and spread. */
 const STYLE: Record<Augment, { cols: string[]; vy: number; life: number; jit: number }> = {
@@ -39,7 +40,8 @@ export function mageTrails(fx: Fx, room: ArenaRoom, dt: number): void {
   owed -= n;
   if (!n) return;
   for (const b of room.bolts) {
-    if (b.kind !== 'spark' && b.kind !== 'lance') continue;
+    // (Under `?crisp` their trails are three/effects/.)
+    if ((b.kind !== 'spark' && b.kind !== 'lance') || (news.on && isEl(b.el))) continue;
     const [x, y] = toPx(b.x, b.y), el = b.el, s = STYLE[el];
     for (let i = 0; i < n; i++) {
       // Spread back along the path it flew this frame, so the trail stays unbroken at speed.
@@ -58,16 +60,17 @@ export function mageTrails(fx: Fx, room: ArenaRoom, dt: number): void {
 export function mageTapFx(fx: Fx, ev: FightEvent, x: number, y: number, heroes: readonly Hero[]): void {
   if (ev.k === 'shoot' || ev.k === 'slash') {
     const h = heroAt(heroes, ev.x, ev.y);
-    if (!h || !tapCast(h)) return;
+    if (!h || !tapCast(h) || (news.on && ev.k === 'shoot')) return;
     // (The ring at the focus is drawn in hand: castflourish.ts.)
     motes(fx, x + ev.dx * 10, y - 11 + ev.dy * 6, 6, tapEl(h), 35);
     return;
   }
   if (ev.k !== 'hit' || ev.on !== 'enemy' || ev.tick || !TAP_SRC.has(ev.src ?? '')) return;
   const el = hitEl(ev.src!, ev.x, ev.y, heroes), cy = y - 9;
+  fx.flashes.push({ x, y: cy, r: 40, i: 1, c: EL_LIGHT[el], life: 0.1, max: 0.1 });
+  if (news.on && (ev.src === 'spark' || ev.src === 'lance') && isEl(el)) return quickHit(el, ev.x, ev.y);
   motes(fx, x, cy, 10, el, 60);
   fx.rings.push({ x, y: cy, life: 0.18, max: 0.18, col: EL_COL[el], size: 9 });
-  fx.flashes.push({ x, y: cy, r: 40, i: 1, c: EL_LIGHT[el], life: 0.1, max: 0.1 });
   // Storm forks off what it hits; frost chips fall; fire leaves a puff of embers climbing.
   if (el === 'storm') for (let i = 0; i < 2; i++) {
     const a = Math.random() * Math.PI * 2;

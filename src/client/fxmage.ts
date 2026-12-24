@@ -11,6 +11,8 @@ import type { Fx } from './fx';
 import { EL_COL, EL_LIGHT } from './palette';
 import { PX } from './world';
 import { spellFx } from './fxspells';
+import { COLD_BLAST } from '../shared/spellbook';
+import { fanAt, news } from './three/effects/news';
 
 const VIOLET = ['#c9a8ff', '#ffffff', '#9a78e0'], SMOKE = ['#6a647a', '#8a8494', '#4f4a5c'];
 
@@ -25,11 +27,19 @@ function sweep(fx: Fx, x: number, y: number, dx: number, dy: number, r: number, 
 
 /** True if it was one of these (and has been drawn). */
 export function mageFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
+  // The cold blast in the locked look (three/effects/frost.ts), at the reach and the width it was judged; its light and shake as before.
+  if (news.on && ev.k === 'spell' && ev.what === 'coldblast') {
+    const rad = ev.r * PX;
+    fanAt(ev.x, ev.y, ev.dx, ev.dy, ev.r, ev.big ? COLD_BLAST.bigArc : COLD_BLAST.arc);
+    fx.flashes.push({ x: x + ev.dx * rad * 0.4, y: y - 8 + ev.dy * rad * 0.3, r: rad, i: 1.1, c: EL_LIGHT.frost, life: 0.2, max: 0.2 });
+    fx.shake = Math.max(fx.shake, 2);
+    return true;
+  }
   if (spellFx(fx, ev, x, y)) return true;
   switch (ev.k) {
     case 'magic':
       fx.say(x, y - 22, `-${ev.n} MAGIC`, '#c9a8ff', 0.6);
-      fx.burst(x, y - 10, 6, VIOLET, 30, true);
+      if (!news.on) fx.burst(x, y - 10, 6, VIOLET, 30, true);
       return true;
     case 'early':
       fx.burst(x, y - 10, 8, SMOKE, 22, false, -30);

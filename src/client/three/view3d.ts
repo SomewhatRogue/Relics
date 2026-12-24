@@ -175,7 +175,7 @@ export class View3D {
     game?.after(this.canvas, ...(this.sprites ? [this.sprites.canvas] : []), this.overlay.canvas, this.loot.host);
     this.overlay.canvas.style.display = 'none';
     this.postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post));
-    this.scene.add(this.fishGear.group, this.pondSigns.group, this.actors.wands.group, this.actors.dashes.group, this.lockMark.group, this.vigGobs.group, this.captives.group, this.remains.group, this.beasts.group);
+    this.scene.add(this.fishGear.group, this.pondSigns.group, this.actors.wands.group, this.actors.dashes.group, ...(this.actors.fxs ? [this.actors.fxs.group] : []), this.lockMark.group, this.vigGobs.group, this.captives.group, this.remains.group, this.beasts.group);
     if (this.actors.crisp) this.scene.add(this.actors.crisp.group);
     this.scene.add(this.lights.group, this.fires.group, this.actors.group, this.buildings.group, this.people.group, this.grim.group, this.witch.group, this.beacon.group, this.figs.group, this.hazards.group);
     if (this.sky) this.scene.add(this.sky.group);
@@ -375,7 +375,9 @@ export class View3D {
     this.fires.draw(fires, now);
     this.hazards.update(room, now);
     this.crisp?.begin(this.lights, this.view.cam);
+    this.actors.fxs?.begin(room, now, this.view.cam, this.view.H * this.fine, this.lights, at);
     this.actors.update(room, meId, now, lerp);
+    this.actors.fxs?.streams(lerp), this.actors.fxs?.finish();
     // Footfalls: puffs of whatever's underfoot, by pace (../stepfx.ts).
     if (ROUTE1) footfalls(fx, room, others.length ? [...room.heroes, ...others] : room.heroes);
     // Fishing: the line, the float and the fish, from the rod's tip (fishing3d.ts); the camera in a step.
