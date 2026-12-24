@@ -8,7 +8,7 @@
   through standing rye to the sunk lane. Nothing dropped can be counted into a number of people, and nothing says which way the roped went (the lore's rules).
 - **The barn** is 30 by 14, ridge 16, half hipped, its back gone a third along, a hole over the right bay with the rafters showing. Its way in is a wagon with a
   cart thrown over on it, its own thing (`lowfurrow.block`), so the event can take it away. A fire burns behind it. Filled solid till then.
-- **The yard** (`YARD`) is kept clear by a test: 22 by 17.6, the threshing floor marking its middle. The oak is off to the side of it.
+- **The yard** (`YARD`) is kept clear by a test: 22 by 17.6, the threshing floor marking its middle. The oak stands well south east: any nearer and the lens sat in its crown for anyone on the east road.
 - **Ways up:** the lane, the grass balks, the roped way, two beaten paths across, and the sunk lane (its bed is two of relief.ts's points wide, the only way a
   hollow that narrow reads).
 - **Corn from far off:** grass.ts grows it only within 40 tiles, and past that a crop was brown earth. `lowfurrow.rye` stands under and beyond it.

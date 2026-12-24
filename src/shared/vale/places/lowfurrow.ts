@@ -29,7 +29,7 @@ export function stooks(o: Thing): { x: number; y: number; s: number }[] {
 const set = (x: number, y: number, x2: number, y2: number, seed: number): Thing => run2(k('set'), x, y, x2, y2, seed);
 export const SETS: Thing[][] = [
   // The yard: its broken wall, the threshing floor, a door leaf where it was thrown, the rope brought ready; the granary, the dovecote, a stack.
-  [{ k: k('granary'), x: 87.4, y: 627, t: 0.12 }, { k: k('cote'), x: 132.6, y: 621.6 }, { k: 'stack', x: 95.2, y: 626.4 }, run2('fence', 77.4, 629.4, 74.6, 624), run2('fence', 74.6, 624, 80.6, 621.8),
+  [{ k: k('granary'), x: 87.4, y: 627, t: 0.12 }, { k: k('cote'), x: 132.6, y: 621.6 }, { k: 'stack', x: 95.2, y: 626.4 }, run2('fence', 75.4, 630.4, 73, 624.6), run2('fence', 73, 624.6, 79, 622),
     run2('wall', 97.4, 641.6, 104, 642.4), run2('wall', 120.4, 642.4, 126.4, 641.4), run2('wall', 126.4, 641.4, 127, 633.6), { k: k('leaf'), x: 121.6, y: 619.2 }, { k: k('floor'), x: 112, y: 632.6 }, { k: k('coil'), x: 103.6, y: 624.8 }],
   // What they dropped, either side of the lane, their noon bread; the way they were walked; what the haul has spilt.
   [run2(k('line'), 103, EDGE + 0.7, 109.6, EDGE + 1.2, 1), run2(k('line'), 114.6, EDGE + 0.9, 121.4, EDGE + 0.6, 2), { k: k('trail'), x: ROPED[0].x, y: ROPED[0].y }, { k: k('noon'), x: 107.4, y: 688.4 }, run2(k('stooks'), 104.6, 694, 104.9, 684.6, 1), run2(k('spill'), laneX(676), 676, 112, 644, 3), run2(k('stooks'), 85.6, 695, 84.6, 673, 2), { k: k('scare'), x: 105.2, y: 653.4 }],
@@ -47,9 +47,9 @@ export const SETS: Thing[][] = [
 ];
 
 const things: Thing[] = [
-  // The barn on the rise, its way in blocked; an oak for shade; the hut where the sunk lane comes up; the wagon, half loaded, its shafts on the ground.
+  // The barn on the rise, its way in blocked; an oak for shade, clear of the east road (the lens stands sixteen tiles south of a hero); the hut where the sunk lane comes up; the wagon, half loaded, its shafts on the ground.
   { k: k('barn'), x: BARN.x, y: BARN.z, far: true }, { k: k('block'), x: BARN.x, y: BARN.z + BARN.porch.d - 0.5 },
-  { k: k('hut'), x: 81.6, y: 630.6, t: 0.14 }, { k: k('wagon'), x: 120.4, y: 689.4, t: 0.62 }, { k: 'oak', x: 133.4, y: 645.4, s: 0.94, seed: 5 },
+  { k: k('hut'), x: 79, y: 631, t: 0.14 }, { k: k('wagon'), x: 120.4, y: 689.4, t: 0.62 }, { k: 'oak', x: 139.4, y: 656.4, s: 0.94, seed: 5 },
   set(75, 619, 135, 642, 0), set(85, 644, 122, 695, 1), set(82, 700, 152, 705, 2), set(63, 655, 65, 714, 3), set(77, 657, 78, 711, 4), set(123, 652, 143, 696, 5), set(137, 613, 145, 619, 6),
   set(81, 649, 109, 697, 7), set(112, 647, 142, 697, 8),
   // Trees: thorns leaning over the sunk lane; the rest few, off the skyline the barn stands on. (One sort of each: every sort is a draw of its own.)
@@ -57,7 +57,7 @@ const things: Thing[] = [
   { k: 'ash', x: 88.4, y: 607, s: 1, seed: 3 }, { k: 'ash', x: 82.6, y: 612, s: 0.86, seed: 3 }, { k: 'oak', x: 74, y: 604, s: 0.9, seed: 5 }, { k: 'ash', x: 136, y: 602, s: 0.9, seed: 3 }, { k: 'thorn', x: 99.9, y: 668.8, s: 0.8, seed: 1 }, { k: 'thorn', x: 134.2, y: 677, s: 0.9, seed: 1 },
   { k: 'thorn', x: 87.4, y: 690, s: 0.75, seed: 1 }, { k: 'oak', x: 99, y: 714.6, s: 0.86, seed: 5 }, { k: 'ash', x: 128.6, y: 711, s: 0.95, seed: 3 }, { k: 'ash', x: 150, y: 712, s: 1, seed: 3 }, { k: 'oak', x: 157, y: 650, s: 0.9, seed: 5 }, { k: 'thorn', x: 62.6, y: 652, seed: 1 },
 ];
-for (const [x, y, s] of [[97.6, 712.4, 0.9], [130.6, 709.4, 0.8], [106.6, 706.2, 0.7], [120.6, 705.6, 0.8], [90.4, 608.6, 1], [130, 647.4, 0.8], [136.4, 646.8, 0.9], [99.8, 655, 0.7], [123.9, 690.6, 0.7], [134.6, 692, 0.8], [88, 654, 0.8], [78.8, 664, 0.9], [147.8, 616, 1], [135.4, 615.6, 0.8], [74.6, 639, 0.9], [66, 648.6, 1], [146, 656, 1], [98.6, 640.4, 0.6]]) things.push({ k: 'bush', x, y, s, seed: 1 + (Math.round(x) % 2) });
+for (const [x, y, s] of [[97.6, 712.4, 0.9], [130.6, 709.4, 0.8], [106.6, 706.2, 0.7], [120.6, 705.6, 0.8], [90.4, 608.6, 1], [130, 647.4, 0.8], [143, 655.4, 0.9], [99.8, 655, 0.7], [123.9, 690.6, 0.7], [134.6, 692, 0.8], [88, 654, 0.8], [78.8, 664, 0.9], [147.8, 616, 1], [135.4, 615.6, 0.8], [74.6, 639, 0.9], [66, 648.6, 1], [146, 656, 1], [98.6, 640.4, 0.6]]) things.push({ k: 'bush', x, y, s, seed: 1 + (Math.round(x) % 2) });
 
 const none = () => {}, ring = (out: Round[], x: number, y: number, rx: number, ry: number, r: number) => { const n = Math.ceil((6.3 * Math.max(rx, ry)) / (r * 1.4)); for (let i = 0; i < n; i++) out.push({ kind: 'rock', x: x + Math.cos((i / n) * 6.283) * rx, y: y + Math.sin((i / n) * 6.283) * ry, r, wall: true }); };
 /** The four sides of a box, turned. */
@@ -77,7 +77,7 @@ const solid: NonNullable<Place['solid']> = {
   },
   [k('block')]: (out, o) => run(out, o.x - 2.9, o.y - 0.4, o.x + 2.9, o.y - 0.4, 0.9),
   [k('leaf')]: (out, o) => run(out, o.x - 2.7, o.y - 0.1, o.x + 2.7, o.y - 0.1, 0.6),
-  [k('granary')]: (out, o) => box(out, o, GRANARY.w, GRANARY.d, 0.8),
+  [k('granary')]: (out, o) => { box(out, o, GRANARY.w, GRANARY.d, 0.8), run(out, o.x - 1.4, o.y, o.x + 1.4, o.y, 1.5); },
   [k('cote')]: (out, o) => out.push({ kind: 'rock', x: o.x, y: o.y, r: COTE, wall: true }),
   [k('hut')]: (out, o) => box(out, o, 5, 3.8, 0.8),
   [k('pool')]: (out, o) => { ring(out, o.x, o.y, POOL.rx - 1.3, POOL.ry - 1.1, 1), run(out, o.x - 2.6, o.y, o.x + 2.6, o.y, 1.4); },
@@ -99,7 +99,7 @@ export const LOWFURROW: Place = {
     { x: 115.4, y: 687.4, who: ['fodder', 'fodder', 'fodder'], spread: 2 },
     { x: 127.6, y: 658, who: ['fodder', 'fodder', 'archer'], spread: 2.4 },
     { x: 95.4, y: 658, who: ['fodder', 'fodder', 'fodder'], spread: 1.7 },
-    { x: 131.4, y: 649.4, who: ['fodder', 'archer'], spread: 1.5 },
+    { x: 135.4, y: 655, who: ['fodder', 'archer'], spread: 1.5 },
     { x: 80.4, y: 637, who: ['fodder', 'fodder'], spread: 1.6 },
     { x: 112, y: 630.4, who: ['shield', 'archer', 'fodder', 'fodder', 'archer'], spread: 5 },
   ],
