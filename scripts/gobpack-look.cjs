@@ -58,12 +58,14 @@ const shot = (t, windup = 1) => ({ act: 'attack', attack: { kind: 'shot', aimed:
     await snap('draw-20', [['bow', -5, 20, 0, 1, shot(0.6)], ['bow', -3, 20, 1, 0, shot(0.6)], ['bow', -1, 20, 0, -1, shot(0.6)], ['bow', 1, 20, 0, 1], ['bow', 3, 20, 1, 0], ['bow', 5, 20, 0, -1]]);
     await snap('draw-10', [['bow', -3.4, 10, 0, 1, shot(0.6)], ['bow', -1.2, 10, 1, 0, shot(0.6)], ['bow', 1, 10, 0, -1, shot(0.6)], ['bow', 3.4, 10, 0, 1]]);
   }
-  else for (let turn = 0; turn < 2; turn++) for (const crisp of [1, 0]) {
+  else for (let turn = 0; turn < 3; turn++) for (const crisp of [1, 0]) {
     const [p] = await open('phone', crisp), read = async (n) => {
       await p.evaluate(([n, sorts]) => window.__stand(Array.from({ length: n }, (_, i) => [sorts[i % sorts.length], ((i % 6) - 2.5) * 1.5, 7 + Math.floor(i / 6) * 2.6, 0, 1, { moving: i % 2 === 1 }])), [n, SORTS]);
       // (Long enough that the frames they were made in are out of the last sixty it averages.)
-      await p.waitForTimeout(n ? 30000 : 12000);
-      return p.evaluate(() => { const s = window.__views.stats; return { ms: +s.draw.toFixed(1), calls: s.calls, tris: s.tris }; });
+      await p.waitForTimeout(n ? 20000 : 9000);
+      return p.evaluate(() => { const s = window.__views.stats; const v = Object.values(window.__views).find((o) => o && o.perf && o.perf.js), js = v ? [...v.perf.js].sort((a, b) => a - b) : [s.draw];
+        // (A quick frame of the last sixty, not their middle: other jobs on this machine only ever add to it.)
+        return { ms: +js[Math.floor(js.length / 4)].toFixed(1), calls: s.calls, tris: s.tris }; });
     };
     const none = await read(0), full = await read(30);
     console.log(crisp ? 'crisp' : 'today', JSON.stringify({ none, thirty: full, more: { ms: +(full.ms - none.ms).toFixed(1), calls: full.calls - none.calls, tris: full.tris - none.tris } }));

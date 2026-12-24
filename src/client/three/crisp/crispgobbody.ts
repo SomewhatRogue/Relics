@@ -28,28 +28,43 @@ export class CrispGoblin extends CrispBody {
   grip = 0;
   constructor(readonly sort: GobSort = '', marks = '') {
     super(gobShape(sort, marks), dyed(GOB_PAINTS, marks), TAG.foe);
-    const g = this.g, off = V(), nrm = V();
+    const g = this.g;
     g.hd.add(g.jw, g.erR, g.erL, g.eyR, g.eyL), g.ch.add(g.cu0, g.cu1, g.cu2);
     if (KITS[sort].holds === 'bow') g.bw.add(g.bU, g.bL);
     g.hd.scale.setScalar(1.2);
     for (const [b, s] of Object.entries(KITS[sort].build ?? {})) g[b].scale.set(...s);
     g.jw.position.set(0, -0.012, 0.02);
     for (const [E, Y, s] of [[g.erL, g.eyL, 1], [g.erR, g.eyR, -1]] as const) E.position.set(s * 0.118, 0.072, 0), Y.position.set(s * 0.062, 0.062, 0.198), (Y.rotation.z = s * 0.42);
-    // (Kept `far` off a bone's middle at height `y`, behind it or in front.)
-    const clear = (v: THREE.Vector3, b: THREE.Bone, y: number, s: number, far: number, near: number): void => {
-      nrm.set(0, 0, s).applyQuaternion(b.quaternion), off.set(0, y, 0).applyQuaternion(b.quaternion).add(b.position);
-      const at = (v.x - off.x) * nrm.x + (v.y - off.y) * nrm.y + (v.z - off.z) * nrm.z;
-      if (at < far && v.distanceTo(off) < near) v.addScaledVector(nrm, (far - at) * 0.6);
+    // Its rags: a tongue of cloth before and behind, a scrap of cloak. Where each hangs from and what it is kept off are worked
+    // out once a pose (`hung`), not for every point at every step: they were most of what thirty goblins cost.
+    const rag = (i: number, z: number, s: number, l: number): ClothSpec => this.hang(i, {
+      cols: 4, rows: 4, paint: gobPaint(RAG), pleat: 0.01, drag: 0.93, len: (c) => l + RAG_CUT[c], width: () => 0.15,
+    }, g.pel, (c, o) => o.set((c / 3 - 0.5) * 0.15, 0.01, z), 0, s, 0.08, 9);
+    this.dress([new Cloth(rag(0, 0.085, 1, 0.27)), new Cloth(rag(1, -0.08, -1, 0.24)), new Cloth(this.hang(2, {
+      cols: 6, rows: 5, paint: gobPaint(HIDE), pleat: 0.018, drag: 0.95, len: (c) => 0.44 + CLOAK_CUT[c], width: (r) => 0.28 + r * 0.12,
+    }, g.ch, (c, o) => { const u = c / 5; o.set(lerp(-0.13, 0.15, u), 0.33 - Math.abs(u - 0.5) * 0.03, -0.075); }, 0.15, -1, 0.15, 0.34))]);
+    // (The rags cast no shadow of their own: the body under them does, and thirty more draws into the shadow were dear.)
+    this.root.children[this.root.children.length - 1].castShadow = false;
+  }
+
+  private hung: { bone: THREE.Bone; at: THREE.Vector3[]; pins: THREE.Vector3[]; off: THREE.Vector3; way: THREE.Vector3; y: number; s: number }[] = [];
+  /** A cloth hung from `bone` at `at` (in the bone's space), kept `far` off its middle at height `y`, behind it or in front (`s`), where nearer it than `near`. */
+  private hang(i: number, c: Omit<ClothSpec, 'pin' | 'out'>, bone: THREE.Bone, at: (i: number, o: THREE.Vector3) => void, y: number, s: number, far: number, near: number): ClothSpec {
+    const all = Array.from({ length: c.cols }, (_, k) => { const o = V(); return at(k, o), o; }), h = (this.hung[i] = { bone, at: all, pins: all.map(() => V()), off: V(), way: V(), y, s }), { off, way, pins } = h, n2 = near * near;
+    return {
+      ...c, pin: (k, o) => void o.copy(pins[k]),
+      out: (v) => {
+        const x = v.x - off.x, u = v.y - off.y, z = v.z - off.z, d = x * way.x + u * way.y + z * way.z;
+        if (d < far && x * x + u * u + z * z < n2) v.addScaledVector(way, (far - d) * 0.6);
+      },
     };
-    const rag = (z: number, s: number, l: number): ClothSpec => ({
-      cols: 4, rows: 4, paint: gobPaint(RAG), pleat: 0.01, drag: 0.93,
-      pin: (i, o) => void o.set((i / 3 - 0.5) * 0.15, 0.01, z).applyMatrix4(g.pel.matrix), len: (i) => l + RAG_CUT[i], width: () => 0.15, out: (v) => clear(v, g.pel, 0, s, 0.08, 9),
-    });
-    this.dress([new Cloth(rag(0.085, 1, 0.27)), new Cloth(rag(-0.08, -1, 0.24)), new Cloth({
-      cols: 6, rows: 5, paint: gobPaint(HIDE), pleat: 0.018, drag: 0.95,
-      pin: (i, o) => { const u = i / 5; o.set(lerp(-0.13, 0.15, u), 0.33 - Math.abs(u - 0.5) * 0.03, -0.075).applyMatrix4(g.ch.matrix); },
-      len: (i) => 0.44 + CLOAK_CUT[i], width: (j) => 0.28 + j * 0.12, out: (v) => clear(v, g.ch, 0.15, -1, 0.15, 0.34),
-    })]);
+  }
+  /** Where they hang from, now its bones stand. */
+  private rehang(): void {
+    for (const h of this.hung) {
+      h.at.forEach((a, k) => h.pins[k].copy(a).applyMatrix4(h.bone.matrix));
+      h.way.set(0, 0, h.s).applyQuaternion(h.bone.quaternion), h.off.set(0, h.y, 0).applyQuaternion(h.bone.quaternion).add(h.bone.position);
+    }
   }
 
   /** So many cuts on it (0 to 3). */
@@ -87,7 +102,7 @@ export class CrispGoblin extends CrispBody {
     g.jw.rotation.x = f[0];
     g.erL.rotation.set(0, 0.45 - f[1] * 0.5, 0.12 + f[2]), g.erR.rotation.set(0, -0.45 + f[1] * 0.5, -0.12 - f[2]);
     g.eyR.scale.set(f[3], f[4], 1), g.eyL.scale.set(f[3], f[4], 1);
-    this.leg(p, 'R'), this.leg(p, 'L');
+    this.leg(p, 'R'), this.leg(p, 'L'), this.rehang();
     fwd.set(0, 0, 1);
     this.arm(p, g.ch.matrix, true);
     aim(g.uaR, S, e, fwd), aim(g.faR, e, h, t.copy(pole).negate());

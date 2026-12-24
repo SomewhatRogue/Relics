@@ -25,8 +25,8 @@ import { Shown, copyP, newPose, type KP } from './pose';
 const GROW = 1.45 / 1.35, SPARE = 14;
 /** How much of the strike its trail covers (s), and how long the last of it hangs. */
 const TRAIL = 0.06, HANG = 0.05;
-/** Further from the eye than this (tiles; only the low view has any so far) its rags are a pixel or two, and are stepped one frame in three. */
-const RAGS = 30;
+/** The most time its rags are stepped by in a frame (s): two steps, one less on a slow frame than a hero's cloak. And further from the eye than `far` (tiles; only the low view has any), where they are a pixel or two, one step one frame in three. */
+const RAGS = { most: 2 / 60, far: 30, step: 1 / 60 };
 /** How far (tiles) round it must be off the screen to be left out. */
 const ROUND = 1.7;
 class CrispGob {
@@ -45,8 +45,7 @@ class CrispGob {
   scr = 0;
   turning = 0;
   yaw = 0;
-  /** Time its rags have yet to be stepped by; which way an archer's bow is tipped (1 to its left). */
-  rags = 0;
+  /** Which way an archer's bow is tipped (1 to its left). */
   tip = 1;
   /** The last blow's time in, to tell a new blow from the same; laid out flat last frame. */
   at = 0;
@@ -83,7 +82,7 @@ export class CrispGobs {
   }
   private take(e: Enemy, f: FoeFig, sort: GobSort, marks: string): CrispGob {
     const i = this.spare.findIndex((s) => s.sort === sort && s.marks === marks), c = i < 0 ? new CrispGob(sort, marks) : this.spare.splice(i, 1)[0];
-    Object.assign(c, { f, t: NaN, scr: 0, turning: 0, flat: false, at: 0, rags: 0 });
+    Object.assign(c, { f, t: NaN, scr: 0, turning: 0, flat: false, at: 0 });
     c.lit.at = -1, (c.walk.phase = (e.id * 0.37) % 1), (c.walk.v = 0);
     c.shown.turn('new', -9, true);
     this.group.add(c.body.root);
@@ -133,9 +132,8 @@ export class CrispGobs {
     b.cuts(u.hit && t - u.hit.at < HIT.cuts ? u.hit.n : 0);
     b.pose(c.final);
     this.trail(c, e, hit);
-    if (!frozen) c.rags = Math.min(0.3, c.rags + dt);
-    const far = LOWU.uLow.value.x > 0.5 && this.eye.distanceToSquared(at) > RAGS * RAGS;
-    if (!frozen && (first || !far || (this.frame + e.id) % 3 === 0)) b.blow(at.x, at.y, at.z, yaw, now, c.rags, e.moving ? c.walk.v : 0, c.walk.dx * (c.walk.back ? -1 : 1), c.walk.dz * (c.walk.back ? -1 : 1), (ground - at.y) / scale, key === 'prowl' || key === 'ease'), (c.rags = 0);
+    const far = LOWU.uLow.value.x > 0.5 && this.eye.distanceToSquared(at) > RAGS.far * RAGS.far;
+    if (!frozen && (first || !far || (this.frame + e.id) % 3 === 0)) b.blow(at.x, at.y, at.z, yaw, now, far ? RAGS.step : Math.min(dt, RAGS.most), e.moving ? c.walk.v : 0, c.walk.dx * (c.walk.back ? -1 : 1), c.walk.dz * (c.walk.back ? -1 : 1), (ground - at.y) / scale, key === 'prowl' || key === 'ease');
 
     const w = b.wear;
     w.uFl.value = frozen ? FLASH.ice : f.flashed || u.lit ? FLASH.hit : FLASH.none;
