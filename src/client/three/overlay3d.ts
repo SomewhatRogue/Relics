@@ -32,7 +32,7 @@ import { drawIcon, folkIcons } from '../folkicons';
 import { cueAt, drawCue, drawWayWord } from '../waycues';
 
 export type Proj = (x: number, y: number, z: number) => [number, number];
-export interface Marks { marks: Target[]; doors: DoorMark[]; pointTo: { x: number; y: number } | null; focus?: { x: number; y: number; snap?: boolean } | null; fanfare?: boolean }
+export interface Marks { marks: Target[]; doors: DoorMark[]; pointTo: { x: number; y: number } | null; focus?: { x: number; y: number; snap?: boolean } | null; fanfare?: boolean; /** The low view: points at the edge up to just under its slim bars, and its own warnings (../edgewarn.ts) for the red points. */ low?: boolean }
 
 export class Overlay {
   readonly canvas = document.createElement('canvas');
@@ -169,7 +169,7 @@ export class Overlay {
   /** Gold marks over what the goal is about (a point at the edge for one off screen), names at doors, and the way on. */
   private marks(room: ArenaRoom, meId: string, m: Marks, P: Proj, lerp: Lerp, now: number): void {
     // (On a phone, held below the top HUD as the flat view's points are: wayout.ts.)
-    const g = this.g, bob = Math.round(Math.sin(now * 4) * 1.5), pad = 8, top = this.H > this.W * 1.2 ? Math.round(this.H * 0.2) : pad;
+    const g = this.g, bob = Math.round(Math.sin(now * 4) * 1.5), pad = 8, top = this.H > this.W * 1.2 ? Math.round(this.H * (m.low ? 0.09 : 0.2)) : pad;
     for (const t of m.marks) {
       const [tx, ty] = t.id !== undefined ? lerp('e:' + t.id, t.x, t.y) : [t.x, t.y];
       // (On the new town's raised levels, the level's height under it too: layoutledges.ts.)
@@ -201,7 +201,7 @@ export class Overlay {
       }
     }
     const me = room.heroes.find((h) => h.id === meId), p = m.pointTo;
-    if (me) this.chasing(room, me, P, lerp);
+    if (me && !m.low) this.chasing(room, me, P, lerp);
     if (!me || !p) return;
     const [hx, hy] = lerp('h:' + me.id, me.x, me.y), land = isLand(room.map), [ax, ay] = P(hx, land ? bodyLv(room.map, hx, hy, me.z) * LEDGE_H : 0, hy), [bx, by] = P(p.x, land ? groundLv(room.map, p.x, p.y) * LEDGE_H : 0, p.y), l = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / l, uy = (by - ay) / l;
     const d = 13 + Math.sin(now * 5) * 3, cx = ax + ux * d, cy = ay + uy * d;
