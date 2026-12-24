@@ -31,11 +31,11 @@ export const WIDE = { low: { up: 7, behind: 14.5, down: 12.5, fov: 46, feet: 0.6
 /** A phone held sideways: short, so closer in, and your hero lower down (the thumbs are at the sides) so the horizon has sky over it. */
 export const SIDE = { low: { up: 5, behind: 11, down: 8, fov: 46, feet: 0.74 }, high: { up: 15, behind: 10.5, down: 52, fov: 46, feet: 0.56 } };
 /**
- * A phone held upright, where most of it is played (refitted 2026-12-24, crew-phone.md): the horizon 27% down, so a landmark on it
+ * A phone held upright, where most of it is played (refitted 2026-12-24, crew-phone.md): the horizon 27.5% down, so a landmark on it
  * stands clear under the bars; the hero's feet just over the thumbs' buttons (phoneband.ts); a wider lens, closer in, so the hero
  * and a goblin at 20 tiles keep their size while the far land takes less height. Lifted, the hero goes up the screen: what is behind needs the room.
  */
-export const TALL = { low: { up: 6.2, behind: 13.5, down: 2.5, fov: 66, feet: 0.625 }, high: { up: 17, behind: 11.5, down: 46, fov: 66, feet: 0.44 } };
+export const TALL = { low: { up: 5.7, behind: 12.8, down: 2.5, fov: 64, feet: 0.625 }, high: { up: 17.5, behind: 11.8, down: 46, fov: 64, feet: 0.44 } };
 
 /** The same feel at any frame rate. */
 export const easing = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);

@@ -49,7 +49,7 @@ export function clearLine(s: Screen, x0: number, x1: number, top = false): numbe
  * stands at; behind you, on the lowest line clear of the thumbs, under your hero and a little toward it. Nothing for one on the screen.
  */
 export function edgeAt(p: readonly [number, number], dx: number, dy: number, s: Screen): { edge: Edge; x: number; y: number } | null {
-  const { W, H, hx, hy } = s, r = s.half + s.gap, low = Math.min(H - r, hy + H * 0.12);
+  const { W, H, hx, hy } = s, r = s.half + s.gap, low = Math.min(H - r, Math.max(hy + H * 0.12, H * 0.74));
   const side = (right: boolean, y: number) => ({ edge: right ? 'right' as const : 'left' as const, x: right ? W - r : r, y: Math.max(r, Math.min(low, y)) });
   if (p[1] <= H) {
     if (p[0] < 0 || p[0] > W) return side(p[0] > W, p[1]);
