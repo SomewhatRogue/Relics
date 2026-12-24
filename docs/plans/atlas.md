@@ -143,7 +143,7 @@ Telegraphs follow the house rules: a red floor telegraph can be blocked, a strip
 
 ### The Bell† at Four Lane Ends† (the crossroads where the drove road meets the ore road; chapter 2)
 
-- *The story:* travellers held the coaching inn for three days in the war's first winter. The coach still lies on its side against the yard gate, and the painted bell has been hacked off the inn sign.
+- *The story:* travellers held the coaching inn for three days in the war's first winter. The coach still lies on its side against the yard gate.
 - *The spine:* the coach yard with a gallery round three sides, then the taproom, then the cellars.
 - *Set pieces:*
   1. Archers along the gallery, whose stair burns.

@@ -55,6 +55,8 @@ export const ICONS: Record<string, Grid> = {
   brandy: ['.........', '.yyyyy...', '.wwwww...', '.bbbbbbb.', '.bYbbb.b.', '.bYbbb.b.', '.bbbbbbb.', '.bbbbb...', '.BBBBB...'],
   smoke: ['.........', '...oooo..', '..oggggo.', '.ogggggo.', 'ogggggggo', 'ogggggggo', '.ooooooo.', '.........', '.........'],
   tempo: ['.....ee..', '....ee...', '...ee....', '..eeeee..', '....ee...', '...ee....', '..ee.....', '.ee......', '.........'],
+  // A ring round a pair of eyes: who you're aiming at (three/aimring3d.ts).
+  aim: ['..YYYYY..', '.Y.....Y.', 'Y.......Y', 'Y..n.n..Y', 'Y..nnn..Y', 'Y...n...Y', 'Y.......Y', '.Y.....Y.', '..YYYYY..'],
   mend: ['...rrr...', '...rWr...', 'rrrrWrrrr', 'rWWWWWWWr', 'rrrrWrrrr', '...rWr...', '...rrr...'],
   // A job's weather on the board (shared/sky.ts): sun (a moon at night), rain, fog, storm.
   clear: ['....Y....', '.Y..Y..Y.', '..YYYYY..', '..YeeeY..', 'YYYeeeYYY', '..YeeeY..', '..YYYYY..', '.Y..Y..Y.', '....Y....'],

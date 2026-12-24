@@ -12,7 +12,7 @@ Files: `src/shared/vale/places/barrowby.ts` (what is there), `barrowbyplans.ts` 
   fights behind it. The church is shut off at its back by hedges for the same reason.
 - **The tower is 26.6 to the point of its cap, its bell opening at 11.6 to 16.6**, lower than a real one, so the bell is in the picture from the street.
 - **The bell, the rope and the church are three things** (`barrowby.bell`, `.rope`, `.church`), so the bell's own fight can swing one and drop the other.
-  The rope goes from the bell to a capstan on the green (`CAPSTAN`); the man is tied in under the bell: a pair of legs, no more.
+  The rope goes from the bell to a capstan on the green (`CAPSTAN`); nobody is shown in it (lead, 2026-12-24: its ringer is never shown or named).
 - **The green** is `GREEN` (18 by 17.5): the street from the south, a lane from the west, a lane from the east; the lychgate and a broken wall go on to
   the church door. A cross, a capstan, a fire and a trough to fight round.
 - **Small things are drawn a neighbourhood at a time** (`SETS`, six meshes): one by one they were some sixty more draws.

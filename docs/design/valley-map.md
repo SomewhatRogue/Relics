@@ -52,7 +52,7 @@ church tower with no sound. Nobody tells you which.
 | **Lowfurrow** | Rye strips up to a barn with carts across its door | The gleaners were taken at their work | Free the five; follow the rope marks of the nine | The Doorkeepers' first lost piece |
 | **The stones** | Seven stones, a fire, hides | The hungry count here | Clear a camp that is asleep by day and awake at night | Its hoard, under the stone that leans |
 | **The burnt mill** | Two sails, a black tower | It was lit as a signal and nobody came | Climb it | The whole region drawn on your map |
-| **Barrowby** | A village, doors shut from inside, a tower | They stopped the bell with a rope and a man | Get to the tower, cut it loose, hold it while it rings | The first bell; the ground is held |
+| **Barrowby** | A village, doors shut from inside, a tower | They stopped the bell with a rope | Get to the tower, cut it loose, hold it while it rings | The first bell; the ground is held |
 | **Ketterby** | Black walls, no birds | Burned in the first year | Nothing. Walk through it | One thing left on a doorstep |
 | **Tollan's Farm** | The table laid, the yard gate open | He walked his family out one morning | Hunt Mawl through its larder | The dog, if you wait |
 | **The Sheepwash** | A wide ford, carts in it | The road east was cut here | Cross under bows, wall to wall | The way to Fenmere |

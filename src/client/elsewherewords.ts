@@ -25,7 +25,7 @@ export const ELSEWHERE: Record<HeroClass, Others> = {
   ROGUE: {
     WARRIOR: "Keep a Bitter where your hand finds it without looking, and drink it before you're on your knees, not after. There's a great deal of you to bleed, and I'd hate to see it wasted on a floor.",
     RANGER: "The one with the horn at its belt, that's where your first arrow goes, before it gets the thing to its mouth and the room fills up. And keep the dog's nose out of my coat, there's a pie in there.",
-    MAGE: "When that javelin of yours goes dark, it's the church that fills it, at the altar, and Mother Isolde's price is the price. I've tried, and I can talk the watch out of its boots.",
+    MAGE: "When that javelin of yours goes dark, it's the church that recharges it, at the altar, and Mother Isolde's price is the price. I've tried, and I can talk the watch out of its boots.",
     HEALER: "Whatever you swing, hold it till the white flash and then let go, it's all in the timing, same as lifting a purse. I've had a look at yours, by the way, and you can keep it.",
   },
   MAGE: {

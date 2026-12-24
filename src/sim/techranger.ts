@@ -5,6 +5,8 @@
  * STEADY: a shot loosed on the move doesn't drift off the aim. The drift is the bow swaying as you
  * walk, from the room's clock (no dice), so every screen sees the same arrow.
  */
+import { currentMap } from '../shared/arena';
+import { reachOf } from '../shared/vale/reach';
 import { CHARGE, WEAPONS } from '../shared/tuning';
 import { AIM_DRIFT, QUICK_NOCK, TRAPPER, knowsTech } from '../shared/techniques';
 import type { FightEvent, Hero, Intent } from './types';
@@ -41,7 +43,8 @@ export function drift(h: Hero, moving: boolean, now: number, wind = 0): number {
 /** The hero as a Ranger's arrow or bolt leaves the bow: facing turned by the drift. STEADY on the move says so. */
 export function aimed(h: Hero, shot: string | undefined, inp: Intent | undefined, now: number, ev: FightEvent[]): Hero {
   if (WEAPONS[h.weapon].cls !== 'RANGER' || (shot !== 'arrow' && shot !== 'bolt')) return h;
-  const moving = !!inp && Math.hypot(inp.mx, inp.my) >= AIM_DRIFT.moving, a = drift(h, moving, now);
+  // (A bow that reaches further in the valley sways less for it, or nothing far off was ever hit walking.)
+  const moving = !!inp && Math.hypot(inp.mx, inp.my) >= AIM_DRIFT.moving, a = drift(h, moving, now) / reachOf(currentMap(), h.weapon).reach ** 2;
   if (moving && knowsTech(h, 'steady')) ev.push({ k: 'steady', x: h.x, y: h.y });
   if (!a) return h;
   const c = Math.cos(a), s = Math.sin(a);

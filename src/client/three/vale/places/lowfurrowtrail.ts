@@ -51,6 +51,8 @@ export function line(g: Geo, o: Thing): void {
     // The swathe behind them, laid side by side, ears one way.
     for (let q = 0; q < 34; q++) { const y = z + 0.4 + r.next() * 3.4, a = x - 0.55 + r.range(-0.12, 0.12), v = r.range(0.36, 0.84); g.quad([a, 0.05, y + 0.07], [a + 1.05, 0.07, y + 0.05 + r.range(-0.1, 0.1)], [a + 1.05, 0.14, y - 0.07], [a, 0.1, y - 0.06], HAY, 0, v, 1), g.tri([a + 0.95, 0.1, y + 0.12], [a + 1.4, 0.12, y], [a + 0.95, 0.18, y - 0.12], RYE, 0, v + 0.1, 1); }
     sickle(g, x + r.range(-0.2, 0.2), z + 0.05, r.range(-0.5, 0.5) + (i % 2 ? 0.2 : 0), i !== 2, 1.12);
+    // (Two together at one: never as many as were walked off, for anyone who counts.)
+    if (W && i === 1) sickle(g, x + 0.75, z + 0.42, 1.5, true, 1.05);
     if (i % 2 === (W ? 0 : 1)) sheaf(g, [x - 0.9, 0.3, z + 1], [x + 0.2, 0.34, z + 1.3], r, 0.34);
   }
   const at = (k: number, d: number): [number, number] => [o.x + (o.x2! - o.x) * k, o.y + d];

@@ -18,6 +18,8 @@ import { relicItemIcon } from './relicicons';
 import { kitRows } from './kitlines';
 import { SIGNS, SIGN_KEY, SIGN_WORDS } from '../shared/signs';
 import { signFor } from '../sim/signature';
+import { currentMap } from '../shared/arena';
+import { lowFits } from './lowview';
 import type { Panel } from './panels';
 import type { Game } from './game';
 
@@ -51,6 +53,13 @@ async function rows(g: Game, touch: boolean): Promise<Row[]> {
   // The weapon's own rows (kitlines.ts): what a tap does, a hold, and a hold let go on the flash.
   out.push({ face: round(await pic(safe(() => itemIcon(it)))), name: 'ATTACK', key: 'LEFT CLICK',
     text: kitRows(me.weapon, cls === 'MAGE' ? castElement(me) : '').map(([l, v]) => `<i>${l}</i> ${v}`).join('<br>') });
+  // Who you're aiming at, and how to keep or change it (aiming.ts), where the low view has it.
+  if (lowFits(currentMap())) {
+    const close = me.weapon === 'longbow' ? '<br><i>Notched ring</i> Too close: your longbow does less damage.' : '', far = '<br><i>Broken ring</i> Too far.' + close;
+    out.push({ face: round(icon('aim')), name: 'AIM', key: 'TAB', text: "The ring is under the goblin you're aiming at." + (touch
+      ? '<br><i>Tap a goblin</i> Keeps your aim on it. Tap it again to let go.<br><i>Then flick your right thumb sideways</i> Next goblin that way.<br><i>Drag off ATTACK</i> Aim by hand.'
+      : '<br><i>TAB</i> Keeps your aim on it. TAB again for the next.<br><i>Wheel button</i> Lets go.') + far });
+  }
   // A Mage's ELEMENT: the small ring by ATTACK, in the element's colour (cluster.ts).
   if (cls === 'MAGE') out.push({ face: { shape: 'round', size: 22, grade: 'iron', icon: skillCanvas('channel', castElement(me)), ring: EL_RING[castElement(me)] }, name: 'ELEMENT', key: 'X', text: `Switch element: fire, frost, storm. It changes what your tap and hold do. The first spell after a switch is primed: it does 50% more damage.` });
   // A Rogue's, Ranger's or Healer's own button, in the same spot (shared/signs.ts), once the wood has given it.

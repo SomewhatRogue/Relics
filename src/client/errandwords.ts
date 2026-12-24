@@ -12,11 +12,11 @@ import { WANTQW } from './wanterrandwords';
 
 /** Who runs up to a new hero (by class, Kyle 2026-11-12), how they're drawn, and their one line. A Ranger's is Maeve's hound with a note. */
 export const RUNNERS: Record<HeroClass, { who: string; look: string; hound?: boolean; text: string }> = {
-  WARRIOR: { who: 'WAT', look: 'guard', text: "Master Cole wants you at the barracks, but get that javelin filled at the church first. Mother Isolde prays over them at the altar, and it's near enough empty by the look of it." },
+  WARRIOR: { who: 'WAT', look: 'guard', text: "Master Cole wants you at the barracks, but get that javelin recharged at the church first. Mother Isolde prays over them at the altar, and it's near enough spent by the look of it." },
   HEALER: { who: 'VERGER OSWIN', look: 'priest', text: "Mother Isolde's asking after you, she's at the church, and bring that javelin, she'll pray it full again while you're there." },
-  ROGUE: { who: 'TAM', look: 'child', text: 'Whisper says come by the Rat, the back booth, and the church fills them javelins for nothing the first time, if you ask nice.' },
-  RANGER: { who: "MAEVE'S NOTE", look: 'hound', hound: true, text: 'Come up to the lodge, but church first, and get that javelin filled, Isolde does it at the altar. M.' },
-  MAGE: { who: 'LIS', look: 'mage', text: "Magister Vell wants a word, up at the tower, only church first, he says, so the javelin's filled. Then straight up, please. He'll have counted how long you've taken." },
+  ROGUE: { who: 'TAM', look: 'child', text: 'Whisper says come by the Rat, the back booth, and the church recharges them javelins for nothing the first time, if you ask nice.' },
+  RANGER: { who: "MAEVE'S NOTE", look: 'hound', hound: true, text: 'Come up to the lodge, but church first, and get that javelin recharged, Isolde does it at the altar. M.' },
+  MAGE: { who: 'LIS', look: 'mage', text: "Magister Vell wants a word, up at the tower, only church first, he says, so the javelin's recharged. Then straight up, please. He'll have counted how long you've taken." },
 };
 
 /** Each trainer's place, as the tracker says it. */

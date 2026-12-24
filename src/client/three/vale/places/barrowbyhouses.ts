@@ -38,7 +38,7 @@ export function ale(g: Geo, o: Thing): void {
   const r = start(g, o, 1409), [m, w] = PLANS.ale, { F } = walls(g, m, r), side = walls(g, w, r);
   roof(g, m, r), roof(g, w, r), chimney(g, 4.6, -0.6, 9.4, 13.4, r, 1.6), chimney(g, -5.6, -1.6, 9.6, 12.6, r, 1.1);
   const f = (x: number) => x - (m.x - m.w / 2), D = m.z + m.d / 2;
-  door(g, F, f(0.6), 2.75, r, 2, 2), shutters(g, F, f(3.6), 1.5, r, 'bar', 1.5, 1.4), shutters(g, F, f(0.7), 4.3, r, 'bar', 1.1), shutters(g, F, f(3.3), 4.3, r, 'chink', 1.1);
+  door(g, F, f(0.6), 2.75, r, 2, 2), shutters(g, F, f(3.6), 1.5, r, 'bar', 1.5, 1.4), shutters(g, F, f(0.7), 4.3, r, 'bar', 1.1), shutters(g, F, f(3.3), 4.3, r, 'bar', 1.1);
   shutters(g, side.F, 2.5, 1.5, r, 'nailed', 2, 1.5), shutters(g, side.F, 2.5, 4.05, r, 'bar', 1.2, 1.2), shutters(g, side.E, 2.2, 1.6, r, 'bar', 1.1);
   // Its sign out from the wing's side, facing the green: a bell, for the one they were proud of.
   const Z = D + 1.5;
