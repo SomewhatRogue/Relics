@@ -92,7 +92,7 @@ const ZOOM = { tall: 0.8, wide: 1 };
 const AIM_UP = 0.5;
 
 /** What town's ground is made from: the same, and the ground is. */
-const townKey = (m: GameMap): string => JSON.stringify([m.blocks, m.rounds, m.marks, m.soil, m.water, m.torches, m.braziers, m.breach, m.theme]);
+const townKey = (m: GameMap): string => JSON.stringify([m.blocks, m.rounds, m.marks, m.soil, m.water, m.torches, m.braziers, m.breach, m.theme.floor, m.theme.back]);
 
 export class View3D {
   readonly canvas: HTMLCanvasElement;
