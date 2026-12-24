@@ -20,11 +20,19 @@ export const BLADE: Ramp = { t: [0x4a5162, 0x6d7688, 0xa0aaba, 0xd3dae4, 0xfffff
 export const SKIN: Ramp = { t: [0x141812, 0x272d22, 0x464e37, 0x66724d, 0x8a956a], rim: 0x46554b };
 export const SKIND: Ramp = { t: [0x10130e, 0x1e231b, 0x333a2a, 0x4c5639, 0x66724d], rim: 0x39453b };
 export const BONE: Ramp = { t: [0x2e271b, 0x5c5038, 0x968559, 0xcabb87, 0xf0e8c4], rim: 0x7d745c };
+/** Old barn boards, gone grey. */
+export const PLANK: Ramp = { t: [0x14110e, 0x28211b, 0x43382c, 0x5e5040, 0x7c6d58], rim: 0x46484c };
+/** A block of dressed stone; sacking. */
+export const STONE: Ramp = { t: [0x2b2a28, 0x4d4b47, 0x7b786f, 0xa9a598, 0xd2cdbc], rim: 0x6c707a };
+export const SACK: Ramp = { t: [0x1c1711, 0x393023, 0x5e503a, 0x82714f, 0xa08d66], rim: 0x565450 };
 export const HIDE: Ramp = { t: [0x120c08, 0x23170e, 0x3b2818, 0x563c22, 0x6e5130], rim: 0x3a3430 };
 export const RAG: Ramp = { t: [0x170d0a, 0x2c1a12, 0x47291a, 0x633c24, 0x7a4c2e], rim: 0x453630 };
 export const RUST: Ramp = { t: [0x1c1310, 0x3a2a24, 0x64544c, 0x98897c, 0xdcd0c0], metal: true, rim: 0x6c6e78 };
 export const IRON: Ramp = { t: [0x121216, 0x25262c, 0x41434b, 0x666a74, 0x9da2ac], metal: true, rim: 0x4c5464 };
 export const HAIR: Ramp = { t: [0x08070a, 0x100e13, 0x1d1920, 0x322b33, 0x4a414a], rim: 0x2c3040 };
+/** Goblin skin under lamp oil, black with a wet shine; and burnt (its skin, its darker skin). */
+export const OILED: [Ramp, Ramp] = [{ t: [0x08080a, 0x111215, 0x1e2023, 0x33373a, 0xa8b0b4], metal: true, rim: 0x4a525c }, { t: [0x060607, 0x0d0d10, 0x17181b, 0x282a2e, 0x7a8286], metal: true, rim: 0x383e46 }];
+export const CHARRED: [Ramp, Ramp] = [{ t: [0x0a0807, 0x16110f, 0x272019, 0x3b322b, 0x575046], rim: 0x4a2c1c }, { t: [0x080606, 0x110d0b, 0x1d1713, 0x2c2520, 0x403a33], rim: 0x3a2418 }];
 const flat = (h: number): Ramp => ({ t: [h, h, h, h, h], glow: true });
 export const BLACK = flat(0x050407), EMBER = flat(0xff9a3c);
 /** A goblin's gape and eye pits, its eyes and the heat in the middle of them, and a fresh cut. */

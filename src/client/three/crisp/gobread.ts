@@ -28,7 +28,7 @@ const turn = (out: number[], o: THREE.Object3D, more = 0): void => {
 };
 
 /** Read `f` (posed this frame) into `out`, in the crisp figure's own space. */
-export function readGob(f: FoeFig, out: KP): KP {
+export function readGob(f: FoeFig, out: KP, sort = ''): KP {
   f.root.updateMatrixWorld(true);
   inv.copy(f.root.matrixWorld).invert();
   a.set(0, HIPS, 0).applyMatrix4(at(f.body));
@@ -47,7 +47,9 @@ export function readGob(f: FoeFig, out: KP): KP {
   }
   a.set(0, -1, 0).transformDirection(at(f.wpn));
   (out.wR[0] = a.x), (out.wR[1] = a.y), (out.wR[2] = a.z);
-  (out.sh[0] = 0), (out.sh[1] = 0), (out.sh[2] = 1);
+  // (What the left hand has: a bow stands along the hand's own up, anything else faces its front.)
+  a.set(0, sort === 'bow' ? 1 : 0, sort === 'bow' ? 0 : 1).transformDirection(at(f.off));
+  (out.sh[0] = a.x), (out.sh[1] = a.y), (out.sh[2] = a.z);
   for (const i of [0, 1]) {
     const o = i ? out.fR : out.fL;
     at(f.legs[i]);

@@ -9,13 +9,14 @@ import { sprinting } from '../../../sim/chase';
 import { HIT } from '../../hitways';
 import { feet, type Gait, type Walker } from './gait';
 import { clamp, lerp } from './kit';
-import { BACK, COWER, GLARE, HURT, PROWL, SNARLS, STRIKE, THREAT } from './gobkeys';
-import { copyP, keyed, mixInto, newPose, stepInto, type KP } from './pose';
+import { PROWL } from './gobkeys';
+import { WAYS, type Ways } from './gobways';
+import { copyP, keyed, mixInto, newPose, type KP } from './pose';
 
 /** Its walk, a creep, and its run, quick and low. */
 export const CREEP: Gait = { stance: 0.62, reach: 0.42, lift: 0.1 }, SCURRY: Gait = { stance: 0.38, reach: 0.52, lift: 0.24 };
-/** The share of a wind-up spent getting into the threat, and the last of it with the eyes wide (s), as gobthreat3d.ts. */
-const SET = 0.3, WIDE = 0.16;
+/** The last of a wind-up, with the eyes wide (s), as gobthreat3d.ts. */
+const WIDE = 0.16;
 
 /** Restless, `a` how much of it. */
 function twitch(p: KP, t: number, a: number): KP {
@@ -27,11 +28,11 @@ function twitch(p: KP, t: number, a: number): KP {
 }
 
 /** Standing: `turned` how far it has turned on the spot, stepping round. */
-export function prowl(out: KP, id: number, t: number, turned = 0, turning = 0): KP {
+export function prowl(out: KP, id: number, t: number, turned = 0, turning = 0, ways: Ways = WAYS[''], ease = false): KP {
   // (Held on twentieths of a second, like drawn frames.)
   const at = Math.floor((t + id * 1.713) * 20) / 20, every = 5 + (id % 4) * 0.9;
-  keyed(out, SNARLS, (at % every) - every + 1.8);
-  twitch(out, at, 1);
+  ease && ways.ease ? copyP(out, ways.ease) : keyed(out, ways.stand, (at % every) - every + 1.8);
+  twitch(out, at, ways.restless);
   const s = Math.sin(turned * 3.2) * turning;
   (out.fL[1] += 0.09 * Math.max(0, s)), (out.fR[1] += 0.09 * Math.max(0, -s)), (out.pel[1] += 0.02 * Math.abs(s));
   return out;
@@ -39,7 +40,7 @@ export function prowl(out: KP, id: number, t: number, turned = 0, turning = 0): 
 
 const fast = newPose(), creep = newPose();
 /** Going: a creep to a run by its pace; `scr` how much of a scramble. */
-export function scurry(out: KP, w: Walker, full: number, scr: number): KP {
+export function scurry(out: KP, w: Walker, full: number, scr: number, over?: Ways['run']): KP {
   const k = w.run(full), a = w.phase * Math.PI * 2, s = Math.sin(a + 0.9), two = Math.cos(a * 2 - 1.6), p = fast;
   copyP(p, PROWL);
   (p.pel[0] = 0), (p.pel[1] = lerp(0.42, 0.36, scr) + two * 0.035), (p.pel[2] = 0);
@@ -58,36 +59,31 @@ export function scurry(out: KP, w: Walker, full: number, scr: number): KP {
   feet(q, w, full, 0.11, -0.03);
   // (Backing off, it does not lean into it.)
   if (w.back) (p.pr[0] = 0.2), (p.ch[0] = 0.7);
+  // (A sort's own arms and back, over a creep as over a run.)
+  if (over) for (const o of [p, q]) over(o, s * (o === p ? 1 : 0.4), two * (o === p ? 1 : 0.4), w.back);
   return mixInto(out, q, p, k);
 }
 
-/** The knife, `t` into it, from the pose `was` it began in: snapped into the threat, held dead still, struck inside `active`. */
-export function knifePose(out: KP, t: number, a: { windup: number; active: number; recover: number }, was: KP): KP {
-  if (t < a.windup) {
-    const q = clamp(t / Math.max(0.01, a.windup * SET));
-    return q < 1 ? stepInto(out, was, THREAT, 1 - (1 - q) ** 3) : copyP(out, THREAT);
-  }
-  if (t < a.windup + a.active) return keyed(out, STRIKE, (t - a.windup) / a.active);
-  return keyed(out, BACK, clamp((t - a.windup - a.active) / Math.max(0.05, a.recover)));
-}
-
-function hurting(out: KP, id: number, t: number): KP {
+function hurting(out: KP, id: number, t: number, ways: Ways): KP {
   const glare = Math.floor(t * 2.5 + id * 0.37) % 4 === 3, heave = Math.floor(t * 5 + id) % 2, m = id % 2 ? 1 : -1;
-  copyP(out, glare ? GLARE : HURT);
-  (out.ch[0] -= heave * 0.07), (out.hL[1] += heave * 0.02), (out.pr[2] *= m), (out.ch[2] *= m), (out.hd[2] *= m), (out.pel[0] *= m);
+  copyP(out, glare ? ways.glare : ways.hurt);
+  (out.ch[0] -= heave * 0.07);
+  // (Listing one way or the other; not one propped on what it carries.)
+  if (!ways.ease) (out.hL[1] += heave * 0.02), (out.pr[2] *= m), (out.ch[2] *= m), (out.hd[2] *= m), (out.pel[0] *= m);
   return out;
 }
 
-export interface GobNow { e: Enemy; t: number; walk: Walker; full: number; scr: number; turned: number; turning: number; was: KP }
+export interface GobNow { e: Enemy; ways: Ways; t: number; walk: Walker; full: number; scr: number; turned: number; turning: number; was: KP }
 /** What it is doing has a pose of its own: into `out`, and its name; '' when today's figure poses it. */
 export function gobPose(out: KP, n: GobNow): string {
-  const { e, t } = n, a = e.attack;
-  if (e.act === 'attack') return a && a.kind === 'stab' && a.arc > 40 ? (knifePose(out, a.t, a, n.was), 'knife') : '';
-  if (e.act === 'stunned') return hurting(out, e.id, t), 'hurt';
-  if (e.act === 'flinch') return copyP(out, COWER), 'cower';
+  const { e, t, ways } = n, a = e.attack;
+  if (e.act === 'attack') return a && ways.has(a) ? (ways.blow(out, a.t, a, n.was), 'blow') : '';
+  if (e.act === 'stunned') return hurting(out, e.id, t, ways), 'hurt';
+  if (e.act === 'flinch') return copyP(out, ways.cower), 'cower';
   if (e.feeding || e.snareUntil > t || (e.act !== 'idle' && e.act !== 'chase')) return '';
-  if (e.moving) return scurry(out, n.walk, n.full, n.scr), 'run';
-  return prowl(out, e.id, t, n.turned, n.turning), 'prowl';
+  if (e.moving) return scurry(out, n.walk, n.full, n.scr, ways.run), 'run';
+  const ease = e.alert === false && !!ways.ease;
+  return prowl(out, e.id, t, n.turned, n.turning, ways, ease), ease ? 'ease' : 'prowl';
 }
 /** Is it down on one hand this stretch? A different few strides for each, and always in a chase's burst (as gobpose3d.ts). */
 export const scrambling = (e: Enemy, t: number, walked: number): boolean => (e.id * 7 + Math.floor(walked / 2.2)) % 3 === 0 || sprinting(e, t) === 'burst';
@@ -96,11 +92,11 @@ export const scrambling = (e: Enemy, t: number, walked: number): boolean => (e.i
 export interface Blow { at: number; bf: number; bs: number; heavy: boolean; n: number }
 const reel = newPose();
 /** Thrown by a blow, all the way at once and held (HIT), then straight back: `p` as it stands, `u` seconds after. */
-export function recoil(p: KP, h: Blow, u: number, id: number): KP {
+export function recoil(p: KP, h: Blow, u: number, id: number, held: KP = PROWL): KP {
   const hold = h.heavy ? HIT.holdHeavy : HIT.hold;
   if (u < 0 || u >= hold + HIT.back) return p;
   const m = h.heavy ? 1.2 : 0.8, k = u < hold ? 1 : 1 - (u - hold) / HIT.back, s = id % 2 ? 1 : -1, f = h.bf * m, l = h.bs * m, back = f < 0, r = reel;
-  copyP(r, PROWL);
+  copyP(r, held);
   // The body goes the way of the blow and the head whips past it; the chest opened, the arms flung, a foot off the ground.
   (r.pel[0] = l * 0.14 + s * 0.02), (r.pel[1] = 0.4 - 0.02 * m), (r.pel[2] = -0.06 + 0.14 * f);
   (r.pr[0] = 0.35 * f), (r.pr[1] = 0.15 + s * 0.4 * m), (r.pr[2] = -0.35 * l + s * 0.06);

@@ -1,27 +1,38 @@
 /**
  * The crisp goblin in a pose: the bones of crispgob.ts put where a plain pose (pose.ts) has them, elbows and knees
  * solved, the ball of the foot down when the heel lifts; the jaw, the ears and the eyes by the pose's `face`; the cuts
- * it has taken shown; its loincloth and scrap of cloak.
+ * it has taken shown; its loincloth and scrap of cloak. A sort's own gear (gobarms.ts) is held by its own sums: gobbow.ts, gobboard.ts.
  */
 import * as THREE from 'three';
 import { CrispBody } from './body';
 import { Cloth, type ClothSpec } from './cloth';
-import { FA, GOB_PAINTS, HIPX, SHX, SHY, SN, TH, UA, gobPaint, gobShape, type GobSort } from './crispgob';
+import { FA, GOB_PAINTS, HIPX, SHX, SHY, SN, TH, UA, gobPaint, gobShape } from './crispgob';
+import { KITS, type GobSort } from './gobarms';
+import { holdBoard } from './gobboard';
+import { holdBow, type Bowed } from './gobbow';
+import { dyed } from './gobmarks';
 import { V, aim, clamp, joint, lerp } from './kit';
-import { HIDE, RAG, TAG, type Ramp } from './paint';
+import { HIDE, RAG, TAG } from './paint';
 import type { KP } from './pose';
+import { onGrip } from './twohand';
 
-const S = V(), h = V(), e = V(), t = V(), n = V(), k = V(), pole = V(), fwd = V(), fore = V(), hip = V(), foot = V(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler();
+const S = V(), h = V(), e = V(), t = V(), n = V(), k = V(), pole = V(), fwd = V(), fore = V(), hip = V(), foot = V(), fist = V(), line = V(), hold = V(), far = V(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler();
 const RAG_CUT = [0.04, -0.05, 0.05, -0.04], CLOAK_CUT = [-0.08, 0.05, -0.04, 0.08, -0.03, -0.1];
 /** The chest over the hips, the neck over the chest. */
 const WAIST = 0.04, NECK_Y = 0.37, NECK_Z = 0.05;
 
 export class CrispGoblin extends CrispBody {
-  constructor(sort: GobSort = '', paints: readonly Ramp[] = GOB_PAINTS) {
-    super(gobShape(sort), paints, TAG.foe);
+  /** An archer's string and arrow (gobways.ts says). */
+  readonly bowed: Bowed = { nock: 0, arrow: true, shiver: 9 };
+  /** How much its left hand is on what the right one holds. */
+  grip = 0;
+  constructor(readonly sort: GobSort = '', marks = '') {
+    super(gobShape(sort, marks), dyed(GOB_PAINTS, marks), TAG.foe);
     const g = this.g, off = V(), nrm = V();
     g.hd.add(g.jw, g.erR, g.erL, g.eyR, g.eyL), g.ch.add(g.cu0, g.cu1, g.cu2);
+    if (KITS[sort].holds === 'bow') g.bw.add(g.bU, g.bL);
     g.hd.scale.setScalar(1.2);
+    for (const [b, s] of Object.entries(KITS[sort].build ?? {})) g[b].scale.set(...s);
     g.jw.position.set(0, -0.012, 0.02);
     for (const [E, Y, s] of [[g.erL, g.eyL, 1], [g.erR, g.eyR, -1]] as const) E.position.set(s * 0.118, 0.072, 0), Y.position.set(s * 0.062, 0.062, 0.198), (Y.rotation.z = s * 0.42);
     // (Kept `far` off a bone's middle at height `y`, behind it or in front.)
@@ -50,19 +61,22 @@ export class CrispGoblin extends CrispBody {
   /** The chest's place and turn in a pose, into `m4`. */
   private chest(p: KP): THREE.Matrix4 {
     t.set(0, WAIST, 0).applyQuaternion(q.setFromEuler(eu.set(p.pr[0], p.pr[1], p.pr[2], 'YXZ'))).add(n.fromArray(p.pel));
-    return m4.compose(t, q.setFromEuler(eu.set(p.ch[0], p.ch[1], p.ch[2], 'YXZ')), k.set(1, 1, 1));
+    return m4.compose(t, q.setFromEuler(eu.set(p.ch[0], p.ch[1], p.ch[2], 'YXZ')), this.g.ch.scale);
   }
   /** One arm: the shoulder into S, the elbow into e, the hand (as far as it reaches) into h, the forearm's line into fore. */
-  private arm(p: KP, chest: THREE.Matrix4, R: boolean): void {
+  private arm(p: KP, chest: THREE.Matrix4, R: boolean, grip?: [number, number]): void {
     S.set((R ? -1 : 1) * SHX, SHY, 0).applyMatrix4(chest);
     h.fromArray(R ? p.hR : p.hL), pole.fromArray(R ? p.eR : p.eL);
+    // (The left on the haft, from what the right was just left holding: `fist`, `line`.)
+    if (grip) onGrip(fist, line, h, S, UA + FA - 0.03, grip[0], grip[1], far), h.lerp(far.addScaledVector(t.copy(far).sub(S).normalize(), -0.03), this.grip);
     joint(S, h, UA, FA, pole, e);
     fore.copy(h).sub(e).normalize();
   }
   blade(p: KP, base: THREE.Vector3, tip: THREE.Vector3): void {
     this.arm(p, this.chest(p), true);
     h.addScaledVector(fore, 0.03), n.fromArray(p.wR).normalize();
-    base.copy(h).addScaledVector(n, 0.12), tip.copy(h).addScaledVector(n, 0.58);
+    const [a, b] = KITS[this.sort].edge;
+    base.copy(h).addScaledVector(n, a), tip.copy(h).addScaledVector(n, b);
   }
 
   pose(p: KP): void {
@@ -82,11 +96,16 @@ export class CrispGoblin extends CrispBody {
     aim(g.haR, h, t.copy(h).add(fore), n);
     h.addScaledVector(fore, 0.03);
     aim(g.kn, h, t.copy(h).add(n), k.set(0, 0, 1).addScaledVector(fore, 0.5));
-    this.arm(p, g.ch.matrix, false);
+    fist.copy(h), line.copy(n);
+    const { holds, grip } = KITS[this.sort];
+    this.arm(p, g.ch.matrix, false, grip);
     aim(g.uaL, S, e, fwd), aim(g.faL, e, h, t.copy(pole).negate());
-    // The free one open, its claws reaching on ahead.
-    k.set(0, -0.2, 1).lerp(fore, 0.6).add(h);
-    aim(g.haL, h, k, t.set(0, -1, 0.4));
+    // Both on one haft; or the free one open, its claws reaching on ahead.
+    if (grip && this.grip > 0.5) return aim(g.haL, h, t.copy(h).add(fore), line);
+    if (!holds) return k.set(0, -0.2, 1).lerp(fore, 0.6).add(h), aim(g.haL, h, k, t.set(0, -1, 0.4));
+    // Or shut on what it carries (`sh`: the way a bow stands, the way a board faces).
+    n.fromArray(p.sh).normalize(), aim(g.haL, h, t.copy(h).add(fore), n), hold.copy(h).addScaledVector(fore, 0.03);
+    holds === 'bow' ? holdBow(g, hold, fist, n, fore, line, this.bowed) : holdBoard(g, hold, n, p.ch[2] * 0.6);
   }
   private leg(p: KP, s: 'R' | 'L'): void {
     const g = this.g, x = s === 'R' ? -1 : 1, f = s === 'R' ? p.fR : p.fL, F = g['ft' + s];

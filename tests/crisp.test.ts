@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { gobShape } from '../src/client/three/crisp/crispgob';
 import { PROWL } from '../src/client/three/crisp/gobkeys';
-import { knifePose, recoil } from '../src/client/three/crisp/gobmoves';
+import { recoil } from '../src/client/three/crisp/gobmoves';
+import { knifePose } from '../src/client/three/crisp/gobways';
 import { V, joint } from '../src/client/three/crisp/kit';
 import { Walker, cycle, footAt, RUN, WALK } from '../src/client/three/crisp/gait';
 import { GUARD } from '../src/client/three/crisp/knightkeys';
