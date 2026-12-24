@@ -5,6 +5,7 @@
  */
 import { GRAB } from '../../shared/tuning';
 import { FISH3D, fishFacing, poseFisher, unFish } from './fishing3d';
+import { Effects } from './effects/effects';
 import { WandTrails } from './wandtrail3d';
 import { DashFx } from './dashfx3d';
 import { exitMats } from '../exitmark';
@@ -70,7 +71,7 @@ import { makeMatCard } from './matcards';
 import { makeBottle, makeCoins, makeLoot } from './loot3d';
 import { itemCol } from '../uniquelook';
 import { boltLook, makeBolt, makeExit, makeJavelin, makeRing, placeBolt, placeJavelin } from './shots3d';
-import { surfAt } from './hazards3d';
+import { FX_LAYER, surfAt } from './hazards3d';
 import { isRound, type EnemyAttack } from '../../sim/types';
 import { flashFig, quietTell } from './tell3d';
 import { poseGob } from './gobpose3d';
@@ -99,6 +100,8 @@ export class Actors {
   fishTip: THREE.Object3D | null = null;
   /** The Mage's wand streaks (wandtrail3d.ts): view3d.ts adds them to the scene and steps them. */
   readonly wands = new WandTrails();
+  /** Magic and arrows in the locked look (effects/, under `?crisp`), in place of the old ones: view3d.ts begins and finishes each frame. */
+  readonly fxs = Effects.make(FX_LAYER, LEDGE_H);
   /** The Rogue's dash, a vanish and a reappearing with afterimages between (dashfx3d.ts): added, stepped and drawn by view3d.ts. */
   readonly dashes = new DashFx();
   /** The heroes drawn at twice the pixels (crisp/, under `?crisp`), over today's figures, which still do the posing. */
@@ -232,6 +235,7 @@ export class Actors {
     const gl = (x: number, y: number) => groundLv(room.map, x, y) * LEDGE_H;
     for (const c of room.coals) this.things.get('o' + c.id, '', () => ({ root: makeCoal() })).root.position.set(c.x, gl(c.x, c.y) + Math.sin(now * 6 + c.id) * 0.02, c.y);
     for (const b of room.bolts) {
+      if (this.fxs?.bolt(b, shotLv(room.map, b) * LEDGE_H)) continue;
       // (A hero's arrow drawn to be followed: shots3d.ts makeBolt `ours`.)
       const ours = (b.kind === 'arrow' || b.kind === 'bolt') && room.heroes.some((h) => h.id === b.owner);
       placeBolt(this.things.get('b' + b.id, boltLook(b) + (ours ? ':ours' : ''), () => ({ root: makeBolt(b, ours) })).root, b, shotLv(room.map, b) * LEDGE_H);
@@ -287,7 +291,7 @@ export class Actors {
     // (It hangs from the shoulders but falls straight down whatever the lean, not tilted out with the body like a board.)
     if (cape) cape.rotation.x = (h.moving ? 0.45 + Math.sin(now * 11) * 0.08 : 0.06 + Math.sin(now * 1.7) * 0.03) - f.mid.rotation.x;
     // Fishing in 2.5D (fishing3d.ts): sat on the bank, the rod out; the tip kept for the line.
-    if (r1 && (f as KnightFig).cls === 'MAGE') this.wands.track(h, f as KnightFig, now);
+    if (r1 && (f as KnightFig).cls === 'MAGE') this.fxs ? this.fxs.hand(h, (f as KnightFig).bladeTip) : this.wands.track(h, f as KnightFig, now);
     if (r1 && FISH3D.on && FISH3D.s && h.id === FISH3D.who) this.fishTip = poseFisher(f as KnightFig, FISH3D.s, now, fishFacing(x, y, h.fx, h.fy));
     else if (r1) unFish(f as KnightFig);
     f.root.position.set(x, f.root.position.y + up, y);
