@@ -23,8 +23,8 @@ export class Streak {
     const o = l.length >= KEEP ? l.shift()! : { t, base: V(), tip: V() };
     (o.t = t), o.base.copy(base).applyMatrix4(m), o.tip.copy(tip).applyMatrix4(m), l.push(o);
   }
-  /** Drawn into `m` (his own space): the last of it, from no earlier than `since`. */
-  draw(trail: Trail, now: number, since: number, m: THREE.Matrix4): void {
+  /** Drawn into `m` (his own space): the last of it, from no earlier than `since`. `broad`: a blow straight down is a line from behind him, so it is given this much breadth. */
+  draw(trail: Trail, now: number, since: number, m: THREE.Matrix4, broad = 0): void {
     const l = this.seen, from = Math.max(since, now - SPAN);
     let i0 = l.length - 1;
     while (i0 > 0 && l[i0 - 1].t >= from - 1e-6) i0--;
@@ -38,6 +38,7 @@ export class Streak {
       const u = Math.min(1, Math.max(0, (t - l[i].t) / Math.max(1e-5, l[i + 1].t - l[i].t)));
       through(at(i - 1).base, at(i).base, at(i + 1).base, at(i + 2).base, u, base), through(at(i - 1).tip, at(i).tip, at(i + 1).tip, at(i + 2).tip, u, tip);
       base.applyMatrix4(inv), tip.applyMatrix4(inv);
+      if (broad) { const w = broad * Math.sin(Math.PI * k ** 0.6) + 0.02; (tip.x -= w), (base.x = tip.x + 2.6 * w), (base.y = tip.y), (base.z = tip.z); }
     });
   }
 }

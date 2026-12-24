@@ -14,7 +14,7 @@ export const lit = (mace: number, coals: number, palm = 0): number[] => [mace, c
 
 /** At ease: the mace laid on his right shoulder, the censer hung from his left hand. */
 export const BASE_C: KP = {
-  pel: [0.02, 0.885, 0], pr: [0, -0.1, 0.03], ch: [0.03, -0.16, -0.02], hd: [0.04, 0.04, 0.01],
+  pel: [0.02, 0.885, 0], pr: [0, -0.05, 0.03], ch: [0.03, -0.12, -0.02], hd: [0.04, 0.04, 0.01],
   hR: [-0.37, 1.17, 0.25], wR: [-0.1, 0.84, -0.52], hL: [0.4, 0.98, 0.16], sh: HANGS,
   fL: [0.17, 0, 0.1, 0, 0.35], fR: [-0.17, 0, -0.08, 0, -0.5], eR: [-0.8, -0.6, -0.1], eL: [0.9, 0, -0.5], face: REST,
 };

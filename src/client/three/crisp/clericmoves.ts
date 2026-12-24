@@ -9,8 +9,8 @@ import { chargeFull } from '../../../sim/hero';
 import type { Hero } from '../../../sim/types';
 import { kneelOf } from '../../kneel';
 import type { ClericKit } from './clericarms';
-import { BLOWS_C, LET_GO, SMITE, TURN, WHIRL } from './clericblows';
-import { clericFidget, clericRun, turned } from './clericgait';
+import { BLOWS_C, LET_GO, SMITE, WHIRL } from './clericblows';
+import { clericFidget, clericRun, turned, wholeTurn } from './clericgait';
 import { AWAY_C, BORNE, CAUGHT, EASY_C, FALLEN_C, KNEEL_C, KNEES_C, LIGHT_UP, LOW_C, OVER, READY_C, STRUCK_C, WINCE_C } from './clerickeys';
 import { rites } from './clericskills';
 import type { ClericGear } from './crispcleric';
@@ -65,7 +65,7 @@ export class ClericMoves {
     const kneel = h.act === 'idle' && !h.moving && !h.blocking ? kneelOf(h) : null, away = !!u.stowed || u.stowAt !== undefined;
     if (h.act !== 'idle' || h.moving || h.blocking || kneel) this.stood = now;
     if (this.aims(h) || h.blocking) this.fought = now;
-    Object.assign(g, { read: false, flare: 0, tuck: 0, streak: NaN, end: 'right', left: h.act === 'throw' || h.blocking || !!kneel });
+    Object.assign(g, { read: false, flare: 0, tuck: 0, streak: NaN, end: 'right', broad: 0, left: h.act === 'throw' || h.blocking || !!kneel });
     this.hold(h.act === 'carry' || h.act === 'slam' || (away && h.act === 'idle' && !h.blocking && !kneel) || (kneel && this.kit === 'flail') ? 'away' : 'hand', now);
     out.face.fill(0), out.sh.fill(0);
     const key = kneel ? this.raise(out, kneel, h, now) : this.doing(out, n, away);
@@ -162,25 +162,16 @@ export class ClericMoves {
     (g.end = sung ? 'chain' : 'right');
     if (q > 0 && q < s.active + (sung ? 0.07 : 0.03) && !(kit === 'mace' && h.heavy)) g.streak = now - q;
     if (!h.heavy) {
+      if (kit === 'mace' && h.combo === 2) g.broad = 0.075;
       this.swing(out, h, s, was);
       if (h.moving && !h.slide) this.step(out, n);
       return 'cut' + h.combo;
     }
     if (kit === 'mace') goPose(out, SMITE, h.actT, s, was, this.ready), q > 0 && (g.flare = 0.4 * Math.max(0, 1 - q / 0.3));
     else if (kit === 'flail') swingPose(out, LET_GO, h.actT, s, was, this.ready, 0.4);
-    else this.whole(out, h.actT, s, was), (g.flare = q > 0 ? 0.5 * Math.max(0, 1 - q / 0.35) : 0);
+    else wholeTurn(out, h.actT, s, was, this.ready), (g.flare = q > 0 ? 0.5 * Math.max(0, 1 - q / 0.35) : 0);
     if (h.moving) this.step(out, n);
     return 'let go';
-  }
-  /** The whole turn round: wound back against it, once about in the active time, and stood out of it. */
-  private whole(out: KP, t: number, s: Clock, was: KP): void {
-    const w = s.windup, q = t - w, back = 0.7;
-    if (q < 0) return void stepInto(out, was, turned(copyP(this.tmp, TURN), -back), 1 - (1 - clamp(t / w)) ** 2);
-    const k = clamp(q / s.active), r = clamp((q - s.active) / s.recover), at = turned(copyP(this.tmp, TURN), -back + (TAU + back + 0.35) * k ** 0.9);
-    if (r <= 0) return void copyP(out, at);
-    const on = turned(copyP(this.tmp, TURN), 0.35 + 0.35 * smooth(clamp(r / 0.35)));
-    (on.sh[0] *= 1 - clamp(r / 0.2)), (on.sh[2] *= 1 - clamp(r / 0.2));
-    r < 0.35 ? copyP(out, on) : stepInto(out, on, this.ready, smooth((r - 0.35) / 0.65) * 0.95);
   }
   /** His feet walking under a blow or the light. */
   private step(out: KP, n: Now): void {

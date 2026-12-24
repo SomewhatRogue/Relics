@@ -1,10 +1,12 @@
 /** How the crisp Cleric goes about (heavy and square, his weight over his feet, the arms not pumping: Kyle, 2026-11-30, of the slower classes), what he does with himself stood still, and a whole pose turned about him. */
 import type { ClericKit } from './clericarms';
+import { TURN } from './clericblows';
 import { AWAY_C, BASE_C, BOWED, EASY_C, TEND } from './clerickeys';
 import { feet, type Walker } from './gait';
 import { clamp, smooth } from './kit';
 import { K } from './knightkeys';
-import { copyP, mixInto, newPose, type KP } from './pose';
+import { copyP, mixInto, newPose, stepInto, type KP } from './pose';
+import type { Clock } from './rangerblend';
 import { held20 } from './rangeridle';
 
 const fast = newPose(), slow = newPose();
@@ -54,4 +56,16 @@ export function turned(p: KP, a: number): KP {
   for (const part of [p.pel, p.hR, p.wR, p.hL, p.sh, p.eR, p.eL, p.fL, p.fR]) { const x = part[0], z = part[2]; (part[0] = x * c + z * s), (part[2] = z * c - x * s); }
   (p.pr[1] += a), (p.ch[1] += a), (p.hd[1] += a), (p.fL[4] += a), (p.fR[4] += a);
   return p;
+}
+
+const spun = newPose(), TAU = Math.PI * 2;
+/** The whole turn round, sword and censer out: wound back against it, once about in the active time, and stood out of it into `rest`. */
+export function wholeTurn(out: KP, t: number, s: Clock, was: KP, rest: KP): void {
+  const w = s.windup, q = t - w, back = 0.7;
+  if (q < 0) return void stepInto(out, was, turned(copyP(spun, TURN), -back), 1 - (1 - clamp(t / w)) ** 2);
+  const k = clamp(q / s.active), r = clamp((q - s.active) / s.recover);
+  if (r <= 0) return void copyP(out, turned(copyP(spun, TURN), -back + (TAU + back + 0.35) * k ** 0.9));
+  turned(copyP(spun, TURN), 0.35 + 0.35 * smooth(clamp(r / 0.35)));
+  for (const i of [0, 2]) spun.sh[i] *= 1 - clamp(r / 0.2);
+  r < 0.35 ? copyP(out, spun) : stepInto(out, spun, rest, smooth((r - 0.35) / 0.65) * 0.95);
 }

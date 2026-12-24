@@ -48,14 +48,15 @@ const LOOKS: readonly (readonly Ramp[])[] = [
 
 const half = (h: number): number => [16, 8, 0].reduce((o, s) => o | (Math.round(((h >> s) & 255) * 0.75) << s), 0);
 const made = new Map<string, readonly Ramp[]>();
-/** His paints in one of the three looks, with the dye worn over the vestment and its hem. */
+/** His paints in one of the three looks, with the dye worn over the vestment and its hem (and on a dark one the stole is linen, or it is lost). */
 export function clericPaints(look = 0, cloth?: ClothLook): readonly Ramp[] {
   const base = LOOKS[look] ?? LOOKS[0], dye = cloth?.dye ? DYE[cloth.dye] : null;
   if (!dye) return base;
   const k = `${look}:${cloth!.dye}`;
   if (!made.has(k)) {
     const [c, s] = dye.map((x) => parseInt(x.slice(1), 16));
-    made.set(k, base.map((r, i) => (i === 0 ? dyed(c, s) : i === 1 ? dyed(s, half(s)) : r)));
+    const dark = (c >> 16) * 0.3 + ((c >> 8) & 255) * 0.59 + (c & 255) * 0.11 < 100;
+    made.set(k, base.map((r, i) => (i === 0 ? dyed(c, s) : i === 1 ? dyed(s, half(s)) : CLERIC_PAINTS[i] === STOLE && dark ? { t: LINEN, rim: 0x8a8890 } : r)));
   }
   return made.get(k)!;
 }

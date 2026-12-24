@@ -29,11 +29,11 @@ export interface ClericGear {
   /** How far the vestment is thrown open; how far it is gathered in under him (a roll). */
   flare: number; tuck: number;
   /** A streak behind what he swings, from this moment on (the room's clock), and which: the weapon in his right hand, or the thing on the chain. */
-  streak: number; end: 'right' | 'chain';
+  streak: number; end: 'right' | 'chain'; broad: number;
   /** Light leaves by his left hand (the censer, his palm), not by what is in his right. */
   left: boolean;
 }
-export const newClericGear = (): ClericGear => ({ at: 'hand', was: 'hand', over: 1, read: false, flare: 0, tuck: 0, streak: NaN, end: 'right', left: false });
+export const newClericGear = (): ClericGear => ({ at: 'hand', was: 'hand', over: 1, read: false, flare: 0, tuck: 0, streak: NaN, end: 'right', broad: 0, left: false });
 
 const HAND = 0.03, SOLE = 0.076, NONE = 0.001;
 /** As fast as his vestment is ever carried through the air (his own units a second): a little over his run. */
@@ -163,7 +163,7 @@ export class CrispCleric extends CrispBody {
     if (o.end === 'right') a.set(0, -r.base, 0).applyMatrix4(w), b.set(0, -r.tip, 0).applyMatrix4(w);
     else a.copy(p[3]), b.copy(end).addScaledVector(t.copy(end).sub(p[p.length - 2]).normalize(), this.chain.s.round);
     this.streak.see(o.end, now, a, b, this.root.matrix);
-    if (now >= o.streak) this.streak.draw(this.trail, now, o.streak, this.root.matrix);
+    if (now >= o.streak) this.streak.draw(this.trail, now, o.streak, this.root.matrix, o.broad);
   }
 
   /** The mark light leaves from, on today's figure (`bladeTip`: the effects ask where it is in the world), put where it leaves what is drawn. */

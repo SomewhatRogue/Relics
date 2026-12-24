@@ -31,7 +31,8 @@ export function lantern(p: Part, at: [number, number, number], rot: [number, num
 function trunk(g: Record<string, Part>, look: number): void {
   const p = g.pel, c = g.ch;
   // The mail shirt's skirt to mid thigh; a broad belt over the vestment, a pouch and keys at it.
-  mail(p, DEEP, [[0.1, 0.155, 0.132], [-0.06, 0.188, 0.162], [-0.2, 0.205, 0.18]], 14);
+  mail(p, DEEP, [[0.1, 0.155, 0.132], [-0.06, 0.188, 0.162], [-0.2, 0.205, 0.18]], 14, { open: true });
+  loft(p, DEEP, [[-0.18, 0.2, 0.176], [-0.24, 0.186, 0.16], [-0.285, 0.13, 0.115], [-0.3, 0.05, 0.05]], { seg: 12 });
   loft(p, LEATHER, [[0.168, 0.178, 0.152], [0.158, 0.198, 0.17], [0.082, 0.205, 0.178], [0.072, 0.19, 0.166]], { seg: 16 });
   cut(p, GOLD, [[-0.038, 0.036], [0.038, 0.036], [0.038, -0.036], [-0.038, -0.036]], 0.022, [0, 0.12, 0.178], [0, 0, 0], 0.006);
   blob(p, LEATHER, [0.05, 0.062, 0.04], [0.15, 0.03, -0.12], [0, -0.9, 0], undefined, false, 8, 6), blob(p, GOLD, [0.014, 0.014, 0.014], [0.17, 0.05, -0.155], [0, 0, 0], undefined, false, 5, 4);

@@ -19,6 +19,12 @@ const cone = (k: number, flare: number): number => lerp(CONE[0], CONE[1], k ** 0
 /** How far round him a strip may slip from its own place. */
 const SLIP = { c: Math.cos(0.45), s: Math.sin(0.45) };
 
+const air = V();
+/** Heavy cloth: the wind moves it a third as much as a cloak. */
+class Wool extends Cloth {
+  step(dt: number, wind: THREE.Vector3, floor = 0): void { super.step(dt, air.copy(wind).multiplyScalar(0.35), floor); }
+}
+
 export class Skirts {
   /** Thrown open for a moment: light goes out from him, or he comes down hard. */
   flare = 0;
@@ -30,13 +36,15 @@ export class Skirts {
   private legs = [0, 1].map(() => [V(), V(), V()]);
   private lying = 0;
   private q = V();
+  private t = V();
+  private d = V();
   constructor(private readonly g: Bones) {
     this.all = SIDES.map((s) => {
       // (cloth.ts asks `out` for every point under the pins, in order, over and over.)
       let n = 0;
       const sin = Array.from({ length: s.cols }, (_, i) => Math.sin(around(s, i))), cos = Array.from({ length: s.cols }, (_, i) => Math.cos(around(s, i)));
-      return new Cloth({
-        cols: s.cols, rows: ROWS, paint: clericPaint(C.VEST), pleat: 0.012, drag: 0.962,
+      return new Wool({
+        cols: s.cols, rows: ROWS, paint: clericPaint(C.VEST), pleat: 0.006, drag: 0.962,
         pin: (i, o) => void o.set(sin[i] * CONE[0], TOP, cos[i] * CONE[0] * DEEP).applyMatrix4(g.pel.matrix),
         len: () => s.long * (1 - 0.5 * this.tuck), width: (k) => 2 * s.half * (cone(k, this.flare) + 0.012),
         out: (v) => { const i = n % s.cols; this.out(v, sin[i], cos[i], 1 + Math.floor(n / s.cols)), (n = (n + 1) % (s.cols * (ROWS - 1))); },
@@ -62,14 +70,20 @@ export class Skirts {
     const k = clamp((TOP - q.y) / DROP);
     let far = cone(k, this.flare) / Math.sqrt(x * x + (z * z) / (DEEP * DEEP));
     for (const leg of this.legs) for (let n = 0; n < 2; n++) {
-      const b = leg[n], c = leg[n + 1], r = n ? 0.095 : 0.09;
+      const b = leg[n], c = leg[n + 1], r = n ? 0.106 : 0.11;
       if (q.y < Math.min(b.y, c.y) - r || q.y > Math.max(b.y, c.y) + r) continue;
       const t = Math.abs(b.y - c.y) < 0.02 ? 1 : clamp((b.y - q.y) / (b.y - c.y));
       far = Math.max(far, (b.x + (c.x - b.x) * t) * x + (b.z + (c.z - b.z) * t) * z + r);
     }
-    if (l >= far && !slid && !down) return;
     const to = Math.max(l, far) + (far - Math.max(l, far)) * 0.4 * down;
-    (q.x = x * to), (q.z = z * to), v.copy(q).applyMatrix4(this.g.pel.matrix);
+    let moved = l < far || slid || down > 0;
+    if (moved) (q.x = x * to), (q.z = z * to);
+    // (A thigh drawn up, a knee on the ground: the cloth lies over it.)
+    for (const [b, c] of this.legs) {
+      const t = this.t.copy(c).sub(b), at = clamp(this.d.copy(q).sub(b).dot(t) / t.lengthSq()), r = this.d.copy(q).sub(b).addScaledVector(t, -at), n = r.length();
+      if (n < 0.1 && n > 1e-3) q.addScaledVector(r, 0.1 / n - 1), (moved = true);
+    }
+    if (moved) v.copy(q).applyMatrix4(this.g.pel.matrix);
   }
 
   /** Each square of cloth its own paint. (Both halves of a square end on one point of it, which has its colour: paint.ts reads the last of a triangle.) */
