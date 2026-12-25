@@ -426,3 +426,15 @@ clerk are gone too. Nobody says why the shift ended. What follows is the record 
 - **Fennick Ford** before chapter 4 is the near bank only: the tenter field, the fulling mill, the weir and the gravel bar. The town and its wall are over the river, seen far off with nobody at them. No board, slate or written count on the near bank; a chalker there only chalks over heads. "Nothing comes over" is never explained.
 - **The Copperdeep Shafts:** the miners are gone and nobody says where. Those at the face are field hands. A hole in rough rock at the bottom is boarded with the miners' own timber and is only the rumour already told (the shafts go down past where anyone dug): never the Deep, never the Sealed Door, never the shard, no sound or light from it. The Deep opens with a hero's level 7 quest (the level 9 above is stale).
 - **Lowfurrow's people out of the cages** (recorded 2026-11-17; lore keeper): two of the five brought out are sisters, one hidden under a handcart on the headland, one in the willows by the pond; the third is a man up a pear tree in the orchard on the rise, who saw the others roped. All three stay unnamed for good. The hungry beat standing rye for someone hidden, the way hunters beat cover. The one that tied the rope is a big goblin, never a butcher; it stayed behind, asleep outside the great barn, and has nothing to do with the Doorkeepers. Its trace is a cut coil with two or three neck loops tied ready and never used (they came with rope made up and brought more than they needed: the hoarding). No counted rope, knot count or kept count of people appears anywhere before chapter 4; nobody out there says a number, a name, or which way the roped were walked. The roped are never "stock", "cattle" or "herd".
+
+## Barrowby, before its bell is won back (recorded 2026-12-24; lore keeper, Kyle to confirm)
+
+- **The hungry hold the bell themselves**, with a rope off it to a capstan they turn, so nobody else can swing it. It
+  is a bell's sound that they hate, never its picture: a painted bell on a sign means nothing to them.
+- **Its ringer is never shown and never named.** What the hungry did with them is not said.
+- **Some of Barrowby hid in the alehouse cellar** and come up when the bell rings. The alehouse's sign is a painted
+  bell, with no name on it.
+- **Still to settle before the bell's fight is built:** the church door is nailed from outside, while the job board has
+  the Gnawer asleep inside with people penned round the font; the tower needs a ringing rope of its own; and the board's
+  "the last bell for twenty miles that nobody melted down" cannot stand beside a bell in every country, if Kyle has the
+  world built round its bells (docs/design/open-world.md).
