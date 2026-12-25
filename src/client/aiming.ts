@@ -10,13 +10,14 @@ import type { ArenaRoom } from '../sim/room';
 import type { Hero, Intent } from '../sim/types';
 import { barOf, candOf, fair, inPicture, Sight, type Eye } from './aimfoes';
 import { Paces, led } from './aimlead';
-import { SoftMark, type Cand } from './aimpick';
+import { PICK, SoftMark, type Cand } from './aimpick';
 import { FRIENDLY, ROOMS_OWN, THROWN, armsOf, readsAt, wayNow, type Arms } from './aimreach';
 import { FINGER, POINTER, inTurn, nextOver, tapped, type Bar } from './aimscreen';
 import { LOCK, MARK } from './targetlock';
+import { WEAPONS } from '../shared/tuning';
 
 /** `lock`: how far off one can be locked (tiles), `grace`: out of that this long lets it go (s). `press`: a press counts as attacking this long. `mouse`, `blade`: how wide of the pointer a foe is still the one it means (radians), for a shot and a blade. `snap`: a thumb's drag this near a foe is at it. `reaction`: how far back a tap looks (s). */
-const AIM = { lock: 34, grace: 2, press: 0.35, mouse: 0.22, blade: 0.8, snap: 0.1, mouseGo: 30, reaction: 0.16 };
+const AIM = { lock: 34, grace: 2, press: 0.35, mouse: 0.22, blade: 0.8, snap: 0.1, mouseGo: 90, reaction: 0.16, throat: 1.6, still: 3.2, busy: 0.8, wall: 1 };
 
 /** Where the aim comes from this frame besides the marks: `hand`, tiles from the hero (the mouse, or a drag); `pointer`, the mouse on the screen; `drag`: a thumb's drag off ATTACK is on. */
 export interface Hand { hand: [number, number] | null; pointer: [number, number] | null; drag: boolean }
@@ -35,6 +36,11 @@ export class Aiming {
   private was: { t: number; bars: Bar[] }[] = [];
   private lockedAt: [number, number] | null = null;
   private pointer: [number, number] | null = null;
+  /** The one locked on has been behind something since (s); and the ones a laptop's key has gone through since it first locked on. */
+  private hidden = -9;
+  /** Who was on you last. */
+  private on: number | null = null;
+  private been = new Set<number>();
 
   /** `eye`: a spot of the land to the screen. `size`: the screen. */
   constructor(private eye: Eye, private size: () => [number, number] = () => [innerWidth, innerHeight]) {}
@@ -64,20 +70,27 @@ export class Aiming {
     const over = hand.pointer ? tapped(this.bars, hand.pointer[0], hand.pointer[1], POINTER) : null, drawing = h.act === 'charge' || (h.act === 'attack' && h.heavy);
     this.keepLock(list, over, now);
     const relic = this.skill(h, i, now), fighting = this.fighting(h, i, now, relic), way = wayNow(arms, drawing);
-    // Who is marked: the one locked on (unless a thumb is aiming for itself), the one under the mouse, or the best placed.
-    const locked = LOCK.id !== null && !hand.drag ? LOCK.id : null, ways = hand.hand ?? (Math.hypot(i.mx, i.my) > 0.25 ? [i.mx, i.my] as [number, number] : [h.fx, h.fy] as [number, number]);
-    const id = locked ?? (over !== null ? (this.soft.id = over) : this.soft.step(list, { way: ways, ...(fighting && !hand.hand ? { facing: [h.fx, h.fy] } : {}), ...(hand.hand ? { widest: way.shot ? AIM.mouse : AIM.blade } : {}), look: arms.look, reach: way.reach }, t, drawing, (c) => this.sight.open(h, c, t)));
+    const chosen = LOCK.id !== null && !hand.drag ? list.find((q) => q.id === LOCK.id) : undefined, blocking = i.block || h.blocking, busy = fighting || now - this.at.attack < AIM.busy;
+    if (!chosen || this.sight.open(h, chosen, t)) this.hidden = now;
+    // (Who is on you now comes before who you chose: a tap or a block answers them. A draw is for the one you chose, and so is walking about.)
+    const throat = chosen && !drawing && (blocking || (busy && (!i.attack || !!WEAPONS[h.weapon].noCharge))) ? this.throat(list, chosen) : null, asleep = !!chosen && now - this.hidden > AIM.wall && busy;
+    if (throat && blocking) return (MARK.id = throat.id), (MARK.hard = false), (MARK.reads = 'in'), hand.pointer ? hand.hand : null;
+    // Who is marked: the one locked on (unless a thumb is aiming for itself, or it is behind a wall and you are fighting), the one under the mouse, or the best placed.
+    const locked = throat ? null : chosen && !asleep ? chosen.id : null, ways = hand.hand ?? (Math.hypot(i.mx, i.my) > 0.25 ? [i.mx, i.my] as [number, number] : [h.fx, h.fy] as [number, number]);
+    if (throat) this.soft.id = throat.id;
+    const id = locked ?? throat?.id ?? (over !== null ? (this.soft.id = over) : this.soft.step(list, { way: ways, ...(fighting && !hand.hand ? { facing: [h.fx, h.fy] } : {}), ...(hand.hand ? { widest: way.shot ? AIM.mouse : AIM.blade } : {}), look: arms.look, reach: way.reach }, t, drawing, (c) => this.sight.open(h, c, t)));
     if (locked !== null) this.soft.id = locked;
     const c = id === null ? undefined : list.find((q) => q.id === id), was = MARK.id === id ? MARK.reads : undefined;
     (MARK.id = c ? c.id : null), (MARK.hard = locked !== null && !!c);
     if (!c) return hand.hand;
     const d = Math.hypot(c.dx, c.dy);
     // (A wall between you: whatever the distance, it will not get there.)
-    MARK.reads = this.sight.open(h, c, t) ? readsAt(arms, d, c.r, drawing, was) : 'far';
+    // (A smite falls on them from above, wall or no wall.)
+    MARK.reads = this.sight.open(h, c, t) || (drawing && WEAPONS[h.weapon].heavy.shot === 'smite') ? readsAt(arms, d, c.r, drawing, was) : 'far';
     // A skill for a friend is never turned by a foe.
     if (relic && FRIENDLY.has(relic)) return hand.pointer ? hand.hand : null;
     const [vx, vy] = this.paces.of(c.id), at = led(c.dx, c.dy, vx, vy, (relic && THROWN[relic]) || (drawing ? arms.hold : arms.tap));
-    if (locked !== null) return at;
+    if (locked !== null || throat) return at;
     if (hand.hand) return over === c.id || (hand.drag && this.near(hand.hand, at, c.r)) ? at : hand.hand;
     return fighting ? at : null;
   }
@@ -95,10 +108,17 @@ export class Aiming {
     const to = LOCK.id === null ? null : nextOver(this.bars, LOCK.id, way);
     return to !== null && (this.lock(to), true);
   }
-  /** The laptop's key: lock on to the one marked; again, the next in turn; let go when there is no other. */
+  /** The laptop's key: lock on to the one marked; again, the next in turn; let go once it has been round them all. */
   turn(way: -1 | 1 = 1): void {
+    if (LOCK.id === null) this.been.clear();
     const to = LOCK.id === null ? MARK.id ?? [...this.bars].sort((a, b) => a.d - b.d)[0]?.id ?? null : inTurn(this.bars, LOCK.id, way);
-    this.lock(to === LOCK.id ? null : to);
+    // (Round to one it has been on already: that was all of them.)
+    this.lock(to === null || to === LOCK.id || this.been.has(to) ? null : to);
+    if (to !== null) this.been.add(to);
+  }
+  /** Let go of whoever is locked. True if somebody was. */
+  release(): boolean {
+    return LOCK.id !== null && (this.lock(null), true);
   }
   /** The wheel button: the one under the pointer, or the one marked; pressed again, let go. */
   wheel(): void {
@@ -115,10 +135,21 @@ export class Aiming {
     if (LOCK.id === null) return;
     const c = list.find((q) => q.id === LOCK.id);
     if (!c) return this.lock(null);
-    if (this.at.near < 0 || Math.hypot(c.dx, c.dy) <= AIM.lock) this.at.near = now;
+    // (Off the picture is as good as out of range: nothing on the screen says who it is, and your hero would walk backwards for it.)
+    const d = Math.hypot(c.dx, c.dy);
+    if (this.at.near < 0 || (d <= AIM.lock && (c.seen || d < PICK.close))) this.at.near = now;
     if (now - this.at.near > AIM.grace) return this.lock(null);
     const p = this.pointer, l = this.lockedAt;
     if (over !== null && over !== LOCK.id && p && (!l || Math.hypot(p[0] - l[0], p[1] - l[1]) > AIM.mouseGo)) this.lock(over);
+  }
+
+  /** Whoever is on you while the one you chose is not: awake, within arm's length, a blow coming before the rest, then the nearest. */
+  private throat(list: readonly Cand[], chosen: Cand): Cand | null {
+    const edge = (c: Cand) => Math.hypot(c.dx, c.dy) - c.r;
+    if (edge(chosen) < AIM.throat) return (this.on = null);
+    // (Knocked back a step by your blow it is still the one you are fighting.)
+    const near = list.filter((c) => c !== chosen && c.roused && !c.odd && edge(c) < (c.id === this.on ? AIM.still : AIM.throat)).sort((a, b) => Number(b.blow) - Number(a.blow) || Number(b.id === this.on) - Number(a.id === this.on) || edge(a) - edge(b))[0];
+    return (this.on = near?.id ?? null), near ?? null;
   }
 
   private presses(i: Intent, now: number): void {

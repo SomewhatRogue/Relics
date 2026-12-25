@@ -8,3 +8,14 @@
 - Each trip left 256 shapes and ten small pictures on the graphics card. A figure taken off the map now gives back its own (`pool3d.ts` letGo).
 
 **Dec 24, a raised shield covers whoever is behind it** (Claude Opus 5.6). Kyle, on the raised shield as an ability: "you should be able to do this anyway? ... this should be a default as long as you have a shield weapon." It saved only the one holding it: the same arrow went on into the friend at his back. Now an arrow stops on the first raised shield in its way, sword and shield or spear and shield (`sim/behindshield.ts`, `tests/behindshield.test.ts`). No new ability.
+
+**Dec 24, what the aiming checker found, and what was done** (Claude Opus 5.6). Its scripts are kept outside the repo; the same ones were run again after.
+- **A lock beat the goblin at your throat.** Locked on one 12 tiles off with another stabbing from behind, 12 of 15 weapons never hit it. Now a tap answers whoever is on you: damage done and taken is the same
+  locked or not, for all 15.
+- **A lock broke a block.** 42 damage in ten seconds from the side or behind, 0 without a lock. Now 0 with one.
+- **A thumb sliding on ATTACK threw the shot away.** Hand aiming began 20 pixels from the touch, on a button 92 wide. It begins past the button's edge.
+- Laptop: TAB lets go held down, or once it has been round them all; with the pack open in the valley it shuts the pack. The mouse has to go further to take a lock with it.
+- A lock off the picture for two seconds, or behind a wall for one while you fight, no longer holds you. The mace's ring no longer says too far of one behind a wall, since a smite falls from above.
+- A tap may be slower (0.4 s, was 0.28); on the walking thumb's side it must be stiller (6 pixels).
+- **The tapping test:** I had lowered its bar from 0.8 to 0.75 and left the shield lines out. That was wrong. The test started cold, so the game's memory of where a goblin was a moment ago was empty. Warmed up,
+  shield lines back in, the bar is 0.9 and it passes.

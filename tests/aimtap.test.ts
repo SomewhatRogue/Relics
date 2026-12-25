@@ -23,18 +23,22 @@ function stage(kit: WeaponId, spots: [number, number][]) {
 const bell = (r: Rng) => Math.sqrt(-2 * Math.log(1 - r.next())) * Math.cos(2 * Math.PI * r.next());
 
 describe('tapping a goblin 20 tiles off', () => {
-  // The valley's own packs, as they stand; not the shield lines, shoulder to shoulder, where a tap means the line and takes one of it (65% the very one). (A thumb lands about a millimetre and a half off what it goes for, a little low: 8 pixels each way, 4 down.)
-  const foes = territoryPlan(landJob('valley', 3)).foes, packs = [...new Set(foes.map((f) => f.pack))].map((p) => foes.filter((f) => f.pack === p)).filter((l) => l.length > 1 && !l.some((f) => f.role === 'rank'));
+  // The valley's own packs, as they stand; the shield lines too, shoulder to shoulder, the hardest to tell apart. (A thumb lands about a millimetre and a half off what it goes for, a little low: 8 pixels each way, 4 down.)
+  const foes = territoryPlan(landJob('valley', 3)).foes, packs = [...new Set(foes.map((f) => f.pack))].map((p) => foes.filter((f) => f.pack === p)).filter((l) => l.length > 1);
   const tries = (run: number, alone = false) => {
     const r = new Rng(11);
     let ok = 0;
     for (let n = 0; n < 500; n++) {
       const l = r.pick(packs), t = r.pick(l), x = r.range(-4, 4), { room, h, lens, aiming } = stage('longbow', [t, ...(alone ? [] : l.filter((f) => f !== t))].map((f) => [f.x - t.x + x, f.y - t.y - 20]));
       const e = room.enemies[0], w = r.range(0, 6.28);
+      // (The game has been watching them a while, as it has whenever anyone taps: it keeps where they were a moment ago.)
+      const go = () => ((e.x += Math.cos(w) * run * 0.05), (e.y += Math.sin(w) * run * 0.05));
+      for (let k = 12; k > 0; k--) (e.x -= Math.cos(w) * run * 0.05), (e.y -= Math.sin(w) * run * 0.05);
+      for (let k = 12; k > 0; k--) aiming.step(room, h, NO_INTENT, HAND, 1 - k * 0.05), go();
       aiming.step(room, h, NO_INTENT, HAND, 1);
       const [px, py] = lens.eye(e.x, e.y, 0.75);
       // (By the time the thumb lands, 0.15 s on, one that runs has gone on.)
-      for (let k = 1; k <= 3; k++) (e.x += Math.cos(w) * run * 0.05), (e.y += Math.sin(w) * run * 0.05), aiming.step(room, h, NO_INTENT, HAND, 1 + k * 0.05);
+      for (let k = 1; k <= 3; k++) go(), aiming.step(room, h, NO_INTENT, HAND, 1 + k * 0.05);
       aiming.toggle(aiming.touched(px + bell(r) * 8, py + 4 + bell(r) * 8));
       ok += Number(LOCK.id === e.id);
     }
@@ -45,8 +49,7 @@ describe('tapping a goblin 20 tiles off', () => {
     console.log(`tap at 20 tiles: alone ${pc(alone)}, in its pack standing ${pc(still)}, walking ${pc(walking)}, flat out ${pc(running)}`);
     expect(alone).toBeGreaterThanOrEqual(0.95);
     expect(still).toBeGreaterThanOrEqual(0.9);
-    // (It was 86% on the first packs. Barrowby's and Lowfurrow's stand closer, 2 to 3 tiles, and are the ones that bring it down.)
-    expect(running).toBeGreaterThanOrEqual(0.75);
+    expect(running).toBeGreaterThanOrEqual(0.9);
   });
 });
 
@@ -101,5 +104,48 @@ describe('a blade', () => {
       }
       expect(first).toBe(front.id);
     }
+  });
+});
+
+describe('a lock is for who you chose, and never leaves you to who is on you', () => {
+  /** One locked on 12 tiles north, another at your back with a knife; what comes of `hands` for 6 seconds. */
+  const fight = (kit: WeaponId, locked: boolean, hands: (t: number, i: Intent) => void) => {
+    const { room, h, lens, aiming } = stage(kit, [[0, -12], [1.1, 0.8]]), [far, near] = room.enemies, i: Intent = { ...NO_INTENT };
+    for (const e of room.enemies) Object.assign(e, { hp: 5000, maxHp: 5000, alert: true });
+    Object.assign(h, { hp: 9999, maxHp: 9999 }), Object.assign(near, { cooldown: 0, act: 'chase' });
+    aiming.step(room, h, i, HAND, 0.9);
+    if (locked) aiming.toggle(far.id);
+    let mine = 0, all = 0;
+    for (let t = 0; t < 6; t += TICK) {
+      Object.assign(far, { x: 30, y: 68, act: 'idle', attack: null }), Object.assign(h, { x: 30, y: 80, stamina: 100, winded: false });
+      lens.look(h, 0, room.enemies), hands(t, i);
+      [i.ax, i.ay] = aiming.step(room, h, i, HAND, 1 + t) ?? [0, 0];
+      room.setIntent('me', { ...i }), room.step();
+      if (t > 1) all++, (mine += Number(MARK.id === near.id));
+    }
+    return { near: 5000 - near.hp, lost: 9999 - h.hp, marked: mine / all, lock: LOCK.id === far.id };
+  };
+  const tapping = (t: number, i: Intent) => { if (Math.floor(t / 0.45) !== Math.floor((t - TICK) / 0.45)) i.attackSeq++; };
+  it.each(WEAPON_ORDER)('%s: a tap answers whoever is on you, and the mark says so; the lock is kept', (kit) => {
+    const free = fight(kit, false, tapping), mine = fight(kit, true, tapping);
+    expect(mine.near).toBeGreaterThan(free.near * 0.6);
+    expect(mine.marked).toBeGreaterThan(0.8);
+    expect(mine.lock).toBe(true);
+  });
+  it.each(['sword', 'greatsword', 'spear', 'mace'] as WeaponId[])('%s: a block turns to who is on you', (kit) => {
+    expect(fight(kit, true, (_t, i) => (i.block = true)).lost).toBe(0);
+  });
+  it('lets go of one off the picture for two seconds, and of the last when the key has been round them all', () => {
+    const { room, h, aiming, lens } = stage('longbow', [[-3, -9], [0, -10], [3, -9]]), [a] = room.enemies, go = (t: number) => (lens.look(h, 0, room.enemies, 1), aiming.step(room, h, NO_INTENT, HAND, t));
+    go(0), aiming.turn();
+    const first = LOCK.id;
+    aiming.turn(), aiming.turn();
+    expect(LOCK.id).not.toBe(null);
+    aiming.turn();
+    expect([first === null, LOCK.id]).toEqual([false, null]);
+    aiming.toggle(a.id), go(0.1), Object.assign(a, { x: 30, y: 94 }), go(0.2), go(1.5);
+    expect(LOCK.id).toBe(a.id);
+    go(2.5);
+    expect(LOCK.id).toBe(null);
   });
 });

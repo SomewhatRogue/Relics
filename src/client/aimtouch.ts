@@ -1,7 +1,7 @@
 /**
  * The hands' side of aiming in the low view (aiming.ts has the rules; docs/design/aiming.md). A phone: tap a foe to lock
  * on, tap it again to let go; flick the right thumb sideways, clear of the buttons, for the next one that way; drag off
- * ATTACK to aim for yourself. A laptop: Tab locks on and goes to the next (Shift the other way), the wheel button locks on
+ * ATTACK to aim for yourself. A laptop: Tab locks on and goes to the next (Shift the other way), and lets go held down or once it has been round them all, the wheel button locks on
  * to the one under the pointer and lets go, and the mouse moved onto another takes the lock with it. Everywhere else, a
  * Mage on a phone taps to choose a foe as before (targetlock.ts).
  */
@@ -14,14 +14,14 @@ import type { Input } from './input';
 import { LOCK, MARK, lockedFoe, pickTarget } from './targetlock';
 import type { Views } from './three/views';
 
-/** A tap: let go within this long (ms), moved less than this (pixels). A drag off ATTACK: aiming from this far (pixels), at the weapon's full reach this far out, and still aimed this long after the let-go (s), as the shot leaves a moment later. */
-const TAP = { ms: 280, px: 12 }, DRAG = { from: 20, full: 72, after: 0.3 };
+/** A tap: let go within this long (ms), moved less than this (pixels; less for one on the walking thumb's ground, where a dab is a step). A drag off ATTACK: aiming from this far (pixels) and once the thumb is this far off the button's edge (it slides about on a wide button while you draw), at the weapon's full reach this far out, and still aimed this long after the let-go (s), as the shot leaves a moment later. */
+const TAP = { ms: 400, px: 12, stick: 6 }, DRAG = { from: 20, off: 4, full: 72, after: 0.3 };
 
 /** Wire it up: once, as the page starts. `shut`: a panel or the title is over the game. */
 export function wireAim(input: Input, views: Views, game: Game, shut: () => boolean): Aiming {
   const aiming = new Aiming((x, y, up) => views.tileScreen(x, y, up)), clock = () => performance.now() / 1000;
   const playing = () => game.mode === 'run' && !!game.hero && !shut(), low = () => views.is3d && lowFits(game.room.map);
-  const drag = { id: null as number | null, x: 0, y: 0, to: null as [number, number] | null, until: -9 };
+  const drag = { id: null as number | null, x: 0, y: 0, cx: 0, cy: 0, r: 0, to: null as [number, number] | null, until: -9 };
 
   // The old way: a Mage on a phone.
   const mage = () => playing() && !low() && WEAPONS[game.hero!.weapon]?.cls === 'MAGE';
@@ -42,14 +42,14 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
   };
 
   /** A finger clear of the buttons: where and when it came down (the finger's own time, not the frame's: a slow frame must not make a tap a press), who was under it then, and whether it may flick (the walking thumb may not). */
-  interface Finger { x: number; y: number; t: number; foe: number | null; flick: boolean }
+  interface Finger { x: number; y: number; t: number; foe: number | null; flick: boolean; px: number }
   const fingers = new Map<number, Finger>();
   addEventListener('touchstart', (e) => {
     for (const t of Array.from(e.changedTouches)) {
       const el = t.target as HTMLElement, zone = !!el.classList?.contains('stick-zone');
       if (el.tagName !== 'CANVAS' && !zone) continue;
       const walking = Array.from(e.touches).some((o) => o !== t && o.identifier !== t.identifier && (o.target as HTMLElement).classList?.contains('stick-zone'));
-      fingers.set(t.identifier, { x: t.clientX, y: t.clientY, t: e.timeStamp, foe: aiming.touched(t.clientX, t.clientY), flick: !zone || walking });
+      fingers.set(t.identifier, { x: t.clientX, y: t.clientY, t: e.timeStamp, foe: aiming.touched(t.clientX, t.clientY), flick: !zone || walking, px: zone && !walking ? TAP.stick : TAP.px });
     }
   }, { passive: true });
   addEventListener('touchmove', (e) => {
@@ -62,7 +62,7 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
       if (t.identifier !== drag.id) continue;
       const dx = t.clientX - drag.x, dy = t.clientY - drag.y, l = Math.hypot(dx, dy), k = Math.min(1, l / DRAG.full) / (l || 1);
       // (On the screen right is east and down is south, as the stick has it. Back over the button: the mark's again.)
-      drag.to = l >= DRAG.from ? [dx * k, dy * k] : null;
+      drag.to = l >= DRAG.from && Math.hypot(t.clientX - drag.cx, t.clientY - drag.cy) > drag.r + DRAG.off ? [dx * k, dy * k] : null;
     }
   }, { passive: true });
   addEventListener('touchend', (e) => {
@@ -70,7 +70,7 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
       const f = fingers.get(t.identifier);
       fingers.delete(t.identifier);
       if (t.identifier === drag.id) (drag.id = null), (drag.until = clock() + DRAG.after);
-      if (!f || !playing() || e.timeStamp - f.t > TAP.ms || Math.hypot(t.clientX - f.x, t.clientY - f.y) > TAP.px) continue;
+      if (!f || !playing() || e.timeStamp - f.t > TAP.ms || Math.hypot(t.clientX - f.x, t.clientY - f.y) > f.px) continue;
       if (low()) aiming.toggle(f.foe);
       else if (mage()) {
         const me = game.hero!, hs = views.heroScreen(), at = views.toFloor(t.clientX, t.clientY) ?? (hs ? [me.x + (t.clientX - hs[0]) / hs[2], me.y + (t.clientY - hs[1]) / (hs[3] ?? hs[2])] as [number, number] : null);
@@ -82,8 +82,8 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
     for (const t of Array.from(e.changedTouches)) if (fingers.delete(t.identifier), t.identifier === drag.id) (drag.id = null), (drag.to = null);
   }, { passive: true });
   document.querySelector('#touch .attack')?.addEventListener('touchstart', (e) => {
-    const t = (e as TouchEvent).changedTouches[0];
-    if (playing() && low()) Object.assign(drag, { id: t.identifier, x: t.clientX, y: t.clientY, to: null });
+    const t = (e as TouchEvent).changedTouches[0], b = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    if (playing() && low()) Object.assign(drag, { id: t.identifier, x: t.clientX, y: t.clientY, cx: b.x + b.width / 2, cy: b.y + b.height / 2, r: b.width / 2, to: null });
   }, { passive: true });
 
   if (input.touch) return aiming;
@@ -91,7 +91,9 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
     if (e.key !== 'Tab' || !playing() || !low() || (e.target as HTMLElement).closest?.('input')) return;
     // (Heard first and kept: out in the valley TAB is for aiming, and the pack is on I. In town it still opens the pack.)
     e.preventDefault(), e.stopImmediatePropagation();
+    // (Held down: let go.)
     if (!e.repeat) aiming.turn(e.shiftKey ? -1 : 1);
+    else aiming.release();
   }, { capture: true });
   addEventListener('mousedown', (e) => {
     if (e.button !== 1 || !playing() || !low()) return;

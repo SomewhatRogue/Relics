@@ -16,12 +16,14 @@ reach, or too close.
 2. **A hard lock, when you ask.** Tap a foe (a finger's width, 44 pixels, not 1.4 tiles: at 20 tiles a goblin is small) or press the lock key on a laptop
    (Tab; the wheel button). It stays till it dies, gets out of range for 2 seconds, or you tap it again. Every class, not only the Mage.
 3. **Flick to change.** While something is locked, a quick sideways flick of the right thumb anywhere clear of the buttons moves the lock to the next foe
-   that way on the screen. On a laptop Tab again, or the mouse past it.
+   that way on the screen. On a laptop Tab again, or the mouse past it. Tab held, or round them all, lets go.
 4. **The mark tells you the reach.** Three shapes, not only three colours: closed ring in reach; open, broken ring too far; a ring pressed flat with a
    notch when a longbow is too close to hit hard. Steady gold for a hard lock, pale for a soft one.
 5. **Shots lead.** A shot at a marked foe that is walking goes where it will be, by the shot's own speed, no more than a third of a second ahead. Melee does not.
-6. **You can still aim yourself.** Dragging off the attack button aims by hand as today and beats the soft mark while held.
-7. **The room still decides.** This changes only the aim that is sent. The same Intent, the same sim, no new message.
+6. **You can still aim yourself.** Dragging off the attack button (past its edge: a thumb slides about on it) aims by hand and beats any mark while held.
+7. **A lock never leaves you to who is on you.** One within arm's length while your lock is not: a tap goes at them, a block turns to them, and the mark says so. A held draw still goes where
+   you locked, and the lock is there again when they are down. A lock behind a wall gives way in the same way after a second; one off the picture for two seconds is let go.
+8. **The room still decides.** This changes only the aim that is sent. The same Intent, the same sim, no new message.
 
 ## Done when
 

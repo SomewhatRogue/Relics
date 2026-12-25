@@ -251,7 +251,7 @@ const input = new Input(() => views.heroScreen(), (ax, ay) => (game.hero && game
 input.leapable = () => (game.mode === 'run' && game.hero?.relics[0] === 'horn' ? game.hero.id : '');
 input.aimable = () => !!game.hero && WEAPONS[game.hero.weapon]?.dodge.kind === 'backstep';
 // Who is aimed at: marked for you, tapped, flicked to (aimtouch.ts).
-const aiming = wireAim(input, views, game, () => panel.open || title.open);
+const aiming = wireAim(input, views, game, () => panel.open || title.open || pack.open);
 shelterLink.gear = (op, arg) => input.gear(op, arg);
 const lobby = new Lobby(game, panel, input.touch, () => pack.toggle(false));
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
