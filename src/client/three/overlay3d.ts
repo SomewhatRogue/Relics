@@ -71,7 +71,8 @@ export class Overlay {
     const at = (px: number, py: number, h = 0) => P((px - OX) / PX, h, (py - OY) / PX);
     for (const gb of fx.gore.gibs) {
       // (A head off, or a body burst: the jointed goblin's own pieces fly in 3D, death3d.ts.)
-      if ((gb.head || gb.chunk) && ROUTE1) continue;
+      // (And a crisp goblin's blood is its own: crisp/gobblood.ts.)
+      if ((gb.head || gb.chunk || gb.way?.own) && ROUTE1) continue;
       const [x, y] = at(gb.x, gb.y, gb.z / PX), s = Math.max(1, Math.round(gb.size * k));
       g.fillStyle = gb.col;
       g.fillRect(Math.round(x - s / 2), Math.round(y - s / 2), s, s);

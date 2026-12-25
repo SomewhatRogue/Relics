@@ -51,7 +51,7 @@ export function hitFx(fx: Fx, ev: Hit, x: number, y: number): void {
     return;
   }
   const [dx, dy] = blowWay(fx.heroes, ev.x, ev.y), big = ev.heavy;
-  noteHit(ev.x, ev.y, dx, dy, big, false);
+  noteHit(ev.x, ev.y, dx, dy, big, false, ev.src);
   fan(fx, x + dx * 3, y - 9 + dy * 3, dx, dy, big ? 9 : 5, SPARK, big ? 190 : 140, big ? 0.7 : 0.5, true, 0.16);
   if (ev.boarded) return fan(fx, x, y - 9, -dx, -dy, 6, SPARK, 120, 1.6, true, 0.2), spray(fx, x, y, 8, -dx, -dy, 4, SPLINTER, 40, 60, 1.4);
   spray(fx, x + dx * 2, y + dy * 2, ev.big ? 14 : 8, dx, dy, big ? 10 : 5, BLOOD, big ? 95 : 60, big ? 75 : 45, big ? 0.8 : 0.55);

@@ -12,7 +12,7 @@ export const BRUTE: Record<string, [number, number, number]> = {
   thR: [1.65, 1, 1.6], thL: [1.65, 1, 1.6], snR: [1.5, 1, 1.5], snL: [1.5, 1, 1.5], ftR: [1.45, 1.2, 1.15], ftL: [1.45, 1.2, 1.15], hd: [1.0, 1.0, 1.0],
 };
 
-function maul(w: Part): void {
+export function maul(w: Part): void {
   loft(w, WOOD, [[0.42, 0.026, 0.026], [0, 0.031, 0.031], [-0.6, 0.036, 0.036]], { seg: 6 });
   loft(w, HIDE, [[0.34, 0.034, 0.034], [-0.08, 0.037, 0.037]], { seg: 6, open: true });
   horn(w, IRON, 0.04, 0.05, [0, 0.4, 0], [0, 0, 0], 0, 5);

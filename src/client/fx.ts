@@ -8,7 +8,7 @@ import { startClimb } from './climbanim';
 import { sfx } from './sfx';
 import { cutFx } from './fxcut';
 import { hitFx } from './fxhit';
-import { noteHit } from './hitways';
+import { hitWay, noteHit } from './hitways';
 import { RAISEW } from './raisewords';
 import { foeFx } from './fxfoes';
 import { staitheFx } from './fxstaithe';
@@ -307,7 +307,7 @@ export class Fx {
         break;
       case 'hit':
         if (ev.tick) {
-          if (ev.on === 'enemy') noteHit(ev.x, ev.y, 0, 0, false, true);
+          if (ev.on === 'enemy') noteHit(ev.x, ev.y, 0, 0, false, true, ev.src);
           // (A storm stream ticks ten times a second: its sparks, and only some of its numbers.)
           const venom = ev.src === 'poison', spark = ev.src === 'spark';
           this.burst(x, y - 10, spark ? 2 : 3, venom ? ['#9be040', '#6ab82a'] : spark ? ['#fff27a', '#ffffff'] : ['#ffd27a', '#ff9a3c'], 30, true);
@@ -370,8 +370,7 @@ export class Fx {
         this.burst(x, y, 6, ['#6a647a', '#57525e'], 25, false);
         break;
       case 'death': {
-        this.gore.death(ev, x, y);
-        noteDeath(ev.x, ev.y, ev.dx, ev.dy);
+        this.gore.death(ev, x, y, noteDeath(ev.x, ev.y, ev.dx, ev.dy, hitWay(ev.x, ev.y)?.src));
         // Several cut down together: each one more shakes harder and sprays more (SPLAT, splatting a bunch).
         const t = performance.now();
         this.bunch = t - this.bunchAt < 160 ? this.bunch + 1 : 1;
