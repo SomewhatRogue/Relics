@@ -42,8 +42,13 @@ export const easing = (rate: number, dt: number): number => 1 - Math.exp(-rate *
 /** Lifts fast, settles slowly, so it answers at once and never pumps. */
 export const nextLift = (lift: number, want: number, dt: number): number => lift + (want - lift) * easing(want > lift ? 2.6 : 1.5, dt);
 
+/** In the town remade, a laptop's lens held flatter and nearer: its houses stand four times your height, and at WIDE's tilt every roof was off the top of the glass. */
+export const WIDE_TOWN = { low: { up: 5.8, behind: 14, down: 5, fov: 46, feet: 0.74 }, high: WIDE.high };
+/** What is being looked at (three/view3d.ts says so as a map comes on). */
+export const LENS = { town: false };
+
 export function lowMix(W: number, H: number, lift: number): LowNumbers {
-  const s = H > W ? TALL : W > H * 1.9 ? SIDE : WIDE, k = lift * lift * (3 - 2 * lift), m = (a: number, b: number) => a + (b - a) * k;
+  const s = H > W ? TALL : W > H * 1.9 ? SIDE : LENS.town ? WIDE_TOWN : WIDE, k = lift * lift * (3 - 2 * lift), m = (a: number, b: number) => a + (b - a) * k;
   return { up: m(s.low.up, s.high.up), behind: m(s.low.behind, s.high.behind), down: m(s.low.down, s.high.down), fov: s.low.fov, feet: m(s.low.feet, s.high.feet) };
 }
 

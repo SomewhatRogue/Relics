@@ -40,7 +40,8 @@ function line(g: CanvasRenderingContext2D, a: [number, number], b: [number, numb
 
 export function drawDoorSigns(g: CanvasRenderingContext2D, room: ArenaRoom, meId: string, P: Proj, ppu: number): void {
   const map: GameMap = room.map;
-  if (room.indoors || !map.blocks?.length) return;
+  // (The town remade hangs its own, modelled: three/vale/wickhold/kit.ts.)
+  if (room.indoors || !map.blocks?.length || map.vale) return;
   const me = room.heroes.find((h) => h.id === meId), t = room.time, s = Math.max(1, Math.round(ppu / 16));
   for (const b of map.blocks) {
     const icon = b.door && ICON[b.door];

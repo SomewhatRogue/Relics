@@ -13,6 +13,8 @@ import { flueAt } from './halls3d';
 import type { Proj } from './overlay3d';
 
 export function drawFlues(g: CanvasRenderingContext2D, map: GameMap, P: Proj, now: number, W: number, H: number): void {
+  // (The town remade has its own chimneys: vale/wickhold/.)
+  if (map.vale) return;
   const c: Ctx = { lit: g, glow: g, now, t: 0 }, on = (x: number, y: number) => x > -40 && y > -20 && x < W + 40 && y < H + 80;
   for (const b of map.blocks) {
     if (blockState(b) !== 0) continue;

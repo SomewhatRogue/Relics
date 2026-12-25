@@ -79,8 +79,9 @@ import { flashOf } from '../../sim/stormshape';
 import { drawChalkMarks } from '../chalkdraw';
 import { PITCH_TODAY, REDRAW, REDRAW_PPU, TILES } from '../tilelook';
 import { setMovers } from './wind3d';
-import { LOW, easing, lowFits, lowMarks, wantLift } from '../lowview';
+import { LENS, LOW, easing, lowFits, lowMarks, wantLift } from '../lowview';
 import { LOWU, farHidden } from './lowcam3d';
+import { lookFrom, shadesBack, townHidden, unseen } from './vale/wickhold/behind';
 import { LowSky } from './lowsky3d';
 import { EdgeWarns } from '../edgewarndraw';
 import { lowHud } from '../lowhud';
@@ -239,7 +240,7 @@ export class View3D {
       (W = Math.ceil(Dw / S)), (H = Math.ceil(Dh / S)), (ppu = fix);
     }
     // Fishing: a whole step closer (fishing3d.ts), the pixels still whole, the pond all in view.
-    if (this.closer) (S = this.S = S + 1), (W = Math.ceil(Dw / S)), (H = Math.ceil(Dh / S));
+    if (this.closer && !this.view.lowOn) (S = this.S = S + 1), (W = Math.ceil(Dw / S)), (H = Math.ceil(Dh / S));
     this.view.size(W, H, ppu);
     const F = this.fine;
     this.crisp ? this.crisp.resize(this.gl, W, H, ppu, F) : this.gl.setSize(W * F, H * F, false);
@@ -335,7 +336,7 @@ export class View3D {
         HOLE.value.set(sx, this.view.H - sy, this.view.ppu * 5.5);
       }
       // A cutscene's point of interest (the Stoker coming): the camera eases there instead.
-      if (this.view.lowOn) f ? this.view.lowFollow(f.x, 0, f.y, 0.6, f.snap ? 99 : dt * 0.36, fx.shake) : this.view.lowFollow(hx, this.heroUp, hy, wantLift(this.goingDown(me.id, hy, dt), { x: hx, y: hy }, room.enemies), dt, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined);
+      if (this.view.lowOn) f ? this.view.lowFollow(f.x, map.vale ? groundLv(map, f.x, f.y) * LEDGE_H : 0, f.y, 0.6, f.snap ? 99 : dt * 0.36, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined) : this.view.lowFollow(hx, this.heroUp, hy, wantLift(this.goingDown(me.id, hy, dt), { x: hx, y: hy }, room.enemies), dt, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined);
       else if (f) this.view.follow(map, f.x, f.y, f.snap ? 99 : dt * 0.36, fx.shake);
       else {
         // Upright: the hero's feet kept between the top HUD and the touch cluster (phoneband.ts).
@@ -351,7 +352,8 @@ export class View3D {
     const steady = ls.length;
     // (Live foes near your hero, for the new look's fade: a building hiding one of them fades.)
     const ha = this.heroAt, near = STREET && ha ? room.enemies.filter((e) => e.act !== 'dead' && Math.hypot(e.x - ha[0], e.y - ha[1]) < 10).map((e) => [e.x, e.y] as [number, number]) : [];
-    this.buildings.update(map, this.heroAt, fires, near);
+    // (The valley's and the remade town's buildings are their ground's own: vale/.)
+    if (!map.vale) this.buildings.update(map, this.heroAt, fires, near);
     // (Who the grass and wheat part round: the nearest heroes and live foes to yours, wind3d.ts.)
     if (ha) setMovers([...room.heroes.map((h) => lerp('h:' + h.id, h.x, h.y)), ...others.map((h) => [h.x, h.y] as [number, number]),
       ...room.enemies.filter((e) => e.act !== 'dead').map((e) => lerp('e:' + e.id, e.x, e.y))]
@@ -384,8 +386,10 @@ export class View3D {
     if (FISH3D.on !== this.closer) (this.closer = FISH3D.on), this.resize();
     const fisher = FISH3D.on ? room.heroes.find((h) => h.id === FISH3D.who) : undefined;
     const fface = fisher ? fishFacing(fisher.x, fisher.y, fisher.fx, fisher.fy) : [1, 0];
-    this.fishGear.update(fisher ? this.actors.fishTip : null, fisher?.x ?? 0, fisher?.y ?? 0, fface[0], fface[1], -0.06, now);
-    this.pondSigns.update(-0.06);
+    // (The remade town's pond lies on its ground, not under it: vale/wickhold/pond.ts.)
+    const wet = map.vale?.town ? 0.045 : -0.06;
+    this.fishGear.update(fisher ? this.actors.fishTip : null, fisher?.x ?? 0, fisher?.y ?? 0, fface[0], fface[1], wet, now);
+    this.pondSigns.update(wet);
     // (Who you are aiming at, ringed: targetlock.ts.)
     this.lockMark.update(room.enemies, (x, y) => bodyLv(room.map, x, y, levelAt(room.map, x, y)) * LEDGE_H, now, (e) => lerp('e:' + e.id, e.x, e.y), this.view.lowOn ? this.view.cam.position : null);
     this.actors.wands.step(now);
@@ -409,7 +413,8 @@ export class View3D {
     const cam = this.view.cam, gl = this.gl;
     this.sky?.update(map.theme);
     if (this.lowSky && this.view.lowOn) this.lowSky.update(map, cam.position);
-    const hidden = this.view.lowOn ? farHidden([this.actors.group, this.people.group, this.grim.group, ...(this.actors.crisp ? [this.actors.crisp.group] : [])], this.heroAt) : null;
+    const town = this.view.lowOn && map.vale?.town, unseenOf: typeof townHidden = town ? (lookFrom(map, cam.position), townHidden) : (groups, hero) => farHidden(groups, hero);
+    const hidden = this.view.lowOn ? unseenOf([this.actors.group, this.people.group, this.grim.group, ...(this.actors.crisp ? [this.actors.crisp.group] : [])], this.heroAt, town ? this.people.group : undefined) : null;
     gl.setRenderTarget(this.rt);
     cam.layers.set(0);
     gl.render(this.scene, cam);
@@ -441,7 +446,7 @@ export class View3D {
       if (this.crisp) this.crisp.draw(gl, this.scene, cam), (calls += this.crisp.calls), (tris += this.crisp.tris);
     } finally {
       this.scene.matrixWorldAutoUpdate = auto;
-      hidden?.forEach((o) => (o.visible = true));
+      hidden?.forEach((o) => (o.visible = true)), shadesBack();
     }
     this.calls = calls;
     this.tris = tris;
@@ -490,7 +495,7 @@ export class View3D {
     this.loot.draw(room, meId, P, this.S / this.dpr, this.view.ppu, now);
     drawSkills3(og, room, P, lerp, this.view.ppu, now);
     drawSpellGround3(og, room, P, this.view.ppu, lerp);
-    drawDoorsteps(og, room, meId, P, this.view.ppu);
+    drawDoorsteps(og, room, meId, P, this.view.ppu, town ? unseen : undefined);
     drawDoorSigns(og, room, meId, P, this.view.ppu);
     drawHuntMarks(og, room, P, lerp, this.view.ppu);
     drawCuts(og, room, P, lerp, this.view.ppu);
@@ -551,6 +556,7 @@ export class View3D {
     if ((this.inside = insideKit(map))) this.scene.add(this.inside);
     this.map = map;
     this.view.lowOn = !!this.view.low && lowFits(map);
+    LENS.town = !!map.vale?.town;
     if (!this.view.lowOn) this.view.low?.off(), this.lowSky?.off();
     lowHud(this.view.lowOn);
     this.view.reset();

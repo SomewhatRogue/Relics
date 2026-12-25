@@ -40,7 +40,7 @@ import { dueLevels, jobXp } from '../shared/pace';
 import { Rng } from '../shared/rng';
 import { CHAPTER_1, rewardMult, settle, type WorldState } from '../shared/story';
 import { wayGot, wayLine } from '../shared/waypay';
-import { SPOT_REACH, housesFor, townMap, townPoint, townProps, townSpots, type SpotId } from '../shared/town';
+import { LAYOUT, SPOT_REACH, housesFor, townMap, townPoint, townProps, townSpots, type SpotId } from '../shared/town';
 import { buyDrill, learnLesson } from '../shared/training';
 import { knowsSkill, learnSkill } from '../shared/skillteach';
 import { ARRIVE_SAFE, cutMax, HOUSEBURN, PARTY, type DrillId, POTION, POTIONS, type PotionId, CLASS_KITS, CLASS_SKILL, SKILL_CHOICES, HERO, abilitiesOf, rollGear, HUNGRY, WANT, type HungryId, nextLevel, raise, dropLevel, reroll, REROLL, STEEL, sellValue, giveValue, TIER_WANT, slotOf, type ArmorKind, type Augment, type HeroClass, type Item, type RelicId, type WeaponId, WEAPONS } from '../shared/tuning';
@@ -311,6 +311,8 @@ export class Game {
 
   private gateSpot(): { x: number; y: number } {
     const g = townSpots(this.world).find((s) => s.id === 'gate');
+    // (In the town remade the arch's shadow lifts on the square's south lip: nobody walks the whole of it toward the camera.)
+    if (LAYOUT.vale) return { ...townMap(this.world).hero };
     return g ? { x: g.x, y: g.y + 1.6 } : { x: 28, y: 3 };
   }
 
@@ -574,12 +576,14 @@ export class Game {
     return b ? { x: b.x, y: b.y + 1 } : { x: 24.1, y: 14.8 };
   }
 
-  enterTown(at?: { x: number; y: number }): void {
+  enterTown(at?: { x: number; y: number }, out = false): void {
     this.mode = 'town';
     this.outside = null;
     this.startKit = null;
     this.rooms.reset(null);
     this.place(this.townRoom(), at);
+    // (Seen from behind in the low view: you arrive looking up the town, not at the lens. Out of a door you face the street.)
+    if (LAYOUT.vale && !out) Object.assign(this.hero, { fx: 0, fy: -1 });
   }
 
   private townRoom(): ArenaRoom {
@@ -997,7 +1001,7 @@ export class Game {
     if (door && pushingInto(door, h, intent)) this.enter(door);
     else if (this.outside && inArea(this.room.map.exit, h.x, h.y)) this.leave();
     // Out of the yard by walking out of its gate (pushing down into it), never by being knocked into it.
-    else if (this.mode === 'yard' && inArea(this.room.map.exit, h.x, h.y) && intent.my > 0.3 && h.act !== 'hurt' && h.act !== 'stun' && h.act !== 'down') this.enterTown(this.doorOf('hall'));
+    else if (this.mode === 'yard' && inArea(this.room.map.exit, h.x, h.y) && intent.my > 0.3 && h.act !== 'hurt' && h.act !== 'stun' && h.act !== 'down') this.enterTown(this.doorOf('hall'), true);
     // Your friends go in and out on their own; a house set alight with anyone in throws them out as it falls.
     if (this.mode === 'run') (this.friendDoors(), this.outOfTheFire(), this.indoors.cries());
     if (this.mode === 'run' && this.run) {

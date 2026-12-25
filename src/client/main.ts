@@ -61,6 +61,8 @@ import { session, touchSession } from './session';
 import { MAX_DOWNS } from '../sim/run';
 import { WayWatch, wayTarget } from './wayfind';
 import { GateOut } from './gateout';
+import { LOW } from './lowview';
+import { placeName } from './townplace';
 import { GateWalk, zoneAt } from './gatewalk';
 import { walkOff } from './landwayui';
 import { targets } from '../sim/targets';
@@ -176,6 +178,8 @@ import { BIG } from '../shared/bighalls';
 // Set before the town is first built. `LAYOUT.on` is the parked street look itself, for the insides' tall walls.
 LAYOUT.on = STREET;
 LAYOUT.town = STREET || new URLSearchParams(location.search).get('layout') !== 'old';
+// The town remade for the low camera (docs/design/wickhold.md): in the low view, and only there.
+LAYOUT.vale = LOW;
 // The bigger rooms on their own switch, on unless `?rooms=small` (shared/bighalls.ts): set before anyone goes in.
 BIG.on = new URLSearchParams(location.search).get('rooms') !== 'small';
 import { GearHint } from './gearhint';
@@ -216,7 +220,7 @@ function online(): Townfolk | null {
     chat.attach(townfolk);
     trades.attach(townfolk);
     const tf = townfolk;
-    game.townmates = () => tf.here(game.room.map.name);
+    game.townmates = () => tf.here(placeName(game.room.map));
   }
   return townfolk;
 }
@@ -821,7 +825,7 @@ function tick(t: number): void {
   else if (!guest && !views.is3d && !loading.up && seenMap && rmap !== seenMap && !game.room.indoors && rmap.w * rmap.h > BIG_AREA && game.run) loading.ask(game.run.job.title || game.run.job.place.name, game.run.job.seed + game.run.index);
   seenMap = rmap;
   if (loading.gate(rmap, arrived)) {
-    views.render(game.room, ME, fx, t / 1000, dt, inTown ? (townfolk?.here(game.room.map.name) ?? []) : [], game.mode === 'run');
+    views.render(game.room, ME, fx, t / 1000, dt, inTown ? (townfolk?.here(placeName(game.room.map)) ?? []) : [], game.mode === 'run');
     under?.frame(views, game.room, game.room.heroes.find((x) => x.id === ME), t / 1000);
     uncover.frame(views, game.room, game.room.heroes.find((x) => x.id === ME), t / 1000);
     if (arrived) loading.drew();
@@ -845,7 +849,7 @@ function tick(t: number): void {
   }, t / 1000, dt);
   game.walkOverride = runner.walk();
   // Others' runners, as they come and go in the street (runnerecho.ts).
-  echoes.frame(game.mode === 'town' && !game.outside ? game.room.map : null, town?.runners(game.room.map.name) ?? [], t / 1000);
+  echoes.frame(game.mode === 'town' && !game.outside ? game.room.map : null, town?.runners(placeName(game.room.map)) ?? [], t / 1000);
   hud(t / 1000);
   rollCard.frame(game.room, game.room.heroes.find((x) => x.id === ME), evs, t / 1000, game.room.time);
   chat.frame();
@@ -959,7 +963,7 @@ if (input.touch) document.body.classList.add('touch');
 // Test hooks: read the fight as data, never as pixels.
 const w = window as unknown as Record<string, unknown>;
 w.__fullForTest = fullForTest;
-w.__town = () => ({ dozing: !!townfolk?.dozing, open: !!townfolk?.open, count: townfolk?.count ?? 0, rtt: townfolk?.rtt ?? 0, here: townfolk?.here(game.room.map.name).map((h) => ({ name: h.tag, head: headName(h), x: h.x, y: h.y, park: parkOf(h), pet: petFrame(h, performance.now() / 1000)?.r ?? null })) ?? [], sends: townfolk?.sends ?? 0 });
+w.__town = () => ({ dozing: !!townfolk?.dozing, open: !!townfolk?.open, count: townfolk?.count ?? 0, rtt: townfolk?.rtt ?? 0, here: townfolk?.here(placeName(game.room.map)).map((h) => ({ name: h.tag, head: headName(h), x: h.x, y: h.y, park: parkOf(h), pet: petFrame(h, performance.now() / 1000)?.r ?? null })) ?? [], sends: townfolk?.sends ?? 0 });
 w.__GAME_STATE__ = () => ({ mode: game.mode, wood: game.wood ? { wake: game.wood.wake, said: game.wood.said, stage: game.wood.stage, hold: game.wood.hold } : null, inside: game.outside ? game.room.map.name : null, title: title.open, time: game.room.time, hero: { ...game.hero }, enemies: game.room.enemies.map((e) => ({ ...e })), guards, run: game.run, profile: game.profile, world: game.world });
 w.render_game_to_text = () => `${game.mode} t=${game.room.time.toFixed(1)} hero ${game.hero.act} hp ${game.hero.hp} st ${Math.round(game.hero.stamina)} | ` + game.room.enemies.map((e) => `${e.kind} ${e.act} hp ${e.hp}${e.attack ? ' ' + e.attack.kind + ' ' + e.attack.t.toFixed(2) : ''}`).join(' | ');
 Object.defineProperty(w, '__room', { get: () => game.room });

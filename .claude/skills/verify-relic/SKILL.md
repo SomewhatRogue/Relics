@@ -48,6 +48,7 @@ Every quick start needs `?hero=<CLASS>` (WARRIOR, RANGER, ROGUE, HEALER, MAGE).
 | Feature | Query | Notes |
 | --- | --- | --- |
 | Town (Wickhold) | `?hero=WARRIOR` | starts in town; the opening wood is skipped unless `wood=1` |
+| Town remade for the low camera | `?hero=WARRIOR&low&crisp` | with `&look=3d`; `low=0` is today's town. Pictures at any spots, phone first: `node scripts/wick-look.cjs '[["arrive",0,0]]' --world=new\|mid\|full --port=N`; the same in Node in seconds, unlit: `npx tsx scripts/wick-draw.ts`; walk to and open every spot, door and person: `npx tsx scripts/wick-walk.ts --world=mid` |
 | A town place's panel | `?hero=WARRIOR` + `--do="window.__openSpot('<id>', 0)"` | ids: keeping, board, council, church, smith, wright, trainer, market, infirmary, granary, home, chat, merren |
 | Training Yard fight | `--do="window.__game.enterYard()"` | what `scripts/look.cjs` does |
 | A board job | `?hero=WARRIOR&job=<day>:<n>` | `&area=<room>` starts at that room |

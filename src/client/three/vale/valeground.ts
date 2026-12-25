@@ -36,9 +36,9 @@ function farWoods(m: GameMap, skirt: number): Thing[] {
 }
 
 /** Your hero, for the grass to part round, and the wind's clock. */
-const BLOW = { uBlow: { value: new THREE.Vector4(0, 0, 0, 0) } };
+export const BLOW = { uBlow: { value: new THREE.Vector4(0, 0, 0, 0) } };
 /** Paint on facets, under the room's light. `sway`: grass and corn, which lean with the wind and away from your hero. */
-function paint(sway: boolean): THREE.MeshLambertMaterial {
+export function paint(sway: boolean): THREE.MeshLambertMaterial {
   const m = toonize(new THREE.MeshLambertMaterial({ vertexColors: true, side: sway ? THREE.DoubleSide : THREE.FrontSide }));
   if (!sway) return m;
   const was = m.onBeforeCompile;
