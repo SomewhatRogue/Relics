@@ -103,10 +103,11 @@ export function burnt(g: Geo, o: Thing): void {
   g.beam([-W - 0.3, R, 0], [-W + 3.3, R - 0.1, 0], 0.3, CHAR, 0.16), g.beam([-W + 0.2, 5.9, 1.4], [-W + 0.2, 5.9, -1.4], 0.22, CHAR, 0.14);
   // A few laths still on the ribs, a beam fallen from the ridge, what was under it.
   for (const [k, l] of [[0.16, 3.2], [0.36, 2.6], [0.55, 3], [0.76, 1.8]]) g.beam([-W - 0.1, E + (R - E) * k + 0.14, (D - 0.1) * (1 - k) + 0.1], [-W + l, E + (R - E) * k + r.range(-0.12, 0.14), (D - 0.1) * (1 - k) + 0.1], 0.13, CHAR, 0.2);
+  g.beam([-1.6, 4, -0.6], [2.2, 0.3, 1.2], 0.36, CHAR, 0.18);
   // (All that stands up black at this end is one thing to the lens: from the far side its beams crossed the whole picture.)
   g.whole(frame, 5.4, 0.85, -2.6, 0, true);
   for (const z of [D - 0.2, -D + 0.2]) for (const [x, y] of [[b, 2.3], [W - 0.3, 1.9]]) top(x, z, y * r.range(0.96, 1.04), r.range(-0.2, 0.2));
-  g.beam([-1.6, 4, -0.6], [2.2, 0.3, 1.2], 0.36, CHAR, 0.18), g.beam([0.4, 0.25, -1.8], [3.4, 0.5, -0.2], 0.3, CHAR, 0.12), g.beam([-3.2, 0.2, 0.6], [-1, 0.24, 1.8], 0.26, CHAR, 0.1);
+  g.beam([0.4, 0.25, -1.8], [3.4, 0.5, -0.2], 0.3, CHAR, 0.12), g.beam([-3.2, 0.2, 0.6], [-1, 0.24, 1.8], 0.26, CHAR, 0.1);
   for (let i = 0; i < 12; i++) g.lump(r.range(-W + 0.8, W - 2), 0.05, r.range(-D + 0.8, D - 0.6), r.range(0.25, 0.6), r.range(0.1, 0.24), r.range(0.2, 0.4), CHAR, r, 0.25, r.range(0, 0.16), 3, 6);
   // The chimney stands, its hearth open to the room, a pot still on its hook.
   const x = W - 1.1;

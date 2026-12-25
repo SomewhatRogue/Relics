@@ -67,7 +67,7 @@ describe('trees never block the view', () => {
 describe('a tree keeps its shape however far off', () => {
   it('has the same outline and height at every fineness, for less and less', () => {
     for (const [k, grow] of [['oak', oak], ['ash', ash], ['thorn', thorn]] as [Thing['k'], (g: Geo, o: Thing, lod: number) => void][]) {
-      const box = [1, 0.3, 0.12, 0.03].map((lod) => { const g = new Geo(); grow(g, { k, x: 0, y: 0, seed: 2 }, lod); const b = g.build(); b.computeBoundingBox(); return { n: g.count, x0: b.boundingBox!.min.x, x1: b.boundingBox!.max.x, y: b.boundingBox!.max.y }; });
+      const box = [1, 0.25, 0.12, 0.03].map((lod) => { const g = new Geo(); grow(g, { k, x: 0, y: 0, seed: 2 }, lod); const b = g.build(); b.computeBoundingBox(); return { n: g.count, x0: b.boundingBox!.min.x, x1: b.boundingBox!.max.x, y: b.boundingBox!.max.y }; });
       for (let i = 1; i < 4; i++) {
         expect(box[i].n).toBeLessThan(box[i - 1].n * 0.65);
         for (const q of ['x0', 'x1', 'y'] as const) expect(Math.abs(box[i][q] - box[0][q]), `${k} ${i} ${q}`).toBeLessThan(1.6);

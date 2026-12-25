@@ -53,7 +53,7 @@ export function farCrown(g: Geo, boughs: readonly Bough[], ramp: Ramp, r: Rng, q
   let x = 0, y = 0, top = -1e9, low = 1e9, wide = 0;
   for (const b of boughs) (x += b.x / boughs.length), (y += b.y / boughs.length), (top = Math.max(top, b.y + b.r)), (low = Math.min(low, b.y - b.r));
   for (const b of boughs) wide = Math.max(wide, Math.abs(b.x - x) + b.r);
-  const plain = q < 0.05, n = plain ? 7 : 11;
+  const plain = q < 0.05, n = plain ? 6 : 11;
   const lit = (p: V, d: V, dim: number) => { const w = facing(((p[0] - x) / wide) * 0.9, ((p[1] - low) / (top - low)) * 1.7 - 0.85, 0.35); return facing(...d) * 0.56 + w * 0.44 - Math.max(0, -d[1]) * 0.2 + dim; };
   for (const b of boughs) {
     const f = b.flat ?? 0.78, a0 = r.range(0, 6.28), at = (a: number, k: number, z: number): V => [b.x + Math.cos(a) * b.r * k, b.y + Math.sin(a) * b.r * f * k, b.z + z * b.r];
@@ -63,8 +63,8 @@ export function farCrown(g: Geo, boughs: readonly Bough[], ramp: Ramp, r: Rng, q
       g.tri(mid, a, c, ramp, r.range(-0.1, 0.06), lit([(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, 0], d, plain ? -0.1 : -0.24), 0.8);
     }
     // (Leaves from the middle of it out past the rim, each a lozenge as the near ones are, over a darker inside.)
-    for (let i = 0, out = plain ? 3 : Math.round(7 + b.r * 6); i < out; i++) {
-      const k = plain ? 0.85 : Math.sqrt((i + 0.5) / out), a = plain ? a0 + i * 2.1 : i * 2.39996 + a0, d: V = [Math.cos(a) * k, Math.sin(a) * k, Math.sqrt(1 - k * k * 0.9)], p = at(a, k * 0.9, d[2] * 0.85 + 0.05), l = r.range(0.8, 1.25) * (plain ? 1.1 : 1) * Math.min(1, b.r / 1.8 + 0.2), t = a + r.range(-0.8, 0.8), c = Math.cos(t), s = Math.sin(t) - 0.15, w = l * 0.27, v = lit(p, d, 0.02), j = r.range(-0.08, 0.1);
+    for (let i = 0, out = plain ? 2 : Math.round(7 + b.r * 6); i < out; i++) {
+      const k = plain ? 0.85 : Math.sqrt((i + 0.5) / out), a = plain ? a0 + i * 2.6 : i * 2.39996 + a0, d: V = [Math.cos(a) * k, Math.sin(a) * k, Math.sqrt(1 - k * k * 0.9)], p = at(a, k * 0.9, d[2] * 0.85 + 0.05), l = r.range(0.8, 1.25) * (plain ? 1.1 : 1) * Math.min(1, b.r / 1.8 + 0.2), t = a + r.range(-0.8, 0.8), c = Math.cos(t), s = Math.sin(t) - 0.15, w = l * 0.27, v = lit(p, d, 0.02), j = r.range(-0.08, 0.1);
       const tail: V = [p[0] - c * l * 0.4, p[1] - s * l * 0.4, p[2]], m1: V = [p[0] - s * w, p[1] + c * w, p[2]], m2: V = [p[0] + s * w, p[1] - c * w, p[2]], tip: V = [p[0] + c * l * 0.7, p[1] + s * l * 0.7, p[2] + 0.05];
       plain ? g.tri(m1, m2, tip, ramp, j, v, 0.8) : g.quad(tail, m2, tip, m1, ramp, j, v, 0.8);
     }

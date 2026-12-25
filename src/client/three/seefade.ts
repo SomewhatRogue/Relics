@@ -13,7 +13,8 @@ export const STANDS = { VALE_STANDS: 1 };
 export function seeFade(sh: THREE.WebGLProgramParametersWithUniforms): void {
   if (!LOW) return;
   Object.assign(sh.uniforms, SEEU);
-  // (How far a whole thing's middle is from the line on the map between the lens and a little short of your hero, against how wide it is.)
+  // (How far a whole thing's middle is from the line on the map between the lens and a little short of your hero, against how wide it is.
+  // It goes within a step or so: a wider band left you standing under a crown half gone.)
   sh.vertexShader = sh.vertexShader.replace('void main() {', `#ifdef VALE_STANDS
 attribute vec3 whole; uniform vec4 uSeeLine; varying vec2 vGone;
 #endif
@@ -26,7 +27,7 @@ void main() {
     c = (instanceMatrix * vec4(c.x, 0.0, c.y, 1.0)).xz, r *= length(instanceMatrix[0].xyz);
 #endif
     float k = clamp(dot(c - uSeeLine.xy, d) / max(dot(d, d), 0.01), 0.0, 0.8);
-    vGone = vec2(1.0 - smoothstep(r * 0.72 + 0.4, r + 0.6, length(c - uSeeLine.xy - d * k)), 0.0);
+    vGone = vec2(1.0 - smoothstep(r * 0.97, r + 0.35, length(c - uSeeLine.xy - d * k)), 0.0);
     // (A thing marked only-whole is never thinned piece by piece: right up against the lens it goes whole too.)
     if (whole.z < 0.0) vGone = vec2(max(vGone.x, 1.0 - smoothstep(r + 4.5, r + 6.5, length(c - uSeeLine.xy))), 1.0);
   }
