@@ -34,9 +34,11 @@ export function deadLook(e: Enemy, had?: Look): Look | null {
 
 export class Dead {
   readonly blood = new Blood();
-  /** How each of the dead died and which way it lies, for one that is off the screen and back: the note of its blow is gone by then. */
-  private kept = new Map<number, { look: Look; way: 1 | -1; yaw: number; scale: number; till: number }>();
-  known(id: number): Look | undefined { return this.kept.get(id)?.look; }
+  /** How each of the dead died and which way it lies, for one that is off the screen and back: the note of its blow is gone by then. `u`: how long it had lain when last drawn. */
+  private kept = new Map<number, { look: Look; way: 1 | -1; yaw: number; scale: number; till: number; u: number }>();
+  /** (Another room starts its numbers again: one that has lain less long than it had is another goblin, with a death of its own.) */
+  private of(e: Enemy) { const k = this.kept.get(e.id); return k && e.actT > k.u - 0.3 ? k : undefined; }
+  known(e: Enemy): Look | undefined { return this.of(e)?.look; }
   constructor(private room: { lights: RoomLights | null }) {}
 
   begin(now: number, floor: Floor): void {
@@ -47,7 +49,7 @@ export class Dead {
 
   /** Goblin `e`, dead `look`'s way, on the body `c` it had (or a new one, `fresh`): at (x, up, y); `t` the room's clock, `now` the view's. */
   draw(c: CrispGob, e: Enemy, look: Look, x: number, up: number, y: number, t: number, now: number, floor: Floor, fresh: boolean): void {
-    const b = c.body, w = b.wear, left = e.actDur - e.actT, u = e.actDur >= LAID ? 9 : Math.max(0, e.actT), dt = c.fall ? Math.min(0.1, Math.max(0, now - c.t)) : 0, end = now + Math.min(left, 60), had = c.fall, was = had ? undefined : this.kept.get(e.id);
+    const b = c.body, w = b.wear, left = e.actDur - e.actT, u = e.actDur >= LAID ? 9 : Math.max(0, e.actT), dt = c.fall ? Math.min(0.1, Math.max(0, now - c.t)) : 0, end = now + Math.min(left, 60), had = c.fall, was = had ? undefined : this.of(e);
     c.t = now;
     if (fresh) copyP(c.final, PROWL), (c.scale = SIZE(e) * (e.name ? 1.2 : 1) * (e.champ ? e.scale ?? 1 : 1)), (c.yaw = Math.atan2(e.fx, e.fy)), was && ((c.yaw = was.yaw), (c.scale = was.scale));
     let struck = false;
@@ -60,10 +62,11 @@ export class Dead {
       b.whole(), stand();
       c.fall = new Fallen(b, c.sort, look, had?.way ?? was?.way ?? (front ? -1 : 1), c.final, e.id, (fx, fz) => (floor(b.root.position.x + (fx * cs + fz * sn) * scale, b.root.position.z + (fz * cs - fx * sn) * scale) - b.root.position.y) / scale);
       struck = !had && !was && u < 0.3;
-      this.kept.set(e.id, { look, way: c.fall.way, yaw, scale, till: now + Math.min(left, 60) });
+      this.kept.set(e.id, { look, way: c.fall.way, yaw, scale, till: now + Math.min(left, 60), u: e.actT });
       if (struck) ownDeath(e.x, e.y);
     }
-    const fall = c.fall!;
+    const fall = c.fall!, note = this.kept.get(e.id);
+    if (note) note.u = Math.max(note.u, e.actT);
     b.root.visible = true, b.trail.mesh.visible = false;
     stand(), fall.at(u);
     if (dt === 0 || u < fall.rest + SETTLE) b.blow(x, up, y, c.yaw, now, Math.min(dt, 2 / 60), 0, 0, 0, 0);

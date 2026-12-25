@@ -20,6 +20,8 @@ import { onGrip } from './twohand';
 
 const S = V(), h = V(), e = V(), t = V(), n = V(), k = V(), pole = V(), fwd = V(), fore = V(), hip = V(), foot = V(), fist = V(), line = V(), hold = V(), far = V(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler();
 const RAG_CUT = [0.04, -0.05, 0.05, -0.04], CLOAK_CUT = [-0.08, 0.05, -0.04, 0.08, -0.03, -0.1];
+/** Sorts under a dark load or dark plate: how much more of the lighter tones each takes far off (`dark`). */
+const DARK: Partial<Record<GobSort, number>> = { stoker: 2, looter: 1.8, thief: 1.8, banner: 2.2, ironhide: 2.2, torch: 1.6, heavy: 1.4, oiler: 1.5 };
 /** The chest over the hips, the neck over the chest. */
 const WAIST = 0.04, NECK_Y = 0.37, NECK_Z = 0.05;
 
@@ -34,7 +36,7 @@ export class CrispGoblin extends CrispBody {
   grip = 0;
   constructor(readonly sort: GobSort = '', marks = '') {
     super(gobShape(sort, marks), dyed(GOB_PAINTS, marks, sort), TAG.gob);
-    this.dark = marks.includes('oiled') ? 2.3 : marks.includes('ember') || sort === 'stoker' ? 1.7 : sort === 'looter' || sort === 'thief' || sort === 'banner' ? 1.45 : 1;
+    this.dark = marks.includes('oiled') ? 3.2 : DARK[sort] ?? (/ember|gorging|plated/.test(marks) ? 1.8 : 1);
     const g = this.g;
     g.hd.add(g.jw, g.erR, g.erL, g.eyR, g.eyL), g.ch.add(g.cu0, g.cu1, g.cu2);
     if (KITS[sort].holds === 'bow') g.bw.add(g.bU, g.bL);

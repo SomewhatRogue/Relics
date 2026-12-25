@@ -38,6 +38,8 @@ describe('crisp goblin sorts', () => {
     // (The valley's own three go by their part in the pack: shared/vale/foes.ts.)
     expect([sortOf(e({ variant: 'lunger', role: 'runner' })), sortOf(e({ role: 'blower' })), sortOf(e({ variant: 'shield', role: 'rank' })), sortOf(e({ bow: true, role: 'rankbow' }))]).toEqual(['runner', 'blower', 'rank', 'bow']);
     expect(sortOf(e({ kind: 'butcher', name: 'X' }))).toBe('butcher');
+    // (Each named one keeps the weapon and the trophy today's figure gives its name.)
+    expect(['SKARN', 'MAWL', 'OLD KNUCKLES'].map((name) => marksOf(e({ kind: 'butcher', name })))).toEqual(['named+hook+teeth', 'named+maul+teeth', 'named+cleaver+teeth']);
     for (const o of [{ kind: 'spider' }, { variant: 'planker' }, { boss: { who: 'latch' } }]) expect(sortOf(e(o))).toBe(null);
     expect([sortOf(e({ name: 'X', variant: 'heavy' })), marksOf(e({ name: 'X' }))]).toEqual(['heavy', 'named']);
     expect([marksOf(e({ role: 'blower', elite: ['horn'] })), marksOf(e({ variant: 'ironhide' })), marksOf(e({ variant: 'ironhide', cracked: true }))]).toEqual(['', '', 'bare']);
@@ -47,6 +49,7 @@ describe('crisp goblin sorts', () => {
   it('keeps them all light enough for a phone', () => {
     for (const s of SORTS) expect(gobShape(s).geo.index!.count / 3, s).toBeLessThan(4600);
     for (const m of ['plated', 'gorging', 'horn', 'ember']) expect(gobShape('', m).geo.index!.count / 3, m).toBeLessThan(4600);
+    for (const m of ['skulls', 'ears', 'helm', 'teeth']) expect(gobShape('butcher', 'named+hook+' + m).geo.index!.count / 3, m).toBeLessThan(4600);
   });
 
   it('holds every threat dead still, and has the blow done by the end of the room\'s active time', () => {

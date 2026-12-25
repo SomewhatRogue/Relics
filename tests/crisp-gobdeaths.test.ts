@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Enemy } from '../src/sim/types';
 import { KITS, type GobSort } from '../src/client/three/crisp/gobarms';
+import { Dead, deadLook } from '../src/client/three/crisp/crispdead';
 import { CrispGoblin } from '../src/client/three/crisp/crispgobbody';
 import { Fallen } from '../src/client/three/crisp/crispfallen';
+import { CrispGob } from '../src/client/three/crisp/gobone';
 import { endOf, looseOf, lookOf, type Look } from '../src/client/three/crisp/gobdeaths';
 import { hullOf, points } from '../src/client/three/crisp/gobpieces';
 import { WAYS } from '../src/client/three/crisp/gobways';
@@ -22,6 +24,16 @@ const fallen = (s: GobSort, look: Look, way: 1 | -1, id: number, floor = (_x: nu
 const span = (b: CrispGoblin, names: readonly string[]) => { let lo = 9, hi = -9; points(b.g, hullOf(b.shape), names, (p) => ((lo = Math.min(lo, p.y)), (hi = Math.max(hi, p.y)))); return [lo, hi]; };
 
 describe('crisp goblin deaths', () => {
+  it('keeps a death for one off the screen and back, and never gives it to another with the same number', () => {
+    const dead = new Dead({ lights: null }), e = (death: string, actT: number) => ({ id: 7, kind: 'scrapper', act: 'dead', death, corpse: '', actT, actDur: 5, x: 3, y: 4, fx: 0, fy: 1, hitAt: -9 }) as unknown as Enemy;
+    const draw = (q: Enemy) => dead.draw(new CrispGob('', ''), q, deadLook(q, dead.known(q))!, 3, 0, 4, q.actT, q.actT, () => 0, true);
+    for (const u of [0, 0.5, 1]) draw(e('halve', u));
+    expect(dead.known(e('halve', 1.5))).toBe('halve');
+    expect(dead.known(e('burn', 0))).toBe(undefined);
+    draw(e('burn', 0));
+    expect(dead.known(e('burn', 0.1))).toBe('burn');
+  });
+
   it('goes by what the room says killed it, and what struck it', () => {
     const e = (death: string, more = {}) => ({ kind: 'scrapper', act: 'dead', death, corpse: '', ...more }) as unknown as Enemy;
     for (const k of ['halve', 'behead', 'opened', 'burn'] as const) expect(lookOf(e(k), 'sword')).toBe(k);

@@ -87,10 +87,10 @@ export class CrispGobs {
     return this.view.intersectsSphere(this.ball);
   }
   /** A dead one that is drawn here (seen or not): nothing of today's figure is wanted for it. */
-  has = (e: Enemy): boolean => deadLook(e, this.live.get(e.id)?.fall?.look ?? this.fallen.known(e.id)) !== null;
+  has = (e: Enemy): boolean => deadLook(e, this.live.get(e.id)?.fall?.look ?? this.fallen.known(e)) !== null;
   dead(e: Enemy, x: number, up: number, y: number, t: number, now: number): boolean {
     let c = this.live.get(e.id);
-    const look = deadLook(e, c?.fall?.look ?? this.fallen.known(e.id));
+    const look = deadLook(e, c?.fall?.look ?? this.fallen.known(e));
     if (!look) return false;
     if (e.actDur - e.actT <= 0 || !this.sees(x, up, y)) return true;
     const fresh = !c;

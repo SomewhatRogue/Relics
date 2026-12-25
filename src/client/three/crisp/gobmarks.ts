@@ -3,6 +3,7 @@
  * they hold, blood to the chin, a horn at the hip, embers in its hide; oil and burning are its own skin painted another way.
  */
 import type { Affix } from '../../../shared/elites';
+import { butcherLook } from '../../butcherparts';
 import type { Enemy } from '../../../sim/types';
 import type { Bones } from './gobarms';
 import { blob, cut, loft, thorn, type Ring } from './kit';
@@ -11,7 +12,9 @@ import { BONE, CHARRED, CLOAK, CUT, EMBER, GOLD, HAIR, HIDE, IRON, OILED, PIT, R
 /** The marks to draw on `e`, as a key: its plates are gone once cracked, and a quick one shows only by its pace. (An ironhide's own plate gone: `bare`. The blower's horn is his gear, no mark. One with a name of its own: `named`.) */
 export const marksOf = (e: Enemy): string => {
   const own = e.variant === 'ironhide' && e.cracked ? 'bare' : '', of = e.elite?.length ? e.elite.filter((a) => a !== 'quick' && !(a === 'plated' && (e.cracked || e.variant === 'ironhide')) && !(a === 'horn' && e.role === 'blower')).sort().join('+') : '';
-  return [own, of, e.name || e.champ ? 'named' : ''].filter(Boolean).join('+');
+  // (A named butcher keeps the weapon and the trophy its name has always given it: ../../butcherparts.ts.)
+  const l = e.kind === 'butcher' && e.name ? butcherLook(e.name) : null;
+  return [own, of, e.name || e.champ ? 'named' : '', l ? l.arms + '+' + l.trophy : ''].filter(Boolean).join('+');
 };
 const has = (marks: string, a: Affix) => marks.includes(a);
 /** Wears a helm, so no hair. */
