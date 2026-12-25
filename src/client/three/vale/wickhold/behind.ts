@@ -60,26 +60,27 @@ export function unseen(x: number, up: number, z: number): boolean {
   }
   return false;
 }
-/** What of a figure casts a shadow, its biggest parts first, and the dark disc under it that stands in for one (three/rig.ts blob). */
-interface Shade { big: THREE.Object3D[]; small: THREE.Object3D[]; disc: THREE.Object3D[] }
+/** What of a figure casts a shadow, its biggest parts first; the dark disc under it that stands in for one (three/rig.ts blob); and every part's size, smallest first. */
+interface Shade { big: THREE.Object3D[]; small: THREE.Object3D[]; disc: THREE.Object3D[]; parts: [THREE.Object3D, number][] }
 const shades = new WeakMap<THREE.Object3D, Shade>();
-/** How near a townsperson has a shadow of their own, how many parts of them make it, and what is put back when the frame is drawn. */
-const SHADE = 10, PARTS = 6, off: THREE.Object3D[] = [];
+/** How near a townsperson has a shadow of their own, how many parts of them make it, how small a part may look (its size over how far off it is: two pixels on a phone) before it is left out, and what is put back when the frame is drawn. */
+const SHADE = 10, PARTS = 6, TINY = 0.0028, off: THREE.Object3D[] = [];
 function shadeOf(o: THREE.Object3D): Shade {
   let s = shades.get(o);
   if (s) return s;
-  const cast: [THREE.Object3D, number][] = [], disc: THREE.Object3D[] = [];
+  const cast: [THREE.Object3D, number][] = [], parts: [THREE.Object3D, number][] = [], disc: THREE.Object3D[] = [];
   o.updateWorldMatrix(true, true);
   o.traverse((c) => {
     const m = c as THREE.Mesh;
     if (!m.isMesh) return;
     if (m.userData.keep && m.position.y < 0.03) return void disc.push(m);
-    if (!m.castShadow) return;
     if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
-    cast.push([m, m.geometry.boundingSphere!.radius * m.matrixWorld.getMaxScaleOnAxis()]);
+    const part: [THREE.Object3D, number] = [m, m.geometry.boundingSphere!.radius * m.matrixWorld.getMaxScaleOnAxis()];
+    parts.push(part);
+    if (m.castShadow) cast.push(part);
   });
-  cast.sort((a, b) => b[1] - a[1]);
-  shades.set(o, (s = { big: cast.slice(0, PARTS).map((c) => c[0]), small: cast.slice(PARTS).map((c) => c[0]), disc }));
+  cast.sort((a, b) => b[1] - a[1]), parts.sort((a, b) => a[1] - b[1]);
+  shades.set(o, (s = { big: cast.slice(0, PARTS).map((c) => c[0]), small: cast.slice(PARTS).map((c) => c[0]), disc, parts }));
   return s;
 }
 /**
@@ -96,6 +97,8 @@ export function townHidden(groups: readonly THREE.Object3D[], hero: [number, num
     else if (g === folk) {
       const s = shadeOf(o), near = far < SHADE;
       for (const m of near ? s.small : [...s.big, ...s.small]) (m.castShadow = false), off.push(m);
+      const least = Math.hypot(x - lens.x, z - lens.z) * TINY;
+      for (const [m, size] of s.parts) { if (size > least) break; if (m.visible) (m.visible = false), out.push(m); }
       if (near) for (const m of s.disc) if (m.visible) (m.visible = false), out.push(m);
     }
   }
