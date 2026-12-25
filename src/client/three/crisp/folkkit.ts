@@ -43,8 +43,11 @@ type Pts = [number, number][];
 /** Makes the shapes of one body onto its bones: `far`, as it is drawn from a long way off. */
 export class Tailor {
   constructor(readonly g: Record<string, Part>, readonly far: boolean, readonly w: Build) {}
-  private n = (seg: number, least = 5) => (this.far ? Math.max(least, Math.round(seg * 0.55)) : seg);
-  loft(p: string, r: Ramp, rings: Ring[], seg = 10, o: Omit<Parameters<typeof loft>[3] & object, 'seg'> = {}): void { loft(this.g[p], r, rings, { ...o, seg: this.n(seg) }); }
+  private n = (seg: number, least = 5) => (this.far ? Math.max(least, Math.round(seg * 0.5)) : seg);
+  loft(p: string, r: Ramp, rings: Ring[], seg = 10, o: Omit<Parameters<typeof loft>[3] & object, 'seg'> = {}): void {
+    // (Every other ring of a long form is enough from far off.)
+    loft(this.g[p], r, this.far && rings.length > 4 ? rings.filter((_, i) => i % 2 === 0 || i === rings.length - 1) : rings, { ...o, seg: this.n(seg) });
+  }
   ball(p: string, r: Ramp, s: N3, at: N3, rot: N3 = [0, 0, 0], f?: (v: THREE.Vector3) => void, seg = 9, rows = 6): void { blob(this.g[p], r, s, at, rot, f, false, this.n(seg), this.n(rows, 4)); }
   cut(p: string, r: Ramp, pts: Pts, d: number, at?: N3, rot?: N3, bevel = 0): void { cut(this.g[p], r, pts, d, at, rot, this.far ? 0 : bevel); }
   thorn(p: string, r: Ramp, rad: number, h: number, at: N3, rot: N3, bend = 0, seg = 5): void { thorn(this.g[p], r, rad, h, at, rot, bend, seg); }
@@ -66,7 +69,8 @@ export class Tailor {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)), g.setIndex(idx), g.computeVertexNormals();
     const m = g.getAttribute('normal');
     if (o.round && !o.flat) for (let j = 0; j <= rows; j++) { const a = j * n, e = a + cols; v.fromBufferAttribute(m, a).add(q.fromBufferAttribute(m, e)).normalize(), m.setXYZ(a, v.x, v.y, v.z), m.setXYZ(e, v.x, v.y, v.z); }
-    this.g[p].s.add(this.g[p], r, g, { two: o.two, flat: o.flat });
+    // (From far off a skirt's inside is never seen; a cloak's and a hat brim's are.)
+    this.g[p].s.add(this.g[p], r, g, { two: o.two && !(this.far && p === 'sk'), flat: o.flat });
   }
 }
 

@@ -14,7 +14,7 @@ export const INDOORS: Record<string, Person> = {
   // Gentle, unshockable: a bowl and a cloth.
   'SISTER AGNE': { build: 'woman', face: { soft: true }, hair: 'none', hat: 'veil', skirt: CUTS.gown, wears: ['apron'], tools: ['bowl'], legs: 'shoes', stand: 'bowl', colours: { COAT: 'wool', SKIRT: 'wool', OVER: 'slate', HAT: 'bleached', APRON: 'bleached', LINEN: 'bleached' } },
   // Twenty-six, the reeve because everyone older is dead: a dead man's tall hat and long coat, and the book.
-  'REEVE HOLLIS': { build: 'thin', face: { soft: true }, hair: 'lank', hat: 'reeve', skirt: CUTS.longcoat, wears: ['chain', 'belt'], tools: ['ledger', 'quill'], legs: 'boots', stand: 'ledger', colours: { hair: 'black', COAT: 'wine', SKIRT: 'wine', HAT: 'soot', BRIGHT: 'bark', LINEN: 'bleached', HOSE: 'soot' } },
+  'REEVE HOLLIS': { build: 'thin', face: { soft: true }, hair: 'lank', hat: 'reeve', skirt: CUTS.longcoat, wears: ['chain', 'belt'], tools: ['ledger', 'quill'], legs: 'boots', stand: 'ledger', colours: { hair: 'chestnut', COAT: 'wine', SKIRT: 'wine', HAT: 'soot', BRIGHT: 'bark', LINEN: 'bleached', HOSE: 'soot' } },
   // Dry, impatient, likes animals more than people: wolf over her shoulders, the long bow over that.
   'HUNTRESS MAEVE': { build: 'woman', face: { old: true }, hair: 'plait', skirt: CUTS.smock, wears: ['fur', 'belt', 'bow', 'pouch'], legs: 'boots', stand: 'folded', gait: 'march', colours: { skin: 'tan', hair: 'grey', COAT: 'moss', SKIRT: 'moss', PATCH: 'bark', BRIGHT: 'rust', HOSE: 'bark' } },
   // Old soldier, says little: both hands on a greatsword stood on its point.
@@ -44,7 +44,7 @@ export const INDOORS: Record<string, Person> = {
   'CORPORAL BRISK': { build: 'man', face: {}, hair: 'crop', beard: 'full', hat: 'helm', skirt: CUTS.smock, wears: ['tabard', 'belt', 'sword'], tools: ['plan'], stand: 'points', gait: 'march', colours: { ...WATCH, hair: 'brown' } },
   'QUARTERMASTER NELL': { build: 'matron', face: { big: true }, hair: 'bun', skirt: CUTS.dress, sleeves: 'rolled', wears: ['jerkin', 'belt', 'keys'], tools: ['ledger', 'quill'], legs: 'boots', stand: 'ledger', colours: { skin: 'dark', hair: 'iron', COAT: 'blue', SKIRT: 'dusk', BRIGHT: 'brick', LINEN: 'linen' } },
   // Disagrees with Maeve about string: a stave over his knee and the knife going down it.
-  'BOWYER TEMS': { build: 'thin', face: { old: true }, hair: 'ring', beard: 'goatee', sleeves: 'rolled', skirt: CUTS.tunic, wears: ['bib', 'belt', 'pouch'], tools: ['stave', 'knife'], legs: 'boots', stand: 'shaves', colours: { skin: 'brown', hair: 'grey', COAT: 'olive', SKIRT: 'olive', APRON: 'clay' } },
+  'BOWYER TEMS': { build: 'thin', face: { old: true }, hair: 'ring', beard: 'goatee', sleeves: 'rolled', skirt: CUTS.tunic, wears: ['bib', 'belt', 'pouch'], tools: ['blank', 'knife'], legs: 'boots', stand: 'shaves', colours: { skin: 'brown', hair: 'grey', COAT: 'olive', SKIRT: 'olive', APRON: 'clay' } },
   // Writes down everything that goes in or out.
   'KEEPER EDDA': { build: 'crone', face: { old: true, specs: true }, hair: 'bun', skirt: CUTS.gown, wears: ['mantle', 'belt', 'keys'], tools: ['ledger', 'quill'], legs: 'shoes', stand: 'ledger', gait: 'old', colours: { skin: 'old', hair: 'grey', COAT: 'slate', SKIRT: 'slate', OVER: 'soot', BRIGHT: 'moss' } },
   'ALDER BRAM': { build: 'bent', face: { old: true }, hair: 'ring', beard: 'full', skirt: CUTS.longcoat, wears: ['mantle', 'belt'], tools: ['cane'], legs: 'shoes', stand: 'cane', gait: 'old', colours: { skin: 'old', hair: 'white', COAT: 'olive', SKIRT: 'olive', OVER: 'bark' } },

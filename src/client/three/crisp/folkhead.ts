@@ -47,7 +47,8 @@ export function hair(t: Tailor, how: HairDo, under: boolean): void {
     t.ball('hd', HAIR, [r, r, r], [x, y, z], [0, 0, 0], undefined, 6, 5);
   // A plait, a bone of its own, so it swings (folkhang.ts).
   if (how === 'plait') {
-    for (let i = 0; i < 5; i++) { const r = 0.046 - i * 0.0045; t.ball('tl', HAIR, [r, 0.056, r * 0.9], [i % 2 ? 0.01 : -0.01, -0.03 - i * 0.075, 0], [0, 0, i % 2 ? 0.5 : -0.5], undefined, 6, 5); }
+    if (t.far) t.loft('tl', HAIR, [[0.02, 0.04, 0.036], [-0.18, 0.044, 0.04], [-0.36, 0.026, 0.026]], 9);
+    else for (let i = 0; i < 5; i++) { const r = 0.046 - i * 0.0045; t.ball('tl', HAIR, [r, 0.056, r * 0.9], [i % 2 ? 0.01 : -0.01, -0.03 - i * 0.075, 0], [0, 0, i % 2 ? 0.5 : -0.5], undefined, 6, 5); }
     t.loft('tl', P.BRIGHT, [[-0.36, 0.024, 0.024], [-0.385, 0.024, 0.024]], 6), t.thorn('tl', HAIR, 0.028, 0.08, [0, -0.385, 0], [Math.PI, 0, 0]);
   }
 }

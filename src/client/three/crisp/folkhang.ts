@@ -69,7 +69,7 @@ export class Hang {
     // Plumb, but never through what is behind him: his seat, a knee, a heel.
     let out = 0.04;
     for (const [b, r] of [[pel, 0.17], [snR, 0.08], [snL, 0.08], [ftR, 0.1], [ftL, 0.1]] as const) { const d = p.copy(b.position).sub(from), back = -(d.x * fx + d.z * fz); if (d.y < -0.15) out = Math.max(out, Math.atan2(back + r - 0.13, -d.y)); }
-    ck.quaternion.setFromAxisAngle(V0, yaw).multiply(q.setFromAxisAngle(X, Math.min(1.1, out + Math.max(-0.02, -this.s[0])))).multiply(qz.setFromAxisAngle(Z, this.s[1] * 0.7));
+    ck.quaternion.setFromAxisAngle(V0, yaw).multiply(q.setFromAxisAngle(X, Math.min(1.1, out + Math.max(-0.02, -this.s[0] * 0.5)))).multiply(qz.setFromAxisAngle(Z, this.s[1] * 0.7));
     ck.position.copy(from).sub(p.copy(o).applyQuaternion(ck.quaternion));
   }
 

@@ -28,7 +28,7 @@ const HAND = {
   /** A knobbed thorn stick. */
   cane: at('R', (t, b) => { stick(t, b, -0.98, 0.02, 0.018), t.ball(b, WOOD, [0.038, 0.04, 0.04], [0, 0.03, 0], [0, 0, 0], undefined, 6, 5); }),
   lantern: at('L', (t, b) => { t.rod(b, IRON, [0, 0, 0], [0, 0.07, 0], 0.009, 4), t.loft(b, IRON, [[0.05, 0.012, 0.012], [0.1, 0.07, 0.07], [0.12, 0.066, 0.066]], 6, { flat: true }), t.loft(b, LIGHT, [[0.12, 0.05, 0.05], [0.26, 0.055, 0.055]], 6, { flat: true }), t.loft(b, IRON, [[0.26, 0.07, 0.07], [0.29, 0.07, 0.07]], 6), t.fine(() => { for (let i = 0; i < 3; i++) t.rod(b, IRON, [Math.sin(i * 2.1 + 0.5) * 0.06, 0.12, Math.cos(i * 2.1 + 0.5) * 0.06], [Math.sin(i * 2.1 + 0.5) * 0.064, 0.27, Math.cos(i * 2.1 + 0.5) * 0.064], 0.009, 3); }); }),
-  rod: at('R', (t, b) => { t.rod(b, WOOD, [0, -0.3, 0], [0, 0.6, 0], 0.017, 5, 0.013), t.rod(b, WOOD, [0, 0.6, 0], [0, 1.4, -0.06], 0.013, 5, 0.009), t.rod(b, WOOD, [0, 1.4, -0.06], [0, 1.95, -0.2], 0.009, 4, 0.005), t.rod(b, LINEN, [0, 1.95, -0.2], [0, 1.72, -1.28], 0.008, 3); }),
+  rod: at('R', (t, b) => { t.rod(b, WOOD, [0, -0.3, 0], [0, 0.6, 0], 0.017, 5, 0.013), t.rod(b, WOOD, [0, 0.6, 0], [0, 1.4, -0.06], 0.013, 5, 0.009), t.rod(b, WOOD, [0, 1.4, -0.06], [0, 1.95, -0.2], 0.01, 4, 0.008), t.rod(b, LINEN, [0, 1.95, -0.2], [0, 1.72, -1.28], 0.008, 3); }),
   /** A pawnbroker's balance, the pans hung from its beam: its line goes up. */
   scales: at('R', (t, b) => { t.rod(b, GOLD, [0, -0.04, 0], [0, 0.17, 0], 0.013, 5), t.rod(b, GOLD, [-0.17, 0.15, 0], [0.17, 0.17, 0], 0.016, 4); for (const [x, y] of [[-0.17, -0.12], [0.17, -0.08]]) t.rod(b, GOLD, [x, 0.16, 0], [x, y, 0], 0.011, 4), t.loft(b, GOLD, [[y + 0.015, 0.086, 0.086], [y - 0.03, 0.05, 0.05]], 8); }),
   quill: at('R', (t, b) => t.sheet(b, CHALK, 4, 1, (u, k, o) => void o.set((k - 0.5) * 0.06 * Math.sin(Math.min(1, u + 0.25) * 3), -0.03 + 0.3 * u, -0.08 * u * u), { two: true })),
@@ -39,7 +39,9 @@ const HAND = {
   /** Tam's sword: two laths and some twine. */
   lath: at('R', (t, b) => { t.box(b, WOOD, 0.05, 0.66, 0.026, [0, 0.27, 0]), t.box(b, WOOD, 0.2, 0.045, 0.03, [0, 0.07, 0.01], [0, 0, 0.08]), t.box(b, LINEN, 0.062, 0.05, 0.05, [0, 0.07, 0.01]); }),
   switch: at('R', (t, b) => stick(t, b, -0.04, 0.46, 0.012)),
-  stave: at('L', (t, b) => { const p = (k: number): [number, number, number] => [0.24 * Math.cos((k - 0.5) * Math.PI) - 0.24, (k - 0.5) * 1.78, 0]; for (let i = 0; i < 8; i++) t.rod(b, i > 2 && i < 5 ? LEATHER : WOOD, p(i / 8), p((i + 1) / 8), 0.013 + 0.012 * Math.sin(((i + 0.5) / 8) * Math.PI), 5); t.rod(b, BONE, p(0), p(1), 0.004, 3); }),
+  stave: at('L', (t, b) => { const p = (k: number): [number, number, number] => [0.24 * Math.cos((k - 0.5) * Math.PI) - 0.24, (k - 0.5) * 1.78, 0]; for (let i = 0; i < 8; i++) t.rod(b, i > 2 && i < 5 ? LEATHER : WOOD, p(i / 8), p((i + 1) / 8), 0.013 + 0.012 * Math.sin(((i + 0.5) / 8) * Math.PI), 5); t.rod(b, BONE, p(0), p(1), 0.008, 3); }),
+  /** One not strung yet: Tems has his knife to it. */
+  blank: at('L', (t, b) => { t.rod(b, WOOD, [0, -0.88, 0], [0, 0.05, 0], 0.013, 5, 0.026), t.rod(b, PATCH, [0, 0.05, 0], [0, 0.88, 0], 0.026, 5, 0.015); }),
   scroll: at('L', (t, b) => { t.loft(b, CHALK, [[-0.18, 0.034, 0.034], [0.18, 0.034, 0.034]], 7), t.loft(b, BRIGHT, [[-0.03, 0.038, 0.038], [0.03, 0.038, 0.038]], 7); }),
   snuffer: at('R', (t, b) => { stick(t, b, -1.16, 0.95, 0.014), t.loft(b, GOLD, [[0.93, 0.02, 0.02], [0.98, 0.05, 0.05], [1.09, 0.01, 0.01]], 7), t.rod(b, GOLD, [0, 0.95, 0], [0.1, 1.04, 0], 0.01, 4); }),
   candle: at('L', (t, b) => { t.loft(b, IRON, [[-0.02, 0.05, 0.05], [0, 0.06, 0.06]], 8), t.loft(b, CHALK, [[0, 0.022, 0.022], [0.13, 0.02, 0.02]], 6), t.loft(b, FIRE, [[0.13, 0.008, 0.008], [0.155, 0.018, 0.018], [0.21, 0.003, 0.003]], 5), t.loft(b, HOT, [[0.14, 0.01, 0.01], [0.17, 0.004, 0.004]], 4); }),

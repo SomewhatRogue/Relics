@@ -32,7 +32,7 @@ const made = new Map<string, Person>();
 export function passerBy(look: string, n: number): Person {
   const key = look + ':' + n;
   let p = made.get(key);
-  if (!p) made.set(key, (p = strawed(dress(SORT[look] ?? 'folk', picker(n)))));
+  if (!p) made.set(key, (p = strawed(dress(SORT[look] ?? 'folk', picker(n ^ crowdNumber(look, 0, 0))))));
   return p;
 }
 /** (Straw is the colour of straw, whoever wears it.) */

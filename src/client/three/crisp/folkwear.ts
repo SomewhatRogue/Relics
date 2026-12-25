@@ -69,7 +69,7 @@ export const WORN = {
   },
   quiver: (t) => { t.loft('ch', LEATHER, [[-0.26, 0.036, 0.034], [-0.24, 0.05, 0.046], [0.2, 0.064, 0.056], [0.2, 0.045, 0.04]], 9, { at: [-0.05, 0.18, -0.2], rot: [0.06, 0, 0.42] }); for (const [x, h] of [[-0.19, 0.44], [-0.15, 0.48], [-0.12, 0.43]]) t.loft('ch', BONE, [[0, 0.006, 0.006], [0.04, 0.024, 0.016], [0.1, 0.026, 0.016], [0.13, 0.006, 0.006]], 4, { at: [x, h, -0.2], rot: [0, 0, 0.42] }); },
   /** A tall bow across the back, its tips over the shoulder and by the knee. */
-  bow: (t) => { const p = (k: number): [number, number, number] => { const l = (k - 0.5) * 1.7, c = 0.17 * Math.cos((k - 0.5) * Math.PI); return [0.5 * l - c * 0.6, 0.2 + 0.86 * l + c * 0.35, -0.24]; }; for (let i = 0; i < 8; i++) t.rod('ch', WOOD, p(i / 8), p((i + 1) / 8), 0.012 + 0.01 * Math.sin(((i + 0.5) / 8) * Math.PI), 5); t.rod('ch', BONE, p(0), p(1), 0.004, 3); },
+  bow: (t) => { const p = (k: number): [number, number, number] => { const l = (k - 0.5) * 1.7, c = 0.17 * Math.cos((k - 0.5) * Math.PI); return [0.5 * l - c * 0.6, 0.2 + 0.86 * l + c * 0.35, -0.24]; }; for (let i = 0; i < 8; i++) t.rod('ch', WOOD, p(i / 8), p((i + 1) / 8), 0.012 + 0.01 * Math.sin(((i + 0.5) / 8) * Math.PI), 5); t.rod('ch', BONE, p(0), p(1), 0.008, 3); },
   /** One arm bound up. (The pose keeps it there: folkkeys.ts.) */
   sling: (t) => { t.ball('ch', LINEN, [0.17, 0.075, 0.085], [0.09, 0.115, 0.2 * t.w.deep + t.w.belly], [0, 0.25, 0.14], undefined, 9, 6); for (const [x, y] of [[0.2, 0.17], [-0.03, 0.15]]) t.rod('ch', LINEN, [x, y, 0.21 * t.w.deep + t.w.belly], [x > 0 ? 0.13 : 0.03, 0.44, 0.1 * t.w.deep], 0.026, 4); t.rod('ch', LINEN, [0.13, 0.44, 0.1 * t.w.deep], [-0.06, 0.47, -0.07], 0.026, 4); },
   /** A plate on each shoulder, and one at the throat. */
@@ -91,3 +91,5 @@ export const WORN = {
   slate: (t) => (t.box('pel', WOOD, 0.13, 0.16, 0.02, [-0.15 * t.w.hip, -0.04, 0.06], [0, 0.9, 0]), t.box('pel', STONE, 0.1, 0.13, 0.026, [-0.15 * t.w.hip, -0.04, 0.06], [0, 0.9, 0])),
 } satisfies Record<string, Piece>;
 export type Wearing = keyof typeof WORN;
+/** Too small to see from far off. */
+export const SMALL: ReadonlySet<string> = new Set<Wearing>(['pouch', 'keys', 'chain', 'beads', 'hoops', 'tape', 'slate', 'mallet']);

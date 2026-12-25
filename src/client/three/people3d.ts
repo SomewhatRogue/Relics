@@ -36,6 +36,7 @@ import { rest } from './rig';
 import { waiting } from '../../sim/practice';
 import { KEEP_GOB } from '../keepgob';
 import type { CrispFolks } from './crisp/crispfolk';
+import { faced } from './crisp/folkfacing';
 
 export class People {
   readonly group = new THREE.Group();
@@ -71,7 +72,7 @@ export class People {
       (map.npcs ?? []).forEach((n, i) => {
         const at = npcAt(n, room.time), key = 'n' + i + n.name;
         // (Not the goblin the Keeping Room keeps: he is no townsman.)
-        if (crisp && n.look !== KEEP_GOB) return crisp.person(map.name + key, n, { ...at, still: !n.walking && (!!at.still || !n.path || n.heldAt !== undefined) }, bodyLv(room.map, at.x, at.y, levelAt(room.map, at.x, at.y)) * LEDGE_H + (n.lift ?? 0) / 16, now);
+        if (crisp && n.look !== KEEP_GOB) return crisp.person(map.name + key, n, { ...faced(map, n, at), still: !n.walking && (!!at.still || !n.path || n.heldAt !== undefined) }, bodyLv(room.map, at.x, at.y, levelAt(room.map, at.x, at.y)) * LEDGE_H + (n.lift ?? 0) / 16, now);
         const f = this.npcs.get(key, 'r1' + n.look, () => makeVillager(n.look));
         poseVillager(f as ReturnType<typeof makeVillager>, { ...n, path: at.still ? undefined : n.path }, at.fx, at.fy, at.x, now, this.stride(key, at.x, at.y));
         // (Stood on the ground's height there, as the heroes are: at level 0 their legs sank into the raised square.)

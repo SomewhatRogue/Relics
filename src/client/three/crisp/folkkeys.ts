@@ -27,7 +27,7 @@ export const spell = (t: number, every: number, long: number, from = 0): number 
 const to = (o: number[], q: number[], k: number): void => { for (let i = 0; i < 3; i++) o[i] += (q[i] - o[i]) * k; };
 const FIST = { hR: [-0.255, 1.02, 0.05], eR: [-1, 0.1, -0.35] }, FISTL = { hL: [0.255, 1.02, 0.05], eL: [1, 0.1, -0.35] };
 const PLANTED: Partial<KP> = { hR: [-0.4, 1.18, 0.2], wR: [-0.02, 1, 0.0], eR: [-0.8, -0.5, -0.3] };
-const SHOULDER: Partial<KP> = { hR: [-0.3, 1.06, 0.26], wR: [-0.06, 0.97, -0.24], eR: [-0.8, -0.4, -0.3] };
+const SHOULDER: Partial<KP> = { hR: [-0.3, 1.21, 0.24], wR: [-0.06, 0.97, -0.24], eR: [-0.8, -0.4, -0.3] };
 
 export const STANDS = {
   rest: { p: {}, busy: (p, t) => { const k = spell(t, 11, 2.2, 3); to(p.hR, [-0.06, 1.5, 0.16], k), to(p.eR, [-1, -0.2, 0.3], k), (p.hd[0] += 0.12 * k), (p.hR[0] += Math.sin(t * 9) * 0.02 * k); } },
@@ -69,7 +69,7 @@ export const STANDS = {
   /** A bow stood by the foot, a hand on its top. */
   stave: { out: ['stave'], p: { hL: [0.34, 1.16, 0.22], sh: [0.03, 1, 0], eL: [0.8, -0.4, -0.3], ...FIST } },
   /** The bowyer taking a curl off a stave. */
-  shaves: { out: ['stave', 'knife'], held: true, p: { hL: [0.26, 1.02, 0.36], sh: [0.72, 0.56, 0.3], eL: [0.9, 0, -0.4], hR: [-0.06, 1.0, 0.38], wR: [0.7, 0.2, 0.6], eR: [-0.9, 0, -0.3], hd: [0.22, 0.1, 0] }, busy: (p, t) => { const k = 0.5 + 0.5 * Math.sin(t * 2.4); (p.hR[0] -= 0.17 * k), (p.hR[1] -= 0.1 * k); } },
+  shaves: { out: ['blank', 'knife'], held: true, p: { hL: [0.26, 1.02, 0.36], sh: [0.72, 0.56, 0.3], eL: [0.9, 0, -0.4], hR: [-0.06, 1.0, 0.38], wR: [0.7, 0.2, 0.6], eR: [-0.9, 0, -0.3], hd: [0.22, 0.1, 0] }, busy: (p, t) => { const k = 0.5 + 0.5 * Math.sin(t * 2.4); (p.hR[0] -= 0.17 * k), (p.hR[1] -= 0.1 * k); } },
   snuffer: { out: ['snuffer'], p: { ...PLANTED, hL: [-0.36, 1.32, 0.22], eL: [0.6, -0.7, 0.2] } },
   candle: { out: ['candle'], held: true, p: { hL: [0.14, 1.16, 0.38], sh: [0, 1, 0], eL: [0.9, -0.2, -0.3], hR: [-0.02, 1.24, 0.42], eR: [-0.9, -0.2, -0.2] } },
   /** Tam, on guard over Lantern Square. */

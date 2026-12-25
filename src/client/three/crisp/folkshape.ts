@@ -7,7 +7,7 @@ import { BUILDS, FA, SHY, SKIRT, SN, TH, Tailor, UA, chestRings, hipx, onChest, 
 import { FOLK_PAINTS, P, type Colours } from './folkpaint';
 import { beard, face, hair, type Beard, type Face, type HairDo } from './folkhead';
 import { HATS, type Hat } from './folkhats';
-import { WORN, patch, skirt, type SkirtCut, type Wearing } from './folkwear';
+import { SMALL, WORN, patch, skirt, type SkirtCut, type Wearing } from './folkwear';
 import { TOOLS, type ToolName } from './folktools';
 
 export interface Dress {
@@ -47,7 +47,7 @@ function limb(t: Tailor, d: Dress, s: 'R' | 'L'): void {
     // A turned leg, strapped at the knee, an iron shoe on it.
     t.loft(S, LEATHER, [[0.08, 0.07, 0.072], [-0.05, 0.066, 0.068], [-0.09, 0.05, 0.05]], 8), t.loft(S, WOOD, [[-0.06, 0.045, 0.045], [-0.16, 0.036, 0.036], [-0.42, 0.022, 0.022], [-SN - 0.06, 0.022, 0.022]], 7), t.loft(S, IRON, [[-SN - 0.03, 0.028, 0.028], [-SN - 0.075, 0.03, 0.03]], 7);
   } else {
-    t.ball(S, HOSE, [0.055 * k, 0.058 * k, 0.06 * k], [0, 0, 0.008], [0, 0, 0], undefined, 7, 5);
+    if (!t.far) t.ball(S, HOSE, [0.055 * k, 0.058 * k, 0.06 * k], [0, 0, 0.008], [0, 0, 0], undefined, 7, 5);
     t.loft(S, HOSE, r([[0, 0.05, 0.054], [-0.12, 0.06, 0.068, 0, -0.012], [-0.3, 0.046, 0.05, 0, -0.004], [-SN, 0.042, 0.046]]), 8);
     if (d.legs === 'wraps') t.fine(() => { for (const y of [-0.12, -0.21, -0.3]) t.loft(S, APRON, r([[y + 0.02, 0.064 + (y + 0.12) * 0.1, 0.071 + (y + 0.12) * 0.12, 0, -0.01], [y - 0.02, 0.063 + (y + 0.12) * 0.1, 0.07 + (y + 0.12) * 0.12, 0, -0.01]]), 7, { rot: [0.14, 0, 0.12] }); });
     else if (d.legs !== 'shoes') t.loft(S, BOOT, r([[-0.15, 0.064, 0.073, 0, -0.012], [-0.17, 0.074, 0.083, 0, -0.012], [-0.23, 0.072, 0.08, 0, -0.01], [-0.35, 0.054, 0.061, 0, -0.002], [-0.44, 0.062, 0.071, 0, 0.004]]), 9);
@@ -55,7 +55,7 @@ function limb(t: Tailor, d: Dress, s: 'R' | 'L'): void {
   }
   const kind = d.sleeves ?? 'long', cloth = kind === 'shirt' ? LINEN : COAT;
   t.ball(U, cloth, [0.072 * k, 0.068 * k, 0.076 * k], [0, -0.004, 0], [0, 0, 0], undefined, 8, 6);
-  t.loft(U, cloth, r([[0.01, 0.058, 0.062], [-0.1, 0.066, 0.07], [-0.24, 0.056, 0.059], [-UA, 0.054, 0.057]]), 8), t.ball(A, cloth, [0.055 * k, 0.056 * k, 0.057 * k], [0, 0, 0], [0, 0, 0], undefined, 7, 5);
+  t.loft(U, cloth, r([[0.01, 0.058, 0.062], [-0.1, 0.066, 0.07], [-0.24, 0.056, 0.059], [-UA, 0.054, 0.057]]), 8), t.far || t.ball(A, cloth, [0.055 * k, 0.056 * k, 0.057 * k], [0, 0, 0], [0, 0, 0], undefined, 7, 5);
   if (kind === 'rolled' || (kind === 'shirt' && k > 1.1)) {
     t.loft(A, LINEN, r([[0.0, 0.056, 0.058], [-0.02, 0.068, 0.07], [-0.06, 0.068, 0.07], [-0.07, 0.054, 0.056]]), 8);
     t.loft(A, SKIN, r([[-0.05, 0.048, 0.05], [-0.1, 0.052, 0.054], [-0.2, 0.036, 0.038], [-FA + 0.02, 0.032, 0.036]]), 7);
@@ -81,7 +81,7 @@ export function folkShape(d: Dress, far: boolean): Shape {
   trunk(t, d), limb(t, d, 'R'), limb(t, d, 'L');
   if (d.skirt) skirt(t, d.skirt);
   face(t, d.face ?? {}), hair(t, d.hair ?? 'crop', !!d.hat && d.hat !== 'bandage'), d.beard && beard(t, d.beard), d.hat && HATS[d.hat](t);
-  for (const x of d.wears ?? []) WORN[x](t, sk);
+  for (const x of d.wears ?? []) if (!far || !SMALL.has(x)) WORN[x](t, sk);
   for (const [u, a] of d.patches ?? []) patch(t, sk, u, a);
   for (const x of d.tools ?? []) TOOLS[x].make(t, x);
   const geo = s.geometry();
