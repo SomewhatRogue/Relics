@@ -27,7 +27,7 @@ export class Javelins {
     (p.dx = j.dx), (p.dz = j.dy), (p.flew = at), (p.x = j.x - j.dx * (p.is - at)), (p.z = j.y - j.dy * (p.is - at)), (p.g = e.floor(p.x, p.z)), (p.y = p.g + UP);
     if (still) {
       const wet = j.state === 'floor' && e.wet(j.x, j.y);
-      if (p.stuck < 0) (p.stuck = e.now), wet ? landed('splash', j.x, j.y, 1.2) : j.state === 'wall' && (e.bits.burst(e, 'chip', 6, j.x, p.y, j.y, 1.6, 2.4, 0.075, 0.8, -j.dx * 1.6, -j.dy * 1.6), (landed('nick', j.x - j.dx * 0.2, j.y - j.dy * 0.2, 1.4).y = p.y));
+      if (p.stuck < 0) (p.stuck = e.now), wet ? landed('splash', j.x, j.y, 1.2) : j.state === 'wall' && (e.bits.burst(e, 'chip', 6, j.x, p.y, j.y, 1.6, 2.4, 0.075, 0.8, -j.dx * 1.6, -j.dy * 1.6), (landed('nick', j.x - j.dx * 0.2, j.y - j.dy * 0.2, 0.8).y = p.y));
       return stuck(k, p, p.what, e.now - p.stuck, e.step, j.state === 'floor');
     }
     fly(k, p, p.what, e.step), shadow(k, p, p.what);

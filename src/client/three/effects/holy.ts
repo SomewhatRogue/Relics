@@ -19,7 +19,7 @@ export function mark(k: Kit, x: number, z: number, g: number, r: number, q: numb
   const n = Math.max(10, Math.round(r * 9)), y = g + 0.04, w = Math.max(0.025, k.at(x, y, z) * 0.7), turn = q * 0.5;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * 6.283 + turn, b = a + 3.4 / n;
-    k.score(x + Math.cos(a) * r, z + Math.sin(a) * r, x + Math.cos(b) * r, z + Math.sin(b) * r, y, w, w, col, 190);
+    k.score(x + Math.cos(a) * r, z + Math.sin(a) * r, x + Math.cos(b) * r, z + Math.sin(b) * r, y, w, w, col, 150);
   }
   const s = r * (1 - 0.8 * clamp(q));
   for (let i = 0; i < 4; i++) {
@@ -58,7 +58,7 @@ function shaft(k: Kit, x: number, g: number, z: number, top: number, foot: numbe
   k.ribbon(4, tones);
 }
 const BRIGHT: Tones = [HOLY[1], HOLY[2], HOLY[3]];
-const WIDE = [0.22, 0.5, 0.36, 0.16, 0.06], GONE = 1.5;
+const WIDE = [0.16, 0.3, 0.22, 0.12, 0.05], GONE = 1.5;
 export function smite(k: Kit, s: Strike, age: number, step: number): boolean {
   const st = Math.floor(age * 12), r = s.r, { x, z, g } = s, big = s.weak ? 1 : 1.25;
   if (st < 5) shaft(k, x, g, z, r * WIDE[st] * 0.3, r * WIDE[st], (st < 3 ? 13 : 9) * big, st < 3 ? BRIGHT : HOLY_LOW);

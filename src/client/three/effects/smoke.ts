@@ -10,17 +10,17 @@ import { FUG, SHROUD, STEAM, type Tones } from './ramps';
 interface Seen { x: number; z: number; t0: number; last: number }
 
 const ONE: number[] = [0];
-/** One lump, `r` round, lit from the upper left as everything is: its dark side, its body, the crown of it. `a`: how solid (of 255). */
+/** One lump, `r` round, lit from the upper left as everything is: its dark side, its body, the crown of it. `a`: how solid (of 255). Its dark side is always holed: a hard edge all round and it is a boulder. */
 export function lump(k: Kit, x: number, y: number, z: number, r: number, seed: number, tones: Tones, a: number): void {
   for (let i = 0; i < tones.length; i++) {
     const q = r * CROWN[i], o = r * OFF[i];
     ONE[0] = k.shade(tones[i], 0.7);
     k.at(x, y, z);
     // (Each a little nearer than the last, and up and to the left of it.)
-    k.star(x - k.ez * o + k.ex * 0.03 * i, y + o * 1.1 + k.ey * 0.03 * i, z + k.ex * o + k.ez * 0.03 * i, q, i ? 5 : 7, 0.95, seed + i, ONE, a);
+    k.star(x - k.ez * o + k.ex * 0.03 * i, y + o * 1.1 + k.ey * 0.03 * i, z + k.ex * o + k.ez * 0.03 * i, q, i ? 7 : 8, 0.96, seed + i, ONE, i ? a : Math.min(a, 140));
   }
 }
-const CROWN = [1, 0.74, 0.4], OFF = [0, 0.16, 0.34];
+const CROWN = [1.12, 0.84, 0.5], OFF = [0, 0.1, 0.26];
 
 export class Clouds {
   private seen: Seen[] = Array.from({ length: 16 }, () => ({ x: 0, z: 0, t0: -9, last: -9 }));

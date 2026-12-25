@@ -75,8 +75,10 @@ describe('things with a point', () => {
     expect(middle(e)[1]).toBeGreaterThan(62), expect(middle(e)[1]).toBeLessThan(63);
     (g.x = 40), (g.y = 60), frame(e, r, 1.5);
     expect(middle(e)[0]).toBeGreaterThan(39);
-    (g.act = 'dead'), frame(e, r, 1.6), frame(e, r, 2);
-    expect(low(e)).toBeLessThan(0.2);
+    (g.act = 'dead'), frame(e, r, 1.6), frame(e, r, 1.7);
+    expect(low(e)).toBeGreaterThan(0.5);
+    // (Let go of with a little lift, it takes 0.55 s to fall, hops once, and lies there.)
+    frame(e, r, 2.5), expect(low(e)).toBeLessThan(0.1);
     frame(e, r, 4);
     expect(frame(e, r, 4.1)[0]).toBe(0);
   });

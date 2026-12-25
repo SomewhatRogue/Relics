@@ -45,7 +45,7 @@ export const CORD: Tones = [0x6b5636, 0xb09868, 0xe4d2a0], ROPE: Tones = [0x2c26
 /** The Cleric's light, its deep edge to its white heart; the same going; and its motes. */
 export const HOLY: Tones = [0xa86a1c, 0xeab43e, 0xffe58e, 0xfffef4], HOLY_LOW: Tones = [0x8a5a20, 0xd09a3a, 0xf4d078];
 /** Smoke clouds: a bomb's, a vanish's, steam. */
-export const FUG: Tones = [0x3a383d, 0x625e64, 0x938e92], SHROUD: Tones = [0x1c1924, 0x322c3e, 0x4e4560], STEAM: Tones = [0x8fa4ae, 0xc6d4da, 0xf4f9fa];
+export const FUG: Tones = [0x575357, 0x716c6f, 0x8b8587], SHROUD: Tones = [0x231f2c, 0x352f41, 0x483f56], STEAM: Tones = [0xa3b4bc, 0xcad6db, 0xeaf1f3];
 export const VENOM: Tones = [0x27400f, 0x5f9020, 0xb4e84c];
 /** What a thing leaves behind it in the air. Ours pale, by what it is; theirs is soot. */
 export const PALE: Tones = [0x7c828c, 0xc4cad2, 0xffffff], GOLD: Tones = [0xb07a24, 0xf0c456, 0xfffbe6];
