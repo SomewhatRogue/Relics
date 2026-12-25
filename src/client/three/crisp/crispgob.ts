@@ -2,12 +2,14 @@
  * The knife goblin, crisp (from docs/mocks/hd-figures/goblin.ts, which Kyle has seen and said yes to): skin and bone,
  * hunched, a wedge of a skull with a hard brow, a hooked nose, long notched ears, a gape of teeth, two red eyes sunk in
  * black pits; a scrap jerkin, one shoulder of scrap iron, rags, claws, a long notched knife. This is its shape;
- * crispgobbody.ts puts it in a pose. Another sort is this body with its own gear (`GEAR`), sculpted into the one mesh.
+ * crispgobbody.ts puts it in a pose. Another sort is this body with its own gear (gobarms.ts), sculpted into the one mesh.
  */
-import { blob, cut, horn, loft, sculpt, thorn, type Part, type Shape } from './kit';
-import { BONE, CUT, EYE, HAIR, HIDE, HOT, IRON, MAW, PIT, RAG, RUST, SKIN, SKIND, type Ramp } from './paint';
+import { KITS, type GobSort } from './gobarms';
+import { helmed, mark } from './gobmarks';
+import { blob, cut, loft, sculpt, thorn, type Part, type Shape } from './kit';
+import { BONE, CLOAK, CLOTH, CUT, EMBER, EYE, GOLD, HAIR, HIDE, HOT, IRON, MAW, PALE, PIT, PLANK, RAG, RUST, SACK, SKIN, SKIND, STONE, WOOD, type Ramp } from './paint';
 
-export const GOB_PAINTS: readonly Ramp[] = [SKIN, SKIND, BONE, HIDE, RAG, RUST, IRON, HAIR, MAW, PIT, EYE, HOT, CUT];
+export const GOB_PAINTS: readonly Ramp[] = [SKIN, SKIND, BONE, HIDE, RAG, RUST, IRON, HAIR, MAW, PIT, EYE, HOT, CUT, WOOD, CLOTH, PLANK, CLOAK, STONE, SACK, GOLD, EMBER, PALE];
 export const gobPaint = (r: Ramp) => GOB_PAINTS.indexOf(r);
 /** Thigh, shin, upper arm, forearm; where the hips and shoulders joint. */
 export const TH = 0.27, SN = 0.27, UA = 0.27, FA = 0.29, HIPX = 0.075, SHX = 0.145, SHY = 0.31;
@@ -39,7 +41,7 @@ function trunk({ pel, ch, cu0, cu1, cu2 }: G): void {
 }
 
 /** The head, half its menace: a wedge of a skull, a hard brow, a hooked nose, sunk eyes, a wide jaw of teeth. */
-function face(g: G): void {
+function face(g: G, hair: boolean): void {
   const h = g.hd, j = g.jw;
   blob(h, SKIN, [0.142, 0.118, 0.172], [0, 0.07, 0.03], [0, 0, 0], (v) => {
     if (v.z > 0) (v.x *= 1 - v.z * 0.22), (v.y *= 1 - v.z * 0.18);
@@ -59,8 +61,8 @@ function face(g: G): void {
     if (s > 0) cut(r, BONE, [[-0.012, 0.0], [0.012, 0], [0.006, -0.07], [-0.004, -0.072]], 0.012, [0.12, -0.04, 0.016]);
   }
   loft(h, SKIN, [[0.0, 0.03, 0.026], [0.05, 0.036, 0.034, 0, 0.004], [0.095, 0.03, 0.028, 0, -0.012], [0.135, 0.016, 0.018, 0, -0.045], [0.155, 0.004, 0.005, 0, -0.075]], { at: [0, 0.066, 0.185], rot: [1.75, 0, 0], seg: 7, open: true });
-  // A crest of greasy black hair.
-  for (const [y, z, l, a] of [[0.17, 0.02, 0.1, -0.5], [0.175, -0.05, 0.14, -0.95], [0.15, -0.11, 0.17, -1.35], [0.1, -0.14, 0.14, -1.8]]) thorn(h, HAIR, 0.034, l, [0, y - 0.01, z], [a, 0, 0], -0.03, 5);
+  // A crest of greasy black hair (not under a hood).
+  if (hair) for (const [y, z, l, a] of [[0.17, 0.02, 0.1, -0.5], [0.175, -0.05, 0.14, -0.95], [0.15, -0.11, 0.17, -1.35], [0.1, -0.14, 0.14, -1.8]]) thorn(h, HAIR, 0.034, l, [0, y - 0.01, z], [a, 0, 0], -0.03, 5);
   // The mouth: a black gape between the lip and the jaw, teeth both ways.
   blob(h, MAW, [0.086, 0.034, 0.1], [0, -0.02, 0.088], [0, 0, 0], undefined, false, 8, 5);
   const teeth = (p: Part, y: number, z: number, up: boolean, r: number): void => {
@@ -73,7 +75,7 @@ function face(g: G): void {
 }
 
 /** Rope and knuckle: big hands and feet, claws. */
-function limb(g: G, s: 'R' | 'L'): void {
+function limb(g: G, s: 'R' | 'L', fist: boolean): void {
   const x = s === 'R' ? -1 : 1, S = g['sn' + s], F = g['ft' + s], U = g['ua' + s], A = g['fa' + s], H = g['ha' + s], o = { seg: 8, open: true };
   loft(g['th' + s], SKIN, [[0.02, 0.044, 0.048], [-0.08, 0.058, 0.064, 0, 0.006], [-0.2, 0.036, 0.04], [-TH, 0.034, 0.036]], o);
   blob(S, SKIN, [0.038, 0.042, 0.042], [0, 0, 0.014], [0, 0, 0], undefined, false, 6, 4);
@@ -88,29 +90,16 @@ function limb(g: G, s: 'R' | 'L'): void {
   loft(A, SKIN, [[0, 0.03, 0.03], [-0.08, 0.044, 0.046, 0, 0.004], [-0.2, 0.027, 0.028], [-FA, 0.024, 0.026]], o);
   loft(A, s === 'L' ? HIDE : RAG, [[-0.1, 0.047, 0.05], [-0.14, 0.045, 0.047], [-0.2, 0.034, 0.036]], o);
   blob(H, SKIND, [0.042, 0.05, 0.03], [0, -0.03, 0], [0, 0, 0], undefined, false, 7, 5);
-  if (s === 'R') return loft(H, SKIN, [[0.0, 0.03, 0.036, 0, 0, 3], [-0.03, 0.044, 0.05, 0, 0.004, 3], [-0.068, 0.036, 0.042, 0, 0.004, 3]], { seg: 8 });
+  if (fist) return loft(H, SKIN, [[0.0, 0.03, 0.036, 0, 0, 3], [-0.03, 0.044, 0.05, 0, 0.004, 3], [-0.068, 0.036, 0.042, 0, 0.004, 3]], { seg: 8 });
   for (const t of [-1, 0, 1]) loft(H, SKIN, [[0, 0.017, 0.017], [-0.045, 0.015, 0.016, t * 0.012, 0.008], [-0.085, 0.011, 0.012, t * 0.018, 0.03]], { at: [t * 0.03, -0.06, 0], seg: 5, open: true }), thorn(H, BONE, 0.014, 0.075, [t * 0.047, -0.135, 0.03], [2.6, 0, -t * 0.16], 0.02);
   thorn(H, SKIN, 0.018, 0.07, [-x * 0.036, -0.02, 0.01], [2.1, 0, x * 0.9]);
 }
 
-/** The knife (its -y the point): long, notched, bound in hide, rust up the back, a bright filed edge. */
-export function knife(w: Part): void {
-  loft(w, HIDE, [[0.07, 0.018, 0.02], [0.03, 0.016, 0.018], [-0.05, 0.019, 0.021]], { seg: 6, open: true });
-  horn(w, BONE, 0.02, 0.05, [0, 0.065, 0], [0, 0, 0], 0, 4);
-  cut(w, IRON, [[-0.05, 0.012], [0.05, 0.02], [0.055, -0.008], [-0.05, -0.016]], 0.036, [0, -0.06, 0], [0, Math.PI / 2, 0]);
-  const flat: [number, number, number] = [0, -Math.PI / 2, 0];
-  cut(w, RUST, [[-0.028, -0.06], [0.03, -0.06], [0.046, -0.2], [0.028, -0.215], [0.05, -0.25], [0.05, -0.36], [0.034, -0.375], [0.05, -0.405], [0.03, -0.5], [-0.034, -0.6], [-0.03, -0.42], [-0.012, -0.4], [-0.034, -0.36]], 0.012, [0, 0, 0], flat, 0.004);
-  cut(w, BONE, [[0.034, -0.08], [0.048, -0.2], [0.03, -0.212], [0.054, -0.25], [0.054, -0.36], [0.037, -0.374], [0.053, -0.405], [0.032, -0.5], [-0.03, -0.6], [0.018, -0.49], [0.034, -0.4], [0.034, -0.26]], 0.024, [0, 0, 0], flat);
-}
-
-/** What a sort carries and wears over the bare goblin, put on its bones: a line here a sort ('' the plain one's knife). */
-const GEAR: Record<string, (g: G) => void> = { '': (g) => knife(g.kn) };
-export type GobSort = keyof typeof GEAR;
-
 const shapes = new Map<string, Shape>();
-/** A sort's shape, sculpted the first time one is seen and shared by all of them. */
-export function gobShape(sort: GobSort = ''): Shape {
-  let s = shapes.get(sort);
-  if (!s) shapes.set(sort, (s = sculpt(BONES, GOB_PAINTS, (g) => { trunk(g), face(g), limb(g, 'R'), limb(g, 'L'), GEAR[sort](g); })));
+/** A sort's shape (a leader's with its `marks`, gobmarks.ts), sculpted the first time one is seen and shared by all of them. */
+export function gobShape(sort: GobSort = '', marks = ''): Shape {
+  let s = shapes.get(sort + ':' + marks);
+  const k = KITS[sort];
+  if (!s) shapes.set(sort + ':' + marks, (s = sculpt([...BONES, ...(k.bones ?? [])], GOB_PAINTS, (g) => { trunk(g), face(g, !k.hood && !helmed(marks)), limb(g, 'R', true), limb(g, 'L', !!(k.holds || k.grip)), k.make(g), mark(g, marks); })));
   return s;
 }
