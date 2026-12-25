@@ -1,10 +1,6 @@
 /** Everything thrown in the locked look (src/client/three/effects/): where it is, what it does when it lands, and that the room alone says so. */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-vi.hoisted(() => {
-  const ctx: object = new Proxy({}, { get: (_t, k) => (k === 'getImageData' || k === 'createImageData' ? (...a: number[]) => ({ data: new Uint8ClampedArray(a[a.length - 2] * a[a.length - 1] * 4) }) : () => ctx), set: () => true });
-  Object.assign(globalThis, { location: { search: '' }, document: { createElement: () => ({ width: 1, height: 1, style: {}, getContext: () => ctx }), addEventListener: () => {} } });
-});
-import * as THREE from 'three';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { bolt, clear, corners, foe, frame, kinds, low, middle, room } from './effectsroom';
 import type { Fx } from '../src/client/fx';
 import { foeFx } from '../src/client/fxfoes';
 import { skillFx } from '../src/client/fxskills';
@@ -15,27 +11,7 @@ import { AT, lob, loft } from '../src/client/three/effects/path';
 import { HALF } from '../src/client/three/effects/things';
 import { VOLLEY } from '../src/shared/tuning';
 import type { ArenaRoom } from '../src/sim/room';
-import type { Bolt } from '../src/sim/types';
 
-const cam = () => { const c = new THREE.PerspectiveCamera(64, 0.46, 1, 260); c.position.set(36, 5.7, 81), c.updateMatrixWorld(); return c; };
-const lights = () => ({ group: new THREE.Group(), amb: new THREE.AmbientLight(0xffffff, 2), sky: new THREE.DirectionalLight(0xffffff, 2) });
-type Any = Record<string, unknown>;
-const bolt = (o: Any): Bolt => ({ id: 1, owner: 'me', kind: 'knife', x: 36, y: 64, dx: 0, dy: -1, speed: 24, range: 10, travelled: 3.5, burst: 0, el: '', traits: [], hit: [], state: 'fly', sx: 36, sy: 68, tx: 36, ty: 63, t: 0, flight: 0, ...o }) as unknown as Bolt;
-const foe = (o: Any = {}) => ({ id: 7, kind: 'scrapper', x: 36, y: 62, fx: 0, fy: 1, radius: 0.3, act: 'idle', actT: 0, attack: null, snareUntil: 0, ...o });
-const room = (o: Any = {}) => ({ time: 5, map: { w: 80, h: 80 }, heroes: [{ id: 'me', x: 36, y: 68, fx: 0, fy: -1, act: 'idle' }], enemies: [], bolts: [], javelins: [], zones: [], smokes: [], slicks: [], ...o }) as unknown as ArenaRoom;
-const frame = (e: Effects, r: ArenaRoom, now: number): [number, number] => {
-  e.begin(r, now, cam(), 980, lights(), { x: 36, z: 68 });
-  for (const b of r.bolts) e.bolt(b, 0);
-  for (const j of r.javelins) e.javelin(j);
-  e.streams((_k, x, y) => [x, y]), e.finish();
-  return [e.solid.n, e.ground.n];
-};
-/** Every corner drawn standing or flying, x y z over and over. */
-const corners = (e: Effects) => (e.solid as unknown as { pos: Float32Array }).pos.subarray(0, e.solid.n * 9);
-const low = (e: Effects) => { let y = 99; const p = corners(e); for (let i = 1; i < p.length; i += 3) y = Math.min(y, p[i]); return y; };
-const middle = (e: Effects) => { let x = 0, z = 0; const p = corners(e), n = p.length / 3; for (let i = 0; i < p.length; i += 3) (x += p[i] / n), (z += p[i + 2] / n); return [x, z]; };
-const kinds = () => news.strikes.filter((s) => s.live).map((s) => s.kind);
-const clear = () => { news.drawn = -1e9, (news.strikes.length = 0), news.boards.fill(99); };
 beforeEach(clear), afterEach(clear);
 
 describe('things with a point', () => {
@@ -157,37 +133,6 @@ describe('nets, the volley and the light', () => {
       (r.bolts.length = 0), frame(e, r, 1.03);
       expect(news.strikes.filter((s) => s.live).map((s) => [s.kind, s.z, s.r, s.weak])).toEqual([['smite', 61, 1.3, !holy]]);
     }
-  });
-});
-
-describe('what goblins throw', () => {
-  const throws = (a: Any) => ({ ox: 36, oy: 60, dx: 0, dy: 1, t: 0, windup: 0.9, active: 0.1, recover: 1, range: 0, arc: 0, radius: 1, cx: 36, cy: 66, ...a });
-  /** Its wind-up played through to `end` at the room's pace. */
-  const play = (e: Effects, r: ArenaRoom, end: number, from = 0) => { for (let i = Math.round(from * 30); i <= Math.round(end * 30); i++) Object.assign(r.enemies[0].attack!, { t: i / 30 }), frame(e, r, 1 + i / 30); };
-  it('a pot comes down on its spot as the wind-up ends, and breaks there', () => {
-    const e = new Effects(), r = room({ enemies: [foe({ y: 60, act: 'attack', attack: throws({ kind: 'lob', pot: true }) })] });
-    play(e, r, 0.86);
-    expect(kinds()).toEqual([]), expect(middle(e)[1]).toBeGreaterThan(63.5);
-    play(e, r, 0.94, 0.9);
-    expect(news.strikes.filter((s) => s.live).map((s) => [s.kind, s.x, s.z])).toEqual([['spill', 36, 66]]);
-  });
-  it('a stone goes to the hero on its line by the time the blow is judged, or on along the ground', () => {
-    for (const hit of [true, false]) {
-      clear();
-      const e = new Effects(), r = room({ enemies: [foe({ y: 60, act: 'attack', attack: throws({ kind: 'shot', stone: true, windup: 0.75, range: 7, arc: 6 }) })] });
-      Object.assign(r.heroes[0], { x: hit ? 36 : 44, y: 65 });
-      play(e, r, 0.8);
-      expect(kinds()).toEqual(hit ? ['nick'] : []);
-      expect(middle(e)[1]).toBeGreaterThan(hit ? 63.5 : 66);
-    }
-  });
-  it('cut off before it is thrown, it is dropped, and nothing breaks where it was going', () => {
-    const e = new Effects(), r = room({ enemies: [foe({ y: 60, act: 'attack', attack: throws({ kind: 'lob' }) })] });
-    play(e, r, 0.6), Object.assign(r.enemies[0], { act: 'stunned', attack: null });
-    frame(e, r, 1.8), frame(e, r, 1.83);
-    expect(kinds()).toEqual([]), expect(e.solid.n).toBeGreaterThan(0);
-    frame(e, r, 5);
-    expect(frame(e, r, 5.1)).toEqual([0, 0]);
   });
 });
 

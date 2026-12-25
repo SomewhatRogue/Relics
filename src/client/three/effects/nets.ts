@@ -62,7 +62,8 @@ export const caught = (e: Frame, x: number, z: number, r: number): boolean => e.
 /** Flat on the ground, thrown and missed: it falls the last of the way, settles, and is hauled in. */
 export function flat(e: Frame, x: number, z: number, g: number, r: number, age: number, seed: number, ours: boolean): boolean {
   const fall = clamp(1 - age / 0.1), out = clamp((age - 1.3) / 0.25), R = r * (1 - 0.75 * out);
-  if (age > 1.55) return false;
+  // (The drawing can get here a frame or two before the room says who is in it: then it is over them after all.)
+  if (age > 1.55 || (age < 0.2 && caught(e, x, z, r))) return false;
   weave(e.k, x, g, z, ours, (a, b) => {
     const d = Math.hypot(a, b), t = Math.atan2(b, a), q = R * (1 + 0.14 * Math.sin(t * 4 + seed) * d);
     (Q.x = x + Math.cos(t) * q * d), (Q.y = g + 0.05 + fall * (0.7 - 0.35 * d) + 0.07 * Math.max(0, Math.sin(a * 5 + b * 4 + seed)) + out * 0.2 * (1 - d)), (Q.z = z + Math.sin(t) * q * d);

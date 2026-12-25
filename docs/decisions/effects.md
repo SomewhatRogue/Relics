@@ -102,5 +102,24 @@ thick, with a second strand from the start. The staff's flame gathers in the for
 - The smite as one wide shaft of five tones: a plank of wood. Now a narrow one of three and six thin ones about it.
 - A net lying on the ground as well as over those in it: three nets from one.
 
+- Smoke in hard-edged lumps: smoke on a bare floor, boulders in the valley. Its dark side is always holed now, and its tones are closer.
+
+**Cost.** Measured on the page in a phone's shape with seven things going at once, my two meshes shown and hidden in turn: 2 draws and about 2,000 triangles. In
+facets (standing + ground, the most at any moment): a knife 60, KNIVES 810 as they land, dart 60, bolt 165, HEARTSEEKER 130, javelin 250, a net 140, VOLLEY
+1,310 + 110, a smoke 880, a smite 75, a lit pot from hand to fire 935 + 120, the bomb 720, the chained spear 105, the biggest fireball 1,800 (it was 1,440).
+
+**Known gaps**
+
+- A goblin has no throwing pose, so what it holds up is near its hand, not in it.
+- The Rogue and the Cleric were looked at with other bodies standing in (theirs are on their own branches): see where a knife, a dart and the light leave them.
+- That a friend sees the same is tested on a copy of the room as it would be sent, not with two browsers.
+- HEARTSEEKER is stopped by a shield-bearer's board, and drawn so, because the room stops it (sim/board.ts); shared/skillkit.ts says it goes through.
+- Still old: a glinted bolt's bright line (fxranger.ts), a hurled goblin, what bosses throw, the javelin's blue-green light on the grass (roomlights.ts).
+- A dart is hard to pick out at 25 tiles. It flies 9.
+- Not measured on a real phone.
+
 **A fault caught on the way:** the drawing's clock for a goblin's throw could reach the end of the wind-up a frame before the room's, and the pot broke twice.
 A throw is now kept till its blow is over.
+The same early frame put a goblin's net flat on the ground as well as over whoever it caught. A flat net now goes the moment the room says someone is in it.
+
+Claude Opus 5.6
