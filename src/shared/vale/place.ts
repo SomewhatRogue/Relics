@@ -15,6 +15,8 @@ export interface Place {
   /** Its ground: no wood, bush or rock is grown here but what it lays itself. */
   own: { x: number; y: number; w: number; h: number }[];
   things: Thing[];
+  /** Open ground, where a fight is held: no tree's crown over it, or over where the lens stands for it (crowns.ts). */
+  open?: { x: number; y: number; w: number; h: number }[];
   roads?: Vale['roads'];
   fields?: Field[];
   hills?: Relief['hills'];

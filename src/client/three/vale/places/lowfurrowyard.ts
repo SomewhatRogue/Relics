@@ -1,6 +1,7 @@
 /** Round the barn at Lowfurrow: the granary on its stones, the dovecote, the threshing floor, the pool and its willows, the shepherd's hut, the gate. */
 import { Rng } from '../../../../shared/rng';
 import { COTE, GRANARY, POOL } from '../../../../shared/vale/places/lowfurrow';
+import { CROWN } from '../../../../shared/vale/crowns';
 import type { Thing } from '../../../../shared/vale/things';
 import type { Geo, Ramp, V } from '../geo';
 import { crown, type Bough } from '../leaf';
@@ -94,7 +95,7 @@ export function pool(g: Geo, o: Thing): void {
 const WILLOW: Ramp = [0x1d2217, 0x333c26, 0x505a37, 0x747c4c, 0x9b9f69];
 /** A pollard willow: a fat bole lopped at twice a man's height, and a head of long withies falling over. */
 export function willow(g: Geo, o: Thing): void {
-  const r = new Rng(547 + (o.seed ?? 1) * 13), L = r.range(-0.5, 0.5), j = Array.from({ length: 9 }, () => r.range(-0.16, 0.14)), pts: V[] = [[0, -0.2, 0], [0.1, 0.8, 0], [L * 0.5, 2.4, 0], [L, 4, 0], [L, 4.6, 0]], rad = [1.15, 0.8, 0.72, 1, 0.5], boughs: Bough[] = [];
+  const r = new Rng(547 + (o.seed ?? 1) * 13), L = r.range(-0.5, 0.5), j = Array.from({ length: 9 }, () => r.range(-0.16, 0.14)), pts: V[] = [[0, -0.2, 0], [0.1, 0.8, 0], [L * 0.5, 2.4, 0], [L, 4, 0], [L, 4.6, 0]], rad = [1.15, 0.8, 0.72, 1, 0.5], boughs: Bough[] = [], from = g.count;
   g.at(o.x, 0, o.y, 0, o.s ?? 1);
   g.limb(pts, rad, BARK, 9, (k) => j[k]), g.strips(pts, rad, BARK, r, 60, 0.13, 0.7, (i) => (i % 3 ? r.range(-0.36, -0.14) : 0.16)), g.quad([L - 0.25, 1.1, 0.8], [L + 0.15, 1.1, 0.8], [L + 0.2, 2.3, 0.78], [L - 0.15, 2.5, 0.78], CHAR, -0.4);
   for (let i = 0; i < 11; i++) {
@@ -103,7 +104,7 @@ export function willow(g: Geo, o: Thing): void {
     boughs.push({ x: L + c * q, y: top - 0.2, z: s * q, r: 1.05, flat: 0.9 }, { x: L + c * q * 1.45, y: top - 1.7, z: s * q * 1.45, r: 0.8, flat: 1.6 });
   }
   boughs.push({ x: L, y: 8, z: 0.3, r: 1.5, flat: 0.8 });
-  crown(g, boughs, WILLOW, r, 8, 0.44);
+  crown(g, boughs, WILLOW, r, 8, 0.44), g.whole(from, CROWN['lowfurrow.willow']!, 3);
 }
 
 /** The shepherd's hut: hurdles daubed with mud under a hood of straw, a crook by the door, a fire gone out. */
@@ -127,8 +128,14 @@ export function hut(g: Geo, o: Thing): void {
 export function gate(g: Geo, o: Thing): void {
   const r = new Rng(593);
   g.at(o.x, 0, o.y);
-  for (const s of [-1, 1]) g.limb([[s * 3.1, -0.3, 0], [s * 3.06, 1.4, 0], [s * 3.02, 2.9, 0]], [0.3, 0.26, 0.24], PLANK, 6, (k) => (k % 2 ? 0.08 : -0.1)), g.limb([[s * 3.02, 2.9, 0], [s * 3.02, 3.15, 0]], [0.32, 0.12], TIMBER, 6);
+  for (const s of [-1, 1]) {
+    // (Post, cap and hinge pin are one thing, and go as one when they stand behind your hero.)
+    const from = g.count;
+    g.limb([[s * 3.1, -0.3, 0], [s * 3.09, 0.4, 0], [s * 3.09, 0.5, 0], [s * 3.06, 1.4, 0], [s * 3.02, 2.9, 0]], [0.3, 0.29, 0.29, 0.26, 0.24], PLANK, 6, (k) => (k % 2 ? 0.08 : -0.1)), g.limb([[s * 3.02, 2.9, 0], [s * 3.02, 3.15, 0]], [0.32, 0.12], TIMBER, 6);
+    if (s < 0) g.beam([-3.02, 1.7, 0.26], [-2.7, 1.62, 0.3], 0.1, IRON, 0.1);
+    g.whole(from, 1, 0.45, s * 3.05, 0, true);
+  }
   const leaf = (P: (u: number, y: number) => V) => { for (const y of [0.3, 0.75, 1.2, 1.7]) g.beam(P(0, y), P(2.7, y - 0.08), 0.13, PLANK, r.range(-0.08, 0.1)); for (const u of [0.06, 2.64]) g.beam(P(u, 0.12), P(u, 1.86), 0.16, TIMBER, 0.12); g.beam(P(0.1, 0.3), P(2.6, 1.6), 0.14, PLANK, 0.06); };
   leaf((u, y) => [3.05 + u * 0.62, y, 0.1 - u * 0.78]), leaf((u, y) => [-5.4 + u * 0.95 - y * 0.2, 0.12 + y * 0.03, 1 + u * 0.3 + (1.9 - y) * 0.9]);
-  knob(g, -3.3, 0.1, 0.5, 0.4, 0.26, 0.3, OLDSTONE, r, 0.2), g.beam([-3.02, 1.7, 0.26], [-2.7, 1.62, 0.3], 0.1, IRON, 0.1);
+  knob(g, -3.3, 0.1, 0.5, 0.4, 0.26, 0.3, OLDSTONE, r, 0.2);
 }

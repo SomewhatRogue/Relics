@@ -108,9 +108,9 @@ export function fence(g: Geo, o: Thing): void {
 }
 
 export function rock(g: Geo, o: Thing): void {
-  const s = o.s ?? 1, r = new Rng(61 + (o.seed ?? Math.round(o.x * 3 + o.y)) * 7);
+  const s = o.s ?? 1, r = new Rng(61 + (o.seed ?? Math.round(o.x * 3 + o.y)) * 7), from = g.count;
   g.at(o.x, 0, o.y, r.next() * 3, s);
-  g.lump(0, 0.45, 0, 1.05, 0.95, 0.85, OLDSTONE, r, 0.2), g.lump(0.8, 0.2, 0.55, 0.45, 0.4, 0.4, OLDSTONE, r, 0.24);
+  g.lump(0, 0.45, 0, 1.05, 0.95, 0.85, OLDSTONE, r, 0.2), g.lump(0.8, 0.2, 0.55, 0.45, 0.4, 0.4, OLDSTONE, r, 0.24), g.whole(from, 1.2, -9, 0, 0, true);
 }
 
 /** A standing stone, twice a man and more, leaning, worn. */
@@ -192,8 +192,10 @@ export function log(g: Geo, o: Thing): void {
 }
 export function post(g: Geo, o: Thing): void {
   g.at(o.x, 0, o.y, 0.1);
+  const from = g.count;
   g.limb([[0, -0.1, 0], [0.06, 3.4, 0]], [0.17, 0.13], PLANK, 6);
   for (const [y, s, l] of [[2.9, 1, 1.7], [2.3, -1, 1.4]]) g.quad([s > 0 ? 0 : -l, y - 0.22, 0.2], [s > 0 ? l : 0, y - 0.22, 0.2], [s > 0 ? l * 0.97 : 0, y + 0.22, 0.2], [s > 0 ? 0 : -l * 0.97, y + 0.22, 0.2], PLANK, -0.08), g.beam([s > 0 ? 0.1 : -l + 0.1, y - 0.02, 0.22], [s > 0 ? l - 0.1 : -0.1, y - 0.02, 0.22], 0.035, TIMBER, -0.2);
+  g.whole(from, 1.4, 0.45, 0, 0, true);
 }
 
 /** The burnt mill: a tower seven men tall on its hill, its cap gone, two sails left hanging. `up`: the ground's height there. */

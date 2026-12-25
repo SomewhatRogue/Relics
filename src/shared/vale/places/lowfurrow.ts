@@ -49,13 +49,13 @@ export const SETS: Thing[][] = [
 const things: Thing[] = [
   // The barn on the rise, its way in blocked; an oak for shade, clear of the east road (the lens stands sixteen tiles south of a hero); the hut where the sunk lane comes up; the wagon, half loaded, its shafts on the ground.
   { k: k('barn'), x: BARN.x, y: BARN.z, far: true }, { k: k('block'), x: BARN.x, y: BARN.z + BARN.porch.d - 0.5 },
-  { k: k('hut'), x: 79, y: 631, t: 0.14 }, { k: k('wagon'), x: 120.4, y: 689.4, t: 0.62 }, { k: 'oak', x: 139.4, y: 656.4, s: 0.94, seed: 5 },
+  { k: k('hut'), x: 79, y: 631, t: 0.14 }, { k: k('wagon'), x: 120.4, y: 689.4, t: 0.62 }, { k: 'oak', x: 139.4, y: 656.4, s: 0.86, seed: 5 },
   set(75, 619, 135, 642, 0), set(85, 644, 122, 695, 1), set(82, 700, 152, 705, 2), set(63, 655, 65, 714, 3), set(77, 657, 78, 711, 4), set(123, 652, 143, 696, 5), set(137, 613, 145, 619, 6),
   set(81, 649, 109, 697, 7), set(112, 647, 142, 697, 8),
   // Trees: thorns leaning over the sunk lane; the rest few, off the skyline the barn stands on. (One sort of each: every sort is a draw of its own.)
-  { k: 'thorn', x: 64.6, y: 703, s: 0.9, seed: 1 }, { k: 'thorn', x: 77.4, y: 691.4, s: 0.9, seed: 1 }, { k: 'ash', x: 63, y: 683, s: 0.8, seed: 3 }, { k: 'thorn', x: 77.2, y: 669.4, s: 0.85, seed: 1 },
-  { k: 'ash', x: 88.4, y: 607, s: 1, seed: 3 }, { k: 'ash', x: 82.6, y: 612, s: 0.86, seed: 3 }, { k: 'oak', x: 74, y: 604, s: 0.9, seed: 5 }, { k: 'ash', x: 136, y: 602, s: 0.9, seed: 3 }, { k: 'thorn', x: 99.9, y: 668.8, s: 0.8, seed: 1 }, { k: 'thorn', x: 134.2, y: 677, s: 0.9, seed: 1 },
-  { k: 'thorn', x: 87.4, y: 690, s: 0.75, seed: 1 }, { k: 'oak', x: 99, y: 714.6, s: 0.86, seed: 5 }, { k: 'ash', x: 128.6, y: 711, s: 0.95, seed: 3 }, { k: 'ash', x: 150, y: 712, s: 1, seed: 3 }, { k: 'oak', x: 157, y: 650, s: 0.9, seed: 5 }, { k: 'thorn', x: 62.6, y: 652, seed: 1 },
+  { k: 'thorn', x: 64.1, y: 703, s: 0.9, seed: 1 }, { k: 'thorn', x: 77.4, y: 691.4, s: 0.9, seed: 1 }, { k: 'ash', x: 63, y: 683, s: 0.8, seed: 3 }, { k: 'thorn', x: 77.4, y: 672.2, s: 0.85, seed: 1 },
+  { k: 'ash', x: 88.4, y: 607, s: 1, seed: 3 }, { k: 'ash', x: 82.6, y: 612, s: 0.86, seed: 3 }, { k: 'oak', x: 74, y: 604, s: 0.9, seed: 5 }, { k: 'ash', x: 135.4, y: 602.9, s: 0.9, seed: 3 }, { k: 'thorn', x: 100.4, y: 691.3, s: 0.8, seed: 1 }, { k: 'thorn', x: 134.3, y: 694.5, s: 0.9, seed: 1 },
+  { k: 'thorn', x: 87.4, y: 690, s: 0.75, seed: 1 }, { k: 'oak', x: 99, y: 714.6, s: 0.86, seed: 5 }, { k: 'ash', x: 128.6, y: 711, s: 0.95, seed: 3 }, { k: 'ash', x: 150, y: 712, s: 1, seed: 3 }, { k: 'oak', x: 157, y: 662.4, s: 0.9, seed: 5 }, { k: 'thorn', x: 62.6, y: 652, seed: 1 },
 ];
 for (const [x, y, s] of [[97.6, 712.4, 0.9], [130.6, 709.4, 0.8], [106.6, 706.2, 0.7], [120.6, 705.6, 0.8], [90.4, 608.6, 1], [130, 647.4, 0.8], [143, 655.4, 0.9], [99.8, 655, 0.7], [123.9, 690.6, 0.7], [134.6, 692, 0.8], [88, 654, 0.8], [78.8, 664, 0.9], [147.8, 616, 1], [135.4, 615.6, 0.8], [74.6, 639, 0.9], [66, 648.6, 1], [146, 656, 1], [98.6, 640.4, 0.6]]) things.push({ k: 'bush', x, y, s, seed: 1 + (Math.round(x) % 2) });
 
@@ -92,7 +92,7 @@ const solid: NonNullable<Place['solid']> = {
 
 export const LOWFURROW: Place = {
   name: 'Lowfurrow',
-  own: [{ x: 62, y: 598, w: 98, h: 128 }],
+  own: [{ x: 62, y: 598, w: 98, h: 128 }], open: [YARD],
   things, roads: ROADS, fields: FIELDS, hills: HILLS, flats: FLATS,
   packs: [
     // Hauling at the wagon; hacking at the corn; lying up in it by the trodden way; asleep under the oak; holding the doors.

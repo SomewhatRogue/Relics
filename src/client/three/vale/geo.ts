@@ -40,6 +40,18 @@ export class Geo {
     for (let i = from * 9; i < p.length; i += 3) (this.over[i / 3] = p[i + 1]), (p[i + 1] += up(p[i], p[i + 2]));
   }
 
+  /**
+   * Everything since `from` (a count) that stands over `above`, as one thing `r` wide round (x, z): when it comes between the lens
+   * and your hero it goes all together (seefade.ts). Sizes and spots are as `at` last set them. `only`: nothing else thins it; and with `r` 0, nothing ever does.
+   */
+  private way: [i: number, x: number, z: number, r: number][] = [];
+  whole(from: number, r: number, above = -9, x = 0, z = 0, only = false): void {
+    // (The foot it is cut off at stays, whole.)
+    if (only && above > -9) this.whole(from, 0);
+    const s = this.m.getMaxScaleOnAxis(), c = this.a.set(x, 0, z).applyMatrix4(this.m), [cx, cz, foot, R] = [r ? c.x : 1e5, c.z, this.m.elements[13] + above * s, r ? r * s * (only ? -1 : 1) : -1e-3];
+    for (let i = from * 9; i < this.pos.length; i += 3) if (this.pos[i + 1] > foot) this.way.push([i, cx, cz, R]);
+  }
+
   /** One facet. `v`: how lit (left out: by its own facing), `soft`: 0 to 1, how much the room's light treats it as facing up (leaves, grass: no flicker from facet to facet). */
   tri(p: V, q: V, r: V, ramp: Ramp, jit = 0, v?: number, soft = 0): void {
     const { a, b, c, n } = this;
@@ -128,6 +140,7 @@ export class Geo {
     g.setAttribute('normal', new THREE.Int8BufferAttribute(new Int8Array(this.nor.map((v) => Math.round(v * 127))), 3, true));
     g.setAttribute('color', new THREE.Uint8BufferAttribute(new Uint8Array(this.col.map((v) => Math.round(v * 255))), 3, true));
     if (this.over.length) g.setAttribute('over', new THREE.Float32BufferAttribute(this.over, 1));
+    if (this.way.length) { const w = new Float32Array(this.pos.length); for (const [i, ...q] of this.way) w.set(q, i); g.setAttribute('whole', new THREE.BufferAttribute(w, 3)); }
     g.computeBoundingSphere();
     return g;
   }
