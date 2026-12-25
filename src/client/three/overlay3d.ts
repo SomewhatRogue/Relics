@@ -142,7 +142,7 @@ export class Overlay {
       const [hx, hy] = lerp('h:' + h.id, h.x, h.y), [x, y] = P(hx, (BOXFIGS ? 1.75 : 1.5) + up(h.z, hx, hy), hy);
       if (h.act === 'down' && (h.out || h.lying || !BOXFIGS)) continue;
       if (h.act === 'down') {
-        const left = h.bleeding ? PARTY.bleed - h.actT : h.actDur - h.actT, s = String(Math.max(0, Math.ceil(left)));
+        const left = h.bleeding ? PARTY.bleed - h.actT : h.actDur - h.actT, s = Number.isFinite(left) ? String(Math.max(0, Math.ceil(left))) : '';
         drawText(g, s, Math.round(x - textWidth(s) / 2), Math.round(y - 2), h.bleeding && !h.selfUp ? '#ffd27a' : '#ff6a5a');
       } else if (h.id !== meId && h.id !== 'squire') {
         // (In the low view, too far off to be drawn: their icon has their name.)

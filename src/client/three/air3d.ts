@@ -74,12 +74,15 @@ export function placeAir(u: Record<string, THREE.IUniform>, cam: THREE.Camera, W
   for (const s of src) {
     if (n >= HALO_MAX) break;
     if (kept.some((o) => Math.hypot(o.x - s.x, o.y - s.y, o.z - s.z) < 0.7)) continue;
+    // (Behind the lens it has no place on the screen: a fire you had walked past was thrown over the whole picture as a warm wash. Close to it, it comes up gently.)
+    const off = low ? -v.set(s.x, s.y, s.z).applyMatrix4(cam.matrixWorldInverse).z : 9;
+    if (off < 2) continue;
     v.set(s.x, s.y, s.z).project(cam);
     const sx = ((v.x + 1) / 2) * W, sy = ((v.y + 1) / 2) * H, R = s.r * (low ? (cam.projectionMatrix.elements[5] * H) / 2 / Math.max(2, lowDepth((v.z + 1) / 2)) : ppu);
     if (sx < -R || sx > W + R || sy < -R || sy > H + R) continue;
     kept.push(s);
     hs[n].set(sx, sy, R, low ? lowDepth((v.z + 1) / 2) : near + ((v.z + 1) / 2) * (far - near));
-    hc[n].set(s.c[0], s.c[1], s.c[2], s.k);
+    hc[n].set(s.c[0], s.c[1], s.c[2], s.k * Math.min(1, (off - 2) / 5));
     n++;
   }
   u.uHN.value = n;

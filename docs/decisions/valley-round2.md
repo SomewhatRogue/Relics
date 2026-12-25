@@ -19,3 +19,9 @@
 - A tap may be slower (0.4 s, was 0.28); on the walking thumb's side it must be stiller (6 pixels).
 - **The tapping test:** I had lowered its bar from 0.8 to 0.75 and left the shield lines out. That was wrong. The test started cold, so the game's memory of where a goblin was a moment ago was empty. Warmed up,
   shield lines back in, the bar is 0.9 and it passes.
+
+**Dec 24, two faults of the light** (Claude Opus 5.6)
+- **A fire you had walked past washed the whole picture warm and pale** (the hill above the mill, and anywhere with a lamp or a fire behind the lens). The haze round lamps was worked out for things behind the
+  camera too. They are left out now, and one close to the lens comes up gently (`air3d.ts`).
+- On hills your lantern was inside the hill: lights stood at a fixed height. Each stands over its own ground (`view3d.ts`).
+- INFINITY no longer stands over a hero who falls out in the land: there is no count there, so none is printed.
