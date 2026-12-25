@@ -16,6 +16,7 @@ import { floorSteps, groundUp } from './floor';
 import { Geo } from './geo';
 import { growBox } from './grass';
 import { GLOWS, MAKERS } from './places';
+import { leafLight } from './leaflight';
 import { hedge } from './trees';
 
 type Built = Exclude<ThingKind, `${string}.${string}` | 'mill' | 'oak' | 'ash' | 'thorn' | 'bush' | 'rock'>;
@@ -40,7 +41,7 @@ const BLOW = { uBlow: { value: new THREE.Vector4(0, 0, 0, 0) } };
 /** Paint on facets, under the room's light. `sway`: grass and corn, which lean with the wind and away from your hero. */
 function paint(sway: boolean): THREE.MeshLambertMaterial {
   const m = toonize(new THREE.MeshLambertMaterial({ vertexColors: true, side: sway ? THREE.DoubleSide : THREE.FrontSide }));
-  if (!sway) return m;
+  if (!sway) return leafLight(m, 'built');
   const was = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     was.call(m, sh, r);
@@ -54,7 +55,7 @@ function paint(sway: boolean): THREE.MeshLambertMaterial {
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');
   };
   m.customProgramCacheKey = () => 'vale-grass';
-  return m;
+  return leafLight(m, 'grass');
 }
 
 /** A thing or a square of grass: where it is, how to make it, and what was made. */

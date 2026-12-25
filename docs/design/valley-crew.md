@@ -12,12 +12,12 @@ The look is locked (CLAUDE.md, valley-look.md). The plan is valley-map.md. This 
 
 | How far ahead of the hero | Phone | Laptop |
 | --- | --- | --- |
-| At the hero | 7.4 | 20 |
-| 10 | 13 | 33 |
-| 20 | 19 | 47 |
-| 40 | 30 | 74 |
-| 80 | 51 | 128 |
-| 150 | 88 | 220 |
+| At the hero | 7.4 | 21 |
+| 10 | 13 | 37 |
+| 20 | 19 | 53 |
+| 40 | 30 | 84 |
+| 80 | 51 | 146 |
+| 150 | 88 | 255 |
 
 - **Build deep, not wide.** The way on runs away from the camera (north). A fight, a yard, a street is laid front to back: something at 8, at 16,
   at 28. A thing more than 4 tiles to the side of the road is not seen till it is well ahead.

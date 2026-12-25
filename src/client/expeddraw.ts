@@ -2,8 +2,8 @@
  * An expedition in the world, in both views (scene.ts for the flat one, three/overlay3d.ts for 2.5D;
  * each passes its own projection from tiles on the ground to screen pixels): a ring of gold dots on the
  * ground round each place you stand at to do a job (the cookpot, the barrow shrine, a wayside shrine,
- * the beacon once it's open), filling as it's done; the beacon's fire once lit; and a pale point at the
- * screen's edge toward each friend off screen, with their name. Drawing only.
+ * the beacon once it's open), filling as it's done; the beacon's fire once lit; and, everywhere, a pale point at
+ * the screen's edge toward each friend off screen, with their name. Drawing only.
  */
 import { EXPED } from '../shared/tuning';
 import { ringOf } from '../shared/expedrings';
@@ -54,9 +54,8 @@ export function drawBeacon(g: CanvasRenderingContext2D, room: ArenaRoom, P: Grou
   return [{ x: x.zone.x, y: x.zone.y }];
 }
 
-/** Each friend off screen: a pale point at the edge toward them, and their name beside it. */
+/** Each friend off screen: a pale point at the edge toward them, and their name beside it. Always, on any map (Kyle, 2026-12-24); the low view has icons (friendmark.ts). */
 export function friendMarks(g: CanvasRenderingContext2D, room: ArenaRoom, me: string, P: Ground, w: number, h: number, top: number, bottom: number): void {
-  if (!room.exped) return;
   const m = 10;
   for (const f of room.heroes) {
     if (f.id === me || f.id === 'squire') continue;

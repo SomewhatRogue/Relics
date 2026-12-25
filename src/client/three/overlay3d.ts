@@ -13,8 +13,12 @@ import type { Target } from '../../sim/targets';
 import type { DoorMark } from '../jobrooms';
 import type { Fx } from '../fx';
 import { GUARD, PARTY, WEAPONS } from '../../shared/tuning';
-import { drawText, textWidth } from '../pixfont';
-import { drawBlock } from '../saylines';
+import { drawText, lineHeight, textWidth } from '../pixfont';
+import { READ_LIFE, clearTop, drawBlock, type SayBlock } from '../saylines';
+import { stood } from '../lowwordsdraw';
+import { TALL } from '../aimfoes';
+import { edgeAt, type Box, type Screen } from '../edgewarn';
+import { FRIEND } from '../friendmark';
 import { CHASE, chaseLabel, chasePoint, chasers } from '../chasers';
 import { drawExpedGround, friendMarks } from '../expeddraw';
 import { drawPunt, drawStaitheGround, puntAt } from '../staithedraw';
@@ -32,7 +36,7 @@ import { drawIcon, folkIcons } from '../folkicons';
 import { cueAt, drawCue, drawWayWord } from '../waycues';
 
 export type Proj = (x: number, y: number, z: number) => [number, number];
-export interface Marks { marks: Target[]; doors: DoorMark[]; pointTo: { x: number; y: number } | null; focus?: { x: number; y: number; snap?: boolean } | null; fanfare?: boolean; /** The low view: points at the edge up to just under its slim bars, and its own warnings (../edgewarn.ts) for the red points. */ low?: boolean }
+export interface Marks { marks: Target[]; doors: DoorMark[]; pointTo: { x: number; y: number } | null; focus?: { x: number; y: number; snap?: boolean } | null; fanfare?: boolean; /** The low view: points at the edge up to just under its slim bars, and its own warnings (../edgewarn.ts) for the red points, icons for friends (../friendmark.ts) and quick words (../lowwords.ts). */ low?: { screen: Screen; /** What a mark at the edge steps aside for: those warnings and icons. */ keep: readonly Box[] } }
 
 export class Overlay {
   readonly canvas = document.createElement('canvas');
@@ -141,6 +145,8 @@ export class Overlay {
         const left = h.bleeding ? PARTY.bleed - h.actT : h.actDur - h.actT, s = String(Math.max(0, Math.ceil(left)));
         drawText(g, s, Math.round(x - textWidth(s) / 2), Math.round(y - 2), h.bleeding && !h.selfUp ? '#ffd27a' : '#ff6a5a');
       } else if (h.id !== meId && h.id !== 'squire') {
+        // (In the low view, too far off to be drawn: their icon has their name.)
+        if (m.low && me && Math.hypot(h.x - me.x, h.y - me.y) > FRIEND.drawn) continue;
         const name = headName(h);
         drawText(g, name, Math.round(x - textWidth(name) / 2), Math.round(y - 6), '#9ad8a8');
       }
@@ -156,10 +162,15 @@ export class Overlay {
       const [px, py] = P(punt.x, -0.1, punt.y), [qx] = P(punt.x + 1, -0.1, punt.y);
       drawPunt(g, px, py, Math.abs(qx - px), punt.full, now);
     }
-    friendMarks(g, room, meId, (x, y) => P(x, 1, y), this.W, this.H, 16, 16);
+    if (!m.low) friendMarks(g, room, meId, (x, y) => P(x, 1, y), this.W, this.H, 16, 16);
     this.marks(room, meId, m, P, lerp, now);
+    const said: SayBlock[] = [];
     for (const t of fx.texts) {
-      const [x, y] = at(t.x, t.y, (t.up ?? 0) * 0.75);
+      if (m.low && t.max < READ_LIFE) continue;
+      let [x, y] = at(t.x, t.y, (t.up ?? 0) * 0.75);
+      // (In the low view, over the head of whoever it is about, and over any other still up: its place on the floor behind them is at their shins.)
+      const s = m.low ? stood(room, meId, t, P, lerp, (sx, sy, z) => bodyLv(room.map, sx, sy, z) * LEDGE_H) : null;
+      if (s) (x = s.x), (y = clearTop({ x, y: s.top - 5 - t.lines.length * lineHeight() - Math.round((t.max - t.life) * 2), lines: t.lines }, said)), said.push({ x, y, lines: t.lines });
       g.globalAlpha = Math.min(1, t.life * 3);
       drawBlock(g, t.lines, x, y, t.col, this.W, t.small);
     }
@@ -170,16 +181,29 @@ export class Overlay {
   private marks(room: ArenaRoom, meId: string, m: Marks, P: Proj, lerp: Lerp, now: number): void {
     // (On a phone, held below the top HUD as the flat view's points are: wayout.ts.)
     const g = this.g, bob = Math.round(Math.sin(now * 4) * 1.5), pad = 8, top = this.H > this.W * 1.2 ? Math.round(this.H * (m.low ? 0.09 : 0.2)) : pad;
+    let foes = 0, away: [number, number] | null = null;
     for (const t of m.marks) {
       const [tx, ty] = t.id !== undefined ? lerp('e:' + t.id, t.x, t.y) : [t.x, t.y];
       // (On the new town's raised levels, the level's height under it too: layoutledges.ts.)
       const up = isLand(room.map) ? groundLv(room.map, tx, ty) * LEDGE_H : t.id === undefined && stacked(room.map) ? levelAt(room.map, tx, ty) * LEDGE_H : 0;
-      let [x, y] = P(tx, up + (t.kind === 'door' ? 2.6 : t.kind === 'boss' ? 3.4 : t.kind === 'folk' ? 2.75 : t.kind === 'hall' ? 1.6 : 2.0), ty);
+      // (In the low view one over a foe is small and clear of its head: at two tiles up it sat on a goblin's face.)
+      const foe = m.low && t.id !== undefined ? room.enemies.find((e) => e.id === t.id) : undefined;
+      let [x, y] = P(tx, foe ? bodyLv(room.map, tx, ty, foe.z) * LEDGE_H + foe.radius * TALL : up + (t.kind === 'door' ? 2.6 : t.kind === 'boss' ? 3.4 : t.kind === 'folk' ? 2.75 : t.kind === 'hall' ? 1.6 : 2.0), ty);
+      if (foe) y -= 7;
+      if (m.low) {
+        // (Off the screen: on the same edges as the warnings, clear of the buttons and of them. Of the foes there only the nearest, and only while none is in the picture.)
+        const me = room.heroes.find((h) => h.id === meId), to = me ? edgeAt([x, y], tx - me.x, ty - me.y, { ...m.low.screen, half: 3 }) : null;
+        if (to) { ({ x, y } = to); for (let i = 0; i < 20 && m.low.keep.some((b) => x + 4 > b[0] && x - 4 < b[2] && y + 4 > b[1] && y - 4 < b[3]); i++) y -= 4; }
+        if (foe && to) away ??= [x, y];
+        else foes += +!!foe, diamond(g, Math.round(x), Math.round(Math.max(top, y)) + (to ? 0 : bob), foe || to ? 2 : 3);
+        continue;
+      }
       const off = x < pad || y < top || x > this.W - pad || y > this.H - pad;
       x = Math.min(this.W - pad, Math.max(pad, x));
       y = Math.min(this.H - pad, Math.max(top, y));
       diamond(g, Math.round(x), Math.round(y) + (off ? 0 : bob), off ? 2 : 3);
     }
+    if (away && !foes) diamond(g, Math.round(away[0]), Math.round(away[1]), 2);
     // Little icons over whoever gives a pastime or trains a class (../folkicons.ts), over the gold diamond if they have one.
     const mine = room.heroes.find((h) => h.id === meId);
     for (const f of folkIcons((room.map.npcs ?? []).filter((n) => !giverGone(room, n)), room.time, mine ? WEAPONS[mine.weapon].cls : null, m.marks)) {

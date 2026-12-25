@@ -28,8 +28,9 @@ const tint = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 1
 /** A 2D light's reach (pixels) as tiles in 3D (a little further, since 3D lights sit up off the floor). */
 const R = (px: number) => (px / PX) * 1.15 + 0.6;
 
-export function roomLights(room: ArenaRoom, fx: Fx, lerp: Lerp, out: L3[]): void {
-  const map = room.map, tk = torchIn(map.theme), add = (x: number, y: number, z: number, r: number, i: number, c: [number, number, number], f = 0) => out.push({ x, y, z, r, i, c, f });
+/** `low`: the low view, whose rule is no soft glow (docs/design/valley-look.md): a blow winding up casts no red blur on the ground, its drawn shape or the weapon says it, and flashes are hard-edged. */
+export function roomLights(room: ArenaRoom, fx: Fx, lerp: Lerp, out: L3[], low = false): void {
+  const map = room.map, tk = torchIn(map.theme), add = (x: number, y: number, z: number, r: number, i: number, c: [number, number, number], f = 0, hard = false) => out.push({ x, y, z, r, i, c, f, hard });
   for (const b of map.blocks) {
     const mx = b.x + b.w / 2, mz = b.y + b.h / 2;
     if (((b.burning ?? -1) >= 0 || b.smoulder || b.fate === 'burning') && !b.ruined) add(mx, 2.4, mz + 0.6, R(70 + b.w * 10), 1.2, [1, 0.55, 0.25], 13);
@@ -63,7 +64,7 @@ export function roomLights(room: ArenaRoom, fx: Fx, lerp: Lerp, out: L3[]): void
     const a = e.attack;
     if (a && a.t < a.windup) {
       const k = a.t / a.windup, round = isRound(a.kind), ax = round ? a.cx : a.ox + a.dx * a.range * 0.5, ay = round ? a.cy : a.oy + a.dy * a.range * 0.5;
-      add(ax, 0.6, ay, R(40), 0.35 * k, [1, 0.25, 0.15]);
+      if (!low) add(ax, 0.6, ay, R(40), 0.35 * k, [1, 0.25, 0.15]);
       if (a.kind === 'hex') add(e.x, 1.3, e.y, R(18 + 22 * k), 0.3 + 0.5 * k, [0.55, 1, 0.3]);
     }
     const ember = nestEmber(e);
@@ -84,5 +85,5 @@ export function roomLights(room: ArenaRoom, fx: Fx, lerp: Lerp, out: L3[]): void
   }
   skillLights3(room, out);
   out.push(...spellLights(room, (x, z, r, i, c) => ({ x, y: 0.8, z, r, i, c })));
-  for (const f of fx.flashes) add((f.x - OX) / PX, 0.9, (f.y - OY) / PX + 0.4, R(f.r), f.i * (f.life / f.max), f.c);
+  for (const f of fx.flashes) add((f.x - OX) / PX, 0.9, (f.y - OY) / PX + 0.4, R(f.r), f.i * (f.life / f.max), f.c, 0, low);
 }

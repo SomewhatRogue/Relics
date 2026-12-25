@@ -83,6 +83,9 @@ import { LOW, easing, lowFits, lowMarks, wantLift } from '../lowview';
 import { LOWU, farHidden } from './lowcam3d';
 import { LowSky } from './lowsky3d';
 import { EdgeWarns } from '../edgewarndraw';
+import { FriendIcons } from '../friendmarkdraw';
+import { LowWords } from '../lowwordsdraw';
+import { MARK } from '../targetlock';
 import { lowHud } from '../lowhud';
 
 /** How much of the flat view's floor the 2.5D view shows: on a phone held upright a little closer in. */
@@ -129,6 +132,9 @@ export class View3D {
   private lowSky = LOW ? new LowSky() : null;
   /** Foes after your hero from off the screen, marked at its edge in the low view (../edgewarndraw.ts). */
   private edges = new EdgeWarns();
+  /** Friends off the screen, an icon at its edge toward each (../friendmarkdraw.ts); quick words, one at a time over whose they are (../lowwordsdraw.ts). Both the low view's. */
+  private friends = new FriendIcons();
+  private words = LOW ? new LowWords() : null;
   private map: GameMap | null = null;
   private overlay = new Overlay();
   /** Loot on the floor as the pack's smooth icons, at full resolution (lootcards.ts). */
@@ -172,7 +178,7 @@ export class View3D {
     this.canvas.id = 'game3d';
     // Just over the pixel scene's canvas, under the bubbles, the HUD and the buttons.
     const game = document.getElementById('game');
-    game?.after(this.canvas, ...(this.sprites ? [this.sprites.canvas] : []), this.overlay.canvas, this.loot.host);
+    game?.after(this.canvas, ...(this.sprites ? [this.sprites.canvas] : []), this.overlay.canvas, ...(this.words ? [this.words.canvas] : []), this.loot.host);
     this.overlay.canvas.style.display = 'none';
     this.postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post));
     this.scene.add(this.fishGear.group, this.pondSigns.group, this.actors.wands.group, this.actors.dashes.group, ...(this.actors.fxs ? [this.actors.fxs.group] : []), this.lockMark.group, this.vigGobs.group, this.captives.group, this.remains.group, this.beasts.group);
@@ -208,6 +214,7 @@ export class View3D {
   show(on: boolean): void {
     const d = on ? '' : 'none';
     this.canvas.style.display = this.overlay.canvas.style.display = d;
+    this.words?.show(on);
     this.loot.show(on);
     this.sprites?.show(on);
     const game = document.getElementById('game');
@@ -246,6 +253,7 @@ export class View3D {
     const css: [string, string] = [(W * S) / this.dpr + 'px', (H * S) / this.dpr + 'px'];
     [this.canvas.style.width, this.canvas.style.height] = css;
     this.overlay.resize(W, H, css);
+    this.words?.resize(W, H, css);
     this.sprites?.resize(W, H, S, css);
     this.rt?.depthTexture?.dispose();
     this.rt?.dispose();
@@ -317,6 +325,7 @@ export class View3D {
   render(room: ArenaRoom, meId: string, fx: Fx, now: number, dt: number, marks: Marks, others: Hero[] = [], _job = true): void {
     const t0 = performance.now(), map = room.map, a = room.alpha;
     if (this.map !== map) this.setMap(map);
+    fx.low = this.view.lowOn;
     // (A tree felled since last frame: its mesh alone is rebuilt. ground.ts.)
     this.ground?.trees();
     if (this.heroAt) this.ground?.near?.(this.heroAt[0], this.heroAt[1], now);
@@ -362,7 +371,7 @@ export class View3D {
     }
     // A house on fire inside: flames over every patch alight (shared/blaze.ts), as the flat view draws them.
     if (map.blaze) for (const a of burningAt(map.blaze, room.time)) for (let fx0 = a.x + 0.3; fx0 < a.x + a.w; fx0 += 0.55) fires.push([fx0, 0.05, a.y + a.h / 2, 0.9]);
-    roomLights(room, fx, lerp, ls);
+    roomLights(room, fx, lerp, ls, this.view.lowOn);
     strikeLights3(room, ls);
     this.witch.update(now, ls);
     this.grim.update(now, fires, ls);
@@ -483,10 +492,13 @@ export class View3D {
     if (this.view.lowOn && ha) {
       // (Its middle, not its feet: one whose head and shoulders show is on the screen.)
       const warned = this.edges.update(room, meId, ha, (x, y) => P(x, bodyLv(map, x, y) * LEDGE_H + 1.1, y), lerp, now, this.view.W, this.view.H, this.S / this.dpr);
-      marks = { ...marks, low: true, marks: lowMarks(marks.marks, { x: ha[0], y: ha[1] }).filter((m) => !warned.some((w) => w.id === m.id)) };
-    }
+      // (Every friend off the screen, clear of all that and of the warnings.)
+      const pals = this.friends.update(room, meId, (h) => { const [x, y] = lerp('h:' + h.id, h.x, h.y); return P(x, bodyLv(map, x, y) * LEDGE_H + 1.1, y); }, this.edges.screen, this.edges.over);
+      marks = { ...marks, low: { screen: this.edges.screen, keep: [...this.edges.over, ...pals.map((q) => q.box)] }, marks: lowMarks(marks.marks, { x: ha[0], y: ha[1] }, MARK.id).filter((m) => !warned.some((w) => w.id === m.id)) };
+      this.words?.frame(room, meId, fx.texts, P, lerp, (x, y, z) => bodyLv(map, x, y, z) * LEDGE_H, new Set(marks.marks.flatMap((q) => (q.id === undefined ? [] : [q.id]))));
+    } else this.words?.draw([], () => null);
     this.overlay.draw(room, meId, fx, marks, P, lerp, now, this.view.ppu);
-    if (this.view.lowOn) this.edges.draw(og, now);
+    if (this.view.lowOn) this.edges.draw(og, now), this.friends.draw(og, now);
     this.loot.draw(room, meId, P, this.S / this.dpr, this.view.ppu, now);
     drawSkills3(og, room, P, lerp, this.view.ppu, now);
     drawSpellGround3(og, room, P, this.view.ppu, lerp);

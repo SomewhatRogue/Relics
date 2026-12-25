@@ -239,6 +239,7 @@ export class Scene {
   /** `others`: other players' heroes in this place (the shared town); drawn only, never in the room. */
   render(room: ArenaRoom, meId: string, fx: Fx, now: number, dt: number, others: Hero[] = []): void {
     const a = room.alpha;
+    fx.low = false;
     // THE LISTENER's cave: where it is, and the torches going out (cavedraw.ts).
     caveLook(room, now);
     // THE LEECHMAN's pool: the stamps of what has happened, the windlass, the blows' own moments (fxleech.ts).
@@ -649,7 +650,7 @@ export class Scene {
         if (edgeMark(c.glow, ex - cx, ey - cy - 8, view, Math.sin(now * 8) * 1.5, CHASE.red)) off++;
       }
       if (off) drawText(c.glow, chaseLabel(off), Math.round(this.vw / 2 - textWidth(chaseLabel(off)) / 2), Math.round(view.top + 2), CHASE.red);
-      // Friends off screen on an expedition: a pale point toward each, with their name.
+      // Friends off screen: a pale point toward each, with their name.
       friendMarks(c.glow, room, meId, (x, y) => ground(x, y - 1), this.vw, this.vh, view.top, view.bottom);
     }
     drawBlazeAbove(c, room, cx, cy);

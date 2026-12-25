@@ -699,7 +699,7 @@ function tick(t: number): void {
   const evs = game.mode === 'yard' && (panel.open || title.open) ? [] : game.step(dt, still ?? live);
   // Leading one: the room goes out to the party.
   game.coop?.frame(t / 1000);
-  fx.heroes = game.room.heroes;
+  fx.heroes = game.room.heroes, fx.foes = game.room.enemies;
   fx.coins.track(game.room.pickups, game.room.heroes);
   for (const ev of evs) {
     // (In the yard they're straw men: a hit throws straw, not blood: strawman.ts.)

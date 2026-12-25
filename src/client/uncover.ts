@@ -1,6 +1,7 @@
 /**
  * The top of the screen never hides danger (Kyle, 2026-11-13: "if UI is ever blocking an enemy or an
- * important thing"). Two parts, drawing only:
+ * important thing"). Drawing only:
+ * - The banner's foot, for what goes under it (`--banner-foot`).
  * - The top line: on an upright phone, the lowest edge of what is docked at the top (the unit frame, the boss
  *   plate, the tracker, the loot roll card), measured each quarter second and handed to phoneband.ts, so the
  *   cameras make room under all of it the way they already do for the plate.
@@ -35,6 +36,7 @@ export function topLine(boxes: Box[], screenH: number): number {
 export class Uncover {
   private els: { el: HTMLElement; box: Box | null; notch: HTMLElement }[];
   private at = -9;
+  private foot = -1;
 
   constructor() {
     this.els = WATCH.map((sel) => document.querySelector<HTMLElement>(sel)).filter((el): el is HTMLElement => !!el).map((el) => ({ el, box: null, notch: this.notch() }));
@@ -58,6 +60,9 @@ export class Uncover {
         const r = w.el.closest('[hidden]') ? null : w.el.getBoundingClientRect();
         w.box = r && r.width > 0 && r.bottom > 0 && r.top < innerHeight ? [r.left, r.top, r.right, r.bottom] : null;
       }
+      // (Where the banner ends: the party card and a tip go under it, however many lines it has. lowhud.css.)
+      const foot = Math.ceil(this.els.find((w) => w.el.id === 'banner')?.box?.[3] ?? 0);
+      if (foot !== this.foot) document.documentElement.style.setProperty('--banner-foot', (this.foot = foot) + 'px');
       setTopLine(upright(innerWidth, innerHeight) ? topLine(this.els.flatMap((w) => (w.box ? [w.box] : [])), innerHeight) : 0);
     }
     const hits = dangers(view, room, me);

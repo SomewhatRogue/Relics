@@ -7,7 +7,6 @@ import { FLASH, FLASH_FLAT, G, M } from './mats';
 import { K_BIG, K_HIT, KV, KV_BIG, KV_HIT } from './pixmat';
 
 export const BOX = new THREE.BoxGeometry(1, 1, 1);
-const DISC = new THREE.CylinderGeometry(0.5, 0.5, 0.02, 10);
 
 /** The root's middle at height y, and the body hung from it with its feet on the floor. */
 export function middle(root: THREE.Object3D, y: number): [THREE.Group, THREE.Group] {
@@ -35,10 +34,24 @@ export function part(parent: THREE.Object3D, w: number, h: number, d: number, ma
   return m;
 }
 
+/**
+ * The pool's own paint: the ground under it darkened, deepest at the feet and less in two flat steps to its ragged edge, nothing
+ * blended to a blur. It was a disc of solid near black, which read as a hole in the road (2026-12-24, crew-fixview.md).
+ */
+const PATCH = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+const POOLED = new THREE.ShaderMaterial({
+  vertexShader: 'varying vec2 vP; void main(){ vP = position.xz * 2.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `varying vec2 vP;
+void main(){ float a = atan(vP.y, vP.x), r = length(vP) * (1.0 + 0.05 * sin(a * 5.0 + 1.0) + 0.04 * sin(a * 9.0)); if (r > 0.95) discard;
+  gl_FragColor = vec4(r > 0.76 ? vec3(0.78, 0.77, 0.8) : r > 0.52 ? vec3(0.56, 0.55, 0.6) : vec3(0.38, 0.37, 0.43), 1.0); }`,
+  // (What is under it times this; how much it glows left as it is, for the post pass.)
+  blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+});
 /** The dark pool under a figure (always there, even with no shadow map). */
 export function blob(parent: THREE.Object3D, r: number): THREE.Mesh {
-  const m = new THREE.Mesh(DISC, M(0x07070a));
-  m.scale.set(r * 2, 1, r * 2);
+  const m = new THREE.Mesh(PATCH, POOLED);
+  m.scale.set(r * 2.7, 1, r * 2.7);
   m.position.y = 0.012;
   m.userData.keep = true;
   parent.add(m);

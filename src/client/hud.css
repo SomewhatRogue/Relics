@@ -173,7 +173,7 @@ body:not(.tips) #tip { display: none; }
 body.touch #tip { top: calc(150px + var(--boss-push, 0px) + env(safe-area-inset-top)); white-space: normal; width: max-content; max-width: 92vw; text-align: center; }
 
 /* The party card under the tracker on a phone (partyhud.css places it), and the town's chat peek under the corner. */
-body.touch #partyhud { top: calc(136px + var(--boss-push, 0px) + env(safe-area-inset-top)); }
+body.touch #partyhud { top: max(calc(136px + var(--boss-push, 0px) + env(safe-area-inset-top)), calc(6px + var(--banner-foot, 0px))); }
 body.touch #chatpeek { top: calc(64px + env(safe-area-inset-top)); max-width: 46vw; }
 
 /* Low health: hard bands of dark red round the screen's edge, stepping in and out. */

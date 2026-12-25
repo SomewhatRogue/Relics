@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { PITCH_DEG } from '../../tilelook';
+import { plainDecay } from '../post';
 import { KEY, type Wear } from './paint';
 
 /** The lights as lights3d.ts holds them. */
@@ -39,7 +40,7 @@ export function light(w: Wear, s: Lit, l: RoomLights, x: number, y: number, z: n
     const p = o as THREE.PointLight;
     if (!p.isPointLight || p.intensity <= 0) continue;
     d.set(p.position.x - x, p.position.y - y - up, p.position.z - z);
-    const r = d.length(), k = (Math.max(0, 1 - r / p.distance) ** p.decay * p.intensity * 0.8) / Math.PI;
+    const r = d.length(), k = (Math.max(0, 1 - r / p.distance) ** plainDecay(p.decay) * p.intensity * 0.8) / Math.PI;
     // (Written so a light with no sane place, a NaN, is passed over too: it would stay with the figure for good.)
     if (!(k > 0)) continue;
     const c = p.color, g = lum(c.r, c.g, c.b) * k;

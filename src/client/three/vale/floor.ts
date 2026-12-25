@@ -10,6 +10,7 @@ import { STEP, reliefAt } from '../../../shared/vale/relief';
 import { inField, offRoad, type Vale } from '../../../shared/vale/things';
 import { toonize } from '../post';
 import { hillAt } from './hills';
+import { leafLight } from './leaflight';
 
 const TILE = 256, PX = 32;
 const css = (h: number) => '#' + h.toString(16).padStart(6, '0');
@@ -46,7 +47,7 @@ const stubbleTile = () => tile(4, 0x54432a, (put, r) => {
 });
 
 const SHADE = /* glsl */ `
-uniform sampler2D tWhat, tGrass, tEarth, tMud, tStub; uniform vec4 uBox; varying vec3 vW;
+uniform sampler2D tWhat, tGrass, tEarth, tMud, tStub; uniform vec4 uBox; varying vec3 vW; float leafy = 1.0;
 float vh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(vh(i), vh(i + vec2(1, 0)), f.x), mix(vh(i + vec2(0, 1)), vh(i + vec2(1, 1)), f.x), f.y); }`;
 const PICK = /* glsl */ `
@@ -68,6 +69,8 @@ const PICK = /* glsl */ `
     if (abs(in2 - 1.0 + n * 2.0) < 0.24) c *= 0.74;
     if (road < 0.5 + lip * 1.4) c *= 0.7;
   } else if (road > 0.5 - lip) c *= 0.8;
+  // (Grass takes only so much lamplight; the road and bare earth as much as they are given: leaflight.ts.)
+  if (road > 0.5 || k.g + n > 0.5 || k.a + n * 0.5 > 0.5) leafy = 0.0;
   diffuseColor.rgb = c;
 }`;
 
@@ -123,6 +126,7 @@ export function* floorSteps(m: GameMap, v: Vale): Generator<void, Floor> {
     sh2.fragmentShader = SHADE + '\n' + sh2.fragmentShader.replace('#include <map_fragment>', PICK);
   };
   mat.customProgramCacheKey = () => 'vale-floor';
+  leafLight(mat, 'ground');
   const group = new THREE.Group(), BLOCK = 128;
   for (let z = z0; z < z0 + sh; z += BLOCK) for (let x = x0; x < x0 + sw; x += BLOCK) {
     const mesh = new THREE.Mesh(square(x, z, Math.min(BLOCK, x0 + sw - x), Math.min(BLOCK, z0 + sh - z), up), mat);

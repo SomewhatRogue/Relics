@@ -22,7 +22,14 @@ The numbers and sums are in `src/client/lowview.ts` (tested), the camera in `thr
 - **Sky and hills** for the hour (`three/lowsky3d.ts`), drawn by code in flat bands.
 - **Past the edge** the land carries on, its own floor mirrored (`ground.ts`), no kerb.
 - **What stands between you and the lens** thins to a dot pattern round your hero (`three/seefade.ts`), never the ground itself.
-- **Marks:** near ones and the nearest beyond. Small life and chimney smoke only within 24 tiles. Figures past 46 tiles are not drawn.
+- **Marks:** near places and the nearest beyond; of the foes the goal is about, the nearest two, small, over their heads, never the one you are aiming at.
+- **Friends** off the screen have an icon at the edge toward them, always (`friendmark.ts`): their class's mark, their name's first letters, how far past 15 tiles, red and
+  beating when down. It keeps clear of the thumbs, the bars, the cards and the warnings, by the same measuring (`edgewarndraw.ts`).
+- **Words** over a body are one at a time, the one that matters most, with one number, sized by how big the body is drawn and gone before they would hide it (`lowwords.ts`).
+  Your own are under your feet.
+- **Light:** a blow winding up casts none on the ground, a flash falls off in three flat steps, and lamps and spells lift what grows by two of its own tones at the most (`vale/leaflight.ts`).
+- **The horizon** is 27.5% down on the upright phone and on a laptop, so what stands on it is whole. The place's name is at the left on a phone, at the right on a laptop, never over the road.
+- Small life and chimney smoke only within 24 tiles. Figures past 46 tiles are not drawn.
 - **Mouse aim** is the ground under the pointer.
 
 ## What the maps want next, in order

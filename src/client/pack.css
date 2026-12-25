@@ -142,6 +142,12 @@ body #pack .head .count.full { color: var(--i-danger); }
 body #pack .head span:empty { display: none; }
 body #pack .head span { flex: 1; min-width: 0; font-size: 13px; }
 body #pack .head span:empty + .kn, body #pack .head .count + .kn { margin-left: auto; }
+/* On an upright phone the note under the heading, on one line of its own: beside it, it had a word to a line. */
+@media (max-width: 520px) {
+  body #pack .head { flex-wrap: wrap; row-gap: 6px; }
+  body #pack .head .kn { margin-left: auto; }
+  body #pack .head span { order: 9; flex: 1 0 100%; }
+}
 body #pack .kn { white-space: nowrap; padding: 0 14px; }
 body #pack button.kn em { display: inline-block; min-width: 20px; margin-left: 6px; padding: 3px 4px 2px; font: inherit; font-style: normal; text-align: center;
   color: #2e1a08; background: linear-gradient(180deg, #ffe08a, #c8902e); box-shadow: 0 0 0 1px var(--i-outline), inset 1px 1px 0 var(--i-leaf-hi); }
