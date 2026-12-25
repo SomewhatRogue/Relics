@@ -140,6 +140,8 @@ export class Overlay {
       }
       if (e.attack?.unblockable && e.attack.t < e.attack.windup) drawText(g, '!', Math.round(x - 1), Math.round(y - 9 - (Math.floor(now * 6) % 2)), '#ffd040');
     }
+    /** What is already written up there, for the next words to keep clear of: the names, then each word said. */
+    const said: SayBlock[] = [];
     // Friends' names over their heads; a downed hero's count (a flat figure's card carries that).
     for (const h of room.heroes) {
       const [hx, hy] = lerp('h:' + h.id, h.x, h.y), [x, y] = P(hx, (CRISP ? 2.4 : BOXFIGS ? 1.75 : 1.5) + up(h.z, hx, hy), hy);
@@ -154,6 +156,7 @@ export class Overlay {
         if (m.low && me && Math.hypot(h.x - me.x, h.y - me.y) > FRIEND.drawn) continue;
         const name = headName(h);
         drawText(g, name, Math.round(x - textWidth(name) / 2), Math.round(y - 6), '#9ad8a8');
+        said.push({ x, y: y - 6, lines: [name] });
       }
     }
     // A hound's name, over its head (cards3d.ts says which shows).
@@ -171,7 +174,6 @@ export class Overlay {
     }
     if (!m.low) friendMarks(g, room, meId, (x, y) => P(x, 1, y), this.W, this.H, 16, 16);
     this.marks(room, meId, m, P, lerp, now);
-    const said: SayBlock[] = [];
     for (const t of fx.texts) {
       if (m.low && t.max < READ_LIFE) continue;
       let [x, y] = at(t.x, t.y, (t.up ?? 0) * 0.75);
