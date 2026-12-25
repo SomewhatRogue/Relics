@@ -135,7 +135,7 @@ describe('the crisp Rogue', () => {
       e.beat({ moving: false }), down(k + ' stopped'), e.run('charge', full(k)), down(k + ' held');
       e.run('down', 1), expect(e.p.pel[1]).toBeLessThan(0.2), e.run('idle', 0.8), down(k + ' raised');
       for (const relic of ['vanish', 'knives', 'smoke', 'hook'] as const) e.run('throw', 0.3, { relic }), e.run('idle', 0.2);
-      e.run('roll', 0.22, { rollDx: 0, rollDy: -1 }), e.run('hurt', 0.25, { actDur: 0.25 }), e.run('cut', 1.4), e.run('idle', 0.2), down(k + ' after');
+      e.run('roll', 0.22, { rollDx: 0, rollDy: -1 }), e.run('stun', 0.3), e.run('hurt', 0.25, { actDur: 0.25 }), e.run('cut', 1.4), e.run('idle', 0.2), down(k + ' after');
     }
     expect(JSON.stringify(keys)).toBe(before);
   });

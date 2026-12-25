@@ -14,7 +14,7 @@ const m = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quater
 export function leg(g: Bones, p: KP, s: Side): void {
   const x = s === 'R' ? -1 : 1, f = s === 'R' ? p.fR : p.fL, F = g['ft' + s], lying = Math.abs(p.pr[2]) > 0.8, flat = p.pr[0] > 0.7;
   hip.set(x * HIPX, 0, 0).applyMatrix4(g.pel.matrix);
-  foot.set(f[0], f[1] + SOLE + (f[3] > 0 ? Math.sin(Math.min(1.5, f[3])) * 0.12 : 0), f[2]);
+  foot.set(f[0], f[1] + SOLE + (f[3] > 0 ? Math.sin(Math.min(1.5, f[3])) * 0.15 : 0), f[2]);
   // Knees bend the way the hips face, the feet turning them out; lying down (or stretched out in the air), the way he lies.
   lying ? q.copy(g.pel.quaternion) : q.setFromEuler(eu.set(flat ? p.pr[0] : p.pr[0] * 0.4, 0, 0));
   const w = lying ? 0 : f[4];

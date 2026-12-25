@@ -21,7 +21,7 @@ import { dashPose, flyPose, holdPose, longPose } from './rogueblend';
 import { CLAWS_R, RAKED } from './rogueclaws';
 import { BACKSTAB, COCKED, DAGGERS_R, FOLLOW, NEXT, SLIDE_R, SWORD_R, THROWN } from './roguecuts';
 import { rogueFidget, weave } from './rogueidle';
-import { AWAY_R, EASY_R, FALLEN_R, KNEEL_R, KNEES_R, READY_R, SKID, STRUCK_R, WINCE_R } from './roguekeys';
+import { AWAY_R, DAZED_R, EASY_R, FALLEN_R, KNEEL_R, KNEES_R, READY_R, SKID, STRUCK_R, WINCE_R } from './roguekeys';
 import { rogueRun } from './roguerun';
 import { DROPPED, FAN, FEED, FIND, LOB, PUFF, RISE, SINK, VEIL } from './rogueskills';
 
@@ -109,6 +109,11 @@ export class RogueMoves {
         const t = h.actT, d = Math.max(0.2, h.actDur || 0.25);
         t < 0.17 ? keyed(out, [[0, this.from], [0.035, STRUCK_R, 1.5], [0.09, STRUCK_R], [0.17, WINCE_R, 1.4]], t) : mixInto(out, WINCE_R, this.ready, 0.5 * smooth(clamp((t - 0.17) / (d - 0.1))));
         return 'hurt';
+      }
+      case 'stun': {
+        const t = held20(now) * 3.2, s = Math.sin(t), c = Math.cos(t);
+        copyP(out, DAZED_R), (out.pel[0] += s * 0.07), (out.pr[2] += s * 0.1), (out.ch[2] -= s * 0.2), (out.ch[0] += c * 0.1), (out.hd[2] += s * 0.35), (out.hd[1] += c * 0.25), (out.hR[0] += s * 0.1), (out.hL[0] += s * 0.1);
+        return 'dazed';
       }
       case 'down': {
         const t = h.actT;

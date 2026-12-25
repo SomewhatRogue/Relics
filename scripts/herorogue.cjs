@@ -24,6 +24,7 @@ exports.poses = (w) => {
     ['slide', [go(), { t: 0.6, h: { act: 'attack', heavy: false, combo: 0, slide: true }, v: 6 }], 0.88],
     ['step sink', STEP, 0.55], ['step rise', STEP, 0.67], ['stab up', STEP, 0.717], ['stab', STEP, 0.8],
     ['vanish up', skill('vanish'), 0.54], ['vanish', skill('vanish'), 0.58], ['vanish end', skill('vanish'), 0.65], ['knives back', skill('knives'), 0.59], ['knives', skill('knives'), 0.64], ['smoke back', skill('smoke'), 0.6], ['smoke', skill('smoke'), 0.667], ['smoke end', skill('smoke'), 0.78],
+    ['stunned', [idle(0), { t: 0.5, h: { act: 'stun', actDur: 3 } }], 1.1], ['carrying', [idle(0), { t: 0.5, h: { act: 'carry' } }], 1.1],
     ['hurt', [idle(0), { t: 0.5, h: { act: 'hurt', actDur: 0.25 } }], 0.58], ['wince', [idle(0), { t: 0.5, h: { act: 'hurt', actDur: 0.25 } }], 0.67], ['down', [idle(0), { t: 0.5, h: { act: 'down', actDur: 20 } }], 1.8], ['raised', [idle(0), { t: 0.5, h: { act: 'down', actDur: 20 } }, idle(1.8)], 2.03]);
   if (w === 'daggers') list.push(['long still', [idle(0), { t: 0.5, h: { act: 'cut' } }], 0.9], ['long through', [idle(0), { t: 0.5, h: { act: 'cut' } }], 1.17], ['long closed', [idle(0), { t: 0.5, h: { act: 'cut' } }], 1.85]);
   return list;

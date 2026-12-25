@@ -18,7 +18,7 @@
 - **The dash's afterimages** were of today's figure, which is not drawn under `?crisp`, so there were none. `dashfx3d.ts` now draws whatever `userData.ghost` offers
   (`rogueghost.ts`: his own body, sunk to smoke). Without it, as before.
 - His Deep skill, the long cut, has its own poses as well: the stillness, the cut, the blade put away.
-- 5,000 to 5,600 triangles in 2 draws (3 in a cut), and 2 in the shadow. Sheets: `poses:daggers` (`rapier` the claws, `poisoner`), `strip:<kit>:<move>`, `four`, `looks:<kit>`; his moments are in `scripts/herorogue.cjs`.
-- Not done: edges and badges on the cloak; being stunned, carried or thrown (today's figure read); no sign on him while VANISH lasts (the pose does not know the room's time).
+- 5,000 to 5,600 triangles in 2 draws (3 in a cut), and 2 in the shadow; about 0.1 to 0.15 ms a frame on the processor in node here, as the Ranger's (the knight 0.19, the Mage 0.45). Sheets: `poses:daggers` (`rapier` the claws, `poisoner`), `strip:<kit>:<move>`, `four`, `looks:<kit>`; his moments are in `scripts/herorogue.cjs`.
+- Not done: edges and badges on the cloak; carrying a goblin, being carried or thrown (today's figure read); no sign on him while VANISH lasts (the pose does not know the room's time).
 
 Claude Opus 5.6
