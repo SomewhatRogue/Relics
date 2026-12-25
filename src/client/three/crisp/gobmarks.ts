@@ -6,10 +6,13 @@ import type { Affix } from '../../../shared/elites';
 import type { Enemy } from '../../../sim/types';
 import type { Bones } from './gobarms';
 import { blob, cut, loft, thorn, type Ring } from './kit';
-import { BONE, CHARRED, CUT, EMBER, HIDE, IRON, OILED, RUST, SKIN, SKIND, type Ramp } from './paint';
+import { BONE, CHARRED, CLOAK, CUT, EMBER, GOLD, HAIR, HIDE, IRON, OILED, PIT, RUST, SKIN, SKIND, type Ramp } from './paint';
 
-/** The marks to draw on `e`, as a key: its plates are gone once cracked, and a quick one shows only by its pace. */
-export const marksOf = (e: Enemy): string => (e.elite?.length ? e.elite.filter((a) => a !== 'quick' && !(a === 'plated' && e.cracked)).sort().join('+') : '');
+/** The marks to draw on `e`, as a key: its plates are gone once cracked, and a quick one shows only by its pace. (An ironhide's own plate gone: `bare`. The blower's horn is his gear, no mark. One with a name of its own: `named`.) */
+export const marksOf = (e: Enemy): string => {
+  const own = e.variant === 'ironhide' && e.cracked ? 'bare' : '', of = e.elite?.length ? e.elite.filter((a) => a !== 'quick' && !(a === 'plated' && (e.cracked || e.variant === 'ironhide')) && !(a === 'horn' && e.role === 'blower')).sort().join('+') : '';
+  return [own, of, e.name || e.champ ? 'named' : ''].filter(Boolean).join('+');
+};
 const has = (marks: string, a: Affix) => marks.includes(a);
 /** Wears a helm, so no hair. */
 export const helmed = (marks: string) => has(marks, 'plated');
@@ -24,6 +27,15 @@ export function mark(g: Bones, marks: string): void {
     blob(g.hd, IRON, [0.172, 0.13, 0.196], [0, 0.105, 0.004], [0, 0, 0], (v) => { if (v.y < 0.05) v.y = 0.05; if (v.x > 0.4 && v.y > 0.4) v.x -= 0.18; }, false, 10, 7);
     loft(g.hd, RUST, [[0.125, 0.178, 0.202, 0, 0.004], [0.1, 0.18, 0.204, 0, 0.004]], { seg: 12, open: true });
     cut(g.hd, IRON, [[-0.016, 0.03], [0.016, 0.03], [0.012, -0.11], [-0.012, -0.11]], 0.02, [0, 0.1, 0.212], [0.05, 0, 0]);
+  }
+  if (marks.includes('named')) {
+    // Red across the eyes and down the jaw, a ring of finger bones, somebody's skull at the belt, a hank of hair stood up through a brass ring.
+    for (const s of [1, -1]) cut(g.hd, CLOAK, [[0.012, 0.03], [0.07, 0.06], [0.135, 0.04], [0.12, 0.012], [0.06, 0.03], [0.012, 0.008]].map(([x, y]) => [x * s, y]), 0.02, [0, 0.066, 0.207], [0.24, s * 0.42, 0]), cut(g.jw, CLOAK, [[-0.012, 0.03], [0.012, 0.03], [0.006, -0.05]], 0.02, [s * 0.05, -0.045, 0.165]);
+    for (let i = 0; i < 9; i++) { const a = -1.3 + i * 0.325; thorn(g.ch, BONE, 0.016, 0.075, [Math.sin(a) * 0.125, 0.315 - Math.cos(a) * 0.03, Math.cos(a) * 0.118], [Math.PI - 0.15, 0, 0]); }
+    blob(g.pel, BONE, [0.06, 0.055, 0.065], [0.13, -0.03, 0.075], [0, 0.4, 0], undefined, false, 8, 5), blob(g.pel, BONE, [0.036, 0.026, 0.03], [0.142, -0.075, 0.1], [0, 0.4, 0], undefined, false, 6, 4);
+    for (const s of [1, -1]) blob(g.pel, PIT, [0.015, 0.016, 0.012], [0.146 + s * 0.022, -0.028, 0.132 - s * 0.01], [0, 0.4, 0], undefined, false, 5, 4);
+    loft(g.hd, GOLD, [[0, 0.04, 0.04], [0.05, 0.036, 0.036]], { at: [0, 0.17, -0.05], rot: [-0.35, 0, 0], seg: 7, open: true });
+    for (const [x, l, a] of [[0, 0.34, -0.5], [0.02, 0.28, -0.8], [-0.02, 0.3, -0.3]]) thorn(g.hd, HAIR, 0.04, l, [x, 0.19, -0.055], [a, 0, x * 8], -0.12, 5);
   }
   if (has(marks, 'gorging')) {
     blob(g.jw, CUT, [0.092, 0.05, 0.075], [0, -0.052, 0.12], [0, 0, 0], undefined, false, 7, 5);
@@ -46,8 +58,8 @@ export function mark(g: Bones, marks: string): void {
 
 const dyes = new Map<string, readonly Ramp[]>();
 /** The goblin's paints as this leader wears them: soaked in lamp oil, or burnt black. */
-export function dyed(paints: readonly Ramp[], marks: string): readonly Ramp[] {
-  const to = has(marks, 'ember') ? CHARRED : has(marks, 'oiled') ? OILED : null, k = to === CHARRED ? 'c' : 'o';
+export function dyed(paints: readonly Ramp[], marks: string, sort = ''): readonly Ramp[] {
+  const to = has(marks, 'ember') || sort === 'stoker' ? CHARRED : has(marks, 'oiled') ? OILED : null, k = to === CHARRED ? 'c' : 'o';
   if (!to) return paints;
   let d = dyes.get(k);
   if (!d) dyes.set(k, (d = paints.map((r) => (r === SKIN ? to[0] : r === SKIND ? to[1] : r))));

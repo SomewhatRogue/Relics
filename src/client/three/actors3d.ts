@@ -152,10 +152,12 @@ export class Actors {
     // The figures are flat cards (cards3d.ts) unless ?figs=3d: then these, built from boxes.
     for (const h of room.heroes) if (BOXFIGS || route1Hero(h)) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H, room.map, h.id === meId);
     this.crisp?.end();
-    this.crisp?.gobs.begin();
+    this.crisp?.gobs.begin(now, isLand(room.map) ? (x, z) => groundLv(room.map, x, z) * LEDGE_H : (x, z) => levelAt(room.map, x, z) * LEDGE_H);
     const here = room.map.vale ? room.heroes.find((h) => h.id === meId) : undefined, until = performance.now() + FOE_MS;
     for (const e of room.enemies) {
       const off = here ? Math.hypot(e.x - here.x, e.y - here.y) : 0;
+      // (A goblin dead is the crisp one's own to draw, room and all: crisp/crispdead.ts.)
+      if (e.act === 'dead' && this.crisp && room.map !== ARENA && this.fell(room, e, now, lerp, off < FOE_SEEN)) continue;
       if ((BOXFIGS || route1Foe(e)) && off < FOE_SEEN) this.foe(room, e, now, lerp, off < FOE_NOW || performance.now() < until);
       // (Route 1: a small goblin's blow has no floor cone; the goblin flashes just before it lands instead: foe().)
       if (e.attack && !e.attack.run && (e.act === 'attack' || (e.boss?.who === 'listener' && e.boss.lmove === 'rise')) && !(route1Foe(e) && quietTell(e))) {
@@ -268,6 +270,13 @@ export class Actors {
     // The lit threshold with its arrow out, in front of every way out (../exitmark.ts).
     if (room.exitOpen) exitMats(room.map).forEach((t, i) => this.things.get('exitmat' + i, `${t.w}:${t.d}:${t.out}:${t.dir}`, () => ({ root: makeExitMat(t) })).root.position.set(t.x, 0, t.y));
     for (const p of [this.heroes, this.foes, this.folk, this.hounds, this.villagers, this.teles, this.things, this.chests]) p.end();
+  }
+
+  /** One dead that the crisp goblins draw, near enough to (`near`): true, and today's figure is left out of it. */
+  private fell(room: ArenaRoom, e: ArenaRoom['enemies'][number], now: number, lerp: Lerp, near: boolean): boolean {
+    if (!near) return this.crisp!.gobs.has(e);
+    const [x, y] = lerp('e:' + e.id, e.x, e.y);
+    return this.crisp!.gobs.dead(e, x, bodyLv(room.map, x, y, e.z) * LEDGE_H, y, room.time, now);
   }
 
   /** `make`: its figure may be made now if it hasn't one (else it waits for a frame with time to spare). */

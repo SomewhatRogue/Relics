@@ -27,21 +27,31 @@ export const PLANK: Ramp = { t: [0x14110e, 0x28211b, 0x43382c, 0x5e5040, 0x7c6d5
 /** A block of dressed stone; sacking. */
 export const STONE: Ramp = { t: [0x2b2a28, 0x4d4b47, 0x7b786f, 0xa9a598, 0xd2cdbc], rim: 0x6c707a };
 export const SACK: Ramp = { t: [0x1c1711, 0x393023, 0x5e503a, 0x82714f, 0xa08d66], rim: 0x565450 };
+/** Cord and plaited straw; lime daubed on wood. */
+export const CORD: Ramp = { t: [0x2a2316, 0x4e4228, 0x80704a, 0xad9b6a, 0xd2c294], rim: 0x6c664e };
+export const LIME: Ramp = { t: [0x5c594e, 0x858172, 0xaca793, 0xcfcab4, 0xece8d6], rim: 0x8c8c84 };
 export const HIDE: Ramp = { t: [0x120c08, 0x23170e, 0x3b2818, 0x563c22, 0x6e5130], rim: 0x3a3430 };
 export const RAG: Ramp = { t: [0x170d0a, 0x2c1a12, 0x47291a, 0x633c24, 0x7a4c2e], rim: 0x453630 };
 export const RUST: Ramp = { t: [0x1c1310, 0x3a2a24, 0x64544c, 0x98897c, 0xdcd0c0], metal: true, rim: 0x6c6e78 };
 export const IRON: Ramp = { t: [0x121216, 0x25262c, 0x41434b, 0x666a74, 0x9da2ac], metal: true, rim: 0x4c5464 };
 export const HAIR: Ramp = { t: [0x08070a, 0x100e13, 0x1d1920, 0x322b33, 0x4a414a], rim: 0x2c3040 };
 /** Goblin skin under lamp oil, black with a wet shine; and burnt (its skin, its darker skin). */
-export const OILED: [Ramp, Ramp] = [{ t: [0x08080a, 0x111215, 0x1e2023, 0x33373a, 0xa8b0b4], metal: true, rim: 0x4a525c }, { t: [0x060607, 0x0d0d10, 0x17181b, 0x282a2e, 0x7a8286], metal: true, rim: 0x383e46 }];
-export const CHARRED: [Ramp, Ramp] = [{ t: [0x0a0807, 0x16110f, 0x272019, 0x3b322b, 0x575046], rim: 0x4a2c1c }, { t: [0x080606, 0x110d0b, 0x1d1713, 0x2c2520, 0x403a33], rim: 0x3a2418 }];
+export const OILED: [Ramp, Ramp] = [{ t: [0x08080a, 0x14161a, 0x2a2e33, 0x515a60, 0xb4bcc0], metal: true, rim: 0x4a525c }, { t: [0x060607, 0x101115, 0x212429, 0x3d444a, 0x8a9296], metal: true, rim: 0x434a54 }];
+/** Lamp oil itself, wet. */
+export const BLACKOIL: Ramp = { t: [0x070607, 0x100e10, 0x1b181a, 0x2e2a2c, 0x9aa0a2], metal: true, rim: 0x3a3e46 };
+export const CHARRED: [Ramp, Ramp] = [{ t: [0x0a0807, 0x18120f, 0x2f2720, 0x544a40, 0x746a5c], rim: 0x4e3020 }, { t: [0x080606, 0x120e0b, 0x231c17, 0x3e352d, 0x574e44], rim: 0x3e281a }];
+/** What is inside them: blood and raw flesh, dark and wet, lit like anything else (a cut on a living one stays CUT, seen in any light). */
+export const GORE: Ramp = { t: [0x24070a, 0x430b0d, 0x6b1212, 0x8f1f18, 0xc24a38], metal: true, rim: 0x4a141a };
+export const MEAT: Ramp = { t: [0x32090c, 0x5a1113, 0x86231d, 0xa8392c, 0xc9604a], rim: 0x5e1c20 };
 const flat = (h: number): Ramp => ({ t: [h, h, h, h, h], glow: true });
-export const BLACK = flat(0x050407), EMBER = flat(0xff9a3c);
+export const BLACK = flat(0x050407), EMBER = flat(0xff9a3c), FLAME = flat(0xe0601c);
+/** What burns in a hexer's skull. */
+export const HEXED = flat(0x9ad83e);
 /** A goblin's gape and eye pits, its eyes and the heat in the middle of them, and a fresh cut. */
 export const MAW = flat(0x14060a), PIT = flat(0x080506), EYE = flat(0xff4422), HOT = flat(0xffc070), CUT = flat(0xb01c14);
 
-/** What a pixel is, in the crisp target's alpha (layer.ts reads it): a hero (a ghost where hidden), anyone else, a foe behind a tree (a ghost, redder), a blade's trail. */
-export const TAG = { hero: 1, foe: 0.965, treed: 0.945, smear: 0.8 };
+/** What a pixel is, in the crisp target's alpha (layer.ts reads it): a hero (a ghost where hidden), anyone else, a foe behind a tree (a ghost, redder), a blade's trail; and a goblin, whose line is drawn another way far off (laypass.ts). */
+export const TAG = { hero: 1, gob: 0.98, foe: 0.965, treed: 0.945, smear: 0.8 };
 /** `uFl`: what has hold of the body. */
 export const FLASH = { none: 0, hit: 1, ice: 2, burned: 3 };
 
@@ -52,6 +62,8 @@ export interface Wear {
   uSunK: { value: number }; uFl: { value: number };
   /** One bone flashed white alone (a shield's catch), or -1. */
   uFlBone: { value: number }; uTag: { value: number };
+  /** Far off (0 to 1): more of it takes its lighter tones, so what is small on the screen is not one dark mark. */
+  uFar: { value: number };
 }
 
 const palettes = new Map<readonly Ramp[], THREE.DataTexture>();
@@ -69,7 +81,7 @@ function palette(paints: readonly Ramp[]): THREE.DataTexture {
 }
 export const KEY = new THREE.Vector3(-0.5, 0.62, 0.6).normalize();
 export function wear(paints: readonly Ramp[], tag = TAG.hero): Wear {
-  return { tPaint: { value: palette(paints) }, uLit: { value: new THREE.Color(1, 1, 1) }, uKey: { value: KEY.clone() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunK: { value: 0 }, uFl: { value: 0 }, uFlBone: { value: -1 }, uTag: { value: tag } };
+  return { tPaint: { value: palette(paints) }, uLit: { value: new THREE.Color(1, 1, 1) }, uKey: { value: KEY.clone() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunK: { value: 0 }, uFl: { value: 0 }, uFlBone: { value: -1 }, uTag: { value: tag }, uFar: { value: 0 } };
 }
 
 // (The sun's shadow is asked for this far toward the sun: a wall or a tree shades him, his own shield never speckles him.)
@@ -102,7 +114,7 @@ const FRAG = /* glsl */ `
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
-uniform sampler2D tPaint; uniform vec3 uLit, uKey; uniform float uSunK, uFl, uFlBone, uTag;
+uniform sampler2D tPaint; uniform vec3 uLit, uKey; uniform float uSunK, uFl, uFlBone, uTag, uFar;
 flat varying float vPaint; flat varying float vBone; varying vec3 vN;
 vec4 tone(int i){ return texelFetch(tPaint, ivec2(i, int(vPaint + 0.5)), 0); }
 void main(){
@@ -114,6 +126,7 @@ void main(){
   bool shade = uSunK > 0.2 && getShadowMask() < 0.5, metal = kind > 0.3;
   if (shade) v = min(v, 0.5);
   v -= max(0.0, -N.y) * 0.16; // (faces turned down fall away faster: the weight sits low on the figure)
+  v += uFar * 0.13;
   vec3 c = v > 0.80 ? tone(3).rgb : v > 0.575 ? tone(2).rgb : v > 0.36 ? tone(1).rgb : tone(0).rgb;
   if (!shade && (metal ? reflect(-uKey, N).z > 0.90 : v > 0.955)) c = tone(4).rgb;
   if (N.x > 0.5 && N.z < 0.62 && N.y > -0.35 && v <= 0.575) c = tone(5).rgb; // (a cool edge from behind)

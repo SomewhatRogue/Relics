@@ -6,6 +6,8 @@ import { KITS, sortOf, type GobSort } from '../src/client/three/crisp/gobarms';
 import { gobShape } from '../src/client/three/crisp/crispgob';
 import { CrispGoblin } from '../src/client/three/crisp/crispgobbody';
 import { marksOf } from '../src/client/three/crisp/gobmarks';
+import { newOdd } from '../src/client/three/crisp/gobheld';
+import { odd } from '../src/client/three/crisp/gobodd';
 import { WAYS, string } from '../src/client/three/crisp/gobways';
 import { newPose, type KP } from '../src/client/three/crisp/pose';
 import { ARCHER, SCRAPPER, VARIANTS } from '../src/shared/tuning';
@@ -32,7 +34,13 @@ describe('crisp goblin sorts', () => {
     expect(sortOf(e({ bow: true }))).toBe('bow');
     expect(sortOf(e({ bow: true, variant: 'roofer' }))).toBe('bow');
     expect(sortOf(e({ variant: 'shield' }))).toBe('shield');
-    for (const o of [{ kind: 'butcher' }, { variant: 'hexer' }, { name: 'X' }]) expect(sortOf(e(o))).toBe(null);
+    for (const v of ['netter', 'torch', 'hexer', 'drummer', 'banner', 'oiler', 'sapper', 'stoker', 'ironhide']) expect(sortOf(e({ variant: v }))).toBe(v);
+    // (The valley's own three go by their part in the pack: shared/vale/foes.ts.)
+    expect([sortOf(e({ variant: 'lunger', role: 'runner' })), sortOf(e({ role: 'blower' })), sortOf(e({ variant: 'shield', role: 'rank' })), sortOf(e({ bow: true, role: 'rankbow' }))]).toEqual(['runner', 'blower', 'rank', 'bow']);
+    expect(sortOf(e({ kind: 'butcher', name: 'X' }))).toBe('butcher');
+    for (const o of [{ kind: 'spider' }, { variant: 'planker' }, { boss: { who: 'latch' } }]) expect(sortOf(e(o))).toBe(null);
+    expect([sortOf(e({ name: 'X', variant: 'heavy' })), marksOf(e({ name: 'X' }))]).toEqual(['heavy', 'named']);
+    expect([marksOf(e({ role: 'blower', elite: ['horn'] })), marksOf(e({ variant: 'ironhide' })), marksOf(e({ variant: 'ironhide', cracked: true }))]).toEqual(['', '', 'bare']);
     expect([marksOf(e({ elite: ['quick'] })), marksOf(e({ elite: ['plated'] })), marksOf(e({ elite: ['plated'], cracked: true }))]).toEqual(['', 'plated', '']);
   });
 
@@ -47,6 +55,27 @@ describe('crisp goblin sorts', () => {
       expect(late, s).toEqual(hold);
       expect(Math.hypot(...hit.hR.map((v, i) => v - hold.hR[i])), s).toBeGreaterThan(0.25);
       expect(at(s, a.windup + a.active + 1e-4).hR[2], s).toBeCloseTo(hit.hR[2], 2);
+    }
+  });
+
+  it('puts every sort in every pose with nothing lost: no bone without a place, no foot under the ground', () => {
+    for (const s of SORTS) {
+      const b = new CrispGoblin(s), w = WAYS[s];
+      for (const p of [...w.stand.map(([, k]) => k), w.hurt, w.glare, w.cower, ...(w.ease ? [w.ease] : [])]) {
+        b.pose(p);
+        for (const [n, o] of Object.entries(b.g)) expect(Number.isFinite(o.position.lengthSq() + o.quaternion.lengthSq()) && Math.abs(o.quaternion.length() - 1) < 1e-3, `${s} ${n}`).toBe(true);
+        expect(Math.min(p.fL[1], p.fR[1]), s).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it('lets go of what it throws when the room does, and has another by the time it is done', () => {
+    for (const [s, kind] of [['netter', 'net'], ['oiler', 'lob']] as const) {
+      const a = { kind, windup: 0.8, active: 0.1, recover: 0.8, t: 0 } as unknown as EnemyAttack, o = newOdd(), e = { attack: a } as Enemy, seen: [number, boolean][] = [];
+      expect(WAYS[s].has(a), s).toBe(true);
+      for (; a.t < 1.7; a.t += 1 / 60) odd(o, e, 'blow', a.t, 1 / 60, 0), seen.push([a.t, o.empty]);
+      for (const [t, gone] of seen) if (t < 0.8 - 1e-6) expect(gone).toBe(false);
+      expect(seen.find(([t]) => t >= 0.8)![1]).toBe(true), expect(seen.at(-1)![1]).toBe(false);
     }
   });
 

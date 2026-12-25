@@ -7,14 +7,14 @@
 import { KITS, type GobSort } from './gobarms';
 import { helmed, mark } from './gobmarks';
 import { blob, cut, loft, sculpt, thorn, type Part, type Shape } from './kit';
-import { BONE, CLOAK, CLOTH, CUT, EMBER, EYE, GOLD, HAIR, HIDE, HOT, IRON, MAW, PALE, PIT, PLANK, RAG, RUST, SACK, SKIN, SKIND, STONE, WOOD, type Ramp } from './paint';
+import { BLACKOIL, BONE, CHARRED, CLOAK, CLOTH, CORD, CUT, EMBER, EYE, FLAME, GOLD, GORE, HAIR, HEXED, HIDE, HOT, IRON, LIME, MAW, MEAT, PALE, PIT, PLANK, RAG, RUST, SACK, SKIN, SKIND, STONE, WOOD, type Ramp } from './paint';
 
-export const GOB_PAINTS: readonly Ramp[] = [SKIN, SKIND, BONE, HIDE, RAG, RUST, IRON, HAIR, MAW, PIT, EYE, HOT, CUT, WOOD, CLOTH, PLANK, CLOAK, STONE, SACK, GOLD, EMBER, PALE];
+export const GOB_PAINTS: readonly Ramp[] = [SKIN, SKIND, BONE, HIDE, RAG, RUST, IRON, HAIR, MAW, PIT, EYE, HOT, CUT, WOOD, CLOTH, PLANK, CLOAK, STONE, SACK, GOLD, EMBER, PALE, GORE, MEAT, CORD, LIME, FLAME, HEXED, BLACKOIL, CHARRED[0]];
 export const gobPaint = (r: Ramp) => GOB_PAINTS.indexOf(r);
 /** Thigh, shin, upper arm, forearm; where the hips and shoulders joint. */
 export const TH = 0.27, SN = 0.27, UA = 0.27, FA = 0.29, HIPX = 0.075, SHX = 0.145, SHY = 0.31;
 /** Jaw, ears and eyes ride the head and the cuts the chest (crispgobbody.ts); the rest stand free. */
-const BONES = ['pel', 'ch', 'hd', 'jw', 'erR', 'erL', 'eyR', 'eyL', 'thR', 'thL', 'snR', 'snL', 'ftR', 'ftL', 'uaR', 'uaL', 'faR', 'faL', 'haR', 'haL', 'kn', 'cu0', 'cu1', 'cu2'] as const;
+export const BONES = ['pel', 'ch', 'hd', 'jw', 'erR', 'erL', 'eyR', 'eyL', 'thR', 'thL', 'snR', 'snL', 'ftR', 'ftL', 'uaR', 'uaL', 'faR', 'faL', 'haR', 'haL', 'kn', 'cu0', 'cu1', 'cu2'] as const;
 type G = Record<string, Part>;
 type P2 = [number, number][];
 const side = (pts: P2, s: number): P2 => pts.map(([a, b]) => [a * s, b]);
@@ -100,6 +100,6 @@ const shapes = new Map<string, Shape>();
 export function gobShape(sort: GobSort = '', marks = ''): Shape {
   let s = shapes.get(sort + ':' + marks);
   const k = KITS[sort];
-  if (!s) shapes.set(sort + ':' + marks, (s = sculpt([...BONES, ...(k.bones ?? [])], GOB_PAINTS, (g) => { trunk(g), face(g, !k.hood && !helmed(marks)), limb(g, 'R', true), limb(g, 'L', !!(k.holds || k.grip)), k.make(g), mark(g, marks); })));
+  if (!s) shapes.set(sort + ':' + marks, (s = sculpt([...BONES, ...(k.bones ?? [])], GOB_PAINTS, (g) => { trunk(g), face(g, !k.hood && !helmed(marks)), limb(g, 'R', true), limb(g, 'L', !!(k.holds || k.grip)), k.make(g, marks), mark(g, marks); })));
   return s;
 }

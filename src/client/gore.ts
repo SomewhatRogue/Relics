@@ -5,12 +5,13 @@
  */
 import type { FightEvent } from '../sim/types';
 import type { Fx } from './fx';
+import type { Way } from './deathways';
 import { spray } from './fxhit';
 import { DEEP, DRY } from './waterfield';
 import { OX, OY, PX } from './world';
 
 /** `chunk`: a bit of the body, not blood (the 2.5D view's goblins burst into their own pieces instead: three/death3d.ts). */
-interface Gib { x: number; y: number; z: number; vx: number; vy: number; vz: number; col: string; size: number; head: boolean; big: boolean; bounced: boolean; gone?: boolean; chunk?: boolean }
+interface Gib { x: number; y: number; z: number; vx: number; vy: number; vz: number; col: string; size: number; head: boolean; big: boolean; bounced: boolean; gone?: boolean; chunk?: boolean; /** The death it came of (deathways.ts). */ way?: Way }
 
 /** A death's word over it (BEHEADED, CUT DOWN...) only now and then (Kyle, 2026-12-06: "don't always show the words"). */
 const now = (p: number) => Math.random() < p;
@@ -62,8 +63,13 @@ export class Gore {
     this.fx.shake = Math.max(this.fx.shake, Math.min(8, 3 + n));
   }
 
-  /** A goblin died (x, y in screen pixels). */
-  death(ev: Extract<FightEvent, { k: 'death' }>, x: number, y: number): void {
+  /** A goblin died (x, y in screen pixels); `way` the note kept of it. */
+  death(ev: Extract<FightEvent, { k: 'death' }>, x: number, y: number, way?: Way): void {
+    const from = this.gibs.length;
+    this.spill(ev, x, y);
+    for (let i = from; i < this.gibs.length; i++) this.gibs[i].way = way;
+  }
+  private spill(ev: Extract<FightEvent, { k: 'death' }>, x: number, y: number): void {
     const fx = this.fx, big = ev.kind === 'butcher', neck = big ? 18 : 10, l = Math.hypot(ev.dx, ev.dy) || 1, dx = ev.dx / l, dy = ev.dy / l;
     if (ev.how === 'behead') {
       this.gibs.push({ x, y, z: neck, vx: dx * 70 + (Math.random() - 0.5) * 30, vy: dy * 40, vz: 120, col: SKIN[0], size: big ? 5 : 3, head: true, big, bounced: false });

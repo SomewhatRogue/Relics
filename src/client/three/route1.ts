@@ -44,14 +44,14 @@ export const route1Foe = (e: Enemy) => ROUTE1 && (JOINTED_BOSSES.has(e.boss?.who
  */
 const goblinDeath = (e: Enemy) => (!e.boss || e.boss.who === 'hempen' || JOINTED_BOSSES.has(e.boss.who)) && e.kind !== 'nest' && !DUMMIES.has(e.kind) && (e.death === 'halve' || e.death === 'behead' || e.death === 'opened' || e.death === 'fall' || e.death === 'burn' || e.death === 'burst');
 
-/** Empty the cards of the figures drawn as models. After cards3d's putCards. */
-export function emptyCards(f: Figs, room: ArenaRoom, lerp: Lerp): void {
+/** Empty the cards of the figures drawn as models (`fell`: the dead drawn crisp, whatever they died of). After cards3d's putCards. */
+export function emptyCards(f: Figs, room: ArenaRoom, lerp: Lerp, fell: (e: Enemy) => boolean = () => false): void {
   const none = () => {};
   for (const h of room.heroes) if (route1Hero(h)) {
     const [x, z] = lerp('h:' + h.id, h.x, h.y);
     f.put('h' + h.id, x, bodyLv(room.map, x, z, h.z) * LEDGE_H, z, none, { pool: 0 });
   }
-  for (const e of room.enemies) if (route1Foe(e)) {
+  for (const e of room.enemies) if (route1Foe(e) || fell(e)) {
     const [x, z] = lerp('e:' + e.id, e.x, e.y);
     f.put('e' + e.id, x, bodyLv(room.map, x, z, Math.max(0, e.z ?? 0)) * LEDGE_H, z, none, { pool: 0 });
   }

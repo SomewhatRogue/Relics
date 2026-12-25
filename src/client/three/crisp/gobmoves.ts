@@ -79,6 +79,8 @@ export function gobPose(out: KP, n: GobNow): string {
   if (e.act === 'stunned') return hurting(out, e.id, t, ways), 'hurt';
   if (e.act === 'flinch') return copyP(out, ways.cower), 'cower';
   if (e.feeding || e.snareUntil > t || (e.act !== 'idle' && e.act !== 'chase')) return '';
+  const own = ways.own?.(out, e, t);
+  if (own) return own;
   if (e.moving) return scurry(out, n.walk, n.full, n.scr, ways.run), 'run';
   const ease = e.alert === false && !!ways.ease;
   return prowl(out, e.id, t, n.turned, n.turning, ways, ease), ease ? 'ease' : 'prowl';

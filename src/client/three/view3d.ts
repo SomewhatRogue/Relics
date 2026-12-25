@@ -308,8 +308,12 @@ export class View3D {
   /** How much your hero is walking back toward the low camera, eased: 0 still or away, 1 straight at it. */
   private down = 0;
   private lastHero: [string, number] | null = null;
-  private goingDown(id: string, y: number, dt: number): number {
-    const v = this.lastHero?.[0] === id && dt > 0 ? (y - this.lastHero[1]) / dt : 0;
+  /** How long yet (s) a blow's shove counts as no walk of theirs. */
+  private shoved = 0;
+  /** (`push`: how fast a blow is throwing them toward the lens. That is not turning back: the view stays down for it.) */
+  private goingDown(id: string, y: number, dt: number, push = 0): number {
+    this.shoved = push > 0.5 ? 0.2 : Math.max(0, this.shoved - dt);
+    const v = this.lastHero?.[0] === id && dt > 0 && !this.shoved ? (y - this.lastHero[1]) / dt : 0;
     this.lastHero = [id, y];
     return (this.down += (Math.max(0, Math.min(1, v / 3)) - this.down) * easing(8, dt));
   }
@@ -345,7 +349,7 @@ export class View3D {
         HOLE.value.set(sx, this.view.H - sy, this.view.ppu * 5.5);
       }
       // A cutscene's point of interest (the Stoker coming): the camera eases there instead.
-      if (this.view.lowOn) f ? this.view.lowFollow(f.x, map.vale ? groundLv(map, f.x, f.y) * LEDGE_H : 0, f.y, 0.6, f.snap ? 99 : dt * 0.36, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined) : this.view.lowFollow(hx, this.heroUp, hy, wantLift(this.goingDown(me.id, hy, dt), { x: hx, y: hy }, room.enemies), dt, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined);
+      if (this.view.lowOn) f ? this.view.lowFollow(f.x, map.vale ? groundLv(map, f.x, f.y) * LEDGE_H : 0, f.y, 0.6, f.snap ? 99 : dt * 0.36, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined) : this.view.lowFollow(hx, this.heroUp, hy, wantLift(this.goingDown(me.id, hy, dt, me.kvy), { x: hx, y: hy }, room.enemies), dt, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined);
       else if (f) this.view.follow(map, f.x, f.y, f.snap ? 99 : dt * 0.36, fx.shake);
       else {
         // Upright: the hero's feet kept between the top HUD and the touch cluster (phoneband.ts).
@@ -415,7 +419,7 @@ export class View3D {
       if (ROUTE1) this.captives.update(room, now), this.remains.update(room, now), this.beasts.update((x, y) => bodyLv(room.map, x, y, levelAt(room.map, x, y)) * LEDGE_H, now);
       this.chars?.put(this.figs, room, meId, others, lerp, now);
       this.sprites?.put(this.figs, room, lerp, now);
-      if (ROUTE1) emptyCards(this.figs, room, lerp);
+      if (ROUTE1) emptyCards(this.figs, room, lerp, this.actors.crisp?.gobs.has);
       this.figs.end();
     }
     this.ground!.decals(fx);
