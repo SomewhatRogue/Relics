@@ -34,3 +34,7 @@
 - Signs: each shape stands a little before the last, so a red cross is a cross. The little icons over people show within 15 tiles, not over the roofs from the bottom of the town.
 - **Left for the town's next builder:** the foot of the Market Steps is three tiles from the head of the East Steps, so cutting the corner to the square takes you down to Rescue Row; cutaways that leave floating
   bits (63,16), (23,92), (70,26), (65,38); fishing (hint unreadable over pale stones, the hauler walks before the lens, no rod in the hand, the fish icon on the wrong bank); the phone's goal line cut short.
+
+**Dec 24, landed for Kyle to play** (Claude Opus 5.6): Wickhold remade and its people, falls and deaths in the new figures, goblins seen at twenty tiles, the long draw, the Rogue unseen. Full suite 3,161 pass; the
+four that fail: `exped`, `hempen` and `perfparity.sim` (old, on main before any of this) and `rarity`, which comes and goes at 1.258 against 1.25 (a day's own jobs, not a change here). A checker found nothing wrong
+with the two abilities alone; two players had not been tried when it landed.
