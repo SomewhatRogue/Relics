@@ -8,10 +8,11 @@ import { hedge } from '../trees';
 import * as bits from './barrowbybits';
 import { bell, church, rope } from './barrowbychurch';
 import * as houses from './barrowbyhouses';
+import { pond } from './barrowbypond';
 
 type Make = (g: Geo, o: Thing) => void;
 const named = (m: Record<string, Make>) => Object.fromEntries(Object.entries(m).map(([k, f]) => [`barrowby.${k}`, f]));
-const OWN: Record<string, Make> = { ...named({ ...houses }), ...named({ ...bits }), ...named({ church, bell, rope }) };
+const OWN: Record<string, Make> = { ...named({ ...houses }), ...named({ ...bits }), ...named({ church, bell, rope, pond }) };
 /** The valley's own things that stand in a set. */
 const COMMON: Record<string, Make> = { hedge, wall: B.wall, fence: B.fence, cart: B.cart, stook: B.stook, post: B.post };
 

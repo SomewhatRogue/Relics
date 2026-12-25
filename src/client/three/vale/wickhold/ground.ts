@@ -13,7 +13,7 @@ import type { Ground } from '../../ground';
 import * as B from '../build';
 import { Geo } from '../geo';
 import { GRASS, HAY } from '../ramps';
-import { ash, bush, farTree } from '../trees';
+import { ash, bush, oak } from '../trees';
 import { BLOW, paint } from '../valeground';
 import { paveSteps, within } from './floor';
 import { AT_HEIGHT, TOWN_MAKERS, type Make } from './index';
@@ -30,7 +30,8 @@ function outside(g: Geo, up: (x: number, z: number) => number): void {
     const x = r.range(-8, 84), z = r.range(-40, -9);
     if (Math.abs(x - 56) < 5) continue;
     const t = new Geo(), s = r.range(0.7, 1);
-    farTree(t, r.next() < 0.5 ? 'oak' : 'ash', 1 + (i % 4)), g.take(t, x, up(x, z), z, s);
+    const k = r.next() < 0.5 ? 'oak' : 'ash';
+    (k === 'oak' ? oak : ash)(t, { k, x: 0, y: 0, seed: 1 + (i % 4) }, 0.12), g.take(t, x, up(x, z), z, s);
   }
 }
 /** Grass by the blade wherever grass is laid, inside the walls. */

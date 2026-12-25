@@ -9,8 +9,8 @@ export const lowDepth = (z: number): number => (LOW_NEAR * LOW_FAR) / (LOW_FAR -
 
 /** For the shaders: x 1 while the low view is on, y how fast the ground runs away a pixel at a tile's depth, z and w where the haze begins and is full. */
 export const LOWU = { uLow: { value: new THREE.Vector4(0, 0, 34, 150) }, uHaze: { value: new THREE.Color(0.2, 0.22, 0.26) } };
-/** For what hides your hero (seefade.ts): the hero from the eye (xyz) and w 1 while on; the world's up from the eye, w the eye's height. */
-export const SEEU = { uSeeAt: { value: new THREE.Vector4() }, uSeeUp: { value: new THREE.Vector4(0, 1, 0, 0) } };
+/** For what hides your hero (seefade.ts): the hero from the eye (xyz) and w 1 while on; the world's up from the eye, w the eye's height; and where the eye (xy) and the hero (zw) stand on the map. */
+export const SEEU = { uSeeAt: { value: new THREE.Vector4() }, uSeeUp: { value: new THREE.Vector4(0, 1, 0, 0) }, uSeeLine: { value: new THREE.Vector4() } };
 
 export class LowCam {
   readonly cam = new THREE.PerspectiveCamera(46, 1, LOW_NEAR, LOW_FAR);
@@ -45,6 +45,7 @@ export class LowCam {
     LOWU.uLow.value.y = 1 / (n.up * ((H * this.fine) / 2 / Math.tan((n.fov * RAD) / 2)));
     this.v.set(x, ground + 1.3, z).applyMatrix4(c.matrixWorldInverse);
     SEEU.uSeeAt.value.set(this.v.x, this.v.y, this.v.z, 1);
+    SEEU.uSeeLine.value.set(c.position.x, c.position.z, x, z);
     this.v.set(0, 1, 0).transformDirection(c.matrixWorldInverse);
     SEEU.uSeeUp.value.set(this.v.x, this.v.y, this.v.z, c.position.y - ground);
   }

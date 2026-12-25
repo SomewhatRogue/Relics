@@ -10,6 +10,7 @@ import { Rng } from '../../../shared/rng';
 import type { Thing, ThingKind } from '../../../shared/vale/things';
 import type { Ground } from '../ground';
 import { toonize } from '../post';
+import { STANDS } from '../seefade';
 import * as B from './build';
 import { FLOCK, Flock } from './flock';
 import { floorSteps, groundUp } from './floor';
@@ -40,6 +41,7 @@ export const BLOW = { uBlow: { value: new THREE.Vector4(0, 0, 0, 0) } };
 /** Paint on facets, under the room's light. `sway`: grass and corn, which lean with the wind and away from your hero. */
 export function paint(sway: boolean): THREE.MeshLambertMaterial {
   const m = toonize(new THREE.MeshLambertMaterial({ vertexColors: true, side: sway ? THREE.DoubleSide : THREE.FrontSide }));
+  m.defines = { ...m.defines, ...STANDS };
   if (!sway) return m;
   const was = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {

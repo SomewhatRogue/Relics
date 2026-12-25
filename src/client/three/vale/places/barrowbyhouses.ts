@@ -92,15 +92,22 @@ export function burnt(g: Geo, o: Thing): void {
   const r = start(g, o, 1901), W = BURNT.w / 2, D = BURNT.d / 2, [a, b] = BURNT.door, [c, d] = BURNT.back, E = 3.9, R = 8.3;
   const foot = (p: [number, number], q: [number, number]) => { const n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.4)), at = (k: number): [number, number] => [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n]; for (let i = 0; i < n; i++) { const h = r.range(0.7, 1.35), u = at(i), v = at(i + 1); courses(g, u, v, 0, h, r, r.next() < 0.5 ? STONE : OLDSTONE, 0.62); const A: V = [u[0], h, u[1]], B: V = [v[0], h, v[1]], nx = (v[1] - u[1]) / 1.4, nz = -(v[0] - u[0]) / 1.4; g.quad(A, B, [B[0] + nx * 0.7, h, B[2] + nz * 0.7], [A[0] + nx * 0.7, h, A[2] + nz * 0.7], CHAR, 0.12); } };
   foot([-W, D], [a, D]), foot([b, D], [W, D]), foot([-W, -D], [-W, D]), foot([W, D], [W, -D]), foot([-W, -D + 0.6], [c, -D + 0.6]), foot([d, -D + 0.6], [W, -D + 0.6]), foot([W - 0.6, -D], [W - 0.6, D]);
-  const top = (x: number, z: number, y: number, l = 0) => g.limb([[x, 0.2, z], [x + l * 0.5, y * 0.6, z], [x + l, y, z]], [0.21, 0.19, y < E ? 0.12 : 0.17], CHAR, 5, (k) => (k % 2) * 0.16);
+  // (What is left of its walls comes to a man's belt: it hides nobody, so it is never thinned.)
+  g.whole(0, 0);
+  const top = (x: number, z: number, y: number, l = 0) => g.limb([[x, 0.2, z], [x, 0.8, z], [x, 0.9, z], [x + l * 0.5, y * 0.6, z], [x + l, y, z]], [0.21, 0.21, 0.21, 0.19, y < E ? 0.12 : 0.17], CHAR, 5, (k) => (k % 2) * 0.16);
+  const frame = g.count;
   // Posts: the west end whole, the east end down to stumps.
-  for (const z of [D - 0.2, -D + 0.2]) for (const [x, y] of [[-W + 0.2, E], [-W + 2.3, E], [-W + 4.5, z > 0 ? E : 3.1], [a, z > 0 ? 3.3 : 2.2], [b, 2.3], [W - 0.3, 1.9]]) top(x, z, y * r.range(0.96, 1.04), y < E ? r.range(-0.2, 0.2) : 0);
+  for (const z of [D - 0.2, -D + 0.2]) for (const [x, y] of [[-W + 0.2, E], [-W + 2.3, E], [-W + 4.5, z > 0 ? E : 3.1], [a, z > 0 ? 3.3 : 2.2]]) top(x, z, y * r.range(0.96, 1.04), y < E ? r.range(-0.2, 0.2) : 0);
   for (const z of [D - 0.2, -D + 0.2]) g.beam([-W, E, z], [-W + 4.7, E - 0.05, z], 0.34, CHAR, 0.14);
   for (const [x, l, q] of [[-W + 0.2, 1, 1], [-W + 1.6, 1, 1], [-W + 3, 1, 0.72], [-W + 4.4, 0.6, 0.35]]) { const m = (s: number, k: number): V => [x, E + (R - E) * k, s * (D - 0.1) * (1 - k)]; g.beam(m(1, -0.08), m(1, l), 0.26, CHAR, 0.16), g.beam(m(-1, -0.08), m(-1, q), 0.26, CHAR, 0.1); }
   g.beam([-W - 0.3, R, 0], [-W + 3.3, R - 0.1, 0], 0.3, CHAR, 0.16), g.beam([-W + 0.2, 5.9, 1.4], [-W + 0.2, 5.9, -1.4], 0.22, CHAR, 0.14);
   // A few laths still on the ribs, a beam fallen from the ridge, what was under it.
   for (const [k, l] of [[0.16, 3.2], [0.36, 2.6], [0.55, 3], [0.76, 1.8]]) g.beam([-W - 0.1, E + (R - E) * k + 0.14, (D - 0.1) * (1 - k) + 0.1], [-W + l, E + (R - E) * k + r.range(-0.12, 0.14), (D - 0.1) * (1 - k) + 0.1], 0.13, CHAR, 0.2);
-  g.beam([-1.6, 4, -0.6], [2.2, 0.3, 1.2], 0.36, CHAR, 0.18), g.beam([0.4, 0.25, -1.8], [3.4, 0.5, -0.2], 0.3, CHAR, 0.12), g.beam([-3.2, 0.2, 0.6], [-1, 0.24, 1.8], 0.26, CHAR, 0.1);
+  g.beam([-1.6, 4, -0.6], [2.2, 0.3, 1.2], 0.36, CHAR, 0.18);
+  // (All that stands up black at this end is one thing to the lens: from the far side its beams crossed the whole picture.)
+  g.whole(frame, 5.4, 0.85, -2.6, 0, true);
+  for (const z of [D - 0.2, -D + 0.2]) for (const [x, y] of [[b, 2.3], [W - 0.3, 1.9]]) top(x, z, y * r.range(0.96, 1.04), r.range(-0.2, 0.2));
+  g.beam([0.4, 0.25, -1.8], [3.4, 0.5, -0.2], 0.3, CHAR, 0.12), g.beam([-3.2, 0.2, 0.6], [-1, 0.24, 1.8], 0.26, CHAR, 0.1);
   for (let i = 0; i < 12; i++) g.lump(r.range(-W + 0.8, W - 2), 0.05, r.range(-D + 0.8, D - 0.6), r.range(0.25, 0.6), r.range(0.1, 0.24), r.range(0.2, 0.4), CHAR, r, 0.25, r.range(0, 0.16), 3, 6);
   // The chimney stands, its hearth open to the room, a pot still on its hook.
   const x = W - 1.1;

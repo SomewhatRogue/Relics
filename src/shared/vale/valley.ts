@@ -12,25 +12,28 @@ import { THEMES } from '../terrain.js';
 import type { TerrPlan } from '../territory.js';
 import { lightFor, timeOf } from '../timeofday.js';
 import type { Role } from '../encounters.js';
-import { DROVE } from './drove.js';
+import { fitting } from './crowns.js';
 import { drawUp } from './foes.js';
+import { DX, DY, LANE, LANE_FIELDS, LANE_ROADS } from './lane.js';
 import { PLACES } from './places/index.js';
 import { inField, offRoad, solids, type Field, type Thing, type Vale } from './things.js';
 
 export const VALLEY = { w: 512, h: 768 };
-const { w: W, h: H } = VALLEY, B = 512, DX = 219, DY = 656;
+const { w: W, h: H } = VALLEY, B = 512;
 type P = [number, number];
 const line = (half: number, ...p: P[]) => ({ half, pts: p.map(([x, y]) => ({ x, y })) });
 const roads: Vale['roads'] = [
   // Up from the gate through the drove, past the mill and away north to the crag.
   line(2, [256, 780], [256, 764], [253, 736], [255, 724], [260, 713], [259, 702], [253, 690], [255, 676], [260, 664], [254, 650], [272, B + 120], [268, B + 104], [286, B + 84], [284, B + 60], [276, B], [292, 452], [262, 396], [270, 330], [306, 268], [300, 200], [340, 140], [392, 96]),
-  line(1.4, [254, 650], [210, B + 140], [160, B + 124], [128, B + 116]), line(1.4, [160, B + 124], [122, B + 60], [116, B], [98, 440], [120, 360], [96, 280], [110, 190], [84, 110], [96, 40]),
+  line(1.4, [254, 650], [210, B + 140], [160, B + 124], [128, B + 116]), line(1.4, [160, B + 124], [164, B + 98], [146, B + 74], [122, B + 60], [116, B], [98, 440], [120, 360], [96, 280], [110, 190], [84, 110], [96, 40]),
   line(1.2, [253, 736], [200, 734], [150, 730], [96, 726], [62, 724]), line(1.4, [272, B + 120], [330, B + 112], [384, B + 98], [440, B + 68]),
   line(1.2, [384, B + 98], [430, B + 140], [470, B + 142], [500, B + 120], [470, 440], [420, 380], [440, 300], [400, 230]), line(1.2, [256, 745], [320, 738], [400, 732], [452, 724]),
 ];
 const fields: Field[] = [{ x: 346, y: B + 116, w: 46, h: 20, mat: 'stubble' }, { x: 36, y: B + 184, w: 25, h: 16, mat: 'crop' }];
 
-const allRoads = [...roads, ...PLACES.flatMap((q) => q.roads ?? [])], allFields = [...fields, ...PLACES.flatMap((q) => q.fields ?? [])];
+const allRoads = [...roads, ...PLACES.flatMap((q) => q.roads ?? []), ...LANE_ROADS], allFields = [...fields, ...PLACES.flatMap((q) => q.fields ?? []), ...LANE_FIELDS];
+/** Every place's open ground, where the lens must stand clear of trees too (crowns.ts). */
+export const OPEN = PLACES.flatMap((q) => q.open ?? []);
 
 /** On a place's own ground (place.ts), or within two tiles of it. */
 const owned = (x: number, y: number) => PLACES.some((q) => q.own.some((b) => x > b.x - 2 && y > b.y - 2 && x < b.x + b.w + 2 && y < b.y + b.h + 2));
@@ -43,8 +46,9 @@ export function woodAt(x: number, y: number): number {
 }
 
 function things(): Thing[] {
-  // (The drove as it was tried, set down by the gate; its own hedges at the edges left out.)
-  const out: Thing[] = DROVE.things.filter((o) => o.k !== 'mill' && o.y > 0).map((o) => ({ ...o, x: o.x + DX, y: o.y + DY, ...(o.x2 === undefined ? {} : { x2: o.x2 + DX, y2: o.y2! + DY }) }));
+  const out: Thing[] = [...LANE];
+  // (A tree too wide for where it fell is a narrower one, or none: nothing hangs over where the lens stands.)
+  const plant = (o: Thing) => { const t = fitting(o, allRoads, OPEN); if (t) out.push(t); };
   const mine = (x: number, y: number) => x > DX - 4 && x < DX + 80 && y > DY - 6;
   out.push({ k: 'mill', x: 258, y: B + 68, seed: 1 }), out.push(...[[0, 0], [3, -7], [9, -11], [16, -9]].map(([x, y], i): Thing => ({ k: 'rock', x: 236 + x, y: B + 92 + y, s: 0.7 + (i % 3) * 0.3, seed: i })));
   const r = new Rng(20261224), CELL = 6.5;
@@ -54,16 +58,15 @@ function things(): Thing[] {
     const road = Math.min(...allRoads.map((q) => offRoad(q.pts, px, py) - q.half)), wood = woodAt(px, py);
     if (road < 2.6 || allFields.some((f) => inField(f, px, py) > -2) || Math.hypot(px - 258, py - B - 68) < 34) continue;
     // (Kept back from the road in the wood too, so there is always sky over it.)
-    if (roll < wood * 0.8 && road > 4.5) out.push(pick < 0.42 ? { k: 'oak', x: px, y: py, s: s * 0.9, seed } : pick < 0.88 ? { k: 'ash', x: px, y: py, s, seed } : { k: 'thorn', x: px, y: py, s, seed });
-    else if (roll > 0.9 - wood * 0.25) out.push(pick < 0.7 ? { k: 'bush', x: px, y: py, s, seed } : pick < 0.85 ? { k: 'thorn', x: px, y: py, s, seed } : { k: 'rock', x: px, y: py, s: s * 0.9, seed });
+    if (roll < wood * 0.8 && road > 4.5) plant(pick < 0.42 ? { k: 'oak', x: px, y: py, s: s * 0.9, seed } : pick < 0.88 ? { k: 'ash', x: px, y: py, s, seed } : { k: 'thorn', x: px, y: py, s, seed });
+    else if (roll > 0.9 - wood * 0.25) plant(pick < 0.7 ? { k: 'bush', x: px, y: py, s, seed } : pick < 0.85 ? { k: 'thorn', x: px, y: py, s, seed } : { k: 'rock', x: px, y: py, s: s * 0.9, seed });
   }
   return out.push(...PLACES.flatMap((q) => q.things)), out;
 }
 
 let laid: Vale | null = null;
 const vale = (): Vale => (laid ??= {
-  things: things(), roads: [...allRoads, ...DROVE.roads.slice(1).map((q) => ({ half: q.half, pts: q.pts.map((p) => ({ x: p.x + DX, y: p.y + DY })) }))],
-  fields: [...allFields, ...DROVE.fields.map((f) => ({ ...f, x: f.x + DX, y: f.y + DY }))], skirt: 60,
+  things: things(), roads: allRoads, fields: allFields, skirt: 60,
   relief: {
     roll: 1.5,
     hills: [{ x: 262, y: B + 66, r: 66, h: 12 }, { x: 112, y: B + 108, r: 50, h: 6.5 }, { x: 404, y: 84, r: 110, h: 30 }, { x: 90, y: 90, r: 90, h: 14 }, { x: 200, y: 330, r: 60, h: 7 }, { x: 330, y: B + 30, r: 46, h: 5 }, ...PLACES.flatMap((q) => q.hills ?? [])],

@@ -49,7 +49,7 @@ export const ROPED: P[] = pts([109.4, 681.6], [106.4, 678], [103.6, 671.6], [98.
 /** The sunk lane: up from the south road, hedged in, and round by the shepherd's hut into the yard. */
 export const SUNK: P[] = pts([76, 725.4], [73.4, 717], [70.4, 708], [69.6, 696], [70.6, 684], [69.5, 672], [70.4, 660], [73, 650], [78, 643], [85.6, 637.6], [94, 633.4], [102, 631]);
 /** Ways the hungry have beaten through the corn, side to side. */
-const BEATEN: P[][] = [pts([126.4, 672], [132, 670.4], [140, 671.6], [147, 668]), pts([113.6, 664.4], [118, 662.8], [124, 661])];
+const BEATEN: P[][] = [pts([126.4, 672], [132, 670.4], [140, 671.6], [147, 668]), pts([113.6, 664.4], [118, 662.8], [120.8, 661.9])];
 
 export const ROADS: Vale['roads'] = [{ pts: lane, half: 1.35 }, { pts: SUNK, half: 1.15 }, { pts: ROPED, half: 0.62 }, ...BEATEN.map((p) => ({ pts: p, half: 0.6 }))];
 export const FIELDS: Field[] = [

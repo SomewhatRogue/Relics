@@ -4,12 +4,11 @@ import type { Thing } from '../../../../shared/vale/things';
 import { wheel } from '../build';
 import type { Geo, Ramp, V } from '../geo';
 import { CHAR, CLOTH, DAUB, HAY, LIT, OAK, OLDSTONE, PLANK, STONE, TIMBER } from '../ramps';
-import { cover, HEMP, LINEN, MOSS, SHINGLE } from './barrowbykit';
+import { cover, HEMP, LINEN, MOSS, SHINGLE, SOIL } from './barrowbykit';
 
 const WATER: Ramp = [0x10161b, 0x19242b, 0x26363d, 0x41565c, 0x8a9a94];
 const RAW: Ramp = [0x1f0c0c, 0x361312, 0x501b18, 0x6b2822, 0x8a4438];
 const BONE: Ramp = [0x4a4437, 0x736b57, 0x9a917a, 0xbdb59b, 0xdad3ba];
-const SOIL: Ramp = [0x1c1510, 0x2b2119, 0x3d3024, 0x524130, 0x6a5741];
 const GREENS: Ramp = [0x1a2419, 0x2b3b2a, 0x44583c, 0x667a50, 0x8f9c6a];
 const at = (g: Geo, o: Thing, seed = 1): Rng => (g.at(o.x, 0, o.y, o.t ?? 0, o.s ?? 1), new Rng(seed * 37 + (o.seed ?? 0) * 101 + Math.round(o.x * 3 + o.y * 7)));
 
@@ -77,22 +76,19 @@ export function pump(g: Geo, o: Thing): void {
   trough(g, o), at(g, o);
   g.beam([0.4, 0, -0.85], [0.4, 2.9, -0.85], 0.5, TIMBER, 0.08), g.box(0.4, 2.9, -0.85, 0.72, 0.2, 0.7, PLANK, 0.08), g.beam([0.4, 1.75, -0.7], [0.4, 1.6, 0.1], 0.18, CHAR, 0.24), g.beam([0.4, 2.5, -0.62], [-0.75, 2.75, -0.3], 0.13, CHAR, 0.24), g.beam([-0.75, 2.78, -0.3], [-0.95, 1.7, -0.25], 0.12, CHAR, 0.24), g.beam([0.1, 2.1, -0.56], [0.7, 2.1, -0.56], 0.1, CHAR, 0.24);
 }
-/** A duck pond, dark, with the sky in one end of it, its edge trodden to mud. */
-export function pond(g: Geo, o: Thing): void {
-  const r = at(g, o, 9), n = 18, rim = Array.from({ length: n }, (_, i) => 1 + Math.sin(i * 1.7) * 0.09 + r.range(-0.05, 0.05)), p = (i: number, k: number, y: number): V => { const a = (i / n) * 6.283; return [Math.cos(a) * 3.7 * rim[i % n] * k, y, Math.sin(a) * 2.3 * rim[i % n] * k]; };
-  for (let i = 0; i < n; i++) {
-    g.quad(p(i + 1, 1, 0.07), p(i, 1, 0.07), p(i, 1.2, 0.03), p(i + 1, 1.2, 0.03), SOIL, 0, 0.3 + (i % 3) * 0.12);
-    for (const [a, b, v] of [[0, 0.45, 0.2], [0.45, 0.8, 0.3], [0.8, 1.01, 0.12]]) g.quad(p(i, a, 0.05), p(i + 1, a, 0.05), p(i + 1, b, 0.05), p(i, b, 0.05), WATER, 0, v);
-  }
-  for (const [x, z, w, v] of [[-0.8, -0.9, 1.7, 0.8], [0.9, -0.5, 1.2, 0.95], [-1.5, 0.1, 1, 0.6], [0.3, 0.5, 1.5, 0.8], [1.7, 0.2, 0.7, 0.6]]) g.quad([x - w, 0.065, z], [x + w * 0.3, 0.065, z + 0.09], [x + w, 0.065, z], [x - w * 0.2, 0.065, z - 0.09], WATER, 0, v);
-  for (let i = 0; i < 70; i++) { const a = r.range(2.6, 6.4), k = r.range(0.95, 1.12), x = Math.cos(a) * 3.7 * k, z = Math.sin(a) * 2.3 * k, h = r.range(0.8, 1.9), l = r.range(-0.25, 0.25); g.tri([x - 0.05, 0, z], [x + 0.05, 0, z], [x + l, h, z], MOSS, 0, r.range(0.3, 0.85), 1); if (i % 5 === 0) g.box(x + l * 0.9, h - 0.15, z, 0.11, 0.36, 0.1, TIMBER, 0.05); }
-}
 /** Washing nobody took in: a sheet, a shift, a shirt, a small one. */
 export function washing(g: Geo, o: Thing): void {
   const r = at(g, o, 10), x2 = o.x2! - o.x, z2 = o.y2! - o.y, y = (k: number) => 2.75 - Math.sin(k * Math.PI) * 0.3, p = (k: number, d = 0, q = 0): V => [x2 * k, y(k) - d, z2 * k + q];
   for (const k of [0, 1]) g.beam([x2 * k, 0, z2 * k], [x2 * k + (k ? 0.12 : -0.12), 2.85, z2 * k], 0.17, PLANK, 0.06);
   for (let i = 0; i < 10; i++) g.beam(p(i / 10), p((i + 1) / 10), 0.05, HEMP, 0.1);
-  const L = Math.abs(x2), sheet = (k0: number, w: number, d: number, ramp: Ramp, torn = 0) => { const n = Math.max(2, Math.round(w / 0.36)); for (let i = 0; i < n; i++) { const a = k0 + (i / n) * (w / L), b = k0 + ((i + 1) / n) * (w / L), f = i % 2 ? 0.1 : -0.06, e = -f, l = torn && i > n - 2 ? d * 0.6 : d + Math.sin(i * 1.4) * 0.08; g.quad(p(a, l, f + 0.12), p(b, l + 0.04, e + 0.12), p(b, 0, 0.03), p(a, 0, 0.03), ramp, (i % 2 ? -0.14 : 0.06) + r.range(-0.03, 0.03)); } };
+  // (Broad falls of cloth with a narrow fold between, hung straight, the hem uneven: every pleat its own tone made a letter of it from the street.)
+  const L = Math.abs(x2), sheet = (k0: number, w: number, d: number, ramp: Ramp, torn = 0) => {
+    const n = Math.max(1, Math.round(w / 0.62));
+    for (let i = 0; i < n; i++) for (const [u0, u1, v] of [[0, 0.8, 0.66], [0.8, 1, 0.44]] as const) {
+      const a = k0 + ((i + u0) / n) * (w / L), b = k0 + ((i + u1) / n) * (w / L), hem = (k: number) => (torn && k > k0 + (w / L) * 0.7 ? d * 0.62 : d) + Math.sin(k * L * 2.1 + d * 5) * 0.11, z = v > 0.5 ? 0.12 : 0.05;
+      g.quad(p(a, d * 0.7, z), p(b, d * 0.7, z), p(b, 0, 0.03), p(a, 0, 0.03), ramp, 0, v), g.quad(p(a, hem(a), z + 0.05), p(b, hem(b), z + 0.05), p(b, d * 0.55, z + 0.02), p(a, d * 0.55, z + 0.02), ramp, 0, v - 0.12);
+    }
+  };
   const shirt = (k0: number, w: number, d: number, ramp: Ramp) => { sheet(k0, w, d, ramp); for (const s of [-1, 1]) { const a = k0 + (s < 0 ? 0 : w / L), q = a + (s * 0.42) / L; g.quad(p(Math.min(a, q), s < 0 ? 0.95 : 0.4, 0.1), p(Math.max(a, q), s < 0 ? 0.4 : 0.95, 0.1), p(Math.max(a, q), s < 0 ? 0.02 : 0.62, 0.06), p(Math.min(a, q), s < 0 ? 0.62 : 0.02, 0.06), ramp, -0.06); } };
   if (o.seed) shirt(0.1, 0.8, 1.2, DAUB), sheet(0.34, 1.5, 1.6, LINEN, 1), shirt(0.74, 0.7, 1, LINEN);
   else sheet(0.08, 1.9, 1.7, LINEN), shirt(0.47, 0.85, 1.25, DAUB), shirt(0.7, 0.55, 0.75, LINEN), sheet(0.85, 0.55, 0.9, CLOTH);
