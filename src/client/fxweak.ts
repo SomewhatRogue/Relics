@@ -10,6 +10,7 @@ import { DROVER_WORDS, FORK_WORDS, GATE_WORDS, LAMP_WORDS, PAIR_WORDS, PUZZLE_WO
 import type { FightEvent } from '../sim/types';
 import type { Fx } from './fx';
 import { EL_COL } from './palette';
+import { news } from './three/effects/news';
 
 /** True if it was one of these (and has been drawn). */
 export function weakFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
@@ -21,6 +22,8 @@ export function weakFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
   }
   if (ev.k === 'deflect') {
     fx.say(x, y - 30, 'BLOCKED', '#c8b090');
+    // (Under `?crisp` what flew into the shield comes off it: three/effects/flights.ts.)
+    if (news.on) return news.board(ev.x, ev.y), true;
     fx.burst(x, y - 10, 9, ['#ffffff', '#ffd27a', '#c8b090'], 65, true);
     fx.burst(x, y - 8, 4, ['#8a6a40', '#6a5030'], 35, false);
     return true;

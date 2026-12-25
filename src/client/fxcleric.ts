@@ -8,6 +8,7 @@
 import { CENSER } from '../shared/tuning';
 import type { FightEvent } from '../sim/types';
 import type { Fx } from './fx';
+import { news } from './three/effects/news';
 import { PX } from './world';
 
 const HOLY = ['#fff4c8', '#ffe08a', '#ffffff'], EMBER = ['#ffb040', '#ff7a2a', '#ffe08a'], STEEL = ['#c8c4d0', '#ffffff', '#ffd27a'];
@@ -29,8 +30,8 @@ export function clericFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean 
     case 'holysmite':
       // A pillar of light where the perfect smite fell, then gold rising in it.
       fx.flashes.push({ x, y: y - 10, r: 90, i: 1.5, c: [1, 0.92, 0.6], life: 0.3, max: 0.3 });
-      fx.rings.push({ x, y, life: 0.5, max: 0.5, col: '#ffe9a8', size: 26 }, { x, y, life: 0.35, max: 0.35, col: '#ffffff', size: 16 });
-      for (let i = 0; i < 5; i++) fx.burst(x, y - i * 8, 6, HOLY, 30, true, 40);
+      if (!news.on) fx.rings.push({ x, y, life: 0.5, max: 0.5, col: '#ffe9a8', size: 26 }, { x, y, life: 0.35, max: 0.35, col: '#ffffff', size: 16 });
+      if (!news.on) for (let i = 0; i < 5; i++) fx.burst(x, y - i * 8, 6, HOLY, 30, true, 40);
       fx.shake = Math.max(fx.shake, 3);
       return true;
     case 'coalburst':

@@ -107,7 +107,7 @@ export class Actors {
   fishTip: THREE.Object3D | null = null;
   /** The Mage's wand streaks (wandtrail3d.ts): view3d.ts adds them to the scene and steps them. */
   readonly wands = new WandTrails();
-  /** Magic and arrows in the locked look (effects/, under `?crisp`), in place of the old ones: view3d.ts begins and finishes each frame. */
+  /** Magic and everything thrown in the locked look (effects/, under `?crisp`), in place of the old ones: view3d.ts begins and finishes each frame. */
   readonly fxs = Effects.make(FX_LAYER, LEDGE_H);
   /** The Rogue's dash, a vanish and a reappearing with afterimages between (dashfx3d.ts): added, stepped and drawn by view3d.ts. */
   readonly dashes = new DashFx();
@@ -253,7 +253,7 @@ export class Actors {
       const ours = (b.kind === 'arrow' || b.kind === 'bolt') && room.heroes.some((h) => h.id === b.owner);
       placeBolt(this.things.get('b' + b.id, boltLook(b) + (ours ? ':ours' : ''), () => ({ root: makeBolt(b, ours) })).root, b, shotLv(room.map, b) * LEDGE_H);
     }
-    for (const j of room.javelins) placeJavelin(this.things.get('j' + j.id, '', () => ({ root: makeJavelin() })).root, j, gl(j.x, j.y));
+    for (const j of room.javelins) if (!this.fxs?.javelin(j)) placeJavelin(this.things.get('j' + j.id, '', () => ({ root: makeJavelin() })).root, j, gl(j.x, j.y));
     // (A wind-up bow's reach is dotted on the overlay, as in the flat view: found3d.ts.)
     room.zones.forEach((z, i) => z.kind !== 'sentry' && z.kind !== 'firewall' && z.kind !== 'stormring' && z.kind !== 'caltrops' && z.kind !== 'blinkburst' && z.kind !== 'taunt' && z.kind !== 'skystrike' && z.kind !== 'trap' && this.things.get('z' + i, String(z.r), () => ({ root: makeRing(z.r, 0xffd27a, true, 0.12) })).root.position.set(z.x, gl(z.x, z.y) + 0.04, z.y));
     // (Snares, smoke and steam, poison and oil: hazards3d.ts.)
@@ -315,7 +315,7 @@ export class Actors {
     if (r1) this.dashes.track(h, f.root, x, up, y, now);
     if (r1) this.crisp?.hero(h, f as KnightFig, x, up, y, now, me);
     // (After the crisp pose: spells gather at the wand's tip as it is drawn this frame, not the last.)
-    if (r1 && (f as KnightFig).cls === 'MAGE') this.fxs?.hand(h, (f as KnightFig).bladeTip);
+    if (r1) this.fxs?.hand(h, (f as KnightFig).bladeTip);
     if (h.hound && r1) {
       // (Jointed, in its coat, where it plays: houndr1.ts.)
       const d = h.hound, [dx, dy] = lerp('d:' + h.id, d.x, d.y), p = houndPlace(h, d, dx, dy, x, y, now), g = this.hounds.get('d' + h.id, 'r1' + houndKey(h.houndLook), () => makeHoundIn(h.houndLook));

@@ -7,12 +7,15 @@ import { POTIONS, type PotionId } from '../shared/potions';
 import type { FightEvent } from '../sim/types';
 import type { Fx } from './fx';
 import { coins } from '../shared/coins';
+import { burstAt, news } from './three/effects/news';
 
 const DIRT = ['#5a4a3a', '#6a5a48', '#3a3028'], OIL = ['#2a2418', '#4a3a1a', '#6a5a2a'], FIRE = ['#ff9a3c', '#ffd27a', '#ff6a2a'];
 
 export function foeFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
   switch (ev.k) {
     case 'impact':
+      // (Under `?crisp` a net, a pot and what comes of it are three/effects/thrown.ts.)
+      if (news.on && (ev.kind === 'net' || ev.kind === 'lob')) return false;
       if (ev.kind === 'net') return fx.burst(x, y - 4, 10, ['#a89a72', '#8a7a58'], 50, false), false;
       if (ev.kind === 'lob') return fx.burst(x, y - 2, 18, OIL, 70, false, 200, true), false;
       if (ev.kind === 'erupt') return fx.burst(x, y - 2, 26, DIRT, 90, false, 240, true), (fx.shake = Math.max(fx.shake, 3)), false;
@@ -60,7 +63,7 @@ export function foeFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
       fx.burst(x, y - 6, 6, FIRE, 30, true);
       return true;
     case 'oilup':
-      fx.burst(x, y - 4, 30, FIRE, 90, true);
+      news.on ? burstAt('fire', ev.x, ev.y, 1.1) : fx.burst(x, y - 4, 30, FIRE, 90, true);
       fx.shake = Math.max(fx.shake, 3);
       return true;
     case 'crows':

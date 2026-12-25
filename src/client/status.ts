@@ -6,6 +6,7 @@ import type { Enemy } from '../sim/types';
 import type { Ctx } from './draw';
 import { HS } from './heroscale';
 import { unheld } from '../sim/bosshold';
+import { news } from './three/effects/news';
 
 const TALL: Record<Enemy['kind'], number> = { butcher: 24, scrapper: 14, dummy: 18, swingDummy: 18, spider: 6, brood: 14, nest: 12 };
 
@@ -28,7 +29,7 @@ export function drawStatus(c: Ctx, e: Enemy, x: number, y: number, t: number): v
     g.globalAlpha = 1;
     return;
   }
-  if (e.snareUntil > t) {
+  if (e.snareUntil > t && !news.on) {
     // A net over it: a loose crosshatch, pegged at the corners.
     const left = Math.round(x - w - 1), top = Math.round(y - tall * 0.8);
     c.lit.fillStyle = '#8a7a5a';

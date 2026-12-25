@@ -5,6 +5,7 @@
  */
 import type { FightEvent } from '../sim/types';
 import type { Fx } from './fx';
+import { news } from './three/effects/news';
 import { toPx } from './world';
 
 const flash = (fx: Fx, x: number, y: number, r: number, i: number, c: [number, number, number], life = 0.16) =>
@@ -12,6 +13,8 @@ const flash = (fx: Fx, x: number, y: number, r: number, i: number, c: [number, n
 
 /** True if it was one of these (and has been drawn). */
 export function skillFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
+  // (Under `?crisp` what is thrown and shot is three/effects/.)
+  if (news.on && (ev.k === 'volleyshot' || ev.k === 'arrowfall' || ev.k === 'knives' || ev.k === 'sic')) return true;
   switch (ev.k) {
     case 'counterup':
       fx.burst(x, y - 2, 8, ['#8a8496', '#c8c4d0'], 40, false, 200, true);

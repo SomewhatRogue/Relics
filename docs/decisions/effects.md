@@ -64,3 +64,62 @@ A goblin's thrown stone is a `shot` with `stone` set, judged like its arrow: `th
 Javelins are `room.javelins`, not bolts: hook them where `placeJavelin` is called.
 
 Claude Opus 5.6
+
+## 2026-12-24: slice 2, everything thrown and shot, and slice 1's weak spots
+
+**In.** Thrown knives (one, and KNIVES' seven), the blowpipe's dart, the crossbow bolt, HEARTSEEKER, the relic javelin, the Ranger's net, VOLLEY, the
+mace's light and its far smite, the smoke bomb, flasks, the gall bomb, the lodestone, the Warrior's spear on its chain and the hook, a watch post's bolt;
+theirs: stones, pots of oil lit and unlit, nets, torches. STEAM, FLARE and SHATTER. Still two draws in all, and the same two pools.
+
+**Where things are** (`three/effects/`): `flights.ts` the room's bolts in the air and what becomes of each; `shafts.ts` how anything with a point flies
+and sticks; `lodged.ts` what is stuck in a body; `bits.ts` loose things on a real arc (sherds, ice, clods, a knife off a shield); `things.ts` and `lumps.ts`
+the things themselves, cut on the lathe in `turned.ts`; `thrown.ts` what goblins throw; `nets.ts`, `rain.ts` (VOLLEY), `holy.ts`, `smoke.ts`,
+`javelins.ts`, `chains.ts`; `mixes.ts` the strikes; `frame.ts` what every painter is told.
+
+**Calls made**
+
+- A shot is drawn between the room's last two ticks (thirty a second), as bodies are: at 36 tiles a second it jumped more than a tile a frame.
+- Where a shot went is worked out, since the room only takes the bolt away: a shield if a `deflect` came from there, else whoever was next on its line,
+  else it fizzled. It goes in the body it is drawn in, turns with it for 1.7 s, and drops.
+- Anything stuck in a wall sags at the tail: straight in, from behind him, all he saw was the end of it.
+- What goblins throw has only the blow in the room, judged as the wind-up ends. So it is held up from early in the wind-up and let go in time to land on that
+  moment, as today's squares were. The arm (today's rig, read) comes down a little after the thing has left it: the throw wants a pose of its own.
+- Ours mark where they land in a thin ring of dashes; theirs have the red warning already and get only a shadow.
+- Smoke is cut lumps, solid behind and holed in front, so a goblin in it stands out. It ducks out of telegraphs, as spikes do.
+- A net is over whoever the room has held in it, or flat on the ground: never both. The bundle in the hand is a lump of cord.
+- The smite's light is the mace's: thrown up over the spot, there by 0.6 of the room's delay, then the shaft. A perfect one is brighter, not wider: the
+  room judges both alike.
+
+**Slice 1's weak spots.** The big fireball has a pillar (flames on the shoulders of flames, about 3.4 tiles) from a burst of about 1 up. The storm tap is twice as
+thick, with a second strand from the start. The staff's flame gathers in the fork over his head: the new pose had already mended it.
+
+**Tried and dropped**
+
+- Smoke in rings of tone, dark edge to light heart: agates. Now lit from the upper left, like everything else.
+- The bomb's earth as straight spouts: planks. As wedges: right, but only for three drawings.
+- The oil's splash as strokes: a bundle of twigs. Now fat drops.
+- The loosing star of HEARTSEEKER as big as he is: hid the goblin.
+- The smite as one wide shaft of five tones: a plank of wood. Now a narrow one of three and six thin ones about it.
+- A net lying on the ground as well as over those in it: three nets from one.
+
+- Smoke in hard-edged lumps: smoke on a bare floor, boulders in the valley. Its dark side is always holed now, and its tones are closer.
+
+**Cost.** Measured on the page in a phone's shape with seven things going at once, my two meshes shown and hidden in turn: 2 draws and about 2,000 triangles. In
+facets (standing + ground, the most at any moment): a knife 60, KNIVES 810 as they land, dart 60, bolt 165, HEARTSEEKER 130, javelin 250, a net 140, VOLLEY
+1,310 + 110, a smoke 880, a smite 75, a lit pot from hand to fire 935 + 120, the bomb 720, the chained spear 105, the biggest fireball 1,800 (it was 1,440).
+
+**Known gaps**
+
+- A goblin has no throwing pose, so what it holds up is near its hand, not in it.
+- The Rogue and the Cleric were looked at with other bodies standing in (theirs are on their own branches): see where a knife, a dart and the light leave them.
+- That a friend sees the same is tested on a copy of the room as it would be sent, not with two browsers.
+- HEARTSEEKER is stopped by a shield-bearer's board, and drawn so, because the room stops it (sim/board.ts); shared/skillkit.ts says it goes through.
+- Still old: a glinted bolt's bright line (fxranger.ts), a hurled goblin, what bosses throw, the javelin's blue-green light on the grass (roomlights.ts).
+- A dart is hard to pick out at 25 tiles. It flies 9.
+- Not measured on a real phone.
+
+**A fault caught on the way:** the drawing's clock for a goblin's throw could reach the end of the wind-up a frame before the room's, and the pot broke twice.
+A throw is now kept till its blow is over.
+The same early frame put a goblin's net flat on the ground as well as over whoever it caught. A flat net now goes the moment the room says someone is in it.
+
+Claude Opus 5.6
