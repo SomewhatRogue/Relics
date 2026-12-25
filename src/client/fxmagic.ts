@@ -6,7 +6,7 @@ import { COAL } from './copy';
 import { POTIONS, TIERS, TIER_ORDER } from '../shared/tuning';
 import type { FightEvent } from '../sim/types';
 import type { Fx } from './fx';
-import { burstAt, isEl, jumpTo, landed, news, quickHit } from './three/effects/news';
+import { burstAt, isEl, jumpTo, landed, news, posted, quickHit } from './three/effects/news';
 import { EL_COL, EL_LIGHT } from './palette';
 import { toPx } from './world';
 import { shown } from '../shared/shown';
@@ -21,6 +21,7 @@ export function magicFx(fx: Fx, ev: FightEvent, x: number, y: number): void {
       // A watch post's bolt (sim/campguard.ts): no bolt of the room's flies, so the bolt is drawn here, a pale streak
       // five pixels long going the whole way at the speed the room counts its flight by.
       if (ev.far) {
+        if (news.on) return posted(ev.x, ev.y, ev.dx, ev.dy, ev.far, CAMP_GUARD.speed);
         const sp = CAMP_GUARD.speed * 16, life = ev.far / CAMP_GUARD.speed;
         for (let i = 0; i < 5; i++) fx.parts.push({ x: x - ev.dx * i * 1.6, y: y - 10 - ev.dy * i * 1.6, vx: ev.dx * sp, vy: ev.dy * sp, life, max: life, col: i < 2 ? '#e8dfb8' : '#8a7a56', glow: true, grav: 0, stick: false });
         break;

@@ -20,6 +20,7 @@ import { CRISP } from '../crisp/crispon';
 import { type RoomLights, light, newLit } from '../crisp/light';
 import { STEEL, wear } from '../crisp/paint';
 import { Bits } from './bits';
+import { chains } from './chains';
 import { Facets } from './facets';
 import * as fire from './fire';
 import { CHEST, Flights } from './flights';
@@ -33,7 +34,7 @@ import * as mixes from './mixes';
 import * as nets from './nets';
 import { type Path, type Strike, news } from './news';
 import { Rain } from './rain';
-import { STORM_LOW } from './ramps';
+import { STORM, STORM_LOW } from './ramps';
 import { Clouds } from './smoke';
 import * as storm from './storm';
 import { Theirs } from './theirs';
@@ -135,7 +136,7 @@ export class Effects implements Frame {
       if (!e) { storm.stream(this.k, x, y, z, x + h.fx * (1 + 0.5 * built), y, z + h.fy * (1 + 0.5 * built), false, built, flare, this.step, seed); continue; }
       const [ex, ez] = lerp('e:' + e.id, e.x, e.y), ey = this.floor(ex, ez) + CHEST;
       storm.stream(this.k, x, y, z, ex, ey, ez, true, built, flare, this.step, seed);
-      if (o && this.step % 3 !== 1) storm.fork(this.k, ex, ey, ez, ...this.chest(lerp('e:' + o.id, o.x, o.y)), 0.026, 0.2, seed + this.step, STORM_LOW, 0.2);
+      if (o && this.step % 3 !== 1) storm.fork(this.k, ex, ey, ez, ...this.chest(lerp('e:' + o.id, o.x, o.y)), 0.045, 0.24, seed + this.step, this.step % 3 ? STORM_LOW : STORM, 0.3);
     }
   }
   private chest([x, z]: [number, number]): [number, number, number] { return [x, this.floor(x, z) + CHEST, z]; }
@@ -147,7 +148,7 @@ export class Effects implements Frame {
   /** After the actors: what flew and is gone, the strikes, and all of it to the card. */
   finish(): void {
     this.flights.finish(this);
-    this.thrown.draw(this), this.theirs.draw(this), this.rain.draw(this);
+    this.thrown.draw(this), this.theirs.draw(this), this.rain.draw(this), chains(this);
     for (const s of news.strikes) {
       if (!s.live) continue;
       if (s.fresh) {

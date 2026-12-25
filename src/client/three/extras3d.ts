@@ -16,6 +16,7 @@ import type { Ctx } from '../draw';
 import { pose } from '../held';
 import { drawHook } from '../relicsdraw';
 import { drawStatus } from '../status';
+import { news } from './effects/news';
 import { drawLoad } from '../xbowmark';
 import { drawDarts } from '../dartmark';
 import { ROUTE1 } from './route1';
@@ -114,7 +115,8 @@ export function drawExtras(g: CanvasRenderingContext2D, x: Extra): void {
     drawStatus(c, e, sx, sy, room.time);
   }
   // The grappling hook's line, from the thrower's hand.
-  for (const k of room.hooks) {
+  // (Under `?crisp`: effects/chains.ts.)
+  if (!news.on) for (const k of room.hooks) {
     const o = room.heroes.find((h) => h.id === k.owner);
     if (!o) continue;
     const [ox, oy] = lerp('h:' + o.id, o.x, o.y), [hx, hy] = P(ox, 0.35 + up(o.z), oy), [kx, ky] = P(k.x, 0.4, k.y);

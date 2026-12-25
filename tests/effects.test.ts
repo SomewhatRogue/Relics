@@ -25,7 +25,7 @@ const cam = () => {
 };
 const lights = () => ({ group: new THREE.Group(), amb: new THREE.AmbientLight(0xffffff, 2), sky: new THREE.DirectionalLight(0xffffff, 2) });
 const bolt = (o: Partial<Bolt>): Bolt => ({ id: 1, owner: 'me', kind: 'spark', x: 36, y: 64, dx: 0, dy: -1, speed: 17, range: 9, travelled: 4, burst: 0, el: 'fire', traits: [], hit: [], state: 'fly', ...o }) as unknown as Bolt;
-const room = (o: object = {}) => ({ time: 0, map: { w: 80, h: 80 }, heroes: [{ id: 'me', x: 36, y: 68 }], enemies: [], bolts: [], ...o }) as unknown as ArenaRoom;
+const room = (o: object = {}) => ({ time: 0, map: { w: 80, h: 80 }, heroes: [{ id: 'me', x: 36, y: 68 }], enemies: [], bolts: [], javelins: [], zones: [], smokes: [], slicks: [], ...o }) as unknown as ArenaRoom;
 const path = (o: Partial<Path> = {}): Path => ({ x: 10, y: 1, z: 10, g: 0, dx: 1, dz: 0, ox: 0, oy: 0, oz: 0, flew: 5, speed: 20, range: 0, seed: 3, ...o });
 /** A frame of it, and how many facets it took. */
 const frame = (e: Effects, r: ArenaRoom, now: number) => {
@@ -70,11 +70,19 @@ describe('on', () => {
     // At the room's own size: the reach on the event, the wider arc of the big one.
     expect(news.strikes.filter((s) => s.live).map((s) => [s.kind, s.r, s.arc])).toEqual([['burst', 1.2, 0], ['jump', 0, 0], ['fan', 4, 100]]);
   });
-  it('a burst of no element (a bomb) is still the old one', () => {
+  it('a burst of no element is a bomb, as wide as the room judged it', () => {
     news.drawing();
     const fx = paper();
     magicFx(fx, { k: 'burst', x: 5, y: 5, r: 2, el: '' }, 80, 80);
-    expect(fx.parts.length).toBe(36);
+    expect(fx.parts.length).toBe(0);
+    expect(news.strikes.filter((s) => s.live).map((s) => [s.kind, s.r])).toEqual([['blast', 2]]);
+  });
+  it('steam, a flare and ice shattering keep their word and lose their squares', () => {
+    news.drawing();
+    const fx = paper();
+    for (const k of ['steam', 'flare', 'shatter'] as const) magicFx(fx, { k, x: 5, y: 5 }, 80, 80);
+    expect([fx.parts.length, fx.rings.length, fx.texts]).toEqual([0, 0, ['STEAM', 'FLARE', 'SHATTER']]);
+    expect(news.strikes.filter((s) => s.live).map((s) => s.kind)).toEqual(['steam', 'flare', 'shatter']);
   });
   it('one strike a landing: the hits inside a burst add none', () => {
     news.drawing();
@@ -84,12 +92,12 @@ describe('on', () => {
 });
 
 describe('what is drawn', () => {
-  it('only its own kinds; the rest stay with the old drawing', () => {
+  it('everything thrown and shot; a spell of no element stays with the old drawing', () => {
     const e = new Effects(), r = room();
     e.begin(r, 1, cam(), 720, lights(), { x: 36, z: 68 });
     expect((['spark', 'lance', 'arrow'] as const).map((kind) => e.bolt(bolt({ kind, el: 'frost' }), 0))).toEqual([true, true, true]);
-    expect((['bolt', 'knife', 'dart', 'orb', 'smite', 'net', 'lodestone', 'flask', 'bomb'] as const).some((kind) => e.bolt(bolt({ kind }), 0))).toBe(false);
-    expect(e.bolt(bolt({ el: '' }), 0)).toBe(false);
+    expect((['bolt', 'knife', 'dart', 'net'] as const).every((kind) => e.bolt(bolt({ kind, el: '' }), 0))).toBe(true);
+    expect((['orb', 'spark'] as const).some((kind) => e.bolt(bolt({ id: 9, kind, el: '' }), 0))).toBe(false);
   });
   it('a shadow lies on the ground under everything that flies', () => {
     for (const b of [bolt({}), bolt({ kind: 'lance', el: 'frost' }), bolt({ el: 'storm' }), bolt({ kind: 'arrow', el: '' })]) {
@@ -142,9 +150,8 @@ describe("a goblin's arrow", () => {
     expect(run(shot(), 62)[3]).toBe(0);
     expect(run(shot(), 62, 'roll')[3]).toBe(ARROW);
   });
-  it('nothing before it is loosed, and nothing for a stone', () => {
+  it('nothing before it is loosed', () => {
     expect(run(shot({ t: 0.5 }), 70)).toEqual([0, 0, 0, 0, 0]);
-    expect(run(shot({ stone: true }), 70)).toEqual([0, 0, 0, 0, 0]);
   });
 });
 

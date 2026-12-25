@@ -7,7 +7,8 @@ import { face, turned } from './turned';
 /** Each way of lying puts a spot of the net (a, b, in a circle of 1) into the world, into Q. */
 const Q = { x: 0, y: 0, z: 0 };
 type Lie = (a: number, b: number) => void;
-const LINES = [-0.8, -0.4, 0, 0.4, 0.8], FEW = [-0.6, 0, 0.6], WEIGHT = [-0.075, 0, 0, 0.06, 0.075, 0];
+const LINES = [-0.8, -0.4, 0, 0.4, 0.8], FEW = [-0.6, 0, 0.6], WEIGHT = [-0.075, 0, 0, 0.06, 0.075, 0], WAD = [-0.17, 0, -0.13, 0.12, 0.02, 0.17, 0.12, 0.09, 0.2, 0];
+const WADDED: Tones = [0x4e3e26, 0x7a6440, CORD[1], CORD[2], 0xfff0c8], ROPED: Tones = [0x1c180f, ROPE[0], ROPE[1], ROPE[2], 0xb0a068];
 
 function weave(k: Kit, x: number, y: number, z: number, ours: boolean, lie: Lie, wide = 0.016): void {
   const px = k.at(x, y, z), lines = px > 0.036 ? FEW : LINES, tones = ours ? CORD : ROPE, segs = lines === FEW ? 3 : 4;
@@ -35,6 +36,12 @@ const TWO: readonly (readonly [Tones, Tones])[] = [[[CORD[2]], [CORD[1]]], [[ROP
 
 /** In the air, going (dx, dz): `open` 0 a bundle, 1 spread `r` round; `lay` 0 stood up before you, 1 coming down flat; turning as it goes. */
 export function thrown(k: Kit, x: number, y: number, z: number, dx: number, dz: number, r: number, open: number, lay: number, spin: number, step: number, ours: boolean): void {
+  // (Bundled up, it is a lump of cord with its weights hanging.)
+  if (open < 0.2) {
+    face(0.2, 1, 0), turned(k, x, y, z, WAD, 6, ours ? WADDED : ROPED, 0.85, 1, true);
+    for (let i = 0; i < 3; i++) face(0, 1, 0), turned(k, x + (i - 1) * 0.11, y - 0.2 - 0.05 * (i & 1), z + 0.06, WEIGHT, 4, LEAD, 1, 1);
+    return;
+  }
   const R = r * clamp(open, 0.14, 1), up = 0.82 * (1 - lay), on = 0.57 + 0.43 * lay, c = Math.cos(spin), s = Math.sin(spin), w = step * 1.7;
   weave(k, x, y, z, ours, (a, b) => {
     const d = Math.hypot(a, b), g = Math.atan2(b, a), q = R * (1 + 0.12 * d * Math.sin(g * 3 + w)), u = (a * c - b * s) * q, v = (a * s + b * c) * q, bag = R * 0.5 * (1 - d * d);
@@ -47,7 +54,7 @@ export function over(k: Kit, x: number, g: number, z: number, r: number, h: numb
   const jx = (roll(seed, step) - 0.5) * kick, jz = (roll(seed, step + 9) - 0.5) * kick, up = h * (1 + (roll(seed, step + 5) - 0.5) * kick * 0.6);
   weave(k, x, g + h / 2, z, ours, (a, b) => {
     const d = Math.min(1, Math.hypot(a, b)), t = Math.atan2(b, a), fold = 1 + 0.2 * d * Math.sin(t * 5 + seed), q = r * d ** 0.62 * fold, top = 1 - d;
-    (Q.x = x + Math.cos(t) * q + jx * top), (Q.y = g + 0.05 + up * (1 - d ** 2.2) * (1 - 0.1 * Math.sin(t * 3 + seed))), (Q.z = z + Math.sin(t) * q + jz * top);
+    (Q.x = x + Math.cos(t) * q + jx * top), (Q.y = g + 0.05 + up * (1 - d ** 3) * (1 - 0.1 * Math.sin(t * 3 + seed))), (Q.z = z + Math.sin(t) * q + jz * top);
   }, 0.011);
 }
 /** Is anyone the net came down on in it? Then it is over them, and not on the ground as well. */
@@ -75,6 +82,6 @@ export function held(e: Frame): void {
     // (Hoisted by the ankle, or down: no net over them.)
     if (!((h.netUntil ?? -9) > time) || h.hoisted || h.act === 'down') continue;
     const [x, z] = e.at('h:' + h.id, h.x, h.y), left = h.netUntil! - time;
-    over(k, x, e.floor(x, z), z, 0.8, 2.3 * clamp(left * 5, 0.15, 1), 0.12, step, 5, false);
+    over(k, x, e.floor(x, z), z, 0.74, 2.05 * clamp(left * 5, 0.15, 1), 0.12, step, 5, false);
   }
 }

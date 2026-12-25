@@ -51,7 +51,7 @@ export class Thrown {
     (s.hit = flat && end < a.range), (s.fly = flat ? clamp(d / PACE, 0.12, 0.3) : Math.min(a.windup * 0.55, Math.max(0.3, d / LOB)));
     const q = (s.t - (s.w - s.fly)) / s.fly, held = clamp(s.t / (s.w * 0.45));
     // In the hand: out to its right, up and back over its head as it winds.
-    if (q <= 0) (arc.x0 = x - f.fy * 0.3 * big - f.fx * 0.22 * held), (arc.z0 = z + f.fx * 0.3 * big - f.fy * 0.22 * held), (arc.y0 = g + (0.75 + 0.85 * held) * big);
+    if (q <= 0) (arc.x0 = x - f.fy * 0.18 * big - f.fx * 0.1 * held), (arc.z0 = z + f.fx * 0.18 * big - f.fy * 0.1 * held), (arc.y0 = g + (0.75 + 0.8 * held) * big);
     (arc.x1 = tx), (arc.z1 = tz), (arc.y1 = e.floor(tx, tz) + (s.hit ? CHEST : 0.12)), (arc.up = flat ? 0.22 : loft(d));
     const u = clamp(q), rise = lob(arc, u), px = AT.x, py = AT.y, pz = AT.z;
     (s.x = px), (s.y = py), (s.z = pz);
@@ -73,9 +73,9 @@ export class Thrown {
     const { x1: x, z1: z } = s.arc, g = e.floor(x, z);
     if (s.kind === 'stone') {
       // Off whoever it hit, back and down; or skipping on along the ground.
-      if (s.hit) return (landed('nick', x, z, 0.2).y = g + CHEST), e.bits.drop(e, 'stone', x - s.dx * 0.35, g + CHEST, z - s.dz * 0.35, -s.dx * 1.6 + s.dz * 0.7, 2.2, -s.dz * 1.6 - s.dx * 0.7, 0.13, 0.9);
+      if (s.hit) return (landed('nick', x, z, 0.2).y = g + CHEST), e.bits.drop(e, 'stone', x - s.dx * 0.35, g + CHEST, z - s.dz * 0.35, -s.dx * 1.6 + s.dz * 0.7, 2.2, -s.dz * 1.6 - s.dx * 0.7, 0.115, 0.9);
       if (e.wet(x, z)) return void landed('splash', x, z, 0.8);
-      return e.bits.drop(e, 'stone', x, g + 0.12, z, s.dx * 4.2, 2.8, s.dz * 4.2, 0.13, 1), e.bits.burst(e, 'clod', 3, x, g + 0.1, z, 1, 2, 0.5, 0.2);
+      return e.bits.drop(e, 'stone', x, g + 0.12, z, s.dx * 4.2, 2.8, s.dz * 4.2, 0.115, 1), e.bits.burst(e, 'clod', 3, x, g + 0.1, z, 1, 2, 0.5, 0.2);
     }
     if (s.kind === 'net') {
       // (Someone in it: it is over them now, nets.ts.)
@@ -90,7 +90,7 @@ export class Thrown {
     if (s.kind === 'net') return void (landed('net', s.x, s.z, s.r * 0.6).ours = false);
     const v = s.t > s.w - s.fly ? 2.5 : 0.3;
     if (s.kind === 'pot' || s.kind === 'oil') return e.bits.burst(e, 'sherd', 5, s.x, s.y, s.z, 0.8, 0.5, 1.2, 1, s.dx * v, s.dz * v);
-    e.bits.drop(e, s.kind === 'torch' ? 'torch' : 'stone', s.x, s.y, s.z, s.dx * v, 0.4, s.dz * v, s.kind === 'torch' ? 1 : 0.13, 0.8);
+    e.bits.drop(e, s.kind === 'torch' ? 'torch' : 'stone', s.x, s.y, s.z, s.dx * v, 0.4, s.dz * v, s.kind === 'torch' ? 1 : 0.115, 0.8);
   }
 
   /** A fire pot's rag, still burning in its oil: it climbs as the fuse runs down (sim/oil.ts lights the slick at the end of it). */

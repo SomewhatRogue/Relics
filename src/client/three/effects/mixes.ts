@@ -2,11 +2,12 @@
 import { tongue } from './fire';
 import type { Frame } from './frame';
 import { clamp, roll } from './kit';
-import type { Strike } from './news';
+import { type Strike, landed } from './news';
 import { CHAR, EARTH, FIRE, FIRE_LOW, FIRE_OUT, FOUL, FROST, FUG, SCORCH, SPRAY, STEAM, type Tones } from './ramps';
+import { type What, fly, shadow } from './shafts';
 import { lump } from './smoke';
 
-const HOT: Tones = [0xd05a16, 0xf8c04a, 0xfffdf0], CLEAN: Tones = [0xc4cad2, 0xffffff], DUSTY: Tones = [EARTH[1], EARTH[2], EARTH[3]], BREATH: Tones = [0x8f8b98, 0xcfccd6];
+const HOT: Tones = [0xd05a16, 0xf8c04a, 0xfffdf0], CLEAN: Tones = [0xc4cad2, 0xffffff], DUSTY: Tones = [EARTH[1], EARTH[2], EARTH[3]], BREATH: Tones = [0x8f8b98, 0xcfccd6], OILY: Tones = [0x0d0a07, FOUL[1]];
 
 /** Fire on frost: white, rolling up and over itself. It is gone in under a second. */
 export function steam({ k }: Frame, s: Strike, age: number): boolean {
@@ -47,7 +48,7 @@ function ring(k: Frame['k'], s: Strike, age: number, r: number, rim: number, hea
 
 /** Ice gone to pieces: a hard white star, and the pieces (bits.ts) falling and lying there. */
 export function shatter(e: Frame, s: Strike, age: number): boolean {
-  if (age < 0.001) e.bits.burst(e, 'ice', 15, s.x, s.g + 0.9, s.z, 3.4, 4.2, 1.35, 0.9);
+  if (age < 0.001) e.bits.burst(e, 'ice', 15, s.x, s.g + 0.9, s.z, 2.3, 3.4, 1.3, 0.9);
   if (age < 0.085) e.k.star(s.x, s.g + 1, s.z + 0.2, 1.15, 8, 0.2, s.seed, FROST);
   else if (age < 0.17) e.k.star(s.x, s.g + 1, s.z + 0.2, 0.7, 6, 0.16, s.seed + 1, CLEAN);
   return age < 0.17;
@@ -58,10 +59,10 @@ export function blast(e: Frame, s: Strike, age: number): boolean {
   const { k, step } = e, st = Math.floor(age * 12), r = s.r;
   if (age < 0.001) e.bits.burst(e, 'clod', Math.round(8 + r * 3), s.x, s.g + 0.2, s.z, 1.6 * r, 5.5, 1.4, 0.8);
   if (st < 2) k.star(s.x, s.g + 0.7, s.z + 0.2, r * (st ? 0.6 : 0.95), 10, 0.5, s.seed + st, HOT);
-  if (st < 5) for (let i = 0; i < 9; i++) {
-    // Earth going up in torn spouts, not flames: they stand straight and lean out.
-    const a = (i / 9) * 6.283 + roll(s.seed, i) * 0.4, c = Math.cos(a), d = Math.sin(a), q = r * (0.3 + 0.4 * roll(s.seed, i + 8)), h = (1 + 0.55 * r) * SPOUT[st] * (0.7 + 0.6 * roll(s.seed, i + 4));
-    k.stroke(s.x + c * q * 0.6, s.g, s.z + d * q * 0.6, s.x + c * (q + h * 0.35), s.g + h, s.z + d * (q + h * 0.35), 0.2, st < 1 ? HOT : DUSTY, 1, 0.25);
+  if (st < 3) for (let i = 0; i < 9; i++) {
+    // Earth going up in torn wedges, broad at the foot: a crown of them, leaning out.
+    const a = (i / 9) * 6.283 + roll(s.seed, i) * 0.4, c = Math.cos(a), d = Math.sin(a), q = r * (0.35 + 0.35 * roll(s.seed, i + 8)), h = (0.4 + 0.26 * r) * SPOUT[st] * (0.55 + 0.9 * roll(s.seed, i + 4)), l = Math.hypot(0.55, 1);
+    k.shard(s.x + c * q, s.g - 0.05, s.z + d * q, (c * 0.55) / l, 1 / l, (d * 0.55) / l, h * l, 0.13 + 0.06 * r, EARTH, 0.18, roll(s.seed, i) * 3);
   }
   if (st > 0 && st < 11) for (let i = 0; i < 7; i++) {
     const a = i * 2.4 + 1, q = r * (0.35 + 0.4 * roll(s.seed, i + 50)) * (0.7 + 0.3 * clamp(age * 3));
@@ -71,7 +72,7 @@ export function blast(e: Frame, s: Strike, age: number): boolean {
   ring(k, s, age, r, EARTH[0], SCORCH, 2.4);
   return age < 3;
 }
-const SPOUT = [0.55, 1, 1.05, 0.75, 0.4];
+const SPOUT = [0.6, 1, 0.8];
 
 /** A smoke bomb breaking: a white crack and its shell. (The cloud is the room's: smoke.ts.) */
 export function pop(e: Frame, s: Strike, age: number): boolean {
@@ -84,9 +85,10 @@ export function pop(e: Frame, s: Strike, age: number): boolean {
 export function spill(e: Frame, s: Strike, age: number): boolean {
   const { k } = e, st = Math.floor(age * 12), go = clamp((age - 0.9) * 2);
   if (age < 0.001) e.bits.burst(e, 'sherd', 8, s.x, s.g + 0.2, s.z, 2.2, 3.4, 1.25, 1.6);
-  if (st < 4) for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * 6.283 + roll(s.seed, i) * 0.5, c = Math.cos(a), d = Math.sin(a), q = 0.25 + age * 2.6, h = 0.35 + 0.9 * Math.sin(clamp(age * 3) * 3.14) * roll(s.seed, i + 5);
-    k.stroke(s.x + c * q * 0.6, s.g + h * 0.4, s.z + d * q * 0.6, s.x + c * q, s.g + h, s.z + d * q, 0.07, [FOUL[0], FOUL[2]], 0.8, 0.4);
+  if (st < 6) for (let i = 0; i < 11; i++) {
+    // Fat drops, each on its own arc.
+    const a = (i / 11) * 6.283 + roll(s.seed, i) * 0.5, v = 1 + 1.6 * roll(s.seed, i + 3), y = s.g + 0.15 + (2.6 + 1.8 * roll(s.seed, i + 5)) * age - 6.2 * age * age;
+    if (y > s.g) k.star(s.x + Math.cos(a) * v * age, y, s.z + Math.sin(a) * v * age, 0.055 + 0.06 * roll(s.seed, i + 7), 4, 0.8, i, OILY);
   }
   for (let i = 0; i < 7; i++) {
     const a = i * 2.4 + s.seed, d = s.r * (0.95 + 0.4 * roll(s.seed, i + 12)) * clamp(age * 6);
@@ -128,4 +130,11 @@ export function loose({ k }: Frame, s: Strike, age: number): boolean {
   if (s.thing === 'dart') for (let i = 0; i < 3; i++) k.star(s.x + s.dx * (0.2 + age * (2 + i * 2)) + (i - 1) * 0.05, s.y + age * 0.5, s.z + s.dz * (0.2 + age * (2 + i * 2)), 0.07 - st * 0.015 + 0.01 * i, 4, 0.8, s.seed + i, BREATH);
   else k.star(s.x, s.y, s.z, s.thing === 'heart' ? 0.36 : 0.17, s.thing === 'heart' ? 6 : 4, 0.2, s.seed, s.thing === 'heart' ? [0xf0c456, 0xfffbe6] : CLEAN);
   return age < (s.thing === 'dart' ? 0.25 : 0.085);
+}
+const POST: What = { kind: 'bolt', ours: true, el: '', seed: 1 };
+/** (Its start is kept in x2, z2, and how far it has to go in `r`.) */
+export function post(e: Frame, s: Strike, age: number): boolean {
+  (s.flew = age * s.speed), (s.x = s.x2 + s.dx * s.flew), (s.z = s.z2 + s.dz * s.flew), (s.g = e.floor(s.x, s.z)), (s.y = s.g + 1.15), (s.oy = 1);
+  if (s.flew >= s.r) return (landed('nick', s.x2 + s.dx * s.r, s.z2 + s.dz * s.r).y = s.y), false;
+  return fly(e.k, s, POST, e.step), shadow(e.k, s, POST), true;
 }

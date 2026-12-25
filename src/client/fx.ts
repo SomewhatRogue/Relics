@@ -51,7 +51,7 @@ import { iceFx } from './fxice';
 import { worldFx } from './fxworld';
 import { chalkFx } from './chalkfx';
 import { shown } from '../shared/shown';
-import { news } from './three/effects/news';
+import { landed, news } from './three/effects/news';
 
 /** `up` (on a particle, a ring, an arc, a line of text): the level of the ground it was made on, on a land (it is drawn that high). */
 interface Part { x: number; y: number; vx: number; vy: number; life: number; max: number; col: string; glow: boolean; grav: number; stick: boolean; up?: number }
@@ -263,7 +263,8 @@ export class Fx {
         this.shake = Math.max(this.shake, 2);
         break;
       case 'latch':
-        this.burst(x, y - 8, 6, ['#ffffff', '#9fe8ff'], 50, true);
+        if (news.on) landed('nick', ev.x, ev.y, 1).y = 1.05;
+        else this.burst(x, y - 8, 6, ['#ffffff', '#9fe8ff'], 50, true);
         break;
       case 'yank':
         this.say(x, y - 24, 'YANK', '#9fe8ff');

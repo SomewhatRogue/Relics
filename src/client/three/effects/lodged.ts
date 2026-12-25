@@ -15,7 +15,7 @@ interface Stuck { on: boolean; what: What; foe: number; t0: number; along: numbe
 const WHITE: Tones = [0xc4cad2, 0xffffff], BLOW: Tones = [0xb07a24, 0xf0c456, 0xffffff];
 
 /** How tall a goblin's chest stands (tiles), and how thick it is there. */
-export const chest = (e: Enemy): number => (e.kind === 'butcher' ? 1.35 : 0.88) * (e.scale ?? 1);
+export const chest = (e: Enemy): number => (e.kind === 'butcher' ? 1.35 : 0.94) * (e.scale ?? 1);
 
 export class Lodged {
   private all: Stuck[] = Array.from({ length: 18 }, () => ({ on: false, what: { kind: 'arrow', ours: true, el: '', seed: 0 }, foe: 0, t0: 0, along: 1, across: 0, up: 0, side: 0, y: 1 }));
@@ -36,7 +36,7 @@ export class Lodged {
       const foe = e.room.enemies.find((o) => o.id === s.foe), age = e.now - s.t0;
       if (!foe) { s.on = false; continue; }
       const [x, z] = e.at('e:' + foe.id, foe.x, foe.y), g = e.floor(x, z), dx = foe.fx * s.along - foe.fy * s.across, dz = foe.fy * s.along + foe.fx * s.across, h = HALF[s.what.kind], heavy = s.what.kind === 'heart' || s.what.kind === 'javelin';
-      const q = Math.sin(age * 80) * Math.exp(-age * 8) * 0.16, back = h - IN + foe.radius * 0.95, px = x - dx * back - dz * s.side, pz = z - dz * back + dx * s.side, py = g + s.y - s.up * back;
+      const q = Math.sin(age * 80) * Math.exp(-age * 8) * 0.16, back = h - Math.min(IN, h * 0.3) + foe.radius * 1.12, px = x - dx * back - dz * s.side, pz = z - dz * back + dx * s.side, py = g + s.y - s.up * back;
       if (foe.act === 'dead' || age > STAYS) {
         s.on = false;
         e.bits.drop(e, 'shaft', px, py, pz, -dx * 0.9, foe.act === 'dead' ? 1.6 : 0.4, -dz * 0.9, 1, 0.8, s.what);

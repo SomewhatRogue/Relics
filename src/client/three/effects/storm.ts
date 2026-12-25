@@ -4,7 +4,7 @@ import type { Path, Strike } from './news';
 import { AT, along } from './path';
 import { CHAR, SCORCH, STORM, STORM_LOW, STORM_THIN, type Tones } from './ramps';
 
-const FLASH: Tones = [0xf2c22e, 0xffffff];
+const FLASH: Tones = [0xf2c22e, 0xffffff], GOING: Tones = [STORM[0], 0x9a78d8, 0xf2e2a0];
 /** Which twelfths of a second a strike shows in: 2 full, 1 going, 0 dark. */
 const SHOWS = [2, 2, 0, 1, 0, 0, 1];
 
@@ -70,16 +70,17 @@ export function hand(k: Kit, x: number, y: number, z: number, grow: number, full
  * `built`: 0 to 1, thicker and more forked; `flare`: as a tap feeds it. A new line each step, one step in three gone thin.
  */
 export function stream(k: Kit, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, held: boolean, built: number, flare: number, step: number, seed: number): void {
-  const s = seed + step * 5, low = step % 3 === 2 && !flare, w = (low ? 0.024 : 0.03 + 0.028 * built) * (1 + 0.4 * flare), len = Math.hypot(x1 - x0, y1 - y0, z1 - z0), amp = Math.min(0.34, 0.1 + len * 0.06);
-  k.star(x0, y0, z0, 0.12 + 0.05 * built, 4, 0.3, s, STORM);
+  const s = seed + step * 5, low = step % 3 === 2 && !flare, w = (low ? 0.036 : 0.056 + 0.034 * built) * (1 + 0.4 * flare), len = Math.hypot(x1 - x0, y1 - y0, z1 - z0), amp = Math.min(0.4, 0.13 + len * 0.065);
+  k.star(x0, y0, z0, 0.16 + 0.06 * built, 4, 0.3, s, STORM);
   if (!held && low) return;
-  fork(k, x0, y0, z0, x1, y1, z1, w, amp, s, low ? STORM_LOW : STORM, 0.25 + 0.45 * built);
-  if (built > 0.3 && !low) fork(k, x0, y0, z0, x1, y1, z1, w * 0.5, amp * 1.7, s + 2, STORM_LOW, 0.3);
+  fork(k, x0, y0, z0, x1, y1, z1, w, amp, s, low ? GOING : STORM, 0.35 + 0.45 * built);
+  // (A second strand wound about the first from the start, or one line alone is a wire.)
+  if (!low) fork(k, x0, y0, z0, x1, y1, z1, w * 0.55, amp * 1.6, s + 2, built > 0.5 ? STORM : GOING, 0.3);
   if (!held || low) return;
   k.star(x1, y1, z1 + 0.25, 0.26 + 0.14 * built, 5, 0.25, s, FLASH);
   for (let i = 0; i < 2 + built * 2; i++) {
     const a = roll(s, i) * 6.28, r = 0.45 + 0.35 * roll(s, i + 4);
-    fork(k, x1, y1, z1 + 0.2, x1 + Math.cos(a) * r, y1 + Math.sin(a) * r, z1 + 0.25, 0.026, 0.13, s + i, STORM, 0.3);
+    fork(k, x1, y1, z1 + 0.2, x1 + Math.cos(a) * r, y1 + Math.sin(a) * r, z1 + 0.25, 0.04, 0.14, s + i, STORM, 0.35);
   }
 }
 

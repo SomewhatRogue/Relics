@@ -10,8 +10,8 @@ import type { Shaft } from './trail';
 /** The way a thing flew: where it is, the way it goes, and the hand or bow it left from (`o*`, let go of over its first tiles). */
 export interface Path { x: number; y: number; z: number; g: number; dx: number; dz: number; ox: number; oy: number; oz: number; flew: number; speed: number; range: number; seed: number }
 /** quick: a tap landing (or fizzling, `weak`). burst: a held one, `r` round. fan: a cold blast. jump: lightning from one to another. trail: an arrow's, after it. */
-/** Of what is thrown: net: one open on the ground. smite: a Cleric's light come down. steam, flare, shatter: two elements met, or ice broken. blast: a bomb. pop: a smoke bomb. spill: a pot of oil. splash: anything into water. board: stopped by a shield. nick: gone through someone and on. loose: let go of. */
-export type StrikeKind = 'quick' | 'burst' | 'fan' | 'jump' | 'trail' | 'net' | 'smite' | 'steam' | 'flare' | 'shatter' | 'blast' | 'pop' | 'spill' | 'splash' | 'board' | 'nick' | 'loose';
+/** Of what is thrown: net: one open on the ground. smite: a Cleric's light come down. steam, flare, shatter: two elements met, or ice broken. blast: a bomb. pop: a smoke bomb. spill: a pot of oil. splash: anything into water. board: stopped by a shield. nick: gone through someone and on. loose: let go of. post: a watch post's bolt, which the room has none of. */
+export type StrikeKind = 'quick' | 'burst' | 'fan' | 'jump' | 'trail' | 'net' | 'smite' | 'steam' | 'flare' | 'shatter' | 'blast' | 'pop' | 'spill' | 'splash' | 'board' | 'nick' | 'loose' | 'post';
 export interface Strike extends Path { kind: StrikeKind; el: El; thing: Shaft; r: number; arc: number; x2: number; z2: number; g2: number; weak: boolean; ours: boolean; t0: number; live: boolean; fresh: boolean; tail: boolean }
 
 const blank = (): Strike => ({ kind: 'quick', el: 'fire', thing: 'arrow', x: 0, y: 0, z: 0, g: 0, dx: 0, dz: -1, ox: 0, oy: 0, oz: 0, flew: 0, speed: 1, range: 0, seed: 0, r: 0, arc: 0, x2: 0, z2: 0, g2: 0, weak: false, ours: true, t0: 0, live: false, fresh: false, tail: false });
@@ -82,4 +82,9 @@ export function landed(kind: StrikeKind, x: number, z: number, r = 0): Strike {
   const s = news.take(kind, 'fire', x, z);
   s.r = r;
   return s;
+}
+/** A watch post's bolt (sim/campguard.ts) from (x, z), `far` tiles at `speed`: the room counts its time and sends no bolt. */
+export function posted(x: number, z: number, dx: number, dz: number, far: number, speed: number): void {
+  const s = landed('post', x, z, far);
+  (s.dx = dx), (s.dz = dz), (s.speed = speed);
 }

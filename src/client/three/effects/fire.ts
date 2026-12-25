@@ -91,7 +91,7 @@ export function hand(k: Kit, x: number, y: number, z: number, grow: number, full
   if (full) k.star(x, y + 0.08, z, 0.24 + 0.1 * (step & 1), 5, 0.4, seed + step, FLASH);
 }
 
-const GROW = [0.62, 1, 1.05, 0.86, 0.6, 0.34], UP = [0, 0, 0.12, 0.34, 0.62, 0.95];
+const GROW = [0.62, 1, 1.05, 0.86, 0.6, 0.34], UP = [0, 0, 0.12, 0.34, 0.62, 0.95], PILLAR = [0.55, 1, 1.15, 1.2, 1.25, 1.3];
 export function strike(k: Kit, s: Strike, age: number, step: number): boolean {
   const st = Math.floor(age * 12), big = s.kind === 'burst', r = s.r;
   if (s.tail) wake(k, s, age, step, big ? 0.7 : 0.5);
@@ -112,10 +112,16 @@ export function strike(k: Kit, s: Strike, age: number, step: number): boolean {
   // (A big one is more flames, not bigger ones: past a man's height they would be paper.)
   const tall = Math.min(r, 1.5);
   if (st === 0) k.star(s.x, s.g + 0.6 + tall * 0.2, s.z, tall * 0.6 + 0.2, 11, 0.7, s.seed, FLASH);
-  const n = Math.min(26, Math.round(7 + r * 6));
+  const n = Math.min(26, Math.round(7 + r * 6)), heart = Math.round(clamp((r - 0.7) / 1.7) * 7);
+  // (A wide one's middle is a pillar: flames stood on the shoulders of flames, half as high again as a man, leaning out at the top.)
+  if (st < 6) for (let i = 0; i < heart; i++) {
+    if (roll(s.seed, i + 190) < (st - 2) * 0.22) continue;
+    const up = i / heart, a = i * 2.4 + s.seed, w = r * (0.1 + 0.14 * up), h = (1.75 - 0.35 * up) * GROW[st] * (0.85 + 0.3 * roll(s.seed, i + 130));
+    tongue(k, s.x + Math.cos(a) * w, s.g + up * 1.75 * PILLAR[st] + UP[st] * 0.7, s.z + Math.sin(a) * w * 0.6 + 0.05 * i, h, h * 0.27 + 0.06, Math.cos(a) * (0.12 + 0.5 * up), step, s.seed + i + 50, st < 2 ? BALL : st < 4 ? FIRE_LOW : FIRE_OUT, up > 0.2 || st > 2);
+  }
   if (st < 6) for (let i = 0; i < n; i++) {
     if (roll(s.seed, i + 90) < (st - 2) * 0.2) continue;
-    const q = i < n * 0.6 ? 0.92 : i < n * 0.9 ? 0.5 : 0.1, a = i * 2.4 + roll(s.seed, i) * 0.5, x = s.x + Math.cos(a) * r * q, z = s.z + Math.sin(a) * r * q, f = st < 2 || q < 0.8 ? GROW[st] : GROW[st] * 0.86;
+    const q = i < n * 0.64 ? 0.92 : 0.5, a = i * 2.4 + roll(s.seed, i) * 0.5, x = s.x + Math.cos(a) * r * q, z = s.z + Math.sin(a) * r * q, f = st < 2 || q < 0.8 ? GROW[st] : GROW[st] * 0.86;
     const h = (0.75 + tall * 0.42) * (1.45 - 0.75 * q) * f * (0.75 + 0.5 * roll(s.seed, i + 30));
     tongue(k, x, s.g + UP[st] * (0.6 + tall * 0.25), z, h, h * 0.25 + 0.05, Math.cos(a) * 0.45 * q, step, s.seed + i, st < 2 ? BALL : st < 4 ? FIRE_LOW : FIRE_OUT, st > 2);
   }

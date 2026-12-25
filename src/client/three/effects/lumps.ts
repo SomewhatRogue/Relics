@@ -39,7 +39,7 @@ const STONE = [-0.2, 0, -0.12, 0.12, 0.05, 0.15, 0.2, 0];
 export function lodestone(k: Kit, x: number, y: number, z: number): void {
   turned(k, x, y, z, STONE, 4, LODE, 1, 1.2, true), turned(k, x, y, z, STRAP, 4, BRASS, 1, 1);
 }
-const COBBLE = [-0.13, 0, -0.08, 0.1, 0.05, 0.115, 0.13, 0];
+const COBBLE = [-0.11, 0, -0.07, 0.085, 0.04, 0.1, 0.11, 0];
 /** A stone off the road, as big as a fist. */
 export function cobble(k: Kit, x: number, y: number, z: number): void { turned(k, x, y, z, COBBLE, 5, ROCK, 0.85, 1.5, true); }
 
