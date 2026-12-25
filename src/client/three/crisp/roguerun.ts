@@ -13,14 +13,14 @@ const fast = newPose(), slow = newPose();
 /** `c` the stride's swing. What each kit's hands do differently at a run: the claws spread wider, the pipe carried up out of the way. */
 const RUNS: Record<RogueKit, (c: number) => Partial<KP>> = {
   daggers: () => ({}),
-  rapier: (c) => ({ hR: [-0.58, 0.98, -0.12 + c * 0.05], wR: [-0.8, 0.35, -0.5], hL: [0.58, 0.98, -0.12 - c * 0.05], sh: [0.8, 0.35, -0.5] }),
+  rapier: (c) => ({ hR: [-0.58, 0.98 + c * 0.045, -0.12 + c * 0.07], wR: [-0.8, 0.35, -0.5], hL: [0.58, 0.98 - c * 0.045, -0.12 - c * 0.07], sh: [0.8, 0.35, -0.5] }),
   poisoner: (c) => ({ hL: [0.5, 1.0, 0.02 - c * 0.05], sh: [0.62, 0.62, -0.45], eL: [0.8, 0.3, -0.6] }),
 };
 export function rogueRun(out: KP, w: Walker, full: number, kit: RogueKit, away: boolean, wary: boolean): KP {
   const k = w.run(full), a = w.phase * Math.PI * 2, s = Math.sin(a + 0.9), c = Math.cos(a - 0.3), two = Math.cos(a * 2 - 1.6), sway = Math.cos(a + 0.6);
   copyP(fast, K({
     pel: [sway * 0.018, 0.77 + two * 0.04, 0], pr: [0.3, s * 0.26, sway * 0.08], ch: [0.82 + two * 0.03, -0.02 - s * 0.24, -sway * 0.07], hd: [0.12 - two * 0.03, -s * 0.04, 0],
-    hR: [-0.5, 0.93 + two * 0.02, -0.2 + c * 0.06], wR: [-0.66, 0.05, -0.75], eR: [-0.6, 0.55, -0.5], hL: [0.5, 0.93 + two * 0.02, -0.2 - c * 0.06], sh: [0.66, 0.05, -0.75], eL: [0.6, 0.55, -0.5],
+    hR: [-0.5, 0.93 + two * 0.02 + c * 0.045, -0.2 + c * 0.08], wR: [-0.66, 0.05, -0.75], eR: [-0.6, 0.55, -0.5], hL: [0.5, 0.93 + two * 0.02 - c * 0.045, -0.2 - c * 0.08], sh: [0.66, 0.05, -0.75], eL: [0.6, 0.55, -0.5],
     // (Hands empty he is lower still, elbows bent, the fists carried back at his ribs.)
     ...(away ? { pel: [sway * 0.018, 0.75 + two * 0.045, 0], ch: [0.9 + two * 0.03, -0.02 - s * 0.26, -sway * 0.07], hR: [-0.4, 0.96, -0.16 + c * 0.12], hL: [0.4, 0.96, -0.16 - c * 0.12], eR: [-0.7, 0.7, -0.4], eL: [0.7, 0.7, -0.4] } : RUNS[kit](c)),
   }, READY_R[kit]));

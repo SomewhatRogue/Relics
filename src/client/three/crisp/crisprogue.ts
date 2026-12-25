@@ -60,12 +60,12 @@ export class CrispRogue extends CrispBody {
     const tail = (x: number, long: number, wide: number): Cloth => new Cloth({
       cols: 3, rows: 8, paint: roguePaint(D.WRAP), pleat: 0.012, drag: 0.95,
       pin: (i, o) => void o.set(x + (i - 1) * wide * 0.4, 0.47 - Math.abs(i - 1) * 0.02, -0.12).applyMatrix4(g.ch.matrix),
-      len: (i) => long + (i - 1) * 0.05, width: (j) => wide * (1 + j * 0.35), out: (v) => { lie(v, g.ch, 0.2, 0.2, 9, 0.4), lie(v, g.pel, -0.05, 0.2, 9, 0.3); },
+      len: (i) => long + (i - 1) * 0.05, width: (j) => wide * (1 + j * 0.35), out: (v) => { lie(v, g.ch, 0.2, 0.225, 9, 0.4), lie(v, g.pel, -0.05, 0.215, 9, 0.3); },
     });
     this.dress([new Cloth({
       cols: 9, rows: 7, paint: roguePaint(D.CLOAK), pleat: 0.026, drag: 0.94,
       pin: (i, o) => { const u = i / 4 - 1; o.set(u * 0.2, 0.36 - u * u * 0.03, -0.15 + u * u * 0.07).applyMatrix4(g.ch.matrix); },
-      len: (i) => 0.44 + RAGS[i], width: (j) => 0.42 + j * 0.36, out: (v) => { lie(v, g.ch, 0.18, 0.125, 0.3, 0.3), lie(v, g.pel, 0, 0.14, 9, 0.2); },
+      len: (i) => 0.44 + RAGS[i], width: (j) => 0.42 + j * 0.36, out: (v) => { lie(v, g.ch, 0.18, 0.168, 0.32, 0.3), lie(v, g.pel, 0, 0.16, 9, 0.2); },
     }), tail(0.05, 0.66, 0.085), tail(-0.045, 0.5, 0.075)]);
   }
 
@@ -131,8 +131,8 @@ export class CrispRogue extends CrispBody {
   }
 
   /** What the cut under way leaves in the air, by the same keys that pose it; nothing when he is not cutting. */
-  arc(h: Hero, s: Swing, was: KP, cutting: boolean): void {
-    const cut = cutting ? this.moves.trails(h) : null, end = s.windup + s.active, last = Math.min(h.actT, end);
+  arc(h: Hero, s: Swing): void {
+    const cut = this.moves.trails(h), was = this.moves.from, end = s.windup + s.active, last = Math.min(h.actT, end);
     this.rakes.mesh.visible = false;
     if (!cut || h.actT <= s.windup + 0.01 || h.actT > end + cut.hang) return;
     const from = Math.max(s.windup, h.actT - cut.long), p = this.spare;

@@ -69,11 +69,11 @@ function pipe(p: Part): void {
   loft(p, D.WRAP, [[0.26, 0.026, 0.026], [0.42, 0.026, 0.026]], { seg: 6 });
 }
 
-/** A sheath on the hips, where `BY` has it: dark leather, a gold throat and tip. */
+/** A sheath on the hips, where `BY` has it: dark leather, an iron tip. */
 function sheath(p: Part, [at, way]: [N3, N3], long: number): void {
   const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), V(...way).normalize())), o = { seg: 6, at, rot: [e.x, e.y, e.z] as N3 };
-  loft(p, D.JERKIN, [[-0.08, 0.036, 0.026], [-long, 0.026, 0.02]], o), loft(p, D.STRAP, [[-0.16, 0.041, 0.031], [-0.2, 0.04, 0.03]], o);
-  loft(p, GOLD, [[-0.075, 0.034, 0.026], [-0.105, 0.042, 0.032]], o), loft(p, GOLD, [[-long + 0.03, 0.032, 0.025], [-long - 0.03, 0.012, 0.012]], o);
+  loft(p, D.JERKIN, [[-0.08, 0.036, 0.026], [-long, 0.026, 0.02]], o), loft(p, D.HOSE, [[-0.16, 0.041, 0.031], [-0.2, 0.04, 0.03]], o);
+  loft(p, IRON, [[-long + 0.03, 0.032, 0.025], [-long - 0.03, 0.012, 0.012]], o);
 }
 
 export function makeRogueArms(g: Record<string, Part>, kit: RogueKit): void {

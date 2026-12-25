@@ -132,7 +132,7 @@ export class CrispHeroes {
   private arc(c: CrispHero, h: Hero, cut: boolean): void {
     const m = c.body.trail;
     m.mesh.visible = false;
-    if (c.body instanceof CrispRogue) return c.body.arc(h, currentSwing(h), c.shown.was, cut);
+    if (c.body instanceof CrispRogue) return c.body.arc(h, currentSwing(h));
     const him = c.body instanceof CrispMage ? c.body.moves : null, she = him ?? (c.body instanceof CrispRanger ? c.body.moves : null);
     if (!cut || h.chainOut || (she && h.heavy) || (him && !him.trails(h))) return;
     const arms = him ? magic(h) : she ? SHORT : ARMS[h.weapon as KnightKit], s = currentSwing(h), end = s.windup + s.active, t = Math.min(h.actT, end), a = Math.max(s.windup, h.actT - arms.trail);

@@ -21,14 +21,14 @@ function trunk(g: Record<string, Part>, kit: RogueKit): void {
   cut(g.pel, GOLD, [[-0.028, 0.028], [0.028, 0.028], [0.028, -0.028], [-0.028, -0.028]], 0.02, [0, 0.052, 0.118], [0, 0, 0], 0.005);
   for (const [z, l] of [[0.112, 0.24], [-0.118, 0.2]]) cut(g.pel, D.CLOAK, [[-0.066, 0.03], [0.066, 0.03], [0.074, -l * 0.8], [0.04, -l * 0.7], [0.012, -l], [-0.03, -l * 0.72], [-0.07, -l * 0.96]], 0.016, [0, 0.02, z], [z > 0 ? -0.1 : 0.1, 0, 0]);
   for (const s of [1, -1]) blob(g.pel, STRAP, [0.034, 0.045, 0.045], [s * 0.135, 0.0, 0.05], [0, 0, 0], undefined, false, 7, 6);
-  // Chest: a slim jerkin, two straps crossed over it before and behind, a gold ring where they meet.
+  // Chest: a slim jerkin, two straps crossed over it before and behind, a gold ring where they meet on his breast.
   loft(g.ch, JERKIN, [[0.45, 0.075, 0.068, 0, -0.012], [0.41, 0.14, 0.095, 0, -0.004], [0.32, 0.168, 0.112, 0, 0.004], [0.2, 0.146, 0.106, 0, 0.008], [0.1, 0.112, 0.09], [0.02, 0.1, 0.084]], { seg: 14 });
   // The cape over the shoulders: short, its points uneven and longest behind.
   loft(g.ch, HOOD, [[0.5, 0.072, 0.078, 0, -0.008], [0.45, 0.13, 0.112, 0, -0.01], [0.405, 0.19, 0.138, 0, -0.012], [0.35, 0.226, 0.158, 0, -0.014], [0.34, 0.21, 0.146, 0, -0.014]], { seg: 16 });
   const points = [0.05, 0.075, 0.1, 0.13, 0.16, 0.12, 0.17, 0.11, 0.08, 0.06];
-  points.forEach((l, i) => { const a = ((i + 0.5) / points.length) * Math.PI * 2; cut(g.ch, HOOD, [[-0.075, 0.03], [0.075, 0.03], [0.02, -l]], 0.016, [Math.sin(a) * 0.212, 0.355, Math.cos(a) * 0.15 - 0.014], [-0.2 * Math.cos(a), a, 0]); });
+  points.forEach((l, i) => { const a = ((i + 0.5) / points.length) * Math.PI * 2; cut(g.ch, HOOD, [[-0.075, 0.03], [0.075, 0.03], [0.02, -l]], 0.016, [Math.sin(a) * 0.215, 0.355, Math.cos(a) * 0.168 - 0.016], [-0.26 * Math.cos(a), a, 0]); });
   for (const s of [1, -1]) loft(g.ch, STRAP, [[0.022, 0.2, 0.136, 0, -0.012], [-0.022, 0.2, 0.136, 0, -0.012]], { seg: 14, at: [0, 0.215, 0], rot: [0, 0, s * 0.78] });
-  for (const z of [0.132, -0.158]) blob(g.ch, GOLD, [0.03, 0.03, 0.014], [0, 0.215, z], [0, 0, 0], undefined, false, 8, 4);
+  blob(g.ch, GOLD, [0.03, 0.03, 0.014], [0, 0.215, 0.132], [0, 0, 0], undefined, false, 8, 4);
   // The daggers' kit has its throwing knives on the strap across his breast.
   if (kit === 'daggers') for (const k of [-0.1, -0.045, 0.06]) knife(g.ch, k, 0.225 + k);
   // The wrap round the neck, wound twice.
@@ -48,9 +48,9 @@ function head(h: Part, mask: boolean): void {
   for (const s of [1, -1]) cut(h, EYE, [[-0.024, -0.003], [0.018, 0.017], [0.026, 0.008], [0.008, -0.011]].map(([x, y]) => [x * s, y] as [number, number]), 0.012, [s * 0.043, 0.148, 0.146], [0, s * 0.3, 0]);
   loft(h, WRAP, [[0.1, 0.07, 0.092, 0, 0.056, 2, 0.012], [0.084, 0.08, 0.1, 0, 0.056, 2, 0.014], [0.02, 0.078, 0.09, 0, 0.044], [-0.05, 0.068, 0.074, 0, 0.016]], { seg: 12 });
   if (mask) {
-    blob(h, BONE, [0.076, 0.094, 0.05], [0, 0.128, 0.092], [0, 0, 0], (v) => { if (v.y < 0) v.x *= 1 + v.y * 0.42; });
-    for (const s of [1, -1]) cut(h, BLACK, [[-0.026, -0.008], [0.016, 0.016], [0.026, 0.004], [0.006, -0.014]].map(([x, y]) => [x * s, y] as [number, number]), 0.012, [s * 0.034, 0.142, 0.138], [0, s * 0.3, 0]);
-    cut(h, BLACK, [[-0.004, 0.03], [0.004, 0.03], [0.002, -0.035], [-0.002, -0.035]], 0.01, [0, 0.07, 0.136]);
+    blob(h, BONE, [0.078, 0.1, 0.05], [0, 0.126, 0.118], [0, 0, 0], (v) => { if (v.y < 0) v.x *= 1 + v.y * 0.42; });
+    for (const s of [1, -1]) cut(h, BLACK, [[-0.03, -0.006], [0.018, 0.024], [0.03, 0.008], [0.008, -0.018]].map(([x, y]) => [x * s, y] as [number, number]), 0.012, [s * 0.036, 0.146, 0.164], [0, s * 0.35, 0]);
+    cut(h, BLACK, [[-0.004, 0.03], [0.004, 0.03], [0.002, -0.035], [-0.002, -0.035]], 0.012, [0, 0.08, 0.166]);
   }
   // The hood: narrow at the crown, creased to a ridge from the brow over and down behind, its point fallen back.
   blob(h, HOOD, [0.138, 0.168, 0.156], [0, 0.142, -0.036], [0, 0, 0], (v) => {

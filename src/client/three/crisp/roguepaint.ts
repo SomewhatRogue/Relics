@@ -7,8 +7,8 @@ import { DYE } from '../../clothlife';
 import { BLACK, BLADE, GOLD, IRON, type Ramp } from './paint';
 import { dyed } from './rangerpaint';
 
-const HOOD: Ramp = { t: [0x0d0c13, 0x1c1a25, 0x322f3f, 0x4e4a5e, 0x746f88], rim: 0x434866 };
-const CLOAK: Ramp = { t: [0x08070c, 0x13111a, 0x221f2c, 0x363243, 0x4f4a60], rim: 0x30334c };
+const HOOD: Ramp = { t: [0x100f17, 0x22202d, 0x3b384b, 0x5a566d, 0x827d97], rim: 0x4a5072 };
+const CLOAK: Ramp = { t: [0x07060a, 0x0f0e15, 0x1a1822, 0x292633, 0x3d394b], rim: 0x282b40 };
 /** The torn ends of the wrap, and the wrap over the mouth. */
 const WRAP: Ramp = { t: [0x1e0a1b, 0x3c1434, 0x642452, 0x8c3b6c, 0xb4648f], rim: 0x5e3464 };
 const JERKIN: Ramp = { t: [0x0c090f, 0x19141e, 0x2b2332, 0x43384c, 0x5e5068], rim: 0x39384e };
