@@ -70,7 +70,7 @@ the only record of where every captive went).
 
 **5. The Hungry King.** He comes for the Lantern with everything he has. The choice the whole story
 has been building to: carry the Lantern out into the dark to break him (the town goes dark, maybe
-forever), or ring every bell in Wickhold at once and hold (the town as one voice, and whoever has the
+forever), or ring every bell the valley has won back, all at once, and hold (the valley as one voice, and whoever has the
 most Want among the heroes is the one the bells don't spare).
 
 ## How players shape it
@@ -297,7 +297,7 @@ most Want among the heroes is the one the bells don't spare).
 - Odric takes relics at the step and they sit with the others. Leave two, take one draws from what other heroes have left; Odric brings it out and doesn't say whose it was.
 - The church's light: Isolde gives it to whoever leaves a relic with life in it. On screen it is only ever "the church's light" (LIT), never the Lantern, never "blessed". The hungry come for whoever carries it, and no line says why (the censer rule).
 - Ivo hears relics; a fading one goes quiet.
-- The bone whistle: goblins stop to listen, since it sounds like one of theirs. Nothing on screen says why. Its callout is WHISTLE, never BELL. Bells stay the town's, kept for chapter 5.
+- The bone whistle: goblins stop to listen, since it sounds like one of theirs. Nothing on screen says why. Its callout is WHISTLE, never BELL. The only bells are the five great ones.
 - Every relic spares friends (SPARES FRIENDS, SPARED), and relic telegraphs are gold, never the goblins' red.
 - Open for Kyle: does leaving a relic on the step lower the Want, as giving up hungry gear does? Does carrying or using relics grow it?
 - A relic holds only a few uses now, each one sure (recorded 2026-11-05; Kyle's call, lore keeper). A spent relic stays dark in the pack until the church recharges it, or Odric takes it on the step. It is never simply gone.
@@ -434,7 +434,21 @@ clerk are gone too. Nobody says why the shift ended. What follows is the record 
 - **Its ringer is never shown and never named.** What the hungry did with them is not said.
 - **Some of Barrowby hid in the alehouse cellar** and come up when the bell rings. The alehouse's sign is a painted
   bell, with no name on it.
-- **Still to settle before the bell's fight is built:** the church door is nailed from outside, while the job board has
-  the Gnawer asleep inside with people penned round the font; the tower needs a ringing rope of its own; and the board's
-  "the last bell for twenty miles that nobody melted down" cannot stand beside a bell in every country, if Kyle has the
-  world built round its bells (docs/design/open-world.md).
+- **Still to settle before the bell's fight is built:** the church door is nailed from outside, while the job board has the Gnawer asleep inside with people penned
+  round the font; and the only rope is the hungry's, from the bell to the capstan, so the posting's "pull that rope" becomes "ring it" when that fight is built.
+
+## The bells of the valley (recorded 2026-12-24; Kyle's yes, lore keeper)
+
+- Before the war each of the valley's five regions had one great bell, in a tower that could be seen from most of it. The hungry got to all five and stopped each a different
+  way: Barrowby's (the Barrowfields) is roped over to a capstan, Greyhollow's was hung in a tree and the wood has grown round it, Fenmere's is under the river, Copperdeep's is at
+  the bottom of a shaft, Coldscar's is in the castle well.
+- Wickhold has none. It melted its own in the siege, for arrowheads, and takes it for granted everyone else did the same. **Nobody in town knows another great bell survives until
+  one is found, and no line hints at it before then.** The clue is a tower with nothing in it.
+- Ringing one holds that ground: the hungry pull back and the road is walked again. At Barrowby, people come up out of the cellar. Held is not settled: nobody goes back out to
+  live at Tollan's, and farming the north fields stays chapter 1's vote.
+- It stays won, and people ring it from then on. A bell never rings by itself. It is never magic and never calls the hungry. Everyone knows they can't stand a bell; nobody says why.
+  Any fight comes before the first stroke. Once it rings they go quiet and wrong, and leave.
+- At Barrowby they leave faster than a bell accounts for, all one way (chapter 1). The town gives the bell the credit. Nobody on screen wonders.
+- Copperdeep's shaft is not the boarded hole or the Deep. Greyhollow's tree is not the Gospel Oak. Coldscar's well has nothing to do with Wickhold's.
+- They add up. From a hill at dusk you hear the ones that have been won, and in chapter 5 those are the ones that ring. The five great bells, and no others: no handbells.
+- **For Kyle:** are the other four won by the whole world, as Barrowby's is, or by each hero? Who rings the ones where nobody lives? Is Coldscar named the first time it is seen?

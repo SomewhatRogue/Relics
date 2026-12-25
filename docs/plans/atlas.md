@@ -57,7 +57,7 @@ Telegraphs follow the house rules: a red floor telegraph can be blocked, a strip
 
 - The garrison broke Brokenbridge to slow the hungry and cut off their own retreat. This answers the bible's open "who broke it".
 - Master Cole's name is on the chapel wall with a line through it: counted dead, and he lived.
-- The chapel's bell lies at the bottom of the well. It's a plant for chapter 5, seen but never rung.
+- The chapel's bell lies at the bottom of the well. It's a plant for chapter 5, seen but never rung. (Superseded 2026-12-24: it is one of the five bells, story-bible.md.)
 
 **Coldscar's own hazards.** Portcullises that drop, murder holes that pour, oil, and heights.
 

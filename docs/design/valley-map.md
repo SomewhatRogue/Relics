@@ -6,7 +6,7 @@ bible's; anything new is described, not named, and goes to the lore keeper befor
 
 ## The idea: bring the bells back
 
-Before the war every village had a bell. The bible already has the rule: the hungry hate bells, "because a bell is a whole town agreeing on something",
+**Kyle's yes, 2026-12-24.** Before the war every region had one great bell. The bible already has the rule: the hungry hate bells, "because a bell is a whole town agreeing on something",
 and the story's last choice is to ring every one. So the world is built round them.
 
 - **Each region has one bell,** in a tower you can see from most of it. The hungry have stopped every one: roped, buried, sunk, guarded.
@@ -24,7 +24,7 @@ Six squares of 256 tiles, two across and three deep, town at the middle of the s
 | | West | East |
 | --- | --- | --- |
 | **North** | **Copperdeep.** Mines, slag, a bridge down. The bell is at the bottom of a shaft. | **Coldscar.** A castle on its crag, seen from everywhere. The bell is in its well. |
-| **Middle** | **Greyhollow.** Old wood, charcoal, the gibbet. The bell was hung in a tree and the wood grew round it. | **Fenmere.** River, marsh, the mill town over the water. The bell is under it, and rings when the water moves. |
+| **Middle** | **Greyhollow.** Old wood, charcoal, the gibbet. The bell was hung in a tree and the wood grew round it. | **Fenmere.** River, marsh, the mill town over the water. The bell is under it; now and then a dull knock. |
 | **South** | **The Barrowfields, west.** Lowfurrow, Tollan's Farm. | **The Barrowfields, east.** Barrowby and the first bell. |
 
 How each feels to walk: the Barrowfields **open**, Greyhollow **closed in**, Fenmere **which way?**, Copperdeep **down**, Coldscar **up**.
@@ -52,7 +52,7 @@ church tower with no sound. Nobody tells you which.
 | **Lowfurrow** | Rye strips up to a barn with carts across its door | The gleaners were taken at their work | Free the five; follow the rope marks of the nine | The Doorkeepers' first lost piece |
 | **The stones** | Seven stones, a fire, hides | The hungry count here | Clear a camp that is asleep by day and awake at night | Its hoard, under the stone that leans |
 | **The burnt mill** | Two sails, a black tower | It was lit as a signal and nobody came | Climb it | The whole region drawn on your map |
-| **Barrowby** | A village, doors shut from inside, a tower | They stopped the bell with a rope | Get to the tower, cut it loose, hold it while it rings | The first bell; the ground is held |
+| **Barrowby** | A village, doors shut from inside, a tower | They stopped the bell with a rope | Get to the tower, cut it loose, hold the green till it swings free, then ring it | The first bell; the ground is held |
 | **Ketterby** | Black walls, no birds | Burned in the first year | Nothing. Walk through it | One thing left on a doorstep |
 | **Tollan's Farm** | The table laid, the yard gate open | He walked his family out one morning | Hunt Mawl through its larder | The dog, if you wait |
 | **The Sheepwash** | A wide ford, carts in it | The road east was cut here | Cross under bows, wall to wall | The way to Fenmere |
@@ -83,7 +83,7 @@ lean-to, the cairn, the poacher's hide. Left behind: their layouts, their walls 
 
 ## For Kyle
 
-1. **The bells as what the world is built round:** yes, or something else?
+1. The other four bells: won for the whole world at once, as Barrowby's is, or by each hero? (Wickhold believes its neighbours' bells were all melted, so the second one found is a discovery: story-bible.md.)
 2. The north square: is Coldscar the end of the valley, or is there more past it?
 
 Claude Opus 5.6
