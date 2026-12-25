@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { CrispHeroes } from '../src/client/three/crisp/crispheroes';
 import { CRISP_LAYER } from '../src/client/three/crisp/crispon';
+import { noteKneels } from '../src/client/kneel';
 import { poseHero } from '../src/client/three/heropose3d';
 import type { KnightFig } from '../src/client/three/knight3d';
 import { QUAD_VS } from '../src/client/three/post';
@@ -74,6 +75,9 @@ function play(r: Row, s: Sheet, rt: THREE.WebGLRenderTarget, put: (i: number, st
     const v = b?.v ?? 0, a = Math.PI + turned + (b?.way ?? 0);
     (x += (Math.sin(a) * v) / 60), (y += (Math.cos(a) * v) / 60), (walked += v / 60);
     Object.assign(h, { x, y });
+    // (`raises`: a friend out, lying there from him.)
+    const f = (h as { raises?: number[] }).raises;
+    noteKneels(!f ? [] : [h, { ...h, id: 'friend', x: x + f[0], y: y + f[1], out: true, riseBy: h.id, riseAt: T0 + 0.4 } as Hero], T0 + t);
     const one = (yaw: number, now: number): void => {
       Object.assign(h, { fx: Math.sin(Math.PI + yaw), fy: Math.cos(Math.PI + yaw) });
       poseHero(fig as unknown as HeroFig, h, now, walked), poseR1(fig, h, now, walked);

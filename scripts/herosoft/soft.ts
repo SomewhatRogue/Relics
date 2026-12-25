@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import * as fs from 'fs';
 import { CrispHeroes } from '../../src/client/three/crisp/crispheroes';
+import { noteKneels } from '../../src/client/kneel';
 import { poseHero } from '../../src/client/three/heropose3d';
 import { makeR1, poseR1 } from '../../src/client/three/route1figs';
 import { newHero } from '../../src/sim/hero';
@@ -85,6 +86,7 @@ function play(r: any, s: any, put: (i: number, px: Uint8Array, st: string) => vo
     const v = b?.v ?? 0, a = Math.PI + (b?.way ?? 0);
     (x += (Math.sin(a) * v) / 60), (y += (Math.cos(a) * v) / 60), (walked += v / 60);
     Object.assign(h, { x, y });
+    noteKneels(!h.raises ? [] : [h, { ...h, id: 'friend', x: x + h.raises[0], y: y + h.raises[1], out: true, riseBy: h.id, riseAt: T0 + 0.4 }] as any, T0 + t);
     poseHero(fig, h, T0 + t, walked), poseR1(fig, h, T0 + t, walked);
     if (r.stowed && act === 'idle') u.stowed = true;
     fig.root.position.set(x, fig.root.position.y, y);
