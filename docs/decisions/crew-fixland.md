@@ -14,8 +14,8 @@
 - **What fades, fades whole:** `Geo.whole` marks facets as one thing. Crowns, Lowfurrow's gateposts, the signpost, rocks and the burnt house's black frame
   use it. A place's maker can mark its own.
 - **Far trees are grown from the near tree's own rolls** (`trees.ts` `lod`, `leaf.ts` `farCrown`), so the boughs, the height and the light are the same at any
-  distance. Four finenesses now, changing at 16 (nearer in thick wood), 36 and 84. The heaviest view of trees in the whole valley went from 350,000 triangles
-  to 217,000: shadows are thrown by the far tree, and nothing behind the lens is drawn.
+  distance. Four finenesses now, changing at 23, 36 and 116 (nearer in thick wood). The heaviest view of trees in the whole valley went from 350,000 triangles
+  to 222,000: shadows are thrown by the far tree, and nothing behind the lens is drawn.
 - **Two finds on the bare road** (`places/finds.ts`): west, a wagon that broke, a bed made up in the grass, a chair drawn to it, and further on a grave with half
   its wheel for a headstone. East, a beacon laid and never lit, a bundle caught on the ladder, the keeper's coat still on its peg. No words, nobody there.
 - **Barrowby:** the pond has a mud lip, stones, duckweed and reeds, with dusk in it in flat strips; the washing hangs in broad falls; stones fill the two tight corners; and
