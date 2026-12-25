@@ -87,6 +87,7 @@ import type { Figure } from './rig';
 import { BOXFIGS } from './look';
 import { CRISP, UNDRAWN_LAYER } from './crisp/crispon';
 import { CrispHeroes } from './crisp/crispheroes';
+import { freed } from './crisp/folkfreed';
 
 /** Heroes are drawn on their own layer, after the rest: as a silhouette wherever a wall or a roof hides them, then over it as themselves. */
 export const XRAY_LAYER = 1;
@@ -204,7 +205,9 @@ export class Actors {
     // The freed, jointed as the townsfolk are (survivor3d.ts).
     if (!BOXFIGS) for (const s of room.survivors ?? []) {
       if (!route1Survivor(s)) continue;
-      const [x, y] = lerp('s:' + s.id, s.x, s.y), f = this.villagers.get('s' + s.id, survivorLook(s), () => makeSurvivor(s));
+      const [x, y] = lerp('s:' + s.id, s.x, s.y);
+      if (this.crisp) { freed(this.crisp.folk, s, x, y, bodyLv(room.map, x, y, s.z) * LEDGE_H, t, now); continue; }
+      const f = this.villagers.get('s' + s.id, survivorLook(s), () => makeSurvivor(s));
       poseSurvivor(f, s, x, y, t, now, this.stride('s' + s.id, x, y));
       f.root.position.set(x, f.root.position.y + bodyLv(room.map, x, y, s.z) * LEDGE_H, y);
     }

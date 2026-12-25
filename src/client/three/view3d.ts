@@ -411,7 +411,7 @@ export class View3D {
     this.lockMark.update(room.enemies, (x, y) => bodyLv(room.map, x, y, levelAt(room.map, x, y)) * LEDGE_H, now, (e) => lerp('e:' + e.id, e.x, e.y), this.view.lowOn ? this.view.cam.position : null);
     this.actors.wands.step(now);
     this.actors.dashes.step(now);
-    this.people.update(room, map, others, now);
+    this.people.update(room, map, others, now, this.actors.crisp?.folk ?? null, this.actors.crisp ?? null);
     const P = (x: number, y: number, z: number) => this.view.px(x, y, z);
     if (!BOXFIGS) {
       this.figs.begin(this.view.ppu, P, this.view.W, this.view.H, now, room.time);

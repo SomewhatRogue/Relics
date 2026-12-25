@@ -19,6 +19,7 @@ import type { BowKind } from './bowshape';
 import type { ClericKit } from './clericarms';
 import { clericPaints } from './clericpaint';
 import { CrispCleric } from './crispcleric';
+import { CrispFolks } from './crispfolk';
 import { CrispGobs } from './crispgobs';
 import { CrispKnight } from './crispknightbody';
 import { CrispMage } from './crispmage';
@@ -81,13 +82,16 @@ export class CrispHeroes {
   shadows = true;
   /** The goblins (crispgobs.ts), in the same group under the same lights. */
   readonly gobs = new CrispGobs(this.group, this);
+  /** The townsfolk and the freed (crispfolk.ts), in the same group; and where your own hero is, for them to mind. */
+  readonly folk = new CrispFolks(this.group, this);
+  mine: { x: number; y: number } | null = null;
   private all = new Map<string, CrispHero>();
   private frame = 0;
   private time = 0;
   private spare = newPose();
 
   /** Any to draw? */
-  get any(): boolean { return this.all.size > 0 || this.gobs.any; }
+  get any(): boolean { return this.all.size > 0 || this.gobs.any || this.folk.any; }
   /** `time`: the room's clock. */
   begin(time = 0): void { this.frame++, (this.time = time); }
   end(): void {
@@ -96,6 +100,7 @@ export class CrispHeroes {
 
   /** Hero `h`, whose figure of today `f` stands posed at (x, y): drawn crisp if his kit has a body. `me`: your own hero. */
   hero(h: Hero, f: KnightFig, x: number, up: number, y: number, now: number, me: boolean): void {
+    if (me) this.mine = { x, y };
     const make = BODIES[h.weapon];
     if (!make) return;
     let c = this.all.get(h.id);

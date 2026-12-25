@@ -34,6 +34,10 @@ import type { Enemy } from '../../sim/types';
 import type { Npc } from '../../shared/arena';
 import { rest } from './rig';
 import { waiting } from '../../sim/practice';
+import { KEEP_GOB } from '../keepgob';
+import type { CrispFolks } from './crisp/crispfolk';
+import type { CrispHeroes } from './crisp/crispheroes';
+import { faced } from './crisp/folkfacing';
 
 export class People {
   readonly group = new THREE.Group();
@@ -59,14 +63,18 @@ export class People {
     return w[2];
   }
 
-  update(room: ArenaRoom, map: GameMap, others: Hero[], now: number): void {
+  /** `crisp`: the townsfolk drawn crisp (crisp/crispfolk.ts, under `?crisp`), in place of today's figures; `heroes`: the same for other players about the town. */
+  update(room: ArenaRoom, map: GameMap, others: Hero[], now: number, crisp: CrispFolks | null = null, heroes: CrispHeroes | null = null): void {
     for (const p of [this.npcs, this.others, this.decoys, this.hounds]) p.begin();
     // Flat cards stand for all of these (cards3d.ts) unless ?figs=3d.
     if (BOXFIGS) this.boxes(room, map, others, now);
     // (Route 1's test: the townsfolk as jointed figures, villager3d.ts; their cards go blank, cards3d.ts.)
     else if (ROUTE1)
       (map.npcs ?? []).forEach((n, i) => {
-        const at = npcAt(n, room.time), key = 'n' + i + n.name, f = this.npcs.get(key, 'r1' + n.look, () => makeVillager(n.look));
+        const at = npcAt(n, room.time), key = 'n' + i + n.name;
+        // (Not the goblin the Keeping Room keeps: he is no townsman.)
+        if (crisp && n.look !== KEEP_GOB) return crisp.person(map.name + key, n, { ...faced(map, n, at), still: !n.walking && (!!at.still || !n.path || n.heldAt !== undefined) }, bodyLv(room.map, at.x, at.y, levelAt(room.map, at.x, at.y)) * LEDGE_H + (n.lift ?? 0) / 16, now);
+        const f = this.npcs.get(key, 'r1' + n.look, () => makeVillager(n.look));
         poseVillager(f as ReturnType<typeof makeVillager>, { ...n, path: at.still ? undefined : n.path }, at.fx, at.fy, at.x, now, this.stride(key, at.x, at.y));
         // (Stood on the ground's height there, as the heroes are: at level 0 their legs sank into the raised square.)
         f.root.position.set(at.x, f.root.position.y + bodyLv(room.map, at.x, at.y, levelAt(room.map, at.x, at.y)) * LEDGE_H, at.y);
@@ -81,7 +89,9 @@ export class People {
       const walked = this.stride(key, h.x, h.y);
       poseHero(f, h, now, walked);
       poseR1(f as KnightFig, h, now, walked);
-      f.root.position.set(h.x, f.root.position.y + bodyLv(room.map, h.x, h.y, levelAt(room.map, h.x, h.y)) * LEDGE_H, h.y);
+      const up = bodyLv(room.map, h.x, h.y, levelAt(room.map, h.x, h.y)) * LEDGE_H;
+      f.root.position.set(h.x, f.root.position.y + up, h.y);
+      heroes?.hero(h, f as KnightFig, h.x, up, h.y, now, false);
       // Their Ranger's hound at heel, as this screen walks it (idlehound.ts), jointed too (houndr1.ts).
       const d = companion(h, now);
       if (!d) continue;
@@ -103,11 +113,13 @@ export class People {
     }
     // Maeve's hound at the lodge, her runner, Tollan's farm dog: jointed too (townhounds3d.ts).
     if (ROUTE1) this.dogs.update(room.map, others.length ? [...room.heroes, ...others] : room.heroes, room.enemies.some((e) => !!e.name && e.act !== 'dead'), now);
-    if (ROUTE1 && !BOXFIGS) this.yard(room, map, now);
+    if (ROUTE1 && !BOXFIGS) this.yard(room, map, now, crisp);
     for (const p of [this.npcs, this.others, this.decoys, this.hounds]) p.end();
     if (map === ARENA && !this.cage) this.group.add((this.cage = cage()));
     if (map !== ARENA && this.cage) this.group.remove(this.cage), (this.cage = null);
     if (this.cage) this.cage.children[0].position.x = Math.floor(now * 0.7) % 4 === 0 ? 0.06 : 0;
+    // (Whoever is in it, crisp too.)
+    if (this.cage && crisp) (this.cage.children[0].visible = false), crisp.person('caged', { name: '', talk: '', x: ARENA.cage.x, y: ARENA.cage.y, look: 'survivor', mute: true }, { x: ARENA.cage.x, y: ARENA.cage.y, fx: 0, fy: 1, still: true }, 0, now, 7003, { led: false, thanks: 0, fallen: 0 });
     if (map === ARENA && !this.rack) this.group.add((this.rack = makeRack()).root);
     if (map !== ARENA && this.rack) letGo(this.rack.root), (this.rack = null);
     if (this.rack) showRack(this.rack, waiting(room));
@@ -118,7 +130,7 @@ export class People {
    * "the old sprites still in the training yard"): the straw goblin the practice fights use (straw3d.ts), stood at
    * the rack or hung from its bar, swaying; the watch as the town's guards (villager3d.ts), a rope from each to the bar.
    */
-  private yard(room: ArenaRoom, map: GameMap, now: number): void {
+  private yard(room: ArenaRoom, map: GameMap, now: number, crisp: CrispFolks | null): void {
     if (map !== ARENA) {
       if (this.watchRopes) this.group.remove(this.watchRopes), (this.watchRopes = null);
       return;
@@ -137,6 +149,7 @@ export class People {
       f.mid.rotation.x = m.hung ? 0 : 0.12;
     }
     RACK.watch.forEach((w, i) => {
+      if (crisp) return crisp.person('rw' + i, { name: 'THE WATCH', talk: '', x: w.x, y: w.y, look: 'guard', mute: true }, { x: w.x, y: w.y, fx: i ? -1 : 1, fy: -0.4, still: true }, 0, now);
       const f = this.npcs.get('rw' + i, 'r1guard', () => makeVillager('guard'));
       poseVillager(f as ReturnType<typeof makeVillager>, { name: 'THE WATCH', x: w.x, y: w.y, look: 'guard', mute: true } as unknown as Npc, i ? -1 : 1, -0.4, w.x, now, 0);
       f.root.position.set(w.x, f.root.position.y, w.y);
