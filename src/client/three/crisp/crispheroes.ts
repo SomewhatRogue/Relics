@@ -21,6 +21,7 @@ import { CrispGobs } from './crispgobs';
 import { CrispKnight } from './crispknightbody';
 import { CrispMage } from './crispmage';
 import { CrispRanger } from './crispranger';
+import { CrispRogue } from './crisprogue';
 import { UNDRAWN_LAYER } from './crispon';
 import { Walker } from './gait';
 import { ARMS, type KnightArms, type KnightKit } from './knightarms';
@@ -31,6 +32,8 @@ import { FLASH } from './paint';
 import { Shown, newPose } from './pose';
 import { rangerPaints } from './rangerpaint';
 import { readRig } from './rigread';
+import type { RogueKit } from './roguearms';
+import { roguePaints } from './roguepaint';
 
 /** The bodies that have been drawn crisp so far, by kit. */
 const BODIES: Partial<Record<Hero['weapon'], (h: Hero) => CrispBody>> = {
@@ -38,11 +41,14 @@ const BODIES: Partial<Record<Hero['weapon'], (h: Hero) => CrispBody>> = {
   longbow: (h) => ranger(h, 'longbow'), shortbow: (h) => ranger(h, 'shortbow'), crossbow: (h) => ranger(h, 'crossbow'),
   wand: (h) => mage(h, 'wand'), staff: (h) => mage(h, 'staff'), spellblade: (h) => mage(h, 'spellblade'),
   mace: (h) => cleric(h, 'mace'), censer: (h) => cleric(h, 'censer'), flail: (h) => cleric(h, 'flail'),
+  daggers: (h) => rogue(h, 'daggers'), rapier: (h) => rogue(h, 'rapier'), poisoner: (h) => rogue(h, 'poisoner'),
 };
 /** (The trapper, her second look, is the one with a beard: looks3d.ts.) */
 const ranger = (h: Hero, kind: BowKind) => new CrispRanger(kind, rangerPaints(h.look, h.clothLook), h.look === 1);
 const mage = (h: Hero, kit: MageKit) => new CrispMage(kit, (el) => magePaints(h.look, h.clothLook, el), h.look ?? 0);
 const cleric = (h: Hero, kit: ClericKit) => new CrispCleric(kit, clericPaints(h.look, h.clothLook), h.look ?? 0);
+/** (Night, his third look, wears a mask.) */
+const rogue = (h: Hero, kit: RogueKit) => new CrispRogue(kit, roguePaints(h.look, h.clothLook), h.look === 2);
 /** What a body is made for: another weapon, look or dye is another body. */
 const sortOf = (h: Hero) => `${h.weapon}:${h.look ?? 0}:${h.clothLook?.dye ?? 0}`;
 /** The Ranger's short sword, for its trail. */
@@ -91,7 +97,7 @@ export class CrispHeroes {
     if (c && c.sort !== sort) this.group.remove(c.body.root), c.body.dispose(), (c = undefined);
     if (!c) this.all.set(h.id, (c = new CrispHero(make(h), sort))), this.group.add(c.body.root);
     c.seen = this.frame;
-    const dt = Number.isNaN(c.t) ? 0 : Math.max(0, now - c.t), b = c.body, scale = f.root.scale.x, him = b instanceof CrispMage ? b : null, she = him ? him.moves : b instanceof CrispRanger || b instanceof CrispCleric ? b.moves : null;
+    const dt = Number.isNaN(c.t) ? 0 : Math.max(0, now - c.t), b = c.body, scale = f.root.scale.x, him = b instanceof CrispMage ? b : null, she = him ? him.moves : b instanceof CrispRanger || b instanceof CrispCleric || b instanceof CrispRogue ? b.moves : null;
     c.t = now;
     this.hide(f);
     b.root.visible = f.root.visible;
@@ -119,6 +125,7 @@ export class CrispHeroes {
     b.blow(x, f.root.position.y, y, c.yaw, now, dt, h.moving ? c.walk.v : 0, c.walk.dx * (c.walk.back ? -1 : 1), c.walk.dz * (c.walk.back ? -1 : 1), (up - f.root.position.y) / scale, STILL.has(key));
     // (Where his spells leave from: the mark on today's figure, put at the end of the wand he is drawn with.)
     him?.lead(f), b instanceof CrispCleric && b.lead(f);
+    if (b instanceof CrispRogue) b.lend(f);
 
     const w = b.wear;
     w.uFl.value = f.flashed ? FLASH.hit : FLASH.none;
@@ -130,6 +137,7 @@ export class CrispHeroes {
   private arc(c: CrispHero, h: Hero, cut: boolean): void {
     const m = c.body.trail;
     m.mesh.visible = false;
+    if (c.body instanceof CrispRogue) return c.body.arc(h, currentSwing(h));
     const him = c.body instanceof CrispMage ? c.body.moves : null, she = him ?? (c.body instanceof CrispRanger ? c.body.moves : null);
     // (The Cleric's he draws himself, by where it has been: clericstreak.ts.)
     if (!cut || c.body instanceof CrispCleric || h.chainOut || (she && h.heavy) || (him && !him.trails(h))) return;

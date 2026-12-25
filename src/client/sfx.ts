@@ -91,6 +91,8 @@ export function env(peak: number, at: number, dur: number, out: AudioNode = mast
 
 /** Filtered noise swept from f0 to f1: whooshes, crunches, hisses. */
 export function burst(type: BiquadFilterType, f0: number, f1: number, q: number, peak: number, dur: number, delay = 0): void {
+  // (No sound yet: nothing has been touched. A pounce before the first tap stopped the page here.)
+  if (!ac) return;
   const t = ac!.currentTime + delay, s = noise(dur), f = ac!.createBiquadFilter();
   f.type = type;
   f.Q.value = q;
@@ -102,6 +104,7 @@ export function burst(type: BiquadFilterType, f0: number, f1: number, q: number,
 
 /** A pitch swept from f0 to f1. */
 export function tone(type: OscillatorType, f0: number, f1: number, peak: number, dur: number, delay = 0): void {
+  if (!ac) return;
   const t = ac!.currentTime + delay, o = ac!.createOscillator();
   o.type = type;
   o.frequency.setValueAtTime(f0, t);
