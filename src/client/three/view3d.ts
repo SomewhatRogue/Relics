@@ -81,6 +81,7 @@ import { PITCH_TODAY, REDRAW, REDRAW_PPU, TILES } from '../tilelook';
 import { setMovers } from './wind3d';
 import { LENS, LOW, easing, lowFits, lowMarks, wantLift } from '../lowview';
 import { LOWU, farHidden } from './lowcam3d';
+import { lookFrom, townHidden, unseen } from './vale/wickhold/behind';
 import { LowSky } from './lowsky3d';
 import { EdgeWarns } from '../edgewarndraw';
 import { lowHud } from '../lowhud';
@@ -410,7 +411,8 @@ export class View3D {
     const cam = this.view.cam, gl = this.gl;
     this.sky?.update(map.theme);
     if (this.lowSky && this.view.lowOn) this.lowSky.update(map, cam.position);
-    const hidden = this.view.lowOn ? farHidden([this.actors.group, this.people.group, this.grim.group, ...(this.actors.crisp ? [this.actors.crisp.group] : [])], this.heroAt) : null;
+    const town = this.view.lowOn && map.vale?.town, unseenOf = town ? (lookFrom(map, cam.position), townHidden) : farHidden;
+    const hidden = this.view.lowOn ? unseenOf([this.actors.group, this.people.group, this.grim.group, ...(this.actors.crisp ? [this.actors.crisp.group] : [])], this.heroAt) : null;
     gl.setRenderTarget(this.rt);
     cam.layers.set(0);
     gl.render(this.scene, cam);
@@ -491,7 +493,7 @@ export class View3D {
     this.loot.draw(room, meId, P, this.S / this.dpr, this.view.ppu, now);
     drawSkills3(og, room, P, lerp, this.view.ppu, now);
     drawSpellGround3(og, room, P, this.view.ppu, lerp);
-    drawDoorsteps(og, room, meId, P, this.view.ppu);
+    drawDoorsteps(og, room, meId, P, this.view.ppu, town ? unseen : undefined);
     drawDoorSigns(og, room, meId, P, this.view.ppu);
     drawHuntMarks(og, room, P, lerp, this.view.ppu);
     drawCuts(og, room, P, lerp, this.view.ppu);

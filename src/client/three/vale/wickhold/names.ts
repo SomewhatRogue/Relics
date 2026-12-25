@@ -3,6 +3,7 @@ import { doorAt, type GameMap } from '../../../../shared/arena';
 import { groundLv } from '../../../../shared/heights';
 import { nameAt, roofNamed } from '../../../hallnames';
 import type { Proj } from '../../overlay3d';
+import { unseen } from './behind';
 
 const NEAR = 11, UP = 3.7;
 export function doorNames(g: CanvasRenderingContext2D, map: GameMap, me: { x: number; y: number } | null, P: Proj): void {
@@ -10,7 +11,9 @@ export function doorNames(g: CanvasRenderingContext2D, map: GameMap, me: { x: nu
     if (!b.door || !roofNamed(b)) continue;
     const d = doorAt(b);
     if (Math.hypot(d.x - me.x, d.y - me.y) > NEAR || d.y > me.y + 2) continue;
-    const [x, y] = P(d.x, groundLv(map, d.x, d.y) * 0.75 + UP, b.y + b.h);
+    const up = groundLv(map, d.x, d.y) * 0.75 + UP;
+    if (map.vale!.town && unseen(d.x, up, b.y + b.h + 0.2)) continue;
+    const [x, y] = P(d.x, up, b.y + b.h);
     if (x > 0 && y > 0 && x < g.canvas.width && y < g.canvas.height) nameAt(g, b.label!, x, y);
   }
 }

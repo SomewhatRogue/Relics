@@ -6,7 +6,7 @@
  * ground marks are (spellground.ts). Doors locked, burning or in ruins get none.
  */
 import { doorAt, pushDir, type GameMap } from '../shared/arena';
-import { groundLv } from '../shared/heights';
+import { bodyLv, groundLv } from '../shared/heights';
 import type { ArenaRoom } from '../sim/room';
 
 type Proj = (x: number, y: number, z: number) => [number, number];
@@ -38,13 +38,18 @@ function offCanvas(g: CanvasRenderingContext2D, P: Proj, x: number, up: number, 
   return x1 < -SLACK || y1 < -SLACK || x0 > W + SLACK || y0 > H + SLACK;
 }
 
-const px = (g: CanvasRenderingContext2D, x: number, y: number, col: string, a: number) => {
+/** Where someone stands on the canvas, near enough: left, top, right, bottom. */
+type Box = [number, number, number, number];
+const bodyBox = (P: Proj, x: number, up: number, y: number): Box => [P(x - 0.62, up, y)[0], P(x, up + 2.2, y)[1], P(x + 0.62, up, y)[0], P(x, up, y)[1]];
+
+const px = (g: CanvasRenderingContext2D, x: number, y: number, col: string, a: number, hid: Box | null = null) => {
+  if (hid && x > hid[0] && x < hid[2] && y > hid[1] && y < hid[3]) return;
   g.globalAlpha = a;
   g.fillStyle = col;
   g.fillRect(Math.round(x), Math.round(y), 1, 1);
 };
 
-export function drawDoorsteps(g: CanvasRenderingContext2D, room: ArenaRoom, meId: string, P: Proj, ppu: number): void {
+export function drawDoorsteps(g: CanvasRenderingContext2D, room: ArenaRoom, meId: string, P: Proj, ppu: number, unseen?: (x: number, up: number, y: number) => boolean): void {
   const map: GameMap = room.map;
   if (room.indoors || !map.blocks?.length) return;
   const me = room.heroes.find((h) => h.id === meId), t = room.time;
@@ -57,7 +62,9 @@ export function drawDoorsteps(g: CanvasRenderingContext2D, room: ArenaRoom, meId
     if (offCanvas(g, P, d.x, up, d.y)) continue;
     const far = me ? Math.hypot(me.x - d.x, me.y - d.y) : NEAR * 2;
     // (From behind your hero a door is seen or it is behind a house: only the ones you are coming to.)
-    if (map.vale && (far > 9 || (me && d.y > me.y + 1.5))) continue;
+    if (map.vale && (far > 9 || (me && d.y > me.y + 1.5) || unseen?.(d.x, up + 0.3, d.y))) continue;
+    // (And yours is the nearer: what lies behind your hero is not painted over them.)
+    const hid = map.vale && me && me.y > d.y - 0.3 ? bodyBox(P, me.x, bodyLv(map, me.x, me.y) * LEVEL, me.y) : null;
     const k = Math.max(0, Math.min(1, 1 - (far - 1) / NEAR));
     const a = FAINT + (FULL - FAINT) * k;
     // The patch: a small dithered oval of warm light on the step.
@@ -67,7 +74,7 @@ export function drawDoorsteps(g: CanvasRenderingContext2D, room: ArenaRoom, meId
       const r = Math.hypot(i / n, j / n);
       if (r > 1) continue;
       const [sx, sy] = P(d.x + (i / n) * 0.5, up + 0.01, d.y + (j / n) * 0.32);
-      px(g, sx, sy, WARM[0], a * 0.7 * (1 - r * 0.6));
+      px(g, sx, sy, WARM[0], a * 0.7 * (1 - r * 0.6), hid);
     }
     // The chevron: two arms meeting at its point, the way in, bobbing toward the door when you're near.
     // Two chevrons, one behind the other, so it reads as "this way" even small.
@@ -77,7 +84,7 @@ export function drawDoorsteps(g: CanvasRenderingContext2D, room: ArenaRoom, meId
       for (let s = 0; s <= steps; s++) for (const side of [-1, 1]) for (const thick of [0, 0.06]) {
         const f = s / steps, wx = cx - dx * (0.28 * f + thick) + lx * side * 0.28 * f, wy = cy - dy * (0.28 * f + thick) + ly * side * 0.28 * f;
         const [sx, sy] = P(wx, up + 0.02, wy);
-        px(g, sx, sy, WARM[1], a * (back ? 0.6 : 1));
+        px(g, sx, sy, WARM[1], a * (back ? 0.6 : 1), hid);
       }
     }
   }

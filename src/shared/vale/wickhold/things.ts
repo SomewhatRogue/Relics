@@ -23,7 +23,7 @@ export const POND_WATER = POND.rows.map(([a, b], i) => ({ x: POND.x + a - 25.9, 
 export const POND_AT = { x: 49.55, y: 97.55, rx: 4.05, ry: 3.55 };
 
 /** Lamp posts that always stood, and the ones the lanes get back (shared/mend.ts LANE_LAMPS, one for one). */
-const LAMPS: [number, number][] = [[24.9, 66.2], [42.9, 64.9], [43.1, 54.6], [34.3, 40.2], [43, 37.8], [52.2, 88.6], [31.4, 88.4], [59.8, 12.6], [52.2, 24.6], [43.2, 99.4], [57.4, 95.2]];
+const LAMPS: [number, number][] = [[27.5, 66.6], [42.9, 64.9], [43.1, 54.6], [34.3, 40.2], [43, 37.8], [52.2, 88.6], [31.4, 88.4], [59.8, 12.6], [52.2, 24.6], [43.2, 99.4], [57.4, 95.2]];
 const LANES: [number, number][] = [[20.4, 79.9], [10.8, 79.9], [51.2, 70.4], [52.2, 34.4], [60, 34], [30.6, 101.9], [17.2, 103.2], [60.2, 57.4]];
 const GRAVES: [number, number][] = [0, 1, 2, 3, 4].flatMap((i) => [0, 1, 2, 3].map((j): [number, number] => [13.6 + i * 2.7 + (j % 2) * 0.9 + ((i * 7 + j * 3) % 5) * 0.12, 26.6 + j * 2.7 + ((i * 3 + j * 5) % 4) * 0.16]));
 
@@ -33,9 +33,9 @@ export function streetRounds(w: WorldState): Round[] {
     rd('dais', LANTERN.x, LANTERN.y, LANTERN.r), { ...rd('plinth', STATUE_AT.x, STATUE_AT.y, STATUE_AT.r), ...(w.statue ? { hero: w.statue.by } : {}) }, rd('well', 32.8, 81.6, 1.05),
     ...LAMPS.map(([x, y]) => rd('post', x, y, 0.15)), ...(lamps ? LANES.map(([x, y]) => rd('post', x, y, 0.15)) : []),
     ...GRAVES.map(([x, y]) => rd('stone', x, y, 0.25)),
-    rd('target', 61.4, 52.4, 0.35), rd('target', 67.6, 52.4, 0.35), rd('anvil', 29.2, 77.75, 0.3), rd('sacks', 22, 76.4, 0.3), rd('sacks', 45.9, 101.2, 0.3), rd('chopblock', 31.7, 36.8, 0.25), rd('woodpile', 28.8, 34.6, 0.35),
+    rd('target', 61.4, 52.4, 0.35), rd('target', 67.6, 52.4, 0.35), rd('anvil', 25.6, 77.75, 0.3), rd('sacks', 19.6, 76.4, 0.3), rd('sacks', 45.9, 101.2, 0.3), rd('chopblock', 27.2, 36.5, 0.25), rd('woodpile', 27.7, 34.3, 0.35),
     rd('washtub', 61.1, 90.4, 0.3), rd('clothesline', 62.6, 88.6, 0.1), rd('clothesline', 66.6, 87.4, 0.1), rd('clothesline', 64.2, 92, 0.1), rd('coop', 71.4, 90.6, 0.5), rd('handcart', 30.9, 103.4, 0.45),
-    rd('barrels', 10.9, 76.3, 0.45), rd('barrels', 30.4, 101.3, 0.45), rd('barrels', 52, 64.6, 0.45), rd('crates', 49.7, 80, 0.45), rd('crates', 51.4, 77.8, 0.45),
+    rd('barrels', 9.9, 76.3, 0.45), rd('barrels', 30.4, 101.3, 0.45), rd('barrels', 52, 64.6, 0.45), rd('crates', 49.7, 80, 0.45), rd('crates', 51.4, 77.8, 0.45),
     rd('pots', 36.6, 37.1, 0.15), rd('pots', 40.4, 37.1, 0.15), rd('pots', 46.2, 50.5, 0.15), rd('pots', 49.4, 50.5, 0.15), rd('pots', 27.4, 64, 0.15), rd('pots', 30.7, 64, 0.15),
     rd('statue', 7.6, 96.4, 0.5), rd('grate', 31.9, 92.8, 0.05),
     ...[[45.4, 94.6], [46.4, 94], [53.4, 95.6], [53.8, 97.4], [47.2, 101.4], [52, 101.2], [45.3, 99.8]].map(([x, y]) => rd('reed', x, y, 0.2)),
@@ -53,7 +53,7 @@ export function streetBlocks(w: WorldState, market: boolean): Block[] {
   return [
     at('stall', 45.4, 80.6, 4.2, 2.2, { label: 'TAILOR' }), at('stall', 46.4, 74.8, 4.2, 2.2, { label: 'PAWN' }), ...(market ? [at('stall', 47.6, 69.3, 4.2, 2.2, { label: 'TRADER' })] : []),
     at('stall', 33, 65.2, 2.9, 0.5, { label: 'JOBS' }), at('stall', 44.2, 102.6, 3.4, 0.6, { label: 'PUBLIC WORKS' }), at('stall', 42.3, 73.6, 1.9, 0.4, { look: 9 }),
-    at('bench', 34.4, 87.4, 2, 0.5), at('bench', 44.8, 87.6, 2, 0.5), at('bench', 47.4, 92.4, 1.8, 0.5), at('cart', 49.8, 104.4, 2.4, 1.2), at('gallows', 50.4, 65.2, 1.8, 0.8), at('rack', 18.4, 76.3, 2.2, 0.5),
+    at('bench', 34.4, 87.4, 2, 0.5), at('bench', 44.8, 87.6, 2, 0.5), at('bench', 47.4, 92.4, 1.8, 0.5), at('cart', 49.8, 104.4, 2.4, 1.2), at('gallows', 50.4, 65.2, 1.8, 0.8), at('rack', 16.6, 76.3, 2.2, 0.5),
     ...(workDone(w, 'timber') ? [] : [at('hurdle', 52, 8.2, 2.2, 0.45), at('hurdle', 60.4, 8.2, 2, 0.45)]),
     ...(workDone(w, 'wash') ? [] : [at('cart', 24.6, 38.4, 2.4, 1.2, { look: 3 })]),
     ...(workDone(w, 'lanes') ? [] : [at('cart', 24.4, 84.4, 2.4, 1.2, { look: 1 }), at('cart', 56.2, 103, 2.4, 1.2, { look: 1 }), at('rubble', 51, 72.6, 1.6, 1), at('rubble', 32.4, 98.6, 1.4, 0.9), at('rubble', 59.6, 17.4, 1.3, 0.8), at('rubble', 21.8, 80.6, 1.2, 0.7)]),
@@ -81,4 +81,4 @@ export const LIVES: Life[] = [
 ];
 
 /** The barrels and crates you can shove, one for one with today's (shared/town.ts TOWN_PROPS). */
-export const PROP_AT: [number, number][] = [[30.4, 99.6], [31.2, 100.3], [16.4, 102.4], [15.6, 103], [50.6, 81.6], [49.6, 76.6], [50.8, 86.4], [20.2, 77], [30.9, 79.3], [11.2, 77.7]];
+export const PROP_AT: [number, number][] = [[30.4, 99.6], [31.2, 100.3], [16.4, 102.4], [15.6, 103], [50.6, 81.6], [49.6, 76.6], [50.8, 86.4], [18.2, 77.2], [30.9, 79.3], [10.8, 77.7]];

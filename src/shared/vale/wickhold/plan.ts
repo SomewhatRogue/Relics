@@ -30,10 +30,10 @@ export function buildings(w: WorldState, homes: number): Piece[] {
     built('church', bl(35, 25.5, 7, 11, 'church', { label: 'CHURCH', door: 'church', worn }), { worn }), { block: bl(26.8, 23.8, 23.4, 9.8, 'wall') },
     // The square: the town hall at its head on the left, its stair hard by the Kirk Steps.
     built('hall', bl(23.6, 55.6, 10.8, 7.9, 'hall', { label: 'TOWN HALL', door: 'townhall', worn }), { worn }),
-    // Smiths' Lane, west off the square: the forge open to the street, the barracks, the counting house with its roof in.
-    built('forge', bl(20.6, 67.6, 10, 7.9, 'forge', { label: 'FORGE', door: 'forge', worn }), { worn }),
-    built('barracks', bl(11.5, 68, 8.4, 7.5, 'hall', { label: 'BARRACKS', door: 'hall', worn }), { worn }),
-    built('bank', bl(3.2, 68.2, 7.4, 7.3, 'hall', { label: 'COUNTING HOUSE', door: 'bank', worn: true })),
+    // Smiths' Lane, west off the square and clear of the hall's door (the lens stands thirteen tiles behind you): the forge open to the street, the barracks, the counting house with its roof in.
+    built('forge', bl(18.6, 67.6, 8.4, 7.9, 'forge', { label: 'FORGE', door: 'forge', worn }), { worn }),
+    built('barracks', bl(10.5, 68, 7.6, 7.5, 'hall', { label: 'BARRACKS', door: 'hall', worn }), { worn }),
+    built('bank', bl(3.2, 68.2, 6.8, 7.3, 'hall', { label: 'COUNTING HOUSE', door: 'bank', worn: true })),
     // The terrace over the square: the infirmary by the Kirk Steps, the lodge past the Gate Road.
     built('infirmary', bl(43.2, 43, 9.2, 7, 'house', { label: 'INFIRMARY', door: 'infirmary', worn }), { worn }),
     built('lodge', bl(60, 43, 9, 7, 'house', { label: "HUNTERS' LODGE", door: 'lodge', worn }), { worn }),
@@ -82,10 +82,10 @@ export function bones(): Piece[] {
     // The upper flight, the Gate Road's rise, and Kirkhill's edge over the backs of the houses.
     rail(42.25, 42, 42.25, 50, 'stairwall'), rail(42.5, 42, 53, 42), scarp(42.4, 42.3, 53, 42.3, 8.5, 11), rail(52.75, 42, 52.75, 50, 'stairwall'), rail(59.25, 42, 59.25, 50, 'stairwall'), rail(59.4, 42, TW - t, 42), rail(28, 42, 35, 42), rail(11.4, 41, 28, 41, 'hedge'),
     // Between the houses, where nobody goes: the back yards.
-    shut(2.6, 58, 20.6, 2.4), shut(2.6, 66.4, 20.6, 1.8), shut(21.6, 55, 2.2, 13), shut(2.6, 49.8, 32, 2.4), shut(9, 41.4, 19.4, 9), shut(27.6, 43, 7, 12.8), shut(34.4, 42, 0.5, 13.4), shut(10.4, 68.2, 1.4, 7), shut(19.6, 68, 1.2, 7.2), shut(30.4, 55.6, 4.4, 7.9),
+    shut(2.6, 58, 20.6, 2.4), shut(2.6, 66.4, 20.6, 1.8), shut(21.6, 55, 2.2, 13), shut(2.6, 49.8, 32, 2.4), shut(9, 41.4, 19.4, 9), shut(27.6, 43, 7, 12.8), shut(34.4, 42, 0.5, 13.4), shut(9.8, 68.2, 0.9, 7), shut(17.9, 68, 0.9, 7.2), shut(23, 63.4, 3.8, 4.4), shut(30.4, 55.6, 4.4, 7.9),
     shut(42.4, 42.4, 1, 7.4), shut(52.2, 42.4, 0.6, 7.4), shut(59.4, 42.4, 0.8, 7.4), shut(68.8, 42.4, 4.6, 7.4), shut(50, 23.8, 0.4, 9.8), shut(9.6, 23.6, 1.6, 27), shut(9.6, 20.4, 40, 3.6), shut(2.6, 2.4, 40.8, 18.4), shut(43, 5.4, 6.8, 18.6), shut(73, 5, 0.6, 9), shut(43, 2.4, 7.6, 3.6), shut(61.4, 2.4, 12, 2.4), shut(2.6, 20.6, 7.4, 3.6), shut(28, 42.2, 6.9, 1), shut(42.4, 42.2, 10.4, 1), shut(59.4, 42.2, 14, 1),
     // What is seen to shut them: the churchyard's wall and hedge, board fences across the gaps between fronts.
-    { thing: run('yardwall', 11.2, 24, 26.8, 24) }, { thing: run('yardwall', 11.3, 24, 11.3, 41) }, { thing: run('boards', 10.5, 74.8, 11.6, 74.8) }, { thing: run('boards', 19.8, 74.8, 20.7, 74.8) }, { thing: run('boards', 2.6, 67.4, 23.6, 67.4) }, { thing: run('boards', 49.8, 24.2, 50.6, 24.2) }, { thing: run('yardwall', 49.8, 6, 49.8, 24) },
+    { thing: run('yardwall', 11.2, 24, 26.8, 24) }, { thing: run('yardwall', 11.3, 24, 11.3, 41) }, { thing: run('boards', 9.9, 74.8, 10.6, 74.8) }, { thing: run('boards', 18, 74.8, 18.7, 74.8) }, { thing: run('boards', 26.8, 63.6, 26.8, 67.7) }, { thing: run('boards', 2.6, 67.4, 23.6, 67.4) }, { thing: run('boards', 49.8, 24.2, 50.6, 24.2) }, { thing: run('yardwall', 49.8, 6, 49.8, 24) },
     // The brink: a timber rail, the gorge under it.
     { block: bl(2.6, TH - 0.5, TW - 5.2, 0.3, 'fence'), thing: run('brink', 2.6, TH - 0.35, TW - 2.6, TH - 0.35) },
     ...FLIGHTS.map((f): Piece => ({ thing: { k: k('stair'), x: f.x + f.w / 2, y: f.y + f.h, more: { ...(f as unknown as More), w: f.w, d: f.h } } })),

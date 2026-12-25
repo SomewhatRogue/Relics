@@ -32,9 +32,9 @@ export const FOLK_AT: Record<string, Stand[]> = {
   'OLD WENNA': [s(35, 85.6)], TAM: [s(39.4, 80.6)], 'ROWAN THE BARD': [s(41.6, 79.4, [-0.4, 1])], 'GOODWIFE MAB': [s(34.6, 81.9, [-1, 0.1])], 'SERGEANT DUNN': [go([[31.2, 71.4], [40.8, 71.4], [40.8, 85.4], [36.6, 85.8], [31.2, 84.8]])],
   'TOBIN THE PAWNBROKER': [s(46.2, 77.4)], 'HESTER THE TAILOR': [s(45.4, 83.2)], 'DESSA THE TRADER': [s(47.6, 71.9)], 'A CHILD': [go(RING, [0, 0, 0, 0]), go([[34.4, 73], ...RING.slice(1), RING[0]], [0, 0, 0, 0, 0])],
   // Smiths' Lane, and Perrin's plot across it.
-  'A SMITH': [go([[29.95, 77.9], [28.2, 76.9]], [9, 3])], 'RECRUIT WAT': [s(13.2, 77.2)], 'WATCHMAN HOB': [go([[4.6, 78.8], [31, 78.8]])], 'WIDOW PERRIN': [s(18.6, 82.6, [-1, 0.3])],
+  'A SMITH': [go([[26.35, 77.9], [24.6, 76.9]], [9, 3])], 'RECRUIT WAT': [s(12.2, 77.2)], 'WATCHMAN HOB': [go([[4.6, 78.8], [31, 78.8]])], 'WIDOW PERRIN': [s(18.6, 82.6, [-1, 0.3])],
   // Up on Kirkhill.
-  'GRAVEDIGGER COBB': [go([[25.4, 36.9], [20.2, 37.4], [19.6, 37.45], [20.2, 37.4], [19.6, 37.45], [20.2, 37.4]])], 'A WOODCUTTER': [go([[30.95, 36.6], [29.6, 35.6]], [9, 2.5])],
+  'GRAVEDIGGER COBB': [go([[24, 36.9], [20.2, 37.4], [19.6, 37.45], [20.2, 37.4], [19.6, 37.45], [20.2, 37.4]])], 'A WOODCUTTER': [go([[26.45, 36.3], [27, 35.1]], [9, 2.5])],
   // The terrace, the butts, the Gate Road and the gate.
   ABEL: [s(62, 60)], 'ORLA OF THE WATCH': [go([[56, 65.2], [56, 8], [57.4, 8], [57.4, 65.2]])], 'GATE GUARD': [s(59.4, 7.4)], 'GOODMAN TULL': [s(51.9, 11.4, [-1, 0.25])], "TULL'S WIFE": [s(50.3, 11.3, [1, 0.3])], 'A TULL': [s(51.1, 12.45, [0, -1])],
   // The lower quarter: the pond, the works, the Rat's step, the grate, Rescue Row.

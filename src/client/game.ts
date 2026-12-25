@@ -576,12 +576,14 @@ export class Game {
     return b ? { x: b.x, y: b.y + 1 } : { x: 24.1, y: 14.8 };
   }
 
-  enterTown(at?: { x: number; y: number }): void {
+  enterTown(at?: { x: number; y: number }, out = false): void {
     this.mode = 'town';
     this.outside = null;
     this.startKit = null;
     this.rooms.reset(null);
     this.place(this.townRoom(), at);
+    // (Seen from behind in the low view: you arrive looking up the town, not at the lens. Out of a door you face the street.)
+    if (LAYOUT.vale && !out) Object.assign(this.hero, { fx: 0, fy: -1 });
   }
 
   private townRoom(): ArenaRoom {
@@ -999,7 +1001,7 @@ export class Game {
     if (door && pushingInto(door, h, intent)) this.enter(door);
     else if (this.outside && inArea(this.room.map.exit, h.x, h.y)) this.leave();
     // Out of the yard by walking out of its gate (pushing down into it), never by being knocked into it.
-    else if (this.mode === 'yard' && inArea(this.room.map.exit, h.x, h.y) && intent.my > 0.3 && h.act !== 'hurt' && h.act !== 'stun' && h.act !== 'down') this.enterTown(this.doorOf('hall'));
+    else if (this.mode === 'yard' && inArea(this.room.map.exit, h.x, h.y) && intent.my > 0.3 && h.act !== 'hurt' && h.act !== 'stun' && h.act !== 'down') this.enterTown(this.doorOf('hall'), true);
     // Your friends go in and out on their own; a house set alight with anyone in throws them out as it falls.
     if (this.mode === 'run') (this.friendDoors(), this.outOfTheFire(), this.indoors.cries());
     if (this.mode === 'run' && this.run) {

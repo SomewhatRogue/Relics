@@ -11,6 +11,7 @@ import { ARRIVE, TH, heightOf } from '../src/shared/vale/wickhold/ground';
 import { WORKS } from '../src/shared/works';
 import { through } from '../src/client/gateout';
 import { MISSING, pieces } from '../src/client/three/vale/wickhold/ground';
+import { lookFrom, unseen } from '../src/client/three/vale/wickhold/behind';
 import { placeName } from '../src/client/townplace';
 import { reliefAt } from '../src/shared/vale/relief';
 
@@ -131,5 +132,19 @@ describe('Wickhold remade', () => {
     seen.forEach((o, i) => { if (!o) return; const x = ((i % cols) + 0.5) * C, y = (Math.floor(i / cols) + 0.5) * C; for (const [dx, dy] of [[C, 0], [0, C]]) if (seen[i + (dx ? 1 : cols)] && Math.abs(heightOf(x + dx, y + dy) - heightOf(x, y)) > 0.35) bad.push(`${x},${y}`); });
     expect(bad.slice(0, 20)).toEqual([]);
     expect(heightAt(m, ARRIVE.x, ARRIVE.y) * 0.75).toBeCloseTo(6, 1);
+  });
+
+  it('leaves undrawn only what a house or a drop hides, and shows no name through a wall', () => {
+    const m = townMap(WORLDS()[1]), up = (x: number, y: number) => heightAt(m, x, y) * 0.75, from = (x: number, y: number) => lookFrom(m, { x, y: up(x, y) + 5.7, z: y + 12.8 }), hid = (x: number, y: number) => unseen(x, up(x, y) + 2.8, y);
+    from(ARRIVE.x, ARRIVE.y);
+    // From the square's lip: the whole way up to the church's door is seen, and who stands in the churchyard behind the hall's row is not.
+    for (const [x, y] of [[38.5, 70], [38.5, 52], [38.5, 39], [33, 75.6], [47, 74]]) expect(hid(x, y), `${x},${y}`).toBe(false);
+    expect(hid(20, 38)).toBe(true);
+    // From Smiths' Lane: the barracks' own door, and never the churchyard behind it.
+    from(14.3, 78);
+    expect(unseen(14.3, up(14.3, 76) + 3.7, 75.7)).toBe(false);
+    expect(hid(16, 38)).toBe(true);
+    // From before each door you can go in at, its name is seen.
+    for (const b of m.blocks) if (b.door && b.label && !b.locked) { const d = doorAt(b); from(d.x, d.y + 2); expect(unseen(d.x, up(d.x, d.y) + 3.7, b.y + b.h + 0.2), b.label).toBe(false); }
   });
 });
