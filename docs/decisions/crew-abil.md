@@ -43,6 +43,9 @@ Vanish; the new fields end as `null`.
 On one goblin at 18 tiles, on the beat every time: 47.5 a second today, 37.2 with the long draw. A phone player who never touches the arrow strikes the one marked 20 times in 20 at 34 and
 at 45 tiles, wandering about its patch (`tests/longaim.test.ts`).
 
+**The old maps** play to the byte as they did at 92b096e2 (every scene of `tests/perfparity.scenes.ts`, hashed every 5 ticks, both ways). Three tests fail here and failed there too:
+`perfparity.sim` (field-hunt, tick 475), `exped` (waves as packs), `hempen` (staff Mage, clear time). `rarity` failed once in the whole run and passes by itself, both here and there.
+
 Checks: `tests/longdraw`, `longaim`, `longview`, `unseen`, `abilwire`. Pictures: `node scripts/abil-look.cjs draw|hide`. Bots: `sim/bot/abilsee.ts`.
 
 Claude Opus 5.6

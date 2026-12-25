@@ -29,7 +29,7 @@ export class HeroSigns {
     this.frame++;
     for (const h of room.heroes) {
       if (sighted(h)) this.line(k, room, h, step, floor, lerp);
-      if (WEAPONS[h.weapon].cls === 'ROGUE') this.hide(k, h, room.time, now, step, floor, lerp);
+      if (WEAPONS[h.weapon]?.cls === 'ROGUE') this.hide(k, h, room.time, now, step, floor, lerp);
     }
     for (const [id, w] of this.was) if (w.frame !== this.frame) this.was.delete(id);
   }

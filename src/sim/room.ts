@@ -690,8 +690,9 @@ export class ArenaRoom {
   /** A melee blow landed: a forged weapon's element on a charged hit or counter; REAPER on a backstab or counter kill. */
   private struck(h: Hero, e: Enemy, n: number, w: World): void {
     // A Rogue out of a vanish: seen again the moment they strike.
-    // (Put back and not left undefined, which a friend's screen is never told.)
-    if (h.vanishUntil) h.vanishUntil = -9;
+    // (In the valley a number and not undefined, which a friend's screen is never told: they are drawn half seen there. The
+    // old maps' fights are kept to the byte: tests/perfparity.sim.test.ts.)
+    h.vanishUntil = this.map.vale && h.vanishUntil !== undefined ? -9 : undefined;
     exposed(h, w.ev);
     // A Rogue's backstab: KNIFEWORK, QUICK RETURN, CUTPURSE (sim/techrogue.ts).
     rogueStruck(h, e, w);
