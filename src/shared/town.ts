@@ -30,6 +30,8 @@ import { movePoint as valePoint, moveProps, moveSpots, valeTown } from './vale/w
 
 /** Everyone walks this much quicker in town: walking it shouldn't be a chore (Kyle, 2026-11-25). The HUD says TOWN HASTE. */
 export const TOWN_HASTE = 1.2;
+/** In the town remade at true sizes everything is twice as far off: a run from the square to the gate is ten seconds and a bit, not twenty two. */
+export const VALE_HASTE = 1.9;
 /** `vale`: Wickhold remade for the low camera (vale/wickhold/, docs/design/wickhold.md), over either of them. */
 export const LAYOUT = { on: false, town: false, vale: false };
 
@@ -182,7 +184,7 @@ export function oldTown(w: WorldState): GameMap {
   for (const b of blocks) if (worn && b.label && WORN.includes(b.label)) b.worn = true;
   blocks.push(...m.blocks, ...sg.blocks), rounds.push(...m.rounds, ...sg.rounds), npcs.push(...m.npcs, ...sg.npcs);
   return {
-    name: 'WICKHOLD', w: W, h: H, haste: TOWN_HASTE, wallFace: 3, rounds, blocks, npcs, life: TOWN_LIFE, soil: townSoil(w), marks: [...townGround(w), ...m.marks], breach: m.breach,
+    name: 'WICKHOLD', w: W, h: H, haste: LAYOUT.vale ? VALE_HASTE : TOWN_HASTE, wallFace: 3, rounds, blocks, npcs, life: TOWN_LIFE, soil: townSoil(w), marks: [...townGround(w), ...m.marks], breach: m.breach,
     braziers: [{ x: 25, y: 15, r: 0.35 }, { x: 31, y: 15, r: 0.35 }, ...sg.braziers],
     // (The gatehouse over the north gate's spot, and the torches either side of its arch: shared/gatehouse.ts.)
     gate: { x: SPOTS.find((s) => s.id === 'gate')!.x }, torches: gateTorches(SPOTS.find((s) => s.id === 'gate')!.x),

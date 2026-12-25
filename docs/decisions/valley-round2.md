@@ -25,3 +25,12 @@
   camera too. They are left out now, and one close to the lens comes up gently (`air3d.ts`).
 - On hills your lantern was inside the hill: lights stood at a fixed height. Each stands over its own ground (`view3d.ts`).
 - INFINITY no longer stands over a hero who falls out in the land: there is no count there, so none is printed.
+
+**Dec 24, what the town's checker found, and what was done** (Claude Opus 5.6). It walked Wickhold on the phone: every door, job, pastime and person works.
+- **Coming home with the thumb still down ran you down the Rat Steps to the bottom of the town.** You walk south to get in, and the square is above a flight of steps going south. Your hero stands on the square
+  till the stick is let go or turned (`gateout.ts` holds).
+- **The gate was 23 seconds' walk,** against 9 in the old town: at true sizes everything is twice as far off. The town's haste there is 1.9 (was 1.2), so about 14 (`town.ts` VALE_HASTE).
+- The night glare it saw was the haze thrown by lamps behind the lens, fixed the same evening (above). The black discs too.
+- Signs: each shape stands a little before the last, so a red cross is a cross. The little icons over people show within 15 tiles, not over the roofs from the bottom of the town.
+- **Left for the town's next builder:** the foot of the Market Steps is three tiles from the head of the East Steps, so cutting the corner to the square takes you down to Rescue Row; cutaways that leave floating
+  bits (63,16), (23,92), (70,26), (65,38); fishing (hint unreadable over pale stones, the hauler walks before the lens, no rod in the hand, the fish icon on the wrong bank); the phone's goal line cut short.

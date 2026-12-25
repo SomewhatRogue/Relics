@@ -155,7 +155,9 @@ export function sign(g: Geo, P: Face, u: number, y: number, draw: (q: (x: number
   const [cx, , cz] = P(u, y, out), at = (x: number, q: number): V => [cx + x, y + q, cz];
   for (const s of [-0.5, 0.5]) g.beam([cx + s, y + 1.4, cz], [cx + s, y + 1.75, cz], 0.05, CHAR, 0.2);
   g.box(cx, y, cz - 0.05, 1.5, 1.4, 0.14, ramp, 0.02), g.quad(at(-0.64, 0.1), at(0.64, 0.1), at(0.64, 1.3), at(-0.64, 1.3), shade(PLANK), 0.1);
-  draw((a, b) => [cx + a, y + 0.7 + b, cz + 0.06], g);
+  // (Each shape a little before the last: on one plane they fought, and a red cross came out as stripes.)
+  let n = 0;
+  draw((a, b) => [cx + a, y + 0.7 + b, cz + 0.06 + Math.floor(n++ / 4) * 0.03], g);
 }
 /** Flat shapes for signs: a box of colour, and a many-sided spot. */
 export const patch = (g: Geo, q: (x: number, y: number) => V, x0: number, y0: number, x1: number, y1: number, ramp: Ramp, v = 0.8): void => g.quad(q(x0, y0), q(x1, y0), q(x1, y1), q(x0, y1), ramp, 0, v);

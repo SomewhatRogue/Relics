@@ -207,6 +207,8 @@ export class Overlay {
     // Little icons over whoever gives a pastime or trains a class (../folkicons.ts), over the gold diamond if they have one.
     const mine = room.heroes.find((h) => h.id === meId);
     for (const f of folkIcons((room.map.npcs ?? []).filter((n) => !giverGone(room, n)), room.time, mine ? WEAPONS[mine.weapon].cls : null, m.marks)) {
+      // (In the low view, only once you are near: over the roofs from the bottom of the town they said nothing.)
+      if (m.low && mine && Math.hypot(f.x - mine.x, f.y - mine.y) > 15) continue;
       const [x, y] = P(f.x, (isLand(room.map) ? groundLv(room.map, f.x, f.y) : stacked(room.map) ? levelAt(room.map, f.x, f.y) : 0) * LEDGE_H + 2.75, f.y);
       if (x > -8 && y > -8 && x < this.W + 8 && y < this.H + 8) drawIcon(g, f.kind, x, y - 6 - (f.raised ? 22 : 0) + bob, f.mine, 2); // (doubled: at 1 it was too small to read on a phone)
     }

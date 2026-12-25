@@ -676,6 +676,8 @@ function tick(t: number): void {
   TOWNWALK.here = game.mode === 'town';
   let live = input.read();
   if (selfplay) live = selfplay(live);
+  // Home by the gate with the stick still held: standing on the square till it is let go (gateout.ts).
+  if (gateOut.holds({ x: live.mx, y: live.my })) live = { ...live, mx: 0, my: 0 };
   // Any input stops your hero's idle at once (idles.ts): the stick, the aim, any press.
   if (touchedIdle(live)) pokeIdle(ME), stopPet(ME, performance.now() / 1000);
   // The mouse over a hound shows its name (houndname.ts).

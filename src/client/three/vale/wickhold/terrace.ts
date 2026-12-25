@@ -26,7 +26,7 @@ export function infirmary(g: Geo, t: Thing): void {
   door(g, f.P, W, r, 1.9, 2.75, { ramp: RED }), lamp(g, f.P, W - 1.7, 2.4, 0.6), chimney(g, W - 1.2, -d * 0.55, E, R + 1.7, r, 1.5, STONE, 2);
   // Linen over the rail of the upper window; the sign, a red cross on white.
   g.quad(f.P(0.7, 3.5, 0.3), f.P(1.7, 3.5, 0.3), f.P(1.7, 4.25, 0.24), f.P(0.7, 4.25, 0.24), LINEN, -0.06);
-  sign(g, f.P, w - 0.4, 3.3, (q) => (patch(g, q, -0.55, -0.5, 0.55, 0.5, LINEN, 0.8), patch(g, q, -0.14, -0.42, 0.14, 0.42, RED, 0.7), patch(g, q, -0.42, -0.14, 0.42, 0.14, RED, 0.7)), 1.5);
+  sign(g, f.P, w - 0.4, 3.3, (q) => (patch(g, q, -0.55, -0.5, 0.55, 0.5, LINEN, 0.8), patch(g, q, -0.14, -0.42, 0.14, 0.42, RED, 0.7), patch(g, q, -0.42, -0.14, -0.14, 0.14, RED, 0.7), patch(g, q, 0.14, -0.14, 0.42, 0.14, RED, 0.7)), 1.5);
 }
 
 /** A pair of antlers on a board, `s` across. */

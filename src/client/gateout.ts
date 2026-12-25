@@ -29,6 +29,9 @@ export function through(where: 'town' | 'valley', h: { x: number; y: number }, p
   return where === 'town' ? Math.abs(h.x - gate.x) < SIDE && h.y < gate.y + AT : Math.abs(h.x - gate.x) < WIDE && h.y > map.h - EDGE;
 }
 
+/** Is this still the push that walked you in: south, more than across? Pure. */
+export const stillHeld = (push: { x: number; y: number }): boolean => push.y > 0.2 && push.y > Math.abs(push.x) * 0.8;
+
 type Go = { act: () => void; at: number } | null;
 export class GateOut {
   private go: Go = null;
@@ -37,6 +40,11 @@ export class GateOut {
   /** You have let go or turned since you were put down here: a stick still held from the walk over takes you no further. */
   private clear = false;
   private was: unknown = null;
+  /** Just come home with the stick still held south: you walked in at the gate, not on down the Rat Steps to the bottom of the town. Your hero stands till you let go of it or turn. */
+  held = false;
+  holds(push: { x: number; y: number }): boolean {
+    return (this.held &&= stillHeld(push));
+  }
   private map: GameMap | null = null;
   private el: HTMLElement | null = null;
 
@@ -59,7 +67,7 @@ export class GateOut {
         else this.go = { at: now, act: () => (game.parties?.quit(), game.startJob(landJob('valley', game.world.day), 1, 0, undefined, !flat), this.keepAcross(game, h.x - gate.x)) };
       } else if (out && through('valley', h, push, home, game.room.map)) {
         // (In a party you are asked first, and asked again only once you have let go of the stick or turned.)
-        if (this.plain(game)) this.go = { at: now, act: () => game.leaveJob() };
+        if (this.plain(game)) this.go = { at: now, act: () => (game.leaveJob(), (this.held = true)) };
         else (this.clear = false), askHome();
       }
     }
