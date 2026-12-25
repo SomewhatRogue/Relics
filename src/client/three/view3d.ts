@@ -373,8 +373,11 @@ export class View3D {
     }
     // A house on fire inside: flames over every patch alight (shared/blaze.ts), as the flat view draws them.
     if (map.blaze) for (const a of burningAt(map.blaze, room.time)) for (let fx0 = a.x + 0.3; fx0 < a.x + a.w; fx0 += 0.55) fires.push([fx0, 0.05, a.y + a.h / 2, 0.9]);
+    const own = ls.length;
     roomLights(room, fx, lerp, ls, this.view.lowOn);
     strikeLights3(room, ls);
+    // (On the valley's hills each stands over its own ground: at a fixed height your lantern was inside the hill.)
+    if (map.vale) for (let i = own; i < ls.length; i++) ls[i].y += groundLv(map, ls[i].x, ls[i].z) * LEDGE_H;
     this.witch.update(now, ls);
     this.grim.update(now, fires, ls);
     this.beacon.update(room, fires, ls);
