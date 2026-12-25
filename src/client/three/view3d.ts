@@ -386,8 +386,10 @@ export class View3D {
     if (FISH3D.on !== this.closer) (this.closer = FISH3D.on), this.resize();
     const fisher = FISH3D.on ? room.heroes.find((h) => h.id === FISH3D.who) : undefined;
     const fface = fisher ? fishFacing(fisher.x, fisher.y, fisher.fx, fisher.fy) : [1, 0];
-    this.fishGear.update(fisher ? this.actors.fishTip : null, fisher?.x ?? 0, fisher?.y ?? 0, fface[0], fface[1], -0.06, now);
-    this.pondSigns.update(-0.06);
+    // (The remade town's pond lies on its ground, not under it: vale/wickhold/pond.ts.)
+    const wet = map.vale?.town ? 0.045 : -0.06;
+    this.fishGear.update(fisher ? this.actors.fishTip : null, fisher?.x ?? 0, fisher?.y ?? 0, fface[0], fface[1], wet, now);
+    this.pondSigns.update(wet);
     // (A Mage's chosen foe, ringed: targetlock.ts.)
     this.lockMark.update(room.enemies, (e) => bodyLv(room.map, e.x, e.y, levelAt(room.map, e.x, e.y)) * LEDGE_H, now);
     this.actors.wands.step(now);
