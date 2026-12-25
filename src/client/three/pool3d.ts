@@ -4,6 +4,16 @@
  */
 import type * as THREE from 'three';
 
+/** Taken off the map for good: what it held on the graphics card goes with it (a shape something else still uses is simply sent again). Its paints stay: letting the last of one go has the next figure stop to build it again. */
+export function letGo(root: THREE.Object3D): void {
+  root.parent?.remove(root);
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    m.geometry?.dispose?.();
+    m.skeleton?.dispose?.();
+  });
+}
+
 export class Pool<T extends { root: THREE.Object3D }> {
   private live = new Map<string, { v: T; look: string; seen: number }>();
   private frame = 0;
@@ -16,7 +26,7 @@ export class Pool<T extends { root: THREE.Object3D }> {
 
   get(key: string, look: string, make: () => T): T {
     let e = this.live.get(key);
-    if (e && e.look !== look) this.parent.remove(e.v.root), (e = undefined);
+    if (e && e.look !== look) letGo(e.v.root), (e = undefined);
     if (!e) {
       e = { v: make(), look, seen: 0 };
       this.parent.add(e.v.root);
@@ -34,11 +44,11 @@ export class Pool<T extends { root: THREE.Object3D }> {
 
   /** Drop everything not asked for this frame. */
   end(): void {
-    for (const [k, e] of this.live) if (e.seen !== this.frame) this.parent.remove(e.v.root), this.live.delete(k);
+    for (const [k, e] of this.live) if (e.seen !== this.frame) letGo(e.v.root), this.live.delete(k);
   }
 
   clear(): void {
-    for (const e of this.live.values()) this.parent.remove(e.v.root);
+    for (const e of this.live.values()) letGo(e.v.root);
     this.live.clear();
   }
 }

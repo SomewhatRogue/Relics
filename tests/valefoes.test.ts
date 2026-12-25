@@ -18,6 +18,24 @@ function yard(o: Parameters<typeof openField>[2] = {}, more: Parameters<typeof o
 const running = (e: Enemy) => spearDown(e) && e.attack!.t >= e.attack!.windup;
 
 describe('the run', () => {
+  it('catches a hero of any speed who only holds the stick sideways, and never one who steps aside at the last', () => {
+    for (const kit of ['sword', 'staff', 'daggers', 'longbow'] as const) for (const late of [99, 8]) {
+      let hit = 0;
+      for (let i = 0; i < 6; i++) {
+        const f = openField([foe('runner', 50, 34.5 + i)], [['a', 50.3, 60]]), h = f.h, e = f.room.enemies[0];
+        Object.assign(h, { weapon: kit, hp: 9999, maxHp: 9999 });
+        for (let t = 0, ran = false; t < 14; t += TICK) {
+          const on = spearDown(e) && Math.hypot(e.x - h.x, e.y - h.y) < late;
+          f.room.setIntent('a', { ...NO_INTENT, mx: on ? (i % 2 ? 1 : -1) : 0 });
+          f.room.step();
+          if (spearDown(e)) ran = true;
+          else if (ran) break;
+        }
+        hit += Number(h.hp < 9999);
+      }
+      late === 99 ? expect(hit, kit).toBeGreaterThanOrEqual(3) : expect(hit, kit).toBe(0);
+    }
+  });
   it('from about 25 tiles he lowers his spear, stands a second, then comes faster and faster down the line he shows', () => {
     const { room, h, e } = yard(), ev = run(room, 3, () => spearDown(e));
     expect(ev.some((x) => x.k === 'windup' && x.kind === 'charge')).toBe(true);

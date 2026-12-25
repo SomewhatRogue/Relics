@@ -14,7 +14,7 @@ import { clsOf, heroKey, makeHero, type HeroFig } from './heroes3d';
 import { poseHero } from './heropose3d';
 import { GHOST, M } from './mats';
 import { makeNpc, type NpcFig } from './npcs3d';
-import { Pool } from './pool3d';
+import { letGo, Pool } from './pool3d';
 import { flash, part, type Figure } from './rig';
 import { poseNpc } from './work3d';
 import { BOXFIGS } from './look';
@@ -109,7 +109,7 @@ export class People {
     if (map !== ARENA && this.cage) this.group.remove(this.cage), (this.cage = null);
     if (this.cage) this.cage.children[0].position.x = Math.floor(now * 0.7) % 4 === 0 ? 0.06 : 0;
     if (map === ARENA && !this.rack) this.group.add((this.rack = makeRack()).root);
-    if (map !== ARENA && this.rack) this.group.remove(this.rack.root), (this.rack = null);
+    if (map !== ARENA && this.rack) letGo(this.rack.root), (this.rack = null);
     if (this.rack) showRack(this.rack, waiting(room));
   }
 
@@ -169,8 +169,8 @@ export class People {
 
   clear(): void {
     for (const p of [this.npcs, this.others, this.decoys]) p.clear();
-    if (this.cage) this.group.remove(this.cage), (this.cage = null);
-    if (this.rack) this.group.remove(this.rack.root), (this.rack = null);
+    if (this.cage) letGo(this.cage), (this.cage = null);
+    if (this.rack) letGo(this.rack.root), (this.rack = null);
     this.walked.clear();
   }
 }

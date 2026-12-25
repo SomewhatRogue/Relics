@@ -861,7 +861,7 @@ export class Game {
   /** (`area`, `way`: a test link straight to an instance's area, and which way at a fork: main.ts ?cut=N&area=N&way=N.) */
   /** `ready`: its ground is already made, so no loading page (walking out of the gate: gateout.ts). */
   startJob(job: Job, party = 1, area = 0, way?: number, ready = false): void {
-    this.eatMeal();
+    this.eatMeal(job);
     this.followers.clear();
     this.mode = 'run';
     this.outside = null;
@@ -1192,16 +1192,17 @@ export class Game {
 
   /** The fish kept for this job (shared/fishmeal.ts), sent on the input while it runs. */
   mealOn: HeroMeal | null = null;
-  /** The kept meal as it was before this job took its share, for a trip too short to count (finish). */
-  private mealWas: Profile['meal'] | null = null;
+  /** The kept meal still owes this trip its share (a trip to the valley, until it counts). */
+  private mealDue = false;
   /** Setting out: the kept fish goes with you, a job of it spent; none kept, none. */
-  private eatMeal(): void {
+  private eatMeal(job?: Job): void {
     // (Already out on a job, as when a dropped guest follows again: the same meal, nothing more spent.)
     if (this.mode === 'run') return;
     const m = this.profile.meal;
-    this.mealWas = m ? { ...m } : null;
     this.mealOn = m && m.left > 0 ? { fish: m.fish, oz: m.oz } : null;
-    if (!m) return;
+    // (Out of the gate on foot it is spent when the trip comes to count, at its end: a page reloaded on a short one had lost it.)
+    this.mealDue = !!m && job?.land === 'valley';
+    if (!m || this.mealDue) return;
     m.left -= 1;
     if (m.left <= 0) delete this.profile.meal;
     this.keep();
@@ -1446,8 +1447,10 @@ export class Game {
     p.gold += gold;
     // A few steps out of the gate and back is not a job: the meal, the church's light, the weapons' elements and the town's day are as they were.
     const brief = how === 'left' && run.job.land === 'valley' && this.fightRoom.time < BRIEF;
-    if (brief) (p.meal = this.mealWas ?? undefined);
-    else p.runs++;
+    if (!brief) p.runs++;
+    // (The kept meal's share of a trip to the valley: eatMeal.)
+    if (this.mealDue && !brief && p.meal && --p.meal.left <= 0) delete p.meal;
+    this.mealDue = false;
     // Each job finished wears an element on the weapons in hand down by one (shared/edges.ts).
     const spent = brief ? [] : tickEdges(Object.values(p.arms));
     // The recap's counts, before the deep relic and the treasure go in the pack (recaptally.ts).

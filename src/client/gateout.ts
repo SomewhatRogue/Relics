@@ -40,8 +40,8 @@ export class GateOut {
   private map: GameMap | null = null;
   private el: HTMLElement | null = null;
 
-  /** Once a frame. `warm`: build a little of that map's ground (Views.warm). `ask`: the gate's own panel, for a party. */
-  frame(game: Game, now: number, busy: boolean, warm: (m: GameMap, ms: number) => boolean, flat: boolean, ask: () => void): void {
+  /** Once a frame. `warm`: build a little of that map's ground (Views.warm). `ask`: the gate's own panel, for a party. `askHome`: the question before going back in, for the same. */
+  frame(game: Game, now: number, busy: boolean, warm: (m: GameMap, ms: number) => boolean, flat: boolean, ask: () => void, askHome: () => void): void {
     const h = game.hero, town = game.mode === 'town' && !game.outside, out = game.mode === 'run' && game.run?.job.land === 'valley' && !game.result;
     if (!LOW || !h || (!town && !out)) return (this.since = -1), (this.was = null), this.shade(now);
     if (town) {
@@ -57,15 +57,24 @@ export class GateOut {
       if (town && gate && canGoOut(game.profile.level) && through('town', h, push, gate, game.room.map)) {
         if ((game.parties?.current()?.members.length ?? 0) > 1) (h.y = gate.y + AT + 0.4), ask();
         else this.go = { at: now, act: () => (game.parties?.quit(), game.startJob(landJob('valley', game.world.day), 1, 0, undefined, !flat), this.keepAcross(game, h.x - gate.x)) };
-      } else if (out && !game.remote && !game.coop?.company && through('valley', h, push, home, game.room.map)) this.go = { at: now, act: () => game.leaveJob() };
+      } else if (out && through('valley', h, push, home, game.room.map)) {
+        // (In a party you are asked first, and asked again only once you have let go of the stick or turned.)
+        if (this.plain(game)) this.go = { at: now, act: () => game.leaveJob() };
+        else (this.clear = false), askHome();
+      }
     }
     if (this.go && now - this.go.at > DARK) this.go.act(), (this.go = null), (this.lift = now);
     this.shade(now);
   }
 
+  /** In the valley the way in is the whole end of the road (frame, above), not the one spot the older lands ask at (gatewalk.ts). */
+  minds(game: Game): boolean {
+    return LOW && game.run?.job.land === 'valley';
+  }
+
   /** Alone in the valley: you walk in, nobody asks. */
-  plain(game: Game): boolean {
-    return LOW && game.run?.job.land === 'valley' && !game.remote && !game.coop?.company;
+  private plain(game: Game): boolean {
+    return !game.remote && !game.coop?.company;
   }
 
   /** Out on the road as far to the side as you were under the arch. */

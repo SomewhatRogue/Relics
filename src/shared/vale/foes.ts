@@ -16,7 +16,7 @@ import type { EnemyAttackSpec } from '../tuning.js';
  * for `trip` s. Till he has his line (nothing and nobody in it) he comes on at `wait` tiles a second. He wants `least` tiles to run in, begins from `from` at most, and does it again no sooner than `again` s.
  */
 export const RUNNER = {
-  hp: 26, see: 30, from: 26, least: 13, lower: 1, pace: 4, gain: 3.4, top: 11.5, turn: 0.7, lead: 0.8, lock: 8.4, past: 4.2, carry: 1.5, wait: 1.8,
+  hp: 26, see: 30, from: 26, least: 13, lower: 1, pace: 4, gain: 3.4, top: 11.5, turn: 0.7, lead: 1, lock: 8.4, past: 4.2, carry: 1.5, wait: 1.8,
   open: 1.6, wall: 2.4, trip: 1.2, again: 11, longest: 6, friend: 4, aside: 2.4,
   spec: { windup: 1, active: 6, recover: 1.6, dmg: 30, knock: 13, range: 26, arc: 0, radius: 0.5, unblockable: true } as EnemyAttackSpec,
 };

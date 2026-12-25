@@ -788,9 +788,9 @@ function tick(t: number): void {
   // The way on just opened: say which way, over you.
   expedUi.landFrame(game.room, game.mode === 'run' ? game.run?.job : undefined, game.run?.index ?? 0, game.profile, ME);
   const walked = gateWalk.check(game);
-  // (In the low view you just walk out and in: gateout.ts. A party in the valley is still asked.)
-  gateOut.frame(game, t / 1000, panel.open || title.open || !!game.greeting, (m, ms) => views.warm(m, ms), !views.is3d, () => openSpot('gate', game, panel));
-  if (walked && !gateOut.plain(game)) walkOff(game, panel, walked, goBack);
+  // (In the low view you just walk out and in: gateout.ts. A party is asked first.)
+  gateOut.frame(game, t / 1000, panel.open || title.open || !!game.greeting, (m, ms) => views.warm(m, ms), !views.is3d, () => openSpot('gate', game, panel), goBack);
+  if (walked && !gateOut.minds(game)) walkOff(game, panel, walked, goBack);
   shelterTick(game, panel, game.mode === 'run');
   const opened = ways.check(game);
   if (opened) objFlash.done(t / 1000);
@@ -817,6 +817,8 @@ function tick(t: number): void {
   const guest = !!game.remote, arrived = !guest || !!game.remote!.room?.heroes.some((x) => x.id === ME), rmap = game.room.map;
   if (game.mode !== 'run') loading.drop();
   else if (guest && arrived && !loading.up && rmap !== seenMap && !game.room.indoors && rmap.w * rmap.h > BIG_AREA && game.run) loading.ask(game.run.job.title || game.run.job.place.name, game.run.job.seed + game.run.index);
+  // (Flat, a big land is painted whole, seconds of it: a friend taking the job on when the leader went home sat frozen with nothing said.)
+  else if (!guest && !views.is3d && !loading.up && seenMap && rmap !== seenMap && !game.room.indoors && rmap.w * rmap.h > BIG_AREA && game.run) loading.ask(game.run.job.title || game.run.job.place.name, game.run.job.seed + game.run.index);
   seenMap = rmap;
   if (loading.gate(rmap, arrived)) {
     views.render(game.room, ME, fx, t / 1000, dt, inTown ? (townfolk?.here(game.room.map.name) ?? []) : [], game.mode === 'run');
