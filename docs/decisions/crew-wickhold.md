@@ -31,6 +31,7 @@ today's map for the same world). How it looks: `src/client/three/vale/wickhold/`
   in `TOPS` there needs that line lowered; one made taller needs nothing.
 - **You fish from the pond's south bank**, the water before you and the town over it (today's seat is on its west, off the side of a phone held upright). Fishing no longer makes the
   low view's pixels bigger, which it did to come a step closer in the old one.
+- **Lamps are low** (`lights.ts`): two or three stand together at every door with the wall a step behind them, and at the strength one lamp in a field wants the town hall's front burned white at night.
 - **You arrive facing up the town**, not at the lens.
 - **Tools:** `scripts/wick-draw.ts` draws it in Node in seconds; `scripts/wick-look.cjs` in the browser; `scripts/wick-walk.ts` walks to every spot, door and person and opens each.
 
