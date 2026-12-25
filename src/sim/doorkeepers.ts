@@ -87,7 +87,7 @@ function mover(e: Enemy, b: BossOn, t0: Hero, d0: number, ux0: number, uy0: numb
   // Its hero already has a boss blow coming: another, else it waits its turn.
   // (The second half, or closing on a hero kept far off: the wall's heave doesn't hold it off: the pair working together.)
   const clk = b.half || (closing && D.pair.farToo) ? foes.filter((o) => o.attack?.boss !== 'heave') : foes;
-  const t = clocked(t0.id, clk, e) ? heroes.find((h) => h.act !== 'down' && !h.out && h.id !== 'squire' && !clocked(h.id, clk, e)) : t0;
+  const t = clocked(t0.id, clk, e) ? heroes.find((h) => h.act !== 'down' && !h.out && h.id !== 'squire' && !h.unseen && !clocked(h.id, clk, e)) : t0;
   // (Nobody else to go for: it closes on its own hero while it waits its turn.)
   if (!t) return void (d0 > D.jab.range! && walk(e, ux0, uy0, D.walk.move * Math.max(0.2, turnTo(e, ux0, uy0, D.turn.move, dt)), dt));
   const d = t === t0 ? d0 : Math.hypot(t.x - e.x, t.y - e.y) || 1, ux = t === t0 ? ux0 : (t.x - e.x) / d, uy = t === t0 ? uy0 : (t.y - e.y) / d;
@@ -130,13 +130,13 @@ function mover(e: Enemy, b: BossOn, t0: Hero, d0: number, ux0: number, uy0: numb
 /** The rest between one of its blows and the next (sim/enemies.ts asks): DOORKEEPERS.pause, less again ENRAGED. */
 export const keeperPause = (e: Enemy) => D.pause * (enraged(e) ? D.enrage.windup : 1);
 
-const heard = (e: Enemy, heroes: Hero[]) => heroes.some((h) => h.act !== 'down' && h.id !== 'squire' && !h.sneaking && Math.hypot(h.x - e.x, h.y - e.y) <= D.hear);
+const heard = (e: Enemy, heroes: Hero[]) => heroes.some((h) => h.act !== 'down' && h.id !== 'squire' && !h.sneaking && !h.unseen && Math.hypot(h.x - e.x, h.y - e.y) <= D.hear);
 
 /** The hero standing furthest off, if any is at least DOORKEEPERS.vaultFrom away. */
 function furthest(e: Enemy, heroes: Hero[]): Hero | undefined {
   let best: Hero | undefined, bd = D.vaultFrom;
   for (const h of heroes) {
-    if (h.act === 'down' || h.out || h.id === 'squire') continue;
+    if (h.act === 'down' || h.out || h.id === 'squire' || h.unseen) continue;
     const d = Math.hypot(h.x - e.x, h.y - e.y);
     if (d >= bd) (best = h), (bd = d);
   }

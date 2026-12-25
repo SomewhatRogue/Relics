@@ -86,7 +86,7 @@ export class SendFrame {
 
   /** quiet(stateFor(room, id)), the same objects for every friend. */
   stateFor(id: string): State {
-    return ringFor(this.room, this.all, id, ringOf(this.room), (b, i) => (this.blocks[i] ??= { ...b, id: 'b' + i }));
+    return ringFor(this.room, this.all, id, ringOf(this.room, id), (b, i) => (this.blocks[i] ??= { ...b, id: 'b' + i }));
   }
 
   /** JSON text of `v` (a part of the message every friend shares, under `key`), written once a send. */

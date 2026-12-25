@@ -32,7 +32,7 @@ const spent = (e: Enemy) => e.act === 'attack' && !!e.attack && !e.attack.rush &
 /** Free to join: awake, on its feet and chasing or past its blow (not stunned, frozen, carried, winding up, routed or blinded). */
 const free = (e: Enemy, now: number) => melee(e) && !isDead(e) && ((e.act === 'chase' && !e.attack) || spent(e)) && e.alert !== false && !e.dozing && !e.rushTo &&
   !frozen(e, now) && !snared(e, now) && (e.routUntil ?? -9) <= now && (e.blindUntil ?? -9) <= now && afoot(e);
-const up = (h: Hero) => h.act !== 'down' && !h.safeT && !h.out && afoot(h);
+const up = (h: Hero) => h.act !== 'down' && !h.safeT && !h.out && !h.unseen && afoot(h);
 /** In front of the hero (or, `wide`, anywhere but behind them) and on the screen with them. */
 const before = (h: Hero, p: { x: number; y: number }, wide = false) => {
   const dx = p.x - h.x, dy = p.y - h.y, d = Math.hypot(dx, dy);

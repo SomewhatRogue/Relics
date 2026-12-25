@@ -28,6 +28,7 @@ import type { Enemy, EnemyAttack, FightEvent, Hero, Survivor } from './types';
 import { stepMeal } from './meal';
 import { isRound } from './types';
 import { vanished } from './rogue';
+import { seek } from './unseen';
 import { smokeBlind, stumbleBlind } from './smokebomb';
 import { wayTo } from './pathing';
 import { hearFrom, samePack } from './packs';
@@ -348,6 +349,8 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
     return;
   }
   // A boss of the kit takes its own turn (sim/doorkeepers.ts).
+  // (Everyone it could go for UNSEEN: it looks about where it last saw them: sim/unseen.ts.)
+  if (e.boss && e.lost && !heroes.some((h) => h.act !== 'down' && !h.out && !h.unseen && h.id !== 'squire') && spec && seek(e, spec.speed, now, dt, true)) return;
   if (e.boss) return stepKeeper(e, heroes, now, dt, ev, others, () => notice(e, heroes, others, now, ev));
   // Busy at something when you came in (layout 4: sim/tasks.ts): a torch to a wall, the prisoners' rope, a round, a body.
   // Lying in Fenmere's reeds till it's sprung, then standing up out of them (sim/lurk.ts).
@@ -369,6 +372,7 @@ export function stepEnemy(e: Enemy, heroes: Hero[], rng: Rng, now: number, dt: n
   // A butcher at the dead, or making for a body (sim/meal.ts).
   if ((e.kind === 'butcher' || gorges(e)) && spec && stepMeal(e, heroes, others, OWN_KIT.freed, spec.speed * (e.chillUntil > now ? FROST.slow : 1), now, dt, ev)) return;
   const t = nearest(e, heroes, now);
+  if (e.lost && (t ? ((e.lost = null), false) : spec && seek(e, spec.speed, now, dt))) return;
   // Lost in a smoke bomb's smoke: stumbling, the big ones swinging blind (sim/smokebomb.ts).
   if (!t && spec && (e.smokedUntil ?? -9) > now && e.kind !== 'dummy' && e.kind !== 'swingDummy') return stumbleBlind(e, now, dt, ev);
   if (!t || e.kind === 'dummy') return;

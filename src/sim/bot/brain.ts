@@ -26,9 +26,10 @@ import { CLEAR, unstick, unstuck, wary } from './clear';
 import { answerFloor, holdOver, kitPlan, presses, useKit } from './botkit';
 import { openMark, roundLine, runDue } from './valesee';
 import { paceAt } from '../spearrun';
+import { longDraw, longLead, longOver, slipIn } from './abilsee';
 
 /** A bot's own counters and clocks (its presses, so a tap is never lost; what it is holding). `full`: the self-play bot. */
-export type Seq = { a: number; r: number; g: number; next: number; hold: number; side?: number; full?: boolean; rel?: number; sign?: number; pot?: number; relAt?: number; signAt?: number; potAt?: number; reload?: boolean; sax?: number; say?: number; px?: number; py?: number; slide?: number; stuck?: number; eyes?: Eyes; about?: number };
+export type Seq = { a: number; r: number; g: number; next: number; hold: number; side?: number; full?: boolean; rel?: number; sign?: number; pot?: number; relAt?: number; signAt?: number; potAt?: number; reload?: boolean; sax?: number; say?: number; px?: number; py?: number; slide?: number; stuck?: number; eyes?: Eyes; about?: number; /** Holding for the long draw; a Rogue's going to ground, till when at the most (sim/bot/abilsee.ts). */ long?: boolean; hideTill?: number };
 /** `player`, `seed`: the self-play bot's eyes (sim/bot/react.ts: its reaction time, seeded by the run). */
 export const newSeq = (full = false, player: PlayerKind = 'good', seed = 1): Seq => ({ a: 0, r: 0, g: 0, next: 0, hold: -1, ...(full ? { full, rel: 0, sign: 0, pot: 0, relAt: -9, signAt: -9, potAt: -9, eyes: newEyes(player, seed) } : {}) });
 
@@ -133,10 +134,14 @@ export function think(room: ArenaRoom, h: Hero, foes: Enemy[], s: Seq): Intent {
   if (about) return about.way;
   // Holding for a staff's spell, or a sword's charged blow (the self-play bot: till the kit's own full draw).
   if (s.hold >= 0) {
-    if (full ? !holdOver(h, s, now) : now - s.hold < (w.draw ?? 0.9) + 0.05) return { ...i, attack: true, mx: 0, my: 0 };
-    s.hold = -1;
+    if (s.long) Object.assign(i, longLead(tgt, td, i));
+    if (full ? !(s.long ? longOver(h, foes, s, now) : holdOver(h, s, now)) : now - s.hold < (w.draw ?? 0.9) + 0.05) return { ...i, attack: true, mx: 0, my: 0 };
+    (s.hold = -1), (s.long = false);
     return i;
   }
+  // The valley's own: a long draw at someone far off, or a Rogue going unseen through the corn (sim/bot/abilsee.ts).
+  const own = full ? longDraw(h, tgt, td, foes, s, i, now) ?? slipIn(h, tgt, td, foes, s, i, now) : null;
+  if (own) return own;
   // The self-play bot: the skill carried, the class's button, the belt, a crossbow to wind (sim/bot/botkit.ts).
   const used = full ? useKit(room, h, tgt, td, foes, s, i) : null;
   if (used) return used;

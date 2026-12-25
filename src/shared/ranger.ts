@@ -24,3 +24,14 @@ export const BLIND = { time: 2.5, big: 0.6, boss: 2, near: 4, skew: 55, bossSkew
  *  has to be worth catching: a shot loosed on it does `perfect` times the damage. */
 export const SHORTBOW = { perfect: 1.4 };
 export const XBOW = { reload: 1, glint: 1.5, shove: 1.6, pierce: 3 };
+/**
+ * THE LONG DRAW (sim/longdraw.ts; Kyle, 2026-12-24: "Oh I love that. yes."): a longbow on the valley's ground, held on past
+ * its full draw while standing still. `beat` s after the flash (never before the flash's own window shuts) the view goes
+ * down the arrow, and `draw` s later one shot is ready that goes `reach` times as far, `speed` times as fast and lands
+ * `dmg` times as hard; let go on that second flash, `perfect` times again (and a sure crit that blinds, as any perfect
+ * arrow). Rooted from the beat on: a dodge or a blow breaks it and gives nothing back. Two arrows drawn in that time do
+ * more to anyone the bow already reaches: this is for whoever it does not. `still`: a stick pushed less than this is
+ * standing. Goblins within `wake` tiles are awake while it is up and for `after` s once it is loosed (dozing past `doze`),
+ * so nobody shoots a statue. The view stays `watch` s to see it home, if she does.
+ */
+export const LONG_DRAW = { beat: 0.35, draw: 1.65, reach: 2, speed: 2, dmg: 1.25, perfect: 1.2, still: 0.05, wake: 64, doze: 68, after: 8, watch: 0.8 };

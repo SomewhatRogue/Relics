@@ -6,9 +6,11 @@
 import { CLAWS } from '../shared/claws';
 import { CHAIN_BOLT, COLD_BLAST, DASH, FIREBALL, FIREBOLT, HOOK, ICE_DOME, ICICLES, JAVELIN, LUNGE, NET, SHATTER_BLOW, SKY_STRIKE, SPEAR_CHAIN, STREAM, WEAPONS, type RelicId, type Swing } from '../shared/tuning';
 import { reachOf } from '../shared/vale/reach';
+import { LONG_DRAW } from '../shared/ranger';
 import type { GameMap } from '../shared/arena';
 import { castElement } from '../sim/channel';
 import { statsOf } from '../sim/gearstats';
+import { sighted } from '../sim/longdraw';
 import type { Hero } from '../sim/types';
 
 /** One way of hitting: how far from your hero's middle to a foe's edge, how fast it flies (0: it is there at once), and how long after the press or the let-go it leaves (or falls). */
@@ -49,7 +51,7 @@ function holdOf(h: Hero, far: number, more: number): Way {
 
 /** What `h` has in hand on this map. */
 export function armsOf(m: Pick<GameMap, 'vale'>, h: Hero): Arms {
-  const r = reachOf(m, h.weapon), more = statsOf(h).reach, far = r.reach * (1 + more), tap = tapOf(h, far, more), hold = holdOf(h, far, more);
+  const r = reachOf(m, h.weapon), more = statsOf(h).reach, far = r.reach * (1 + more), tap = tapOf(h, far, more), long = sighted(h) || !!h.far, hold = long ? flies(WEAPONS[h.weapon].heavy, far * LONG_DRAW.reach, LONG_DRAW.speed) : holdOf(h, far, more);
   const main = !WEAPONS[h.weapon].combo[0].shot && hold.reach > tap.reach * LONGER ? 'hold' : 'tap', most = Math.max(tap.reach, hold.reach);
   return { tap, hold, main, close: r.near < r.far * 0.8 ? r.at + LEAVES + WIDE : 0, look: most > MELEE_LOOK ? most * LOOK.times + LOOK.plus : MELEE_LOOK };
 }

@@ -148,7 +148,7 @@ export class Actors {
   update(room: ArenaRoom, meId: string, now: number, lerp: Lerp): void {
     const t = room.time, lift = (z?: number) => (z ?? 0) * LEDGE_H;
     for (const p of [this.heroes, this.foes, this.folk, this.hounds, this.villagers, this.teles, this.things, this.chests]) p.begin();
-    this.crisp?.begin();
+    this.crisp?.begin(t);
     // The figures are flat cards (cards3d.ts) unless ?figs=3d: then these, built from boxes.
     for (const h of room.heroes) if (BOXFIGS || route1Hero(h)) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H, room.map, h.id === meId);
     this.crisp?.end();

@@ -14,7 +14,7 @@ import { ARENA, useMap, type GameMap } from '../shared/arena';
 import type { Foe } from '../shared/terrain';
 import type { PropKind } from '../shared/props';
 import { Rng } from '../shared/rng';
-import { BLESSING, GUARD, SLEEP, HEAL_RADIUS, HEIGHT, HERO, EXPED_COINS, LODESTONE, MACE, TICK, TRAIT, WEAPONS, type Swing, VARIANTS, SNARER, SHORTBOW, BRAKE, FURY } from '../shared/tuning';
+import { BLESSING, GUARD, SLEEP, HEAL_RADIUS, HEIGHT, HERO, LONG_DRAW, EXPED_COINS, LODESTONE, MACE, TICK, TRAIT, WEAPONS, type Swing, VARIANTS, SNARER, SHORTBOW, BRAKE, FURY } from '../shared/tuning';
 import { separate } from './bodies';
 import { lobLodestone, shoot, smite, stepBolt, throwNet } from './bolts';
 import { afflict, stepElements, type World } from './elements';
@@ -57,6 +57,8 @@ import { startRise, stepRise } from './raise';
 import { stepSurvivors } from './survivors';
 import { stepFalse } from './falsecage';
 import { ambush } from './ambush';
+import { farMult, sendFar } from './longdraw';
+import { exposed, lives, skillShown, stepUnseen, thrown } from './unseen';
 import { levelOn, packOnto } from './packs';
 import { inStation } from './landrules';
 import { COAL_STATION } from '../shared/shelter';
@@ -399,7 +401,7 @@ export class ArenaRoom {
     if (!this.sleepFar) return this.stepAll();
     // On a big map the tick runs on the awake goblins only; the dozers go back in their places after.
     const all = (this.whole = this.enemies);
-    this.enemies = awake(all, this.heroes, this.sleepAt);
+    this.enemies = awake(all, this.heroes, this.sleepAt, this.time);
     try {
       this.stepAll();
     } finally {
@@ -413,6 +415,7 @@ export class ArenaRoom {
     for (const e of this.enemies) notePrev(this.prev, EKEY, 'e:', e.id, e.x, e.y);
     for (const s of this.survivors) notePrev(this.prev, SKEY, 's:', s.id, s.x, s.y);
     this.events = [];
+    const before = lives(this.heroes);
     this.time += TICK;
     this.tick++;
     const w: World = { heroes: this.heroes, enemies: this.enemies, javelins: this.javelins, props: this.props, survivors: this.survivors, now: this.time, ev: this.events, rng: this.fireRng, floor: { pickups: this.pickups, rng: this.purseRng }, fx: this };
@@ -445,7 +448,7 @@ export class ArenaRoom {
       if (inp.potionSeq === h.seen.potion || (this.time < h.potionReady && h.belt.length)) continue;
       h.seen.potion = inp.potionSeq;
       const flask = usePotion(h, this.time, w, inp.ax, inp.ay);
-      if (flask) this.bolts.push(flask);
+      if (flask) this.bolts.push(flask), flask.potion !== 'smoke' && exposed(h, this.events);
     }
     this.smokes = stepPotions(this.heroes, this.smokes, this.time, TICK);
     // Goblins in smoke see nobody but those close; blows across its edge are dropped (sim/smokebomb.ts).
@@ -598,6 +601,8 @@ export class ArenaRoom {
     if (this.map.blaze) stepBlaze(this, TICK);
     // A storm's lightning: the circle a second ahead, then everyone under it hurt (sim/storm.ts).
     stepStorm(this, this.skyRng);
+    // A Rogue in cover goes UNSEEN, or is seen again, once everything this tick has landed (sim/unseen.ts).
+    stepUnseen(this.map, this.heroes, this.enemies, before, this.time, this.events);
     if (this.exped) stepExped(this, this.events, TICK);
     if (this.roam) {
       // (A room handed on brings its stream's state as plain data: put back in a stream.)
@@ -685,7 +690,9 @@ export class ArenaRoom {
   /** A melee blow landed: a forged weapon's element on a charged hit or counter; REAPER on a backstab or counter kill. */
   private struck(h: Hero, e: Enemy, n: number, w: World): void {
     // A Rogue out of a vanish: seen again the moment they strike.
-    h.vanishUntil = undefined;
+    // (Put back and not left undefined, which a friend's screen is never told.)
+    if (h.vanishUntil) h.vanishUntil = -9;
+    exposed(h, w.ev);
     // A Rogue's backstab: KNIFEWORK, QUICK RETURN, CUTPURSE (sim/techrogue.ts).
     rogueStruck(h, e, w);
     // A Mage's blade builds its charge; its cuts and a staff's slash carry the element.
@@ -716,8 +723,11 @@ export class ArenaRoom {
   }
 
   private fire(h: Hero, w: World): void {
-    const el = h.augments[h.relic];
-    if (fireSkill(h, this, w, h.blessedUntil > w.now ? BLESSING.dmgMult : 1) || fireFound(h, this, w)) return;
+    const el = h.augments[h.relic], had = this.bolts.length, taught = fireSkill(h, this, w, h.blessedUntil > w.now ? BLESSING.dmgMult : 1);
+    // (UNSEEN: a skill that strikes shows them; the fan's middle knife is the ambush: sim/unseen.ts.)
+    if (h.relic === 'knives') thrown(h, this.bolts.slice(had), w.ev);
+    skillShown(h, w.ev);
+    if (taught || fireFound(h, this, w)) return;
     if (h.relic === 'hook') this.hooks.push(fireHook(h));
     else if (h.relic === 'javelin') this.javelins.push(throwJavelin(h));
     else if (h.relic === 'net') this.bolts.push(throwNet(h, el));
@@ -755,7 +765,7 @@ export class ArenaRoom {
     if (s.dazes && h.heavy && h.perfect) shieldNear(h, this.heroes, HEAL_RADIUS, w.now, w.ev);
     s = { ...s };
     // Blessed, a DEADEYE perfect release, a TEMPO hit after a dodge through a blow.
-    let mult = (h.blessedUntil > w.now ? BLESSING.dmgMult : 1) * (h.heavy && h.perfect ? perfectMult(h) * (has(h, 'deadeye') ? TRAIT.deadeye : 1) * (h.weapon === 'shortbow' ? SHORTBOW.perfect : 1) : 1) * brandyDmg(h, w.now) * litMult(h);
+    let mult = (h.blessedUntil > w.now ? BLESSING.dmgMult : 1) * (h.heavy && h.perfect ? perfectMult(h) * (has(h, 'deadeye') ? TRAIT.deadeye : 1) * (h.weapon === 'shortbow' ? SHORTBOW.perfect : 1) : 1) * farMult(h) * brandyDmg(h, w.now) * litMult(h);
     if (s.shot && h.tempoUntil > w.now) (mult *= TRAIT.tempo), (h.tempoUntil = -9);
     // The high ground: shots from up on a ledge. Where the levels are the ground it is relative: the shot carries
     // the level it left and lands harder only on someone lower (sim/afoot.ts highShot).
@@ -772,8 +782,9 @@ export class ArenaRoom {
       if (full) (mult *= 2), (s = { ...s, pierce: true });
     }
     // (In the valley every shot goes further, each weapon's its own way: shared/vale/reach.ts.)
-    const go = reachOf(this.map, h.weapon);
-    if (s.shot && go.reach !== 1) s = { ...s, range: s.range * go.reach };
+    // (The long draw's goes further again: sim/longdraw.ts.)
+    const go = reachOf(this.map, h.weapon), own = s.range * go.reach;
+    if (s.shot && (go.reach !== 1 || h.far)) s = { ...s, range: own * (h.far ? LONG_DRAW.reach : 1) };
     const bolts = this.bolts.length;
     if (s.shot === 'smite') s.stun = smiteStun(h, s);
     // A mace's smite mends friends in its light; let go on the flash it lands harder and shields them (sim/holy.ts).
@@ -795,6 +806,8 @@ export class ArenaRoom {
     // (And from near a lip it flies further for each level it looks down: sim/highrange.ts.)
     if (s.shot && land) for (const b of this.bolts.slice(bolts)) (b.hz = h.z ?? 0), (b.range += HEIGHT.reach * looksDown(this.map, h, b.dx, b.dy));
     if (go.near !== go.far) for (const b of this.bolts.slice(bolts)) b.fall ??= { at: go.at, near: b.dmg * go.near, far: b.dmg * go.far };
+    if (h.far) for (const b of this.bolts.slice(bolts)) sendFar(h, b, own, w.now);
+    if (WEAPONS[h.weapon].cls === 'ROGUE') thrown(h, this.bolts.slice(bolts), w.ev);
     // The Jealous Rod: a charged spell jumps to every goblin near what it hits.
     if (full && wears(h, 'jealous')) for (const b of this.bolts.slice(bolts)) b.chain = true;
     // A STRONG or FIERCE edge's grade rides the shot to what it hits (sim/spellbook.ts shotElement).

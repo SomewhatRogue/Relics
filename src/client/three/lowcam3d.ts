@@ -1,6 +1,7 @@
 /** The low view's camera (../lowview.ts): behind and above your hero, facing the way the land goes, never turning. */
 import * as THREE from 'three';
-import { easing, lowMix, nextLift, slide } from '../lowview';
+import { easing, lowMix, nextLift } from '../lowview';
+import { LongView } from './longview3d';
 
 export const LOW_NEAR = 1, LOW_FAR = 260;
 const RAD = Math.PI / 180;
@@ -15,6 +16,8 @@ export const SEEU = { uSeeAt: { value: new THREE.Vector4() }, uSeeUp: { value: n
 export class LowCam {
   readonly cam = new THREE.PerspectiveCamera(46, 1, LOW_NEAR, LOW_FAR);
   lift = 0;
+  /** Down the arrow, while your Ranger's long draw is up (longview3d.ts). */
+  readonly long = new LongView();
   /** Pixels drawn for each of the view's own (view3d.ts `fine`). */
   fine = 1;
   private at = new THREE.Vector3();
@@ -22,23 +25,23 @@ export class LowCam {
   private v = new THREE.Vector3();
 
   reset(): void {
-    (this.fresh = true), (this.lift = 0);
+    (this.fresh = true), (this.lift = 0), this.long.reset();
   }
 
   /** x, z: your hero. ground: the ground's height under them. want: how much to lift, 0 to 1. */
   update(x: number, ground: number, z: number, want: number, W: number, H: number, dt: number, shake: number, under: (x: number, z: number) => number = () => -99): void {
     const c = this.cam, at = this.at;
-    this.lift = nextLift(this.lift, want, dt);
-    const n = lowMix(W, H, this.lift);
+    this.lift = nextLift(this.lift, this.long.lift(want), dt);
+    const n = this.long.see(lowMix(W, H, this.lift), W, H, dt);
     if (this.fresh) at.set(x, ground, z), (this.fresh = false);
     at.x += (x - at.x) * easing(6, dt), (at.y += (ground - at.y) * easing(3, dt)), (at.z += (z - at.z) * easing(6, dt));
     (c.fov = n.fov), (c.aspect = W / H), c.updateProjectionMatrix();
-    c.projectionMatrix.elements[9] -= slide(n);
+    (c.projectionMatrix.elements[9] -= n.rise), (c.projectionMatrix.elements[8] += n.across);
     c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
     const j = shake > 0.2 ? shake * 0.02 : 0;
-    c.position.set(at.x + (Math.random() - 0.5) * j, at.y + n.up + (Math.random() - 0.5) * j, at.z + n.behind);
+    c.position.set(at.x + n.x + (Math.random() - 0.5) * j, at.y + n.up + (Math.random() - 0.5) * j, at.z + n.z + n.behind);
     // (Coming down a hill, the ground behind your hero stands higher than they do: the lens keeps clear of it.)
-    c.position.y = Math.max(c.position.y, under(at.x, at.z + n.behind) + 2.6);
+    c.position.y = Math.max(c.position.y, under(at.x + n.x, at.z + n.z + n.behind) + 2.6);
     c.rotation.set(-n.down * RAD, 0, 0, 'YXZ');
     c.updateMatrixWorld();
     LOWU.uLow.value.x = 1;

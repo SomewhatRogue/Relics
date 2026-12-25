@@ -40,8 +40,8 @@ export const BLACK = flat(0x050407), EMBER = flat(0xff9a3c);
 /** A goblin's gape and eye pits, its eyes and the heat in the middle of them, and a fresh cut. */
 export const MAW = flat(0x14060a), PIT = flat(0x080506), EYE = flat(0xff4422), HOT = flat(0xffc070), CUT = flat(0xb01c14);
 
-/** What a pixel is, in the crisp target's alpha (layer.ts reads it): a hero (a ghost where hidden), anyone else, a foe behind a tree (a ghost, redder), a blade's trail. */
-export const TAG = { hero: 1, foe: 0.965, treed: 0.945, smear: 0.8 };
+/** What a pixel is, in the crisp target's alpha (layer.ts reads it): a hero (a ghost where hidden), anyone else, a foe behind a tree (a ghost, redder), a blade's trail. A hero hidden from the goblins is as much as `gone` under his own (../../hidden.ts): half seen. */
+export const TAG = { gone: 0.02, hero: 1, foe: 0.965, treed: 0.945, smear: 0.8 };
 /** `uFl`: what has hold of the body. */
 export const FLASH = { none: 0, hit: 1, ice: 2, burned: 3 };
 

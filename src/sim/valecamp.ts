@@ -36,7 +36,7 @@ export function rouseCamp(e: Enemy, all: Enemy[], now: number, ev: FightEvent[])
 
 /** One of a called camp, on the way. False: there (or given up), and its turn is its own again. */
 export function stepCalled(e: Enemy, heroes: Hero[], others: Enemy[], now: number, dt: number, ev: FightEvent[]): boolean {
-  const c = e.called!, hs = heroes.filter((h) => h.act !== 'down' && !h.out && h.id !== 'squire'), mates = others.filter((o) => o.pack === e.pack && o.called && !isDead(o));
+  const c = e.called!, hs = heroes.filter((h) => h.act !== 'down' && !h.out && h.id !== 'squire' && !h.unseen), mates = others.filter((o) => o.pack === e.pack && o.called && !isDead(o));
   const t = hs.length ? hs.reduce((a, b) => (off(b, e) < off(a, e) ? b : a)) : null, d = t ? off(t, e) : Infinity;
   if (e.alert !== false || !t || now - c.from > BLOWER.tire) return (e.called = null), (e.home = { x: e.x, y: e.y }), false;
   if (d <= BLOWER.arrive) {

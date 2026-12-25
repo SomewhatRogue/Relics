@@ -5,11 +5,12 @@
  * (`dozing` on the goblin), so a saved or handed-on room keeps it.
  */
 import { SLEEP } from '../shared/tuning';
+import { wakes } from './longdraw';
 import type { Enemy, Hero } from './types';
 
-/** Mark who dozes this tick and return the awake ones (in the room's order). `at`: the room's own distances (an instance's area). */
-export function awake(all: Enemy[], heroes: Hero[], at: { wake: number; doze: number } = SLEEP): Enemy[] {
-  const out: Enemy[] = [], w2 = at.wake * at.wake, d2 = at.doze * at.doze;
+/** Mark who dozes this tick and return the awake ones (in the room's order). `at`: the room's own distances (an instance's area). `now`: the room's clock, for a Ranger looking down a long draw (sim/longdraw.ts), who wakes them from further off. */
+export function awake(all: Enemy[], heroes: Hero[], at: { wake: number; doze: number } = SLEEP, now = Infinity): Enemy[] {
+  const out: Enemy[] = [], each = heroes.map((h) => { const q = wakes(h, now, at); return { h, w2: q.wake * q.wake, d2: q.doze * q.doze }; });
   for (const e of all) {
     // A guard driving prisoners never dozes: the line walks only while it's driven (sim/scenes.ts), and a dozing one would read as dead.
     // (THE BRAKESMAN neither: its rail runs further than an area's wake distance: sim/brake.ts.)
@@ -19,13 +20,13 @@ export function awake(all: Enemy[], heroes: Hero[], at: { wake: number; doze: nu
       out.push(e);
       continue;
     }
-    let near = Infinity;
-    for (const h of heroes) {
-      const dx = h.x - e.x, dy = h.y - e.y, q = dx * dx + dy * dy;
-      if (q < near) near = q;
+    let far = true;
+    for (const { h, w2, d2 } of each) {
+      const dx = h.x - e.x, dy = h.y - e.y;
+      // Inside `wake` it wakes; past `doze` it dozes; in between it keeps what it was.
+      if (dx * dx + dy * dy <= (e.dozing ? w2 : d2)) { far = false; break; }
     }
-    // Inside `wake` it wakes; past `doze` it dozes; in between it keeps what it was.
-    e.dozing = e.dozing ? near > w2 : near > d2;
+    e.dozing = far;
     if (!e.dozing) out.push(e);
   }
   return out;

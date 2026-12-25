@@ -37,6 +37,14 @@ export const HEARTSEEKER = { cooldown: 20, windup: 0.8, recover: 0.3, range: 14,
  *  STEALTH.ambush and its stun, sim/combat.ts). */
 export const VANISH = { cooldown: 18, windup: 0.06, recover: 0.1, time: 4, radius: 2.2, cough: 0.8, pace: 1.3 };
 
+/** The Rogue UNSEEN (sim/unseen.ts; Kyle, 2026-12-24: "blanket get invisibility after being in corn for x seconds till the
+ *  first attack"): any Rogue `wait` s in cover (shared/vale/cover.ts), standing or walking, without striking or being hit,
+ *  and nobody can find them, for as long as they like and wherever they go, till they strike or anything hits them. It
+ *  does not come while a foe within `watch` tiles is looking at them (`eye`: how squarely, 1 dead ahead). Whoever was
+ *  after them goes to where they were last seen, at `pace` of its walk, looks about, and gives up after `search` s (a
+ *  boss never does). */
+export const UNSEEN = { wait: 2, watch: 3, eye: 0.3, search: 6, pace: 0.55, near: 1.6 };
+
 /** The Rogue's knife fan, a shotgun (Kyle, 2026-11-23): `count` knives in a tight cone, `spread` radians
  *  either side of where you face, out to `range`. Each knife does `dmg` within `full` tiles, falling to
  *  `far` at its range, and each is its own shot, so up close a goblin takes several. */

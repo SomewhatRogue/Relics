@@ -14,7 +14,7 @@ import { campNear, rouseCamp } from './valecamp';
 import type { Enemy, FightEvent, Hero } from './types';
 
 type P = { x: number; y: number };
-export const afield = (heroes: Hero[]) => heroes.filter((h) => h.act !== 'down' && !h.out && h.id !== 'squire');
+export const afield = (heroes: Hero[]) => heroes.filter((h) => h.act !== 'down' && !h.out && h.id !== 'squire' && !h.unseen);
 const off = (a: P, b: P) => Math.hypot(a.x - b.x, a.y - b.y);
 const least = (p: P, hs: Hero[]) => Math.min(...hs.map((h) => off(p, h)));
 /** Where a body put at `p` would stand, or null if something is there. */

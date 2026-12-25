@@ -31,6 +31,7 @@ import { primeShoulder, stride } from './techwarrior';
 import { primeSlide, slideSwing, sprintTick } from './slide';
 import { nockHead, quickNock } from './techranger';
 import { airShot, airSwing, jumpShot } from './ladderranger';
+import { looseSight, sighted, stepSight } from './longdraw';
 import { JUMP_SHOT, knowsRung } from '../shared/ladder';
 import { blinkCost, recall } from './laddermage';
 
@@ -310,8 +311,10 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
   if (h.act === 'charge') {
     if (wantsRoll) return startRoll(h, inp, now, ev);
     if (stepWind(h)) return;
-    face(h, inp, enemies, false);
-    walk(h, inp, w.chargeSpeed, dt, now, ev);
+    // (THE LONG DRAW's view is in: rooted, and the stick turns nothing: sim/longdraw.ts.)
+    const rooted = sighted(h);
+    face(h, rooted ? { ...inp, mx: 0, my: 0 } : inp, enemies, false);
+    if (!rooted) walk(h, inp, w.chargeSpeed, dt, now, ev);
     collide(h, HERO.radius);
     // The sword and shield's hold is a block as well (shared/weapons.ts holdGuard): the guard up while there's breath.
     if (w.holdGuard) h.blocking = h.stamina > 0 && !h.winded;
@@ -322,6 +325,7 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
     }
     const full = chargeFull(w, h) - CHARGE.start;
     if (h.actT >= full && h.actT - dt < full) ev.push({ k: 'charged', x: h.x, y: h.y });
+    if (inp.attack) stepSight(h, inp, h.actT - full, dt, ev);
     if (!inp.attack) {
       // A draw (a shot on the hold) wants a clean release: on the white flash is perfect; held too long, it shakes and weakens.
       const held = h.actT + CHARGE.start, full = chargeFull(w, h), short = held < full - 1e-9;
@@ -335,6 +339,7 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
       // Every kit's perfect is its own hold let go on the flash (Kyle, 2026-11-04): the rapier skewers, a
       // Cleric shields friends, the sword's bash stuns a crowd, the spear pins, a Mage's spell is the bigger one.
       h.perfect = held >= full && held <= full + releaseWindow(h);
+      if (rooted) looseSight(h, (past) => tiredBy(w, past));
       // A crossbow's perfect is its glint, not the flash.
       looseBolt(h);
       spendDart(h, now);
@@ -443,6 +448,7 @@ export function stepHero(h: Hero, inp: Intent, enemies: Enemy[], now: number, dt
 
 function startCharge(h: Hero, now: number): void {
   h.act = 'charge';
+  if (h.sight != null || h.far) h.sight = h.far = null;
   // QUICK NOCK: a draw begun just after a perfect shot starts part drawn (sim/techranger.ts).
   h.actT = nockHead(h, chargeFull(WEAPONS[h.weapon], h), now);
   h.attackQueuedAt = -9;
@@ -461,6 +467,7 @@ function startSwing(h: Hero, i: number, inp: Intent, enemies: Enemy[], now: numb
   h.actT = 0;
   h.heavy = i < 0;
   if (!h.heavy) h.perfect = false;
+  if (h.far && !h.heavy) h.far = null;
   h.combo = Math.max(0, i);
   h.hitIds = [];
   h.hitAllies = [];

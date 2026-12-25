@@ -219,6 +219,13 @@ export interface Hero extends Body {
   chalkedUntil?: number;
   /** A Rogue's vanish: no goblin sees them, even close, until then (or till they strike). */
   vanishUntil?: number;
+  /** A Rogue UNSEEN out of cover (sim/unseen.ts): nobody finds them, for as long as they do not strike and nothing hits them; and the room time this stay in cover began, while it counts. */
+  unseen?: boolean | null;
+  coverAt?: number | null;
+  /** THE LONG DRAW (sim/longdraw.ts): the act's own clock when the view went down the arrow; the shot being loosed is the long one; and until when she keeps goblins far off awake. */
+  sight?: number | null;
+  far?: boolean | null;
+  farUntil?: number;
   /** SHARP RETURN (shared/perks.ts g_sharp): set on stepping into smoke, spent on the first blow from it. */
   sharpReady?: boolean;
   /** A Mage's storm tether: the goblin it holds, until when, and its next strike (sim/tether.ts). */
@@ -786,6 +793,8 @@ export interface Enemy extends Body {
   ranAt?: number;
   horn?: { next: number; look: number; x: number; y: number; done?: boolean };
   called?: { x: number; y: number; at: number; from: number } | null;
+  /** Who it was after went UNSEEN (sim/unseen.ts): where, and when. It goes there and looks about. */
+  lost?: { x: number; y: number; at: number } | null;
   line?: { n: number };
   /** A Pouncer's last leap and the time it was stuck after it (sim/meaty2.ts): room times, each set once a leap. */
   leapAt?: number;
@@ -1125,6 +1134,8 @@ export type FightEvent =
       | 'slamburst' | 'shoulderready' | 'shoulder' | 'ironfeet' | 'cutbleed' | 'slipaway' | 'cutpurse' | 'quicknock' | 'steady' | 'mending' | 'sanctstep' | 'judged'; x: number; y: number }
   /** The movement ladder and the Mage's techniques firing (shared/ladder.ts, techniques.ts): `r` a reach,
    *  `el` an element, `n` magic given back, (x2, y2) the friend covered or the goblin gone through. */
+  /** The long draw's view going in, and its shot ready (sim/longdraw.ts); a Rogue unseen, and seen again (sim/unseen.ts). */
+  | { k: 'sight' | 'longready' | 'unseen' | 'seenagain'; x: number; y: number; id: string }
   | { k: 'pounce' | 'airshot' | 'twinsnare' | 'landing' | 'blinkburst' | 'blinkthrough' | 'recall' | 'halfblink' | 'caltrops' | 'underlegs' | 'legstab' | 'shakeoff' | 'shelter' | 'blockmend' | 'coverfor' | 'ironstance' | 'taunt' | 'taunted' | 'braced' | 'attuned' | 'spellthief'; x: number; y: number; r?: number; el?: Augment; n?: number; x2?: number; y2?: number }
   /** A goblin retching up a perfect dart's poison, facing (dx, dy) (sim/venom.ts). */
   | { k: 'puke'; x: number; y: number; dx: number; dy: number }
@@ -1219,7 +1230,11 @@ export interface Bolt {
   owner: string;
   kind: 'arrow' | 'bolt' | 'knife' | 'dart' | 'spark' | 'orb' | 'lance' | 'smite' | 'net' | 'lodestone' | 'flask' | 'bomb';
   /** A knife fan's knife (sim/rogue.ts): `near` damage within `at` tiles flown, falling to `far` at its range. */
-  fall?: { at: number; near: number; far: number };
+  fall?: { at: number; near: number; far: number; /** (Falling, or growing, to `far` by here and no further: else at its range.) */ to?: number };
+  /** The long draw's shot (sim/longdraw.ts). */
+  far?: boolean;
+  /** Loosed by a Rogue nobody could see (sim/unseen.ts): it lands as an ambush. */
+  out?: boolean;
   /** A relic's: it never hurts a friend or anyone freed (friends caught in it are told they're spared). */
   relic?: boolean;
   /** A mace's smite: its light mends friends in the burst this much; `holy`: let go on the flash, it shields them (sim/holy.ts). */

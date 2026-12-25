@@ -7,6 +7,7 @@
 import type { Hero } from '../../../sim/types';
 import { knows } from '../../../sim/types';
 import { chargeFull } from '../../../sim/hero';
+import { strain } from '../../../sim/longdraw';
 import { VOLLEY, HEARTSEEKER } from '../../../shared/skillkit';
 import { CHARGE, WEAPONS } from '../../../shared/tuning';
 import { SHOTS, SKY, WIND_STOOD, WIND_WALK, type Shots } from './shotkeys';
@@ -166,7 +167,7 @@ export class RangerMoves {
       if (!this.xbow) (this.on = true), (g.string = true), (g.arrow = 'string');
       if (past > 0) {
         // Full: a last inch, then still; held too long it shakes and creeps (weapons.ts `tire`).
-        const tire = w.tire ? clamp((past - w.tire.after) / w.tire.over) : 0, m = (this.xbow ? 0.002 : 0.004) + 0.014 * tire, q = held20(now), inch = Math.min(1, past / 0.08);
+        const tire = w.tire ? clamp((strain(h, past) - w.tire.after) / w.tire.over) : 0, m = (this.xbow ? 0.002 : 0.004) + 0.014 * tire, q = held20(now), inch = Math.min(1, past / 0.08);
         out.pel[1] -= 0.015 * inch, (out.ch[1] -= (this.xbow ? 0 : 0.05) * inch), (out.face[1] += (this.xbow ? 0 : 0.015) * inch - 0.1 * tire);
         out.hL[1] += Math.sin(q * 47) * m, (out.hL[0] += Math.cos(q * 61) * m), (out.eR[1] += Math.sin(q * 53) * m * 8);
       }
