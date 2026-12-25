@@ -60,25 +60,49 @@ export function unseen(x: number, up: number, z: number): boolean {
   }
   return false;
 }
-/** Whose shadow is not drawn just now, and what of them cast one: from here on a shadow is a pixel or two, and drawing it costs as much as drawing them. */
-const PALE = 15, dim = new WeakMap<THREE.Object3D, THREE.Object3D[]>();
-function shadowed(o: THREE.Object3D, near: boolean): void {
-  const cast = dim.get(o);
-  if (near && cast) for (const m of (dim.delete(o), cast)) m.castShadow = true;
-  if (near || cast) return;
-  const list: THREE.Object3D[] = [];
-  o.traverse((m) => { if (m.castShadow) (m.castShadow = false), list.push(m); });
-  dim.set(o, list);
+/** What of a figure casts a shadow, its biggest parts first, and the dark disc under it that stands in for one (three/rig.ts blob). */
+interface Shade { big: THREE.Object3D[]; small: THREE.Object3D[]; disc: THREE.Object3D[] }
+const shades = new WeakMap<THREE.Object3D, Shade>();
+/** How near a townsperson has a shadow of their own, how many parts of them make it, and what is put back when the frame is drawn. */
+const SHADE = 10, PARTS = 6, off: THREE.Object3D[] = [];
+function shadeOf(o: THREE.Object3D): Shade {
+  let s = shades.get(o);
+  if (s) return s;
+  const cast: [THREE.Object3D, number][] = [], disc: THREE.Object3D[] = [];
+  o.updateWorldMatrix(true, true);
+  o.traverse((c) => {
+    const m = c as THREE.Mesh;
+    if (!m.isMesh) return;
+    if (m.userData.keep && m.position.y < 0.03) return void disc.push(m);
+    if (!m.castShadow) return;
+    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    cast.push([m, m.geometry.boundingSphere!.radius * m.matrixWorld.getMaxScaleOnAxis()]);
+  });
+  cast.sort((a, b) => b[1] - a[1]);
+  shades.set(o, (s = { big: cast.slice(0, PARTS).map((c) => c[0]), small: cast.slice(PARTS).map((c) => c[0]), disc }));
+  return s;
 }
-/** People too far off to matter or wholly behind something, hidden for one frame's drawing (as lowcam3d.ts farHidden's: the caller shows them again). */
-export function townHidden(groups: readonly THREE.Object3D[], hero: [number, number] | null): THREE.Object3D[] {
+/**
+ * People too far off to matter or wholly behind something, hidden for one frame's drawing (as lowcam3d.ts farHidden's: the caller shows them
+ * again). A villager is 18 meshes and was as many again in shadow: near you their biggest parts cast it, further off the disc under them does.
+ */
+export function townHidden(groups: readonly THREE.Object3D[], hero: [number, number] | null, folk?: THREE.Object3D): THREE.Object3D[] {
   const out: THREE.Object3D[] = [];
   if (hero) for (const g of groups) for (const o of g.children) {
     const { x, y, z } = o.position;
     if (!o.visible || (!x && !z)) continue;
     const far = Math.hypot(x - hero[0], z - hero[1]);
-    shadowed(o, far < PALE);
     if (far > FAR || (far > 2 && unseen(x - 0.7, y + 2.8, z) && unseen(x + 0.7, y + 2.8, z))) (o.visible = false), out.push(o);
+    else if (g === folk) {
+      const s = shadeOf(o), near = far < SHADE;
+      for (const m of near ? s.small : [...s.big, ...s.small]) (m.castShadow = false), off.push(m);
+      if (near) for (const m of s.disc) if (m.visible) (m.visible = false), out.push(m);
+    }
   }
   return out;
+}
+/** The frame is drawn: everyone's shadow back as it was, for the rooms and the lands. */
+export function shadesBack(): void {
+  for (const m of off) m.castShadow = true;
+  off.length = 0;
 }

@@ -49,6 +49,8 @@ const targets: Target[] = [
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await (await b.newContext({ viewport: { width: 320, height: 420 } })).newPage(), errs: string[] = [];
 p.on('pageerror', (e) => errs.push(String(e.stack ?? e).slice(0, 300)));
+// (tsx names the functions it hands the page, with a helper the page has not got.)
+await p.addInitScript('globalThis.__name = (f) => f');
 await p.goto(`http://127.0.0.1:${opt.port ?? 4211}/?pick=lead&look=3d&q=low&crisp&low`, { timeout: 180000 });
 await p.waitForFunction(() => !!(window as any).__game, null, { timeout: 180000 });
 await p.evaluate((state) => {
@@ -72,7 +74,7 @@ await p.evaluate((state) => {
   } });
 }, STATE);
 await p.waitForTimeout(2500);
-const say = () => p.evaluate(() => { const w = window as any, g = w.__game, h = g.hero, n = g.near(); return { x: h.x, y: h.y, near: n?.label ?? '', left: w.__way.length, map: g.room.map.name, mode: g.mode, out: !!g.outside, panel: !!w.__panel.open, title: (document.querySelector('#panel h2, #panel .title, #panel h1')?.textContent ?? '').trim().slice(0, 50) }; });
+const say = () => p.evaluate(() => { const w = window as any, g = w.__game, h = g.hero, n = g.near(); return { x: h.x, y: h.y, near: n?.label ?? '', left: w.__way.length, map: g.room.map.name, mode: g.mode, out: !!g.outside || g.mode === 'yard', panel: !!w.__panel.open, title: (document.querySelector('#panel h2, #panel .title, #panel h1')?.textContent ?? '').trim().slice(0, 50) }; });
 let here: P = [m.hero.x, m.hero.y], bad = 0, walked = 0;
 const start = await say();
 console.log(`put down at ${start.x.toFixed(1)}, ${start.y.toFixed(1)} on ${start.map}`);
@@ -84,8 +86,9 @@ while (todo.length) {
   walked += w.reduce((n, q, i) => n + Math.hypot(q[0] - (i ? w[i - 1][0] : here[0]), q[1] - (i ? w[i - 1][1] : here[1])), 0);
   await p.evaluate(([w2, chase]) => { const q = window as any; (q.__way = w2), (q.__chase = chase), (q.__push = null); }, [w, t.kind === 'person' ? t.name : null] as const);
   let s = await say(), won = '';
-  for (let i = 0; i < 260 && (s.left || (!s.near.includes(t.want) && i < 200)); i++) { await p.waitForTimeout(150); s = await say(); }
-  if (!s.near.includes(t.want)) won = `NOT OFFERED (near: ${s.near || 'nothing'} at ${s.x.toFixed(1)},${s.y.toFixed(1)})`;
+  for (let i = 0; i < 260 && !s.out && (s.left || (!s.near.includes(t.want) && i < 200)); i++) { await p.waitForTimeout(150); s = await say(); }
+  // (The way to a door can end by going in at it.)
+  if (!s.near.includes(t.want) && !s.out) won = `NOT OFFERED (near: ${s.near || 'nothing'} at ${s.x.toFixed(1)},${s.y.toFixed(1)})`;
   else if (t.kind === 'door' && !t.name.includes('barred')) {
     // Walk into it, see the room, walk out of it again.
     await p.evaluate(() => { const q = window as any; (q.__way = []), (q.__chase = null), (q.__push = [0, -1]); });
@@ -112,6 +115,7 @@ while (todo.length) {
   }
   if (!won.startsWith('ok')) bad++;
   console.log((won.startsWith('ok') ? 'opened   ' : 'FAILED   ') + `${t.kind} ${t.name}: ${won}`);
+  if ((await say()).out) await p.evaluate(() => (window as any).__game.enterTown()), await p.waitForTimeout(400);
   s = await say(), (here = [s.x, s.y]);
 }
 console.log(`${targets.length - bad} of ${targets.length} opened, ${Math.round(walked)} tiles walked`);

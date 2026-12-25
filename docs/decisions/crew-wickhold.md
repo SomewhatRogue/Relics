@@ -24,5 +24,14 @@ today's map for the same world). How it looks: `src/client/three/vale/wickhold/`
   behind the doors are the same rooms and stay shared. Chat and parties cross both as before.
 - **Drawn a neighbourhood at a time** (19 tiles square), the whole town 180,000 triangles. It is put by when you walk out (`warm.ts` keeps one land and one town).
 - **A laptop's lens for town** (`lowview.ts WIDE_TOWN`): at WIDE's tilt it sees five degrees over the horizon, and every roof, the Lantern's cap and the church were off the top.
+- **The hall's door was behind the forge** (seen from the hall's own step the lens looked through the forge's roof). The lane's three fronts are a tile or two narrower and end
+  at x 27, so the hall stands whole at the head of the square, its red door in the first picture. `wickhold.test.ts` now stands the lens at every named door and fails if its name is hidden.
+- **What a house hides is not drawn** (`vale/wickhold/behind.ts`): a map of how high everything stands, a little under what is drawn, and a line walked over it from the lens. People wholly
+  behind something, and door names and steps the same way. A villager is 18 meshes and as many again in shadow, so from 15 tiles off they cast none. A LANDMARK MADE LOWER than its line
+  in `TOPS` there needs that line lowered; one made taller needs nothing.
+- **You fish from the pond's south bank**, the water before you and the town over it (today's seat is on its west, off the side of a phone held upright). Fishing no longer makes the
+  low view's pixels bigger, which it did to come a step closer in the old one.
+- **You arrive facing up the town**, not at the lens.
+- **Tools:** `scripts/wick-draw.ts` draws it in Node in seconds; `scripts/wick-look.cjs` in the browser; `scripts/wick-walk.ts` walks to every spot, door and person and opens each.
 
 Claude Opus 5.6

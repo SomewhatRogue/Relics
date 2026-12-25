@@ -81,7 +81,7 @@ import { PITCH_TODAY, REDRAW, REDRAW_PPU, TILES } from '../tilelook';
 import { setMovers } from './wind3d';
 import { LENS, LOW, easing, lowFits, lowMarks, wantLift } from '../lowview';
 import { LOWU, farHidden } from './lowcam3d';
-import { lookFrom, townHidden, unseen } from './vale/wickhold/behind';
+import { lookFrom, shadesBack, townHidden, unseen } from './vale/wickhold/behind';
 import { LowSky } from './lowsky3d';
 import { EdgeWarns } from '../edgewarndraw';
 import { lowHud } from '../lowhud';
@@ -411,8 +411,8 @@ export class View3D {
     const cam = this.view.cam, gl = this.gl;
     this.sky?.update(map.theme);
     if (this.lowSky && this.view.lowOn) this.lowSky.update(map, cam.position);
-    const town = this.view.lowOn && map.vale?.town, unseenOf = town ? (lookFrom(map, cam.position), townHidden) : farHidden;
-    const hidden = this.view.lowOn ? unseenOf([this.actors.group, this.people.group, this.grim.group, ...(this.actors.crisp ? [this.actors.crisp.group] : [])], this.heroAt) : null;
+    const town = this.view.lowOn && map.vale?.town, unseenOf: typeof townHidden = town ? (lookFrom(map, cam.position), townHidden) : (groups, hero) => farHidden(groups, hero);
+    const hidden = this.view.lowOn ? unseenOf([this.actors.group, this.people.group, this.grim.group, ...(this.actors.crisp ? [this.actors.crisp.group] : [])], this.heroAt, town ? this.people.group : undefined) : null;
     gl.setRenderTarget(this.rt);
     cam.layers.set(0);
     gl.render(this.scene, cam);
@@ -444,7 +444,7 @@ export class View3D {
       if (this.crisp) this.crisp.draw(gl, this.scene, cam), (calls += this.crisp.calls), (tris += this.crisp.tris);
     } finally {
       this.scene.matrixWorldAutoUpdate = auto;
-      hidden?.forEach((o) => (o.visible = true));
+      hidden?.forEach((o) => (o.visible = true)), shadesBack();
     }
     this.calls = calls;
     this.tris = tris;

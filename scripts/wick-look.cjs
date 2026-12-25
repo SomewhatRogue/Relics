@@ -27,7 +27,7 @@ const SIZES = { phone: { viewport: { width: 390, height: 844 }, deviceScaleFacto
     }, [+(opt.day ?? 0.46), opt.world ?? 'new', opt.hero ?? 'WARRIOR']);
     await p.waitForTimeout(3500);
     for (const [n, x, y, how] of spots) {
-      await p.evaluate(([x, y]) => { const h = window.__game.hero; if (x) Object.assign(h, { x, y, fx: 0, fy: -1 }); }, [x, y]);
+      await p.evaluate(([x, y]) => { const g = window.__game, at = x ? { x, y } : { x: g.room.map.hero.x, y: g.room.map.hero.y }; Object.assign(g.hero, at, { fx: 0, fy: -1 }); }, [x, y]);
       if (how === 's') await p.keyboard.down('s'), await p.waitForTimeout(900);
       await p.waitForTimeout(+(opt.wait ?? 2500));
       if (opt.hud === '0') await p.addStyleTag({ content: 'body > *:not(canvas) { visibility: hidden !important } canvas { visibility: visible !important }' });
