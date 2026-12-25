@@ -115,8 +115,9 @@ export class CrispRogue extends CrispBody {
     arm(g, p, 'L', h, this.fist.L, this.fore.L);
     const at = (where: RogueGear['at']): void => {
       if (where === 'away') a.fromArray(SLUNG[0]).applyMatrix4(g.ch.matrix), n.fromArray(SLUNG[1]).normalize().applyQuaternion(g.ch.quaternion);
-      else (this.gear.read ? n.copy(this.fore.L).negate() : n.fromArray(p.sh)).normalize(), a.copy(this.fist.L).addScaledVector(n, -PIPE.carried), // (On its way up it still runs from its mouthpiece through his fist.)
-      up > 0 && (a.lerp(b.set(0, 0.066, 0.145).applyMatrix4(g.hd.matrix), up), n.copy(this.fist.L).sub(a).normalize());
+      else (this.gear.read ? n.copy(this.fore.L).negate() : n.fromArray(p.sh)).normalize(), a.copy(this.fist.L).addScaledVector(n, -PIPE.carried);
+      // (On its way up it still runs from its mouthpiece through his fist.)
+      if (where === 'hand' && up > 0) a.lerp(b.set(0, 0.066, 0.145).applyMatrix4(g.hd.matrix), up), n.copy(this.fist.L).sub(a).normalize();
       aim(P, a, t.copy(a).sub(n), eye);
     };
     at(o.at);

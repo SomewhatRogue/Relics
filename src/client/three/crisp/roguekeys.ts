@@ -33,10 +33,10 @@ export const EASY_R: Record<RogueKit, KP> = {
   rapier: K({ hR: [-0.46, 0.88, 0.1], wR: [-0.7, -0.5, 0.4], hL: [0.46, 0.92, 0.2], sh: [0.72, -0.45, 0.4] }, E),
   poisoner: K({ hL: [0.42, 0.92, 0.16], sh: [0.5, 0.84, 0.2], wR: [-0.6, -0.46, 0.55] }, E),
 };
-/** With them put by: hands on his belt by the hilts, the elbows still wide. */
-export const AWAY_R = K({ pel: [0.03, 0.83, 0], ch: [0.16, -0.16, -0.04], hR: [-0.265, 0.97, 0.02], eR: [-1, 0.15, -0.35], hL: [0.265, 0.95, 0.04], eL: [1, 0.15, -0.35], wR: [-0.3, -0.9, 0.2], sh: [0.3, -0.9, 0.2] }, E);
+/** With them put by: slouched on one leg, a hand at his belt by the hilts with the elbow out, the other let hang. */
+export const AWAY_R = K({ pel: [-0.05, 0.79, 0], pr: [0.08, 0.14, -0.09], ch: [0.26, 0.2, 0.06], hd: [0.04, -0.04, -0.03], hR: [-0.27, 0.93, -0.02], eR: [-1, 0.1, -0.45], hL: [0.36, 0.72, 0.16], eL: [0.9, 0, -0.6], wR: [-0.3, -0.9, 0.2], sh: [0.3, -0.9, 0.2], fL: [0.23, 0, 0.2, 0, 0.5], fR: [-0.15, 0, -0.08, 0, -0.45] }, E);
 /** Hands by his sides, for a walk with nothing in them. */
-export const LOOSE = K({ hR: [-0.32, 0.88, 0.04], eR: [-0.9, 0.1, -0.6], hL: [0.32, 0.88, 0.08], eL: [0.9, 0.1, -0.6] }, AWAY_R);
+export const LOOSE = K({ pr: [0.06, 0, 0], ch: [0.2, -0.05, 0], hR: [-0.32, 0.88, 0.04], eR: [-0.9, 0.1, -0.6], hL: [0.32, 0.88, 0.08], eL: [0.9, 0.1, -0.6] }, AWAY_R);
 
 /** The dash: gone low and flat, everything swept back off him; flung off backward instead, still facing it; and come out of the smoke on a hand and a skid. */
 export const DASH = K({ pel: [0, 0.6, 0.12], pr: [0.6, 0, 0], ch: [1.15, 0, 0], hd: [0.35, 0, 0], hR: [-0.5, 0.86, -0.12], wR: [-0.5, 0.2, -0.85], eR: [-0.6, 0.7, -0.2], hL: [0.5, 0.86, -0.12], sh: [0.5, 0.2, -0.85], eL: [0.6, 0.7, -0.2], fL: [0.13, 0.05, 0.42, 0.1, 0], fR: [-0.15, 0.1, -0.62, 1.2, -0.1] }, G);
