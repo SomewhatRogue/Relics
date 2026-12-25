@@ -57,11 +57,12 @@ export function armsOf(m: Pick<GameMap, 'vale'>, h: Hero): Arms {
 }
 
 /** The way that counts now: the hold while you draw, else the kit's main one. */
-export const wayNow = (a: Arms, drawing: boolean): Way => (drawing ? a.hold : a[a.main]);
+/** `unseen`: a Rogue nobody can see, whose tap would give them away: the ring speaks for the tap till they draw. */
+export const wayNow = (a: Arms, drawing: boolean, unseen = false): Way => (drawing ? a.hold : unseen ? a.tap : a[a.main]);
 
 /** What the ring says of a foe `d` tiles off whose body is `r` round; `was`: what it said last. */
-export function readsAt(a: Arms, d: number, r: number, drawing: boolean, was?: Reads): Reads {
-  const w = wayNow(a, drawing), edge = d - r;
+export function readsAt(a: Arms, d: number, r: number, drawing: boolean, was?: Reads, unseen = false): Reads {
+  const w = wayNow(a, drawing, unseen), edge = d - r;
   if (a.close && w === a.hold && edge < a.close + (was === 'close' ? SLACK : was ? -SLACK : 0)) return 'close';
   return edge <= w.reach + (was === 'in' ? SLACK : was === 'far' ? -SLACK : 0) ? 'in' : 'far';
 }

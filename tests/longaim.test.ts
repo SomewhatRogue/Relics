@@ -53,3 +53,23 @@ describe('the long shot on a phone', () => {
     expect(got.filter((g) => g.hit === 1).length).toBeGreaterThanOrEqual(8);
   });
 });
+
+describe('turning the arrow with a thumb near the edge of the glass', () => {
+  /** How far the arrow swings (degrees, right is more) as a thumb that came down at `x` goes to each place in turn. */
+  const swing = (x: number, ...to: number[]) => {
+    const f = new FineAim(), h = { fx: 0, fy: -1 }, out: number[] = [];
+    f.turn(true, h, [x, 700], true, 0, W);
+    let at = x, t = 0, w: [number, number] = [0, -1];
+    for (const q of to) {
+      while (at !== q) (at += Math.sign(q - at)), (w = f.turn(true, h, [at, 700], true, (t += 0.016), W)!.way!);
+      out.push((Math.atan2(w[0], -w[1]) * 180) / Math.PI);
+    }
+    return out;
+  };
+  it('turns as far toward the near edge as the glass allows, finely the other way, and comes back as it went', () => {
+    const [right, back] = swing(320, 380, 320);
+    expect(right).toBeGreaterThan(18);
+    expect(Math.abs(back)).toBeLessThan(0.5);
+    expect(-swing(320, 260)[0]).toBeLessThan(10);
+  });
+});

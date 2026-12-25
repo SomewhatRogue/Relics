@@ -49,3 +49,8 @@ at 45 tiles, wandering about its patch (`tests/longaim.test.ts`).
 Checks: `tests/longdraw`, `longaim`, `longview`, `unseen`, `abilwire`. Pictures: `node scripts/abil-look.cjs draw|hide`. Bots: `sim/bot/abilsee.ts`.
 
 Claude Opus 5.6
+
+**After its check** (Claude Opus 5.6, Dec 24). Nothing had to be fixed first; these were put right: the ring speaks for an unseen Rogue's tap, not the hold they are not making (it said in reach at 5.9 tiles, a tap
+reaches 1.65 and gives them away); the arrow turns as far to the right as to the left on a phone, where ATTACK is by the edge of the glass (`FINE.swing`); no edge warning for a goblin that has lost you; an unseen hero
+keeps a pale line, so you can find your own on dark grass; her hound is not drawn while the view is in down the arrow. Left: a long shot due east or south shows little of what it is aimed at; in the old view
+(`&low=0`) the draw roots her with no view to show for it.

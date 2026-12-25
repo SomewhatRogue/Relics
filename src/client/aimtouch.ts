@@ -39,7 +39,7 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
     if (shut()) return undefined;
     const now = clock(), on = drag.to && (drag.id !== null || now < drag.until) ? drag.to : null, far = aiming.arms ? Math.max(aiming.arms.tap.reach, aiming.arms.hold.reach) : 6;
     // (THE LONG DRAW's view is in: the thumb or the mouse turns the arrow, finely; one locked on with the mouse stays so.)
-    const long = fine.turn(sighted(game.hero), game.hero, input.touch ? (drag.id !== null ? drag.at : null) : LOCK.id === null ? input.pointer : null, input.touch ? !!on : LOCK.id === null, now);
+    const long = fine.turn(sighted(game.hero), game.hero, input.touch ? (drag.id !== null ? drag.at : null) : LOCK.id === null ? input.pointer : null, input.touch ? !!on : LOCK.id === null, now, innerWidth);
     const aim = aiming.step(game.room, game.hero, i, long ? { hand: long.way && [long.way[0] * far, long.way[1] * far], pointer: null, drag: !!long.way, fine: true } : { hand: on ? [on[0] * far, on[1] * far] : hand, pointer: input.pointer, drag: !!on }, now);
     if (long && aim) fine.rest(aim, now);
     if (aiming.show) Object.assign(MARK, aiming.show);

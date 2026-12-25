@@ -1,8 +1,8 @@
 /** The ring never lies (client/aimreach.ts): every kit in every element strikes a standing foe just inside the reach the mark goes by, in the valley, and falls short just outside it. */
 import { describe, expect, it } from 'vitest';
 import { armsOf, readsAt } from '../src/client/aimreach';
-import { TICK, WEAPONS, WEAPON_ORDER } from '../src/shared/tuning';
 import { ArenaRoom } from '../src/sim/room';
+import { TICK, WEAPONS, WEAPON_ORDER } from '../src/shared/tuning';
 import { NO_INTENT, type Hero, type Intent } from '../src/sim/types';
 import { FIELD } from './foeyard';
 
@@ -41,5 +41,14 @@ describe('the reach the mark goes by', () => {
     const edge = a.hold.reach + 0.34;
     expect(readsAt(a, edge + 0.1, 0.34, false, 'in')).toBe('in');
     expect(readsAt(a, edge - 0.1, 0.34, false, 'far')).toBe('far');
+  });
+});
+
+describe('a Rogue nobody can see', () => {
+  it('is told what a tap would reach, not the blow they are not holding', () => {
+    const h = new ArenaRoom(5, { foes: [] } as never).join('me');
+    h.weapon = 'daggers';
+    const a = armsOf({ vale: { things: [] } } as never, h);
+    expect([a.main, readsAt(a, 4, 0.34, false), readsAt(a, 4, 0.34, false, undefined, true), readsAt(a, 1.5, 0.34, false, undefined, true), readsAt(a, 4, 0.34, true, undefined, true)]).toEqual(['hold', 'in', 'far', 'in', 'in']);
   });
 });

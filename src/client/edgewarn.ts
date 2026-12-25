@@ -4,7 +4,7 @@
  * winds up. The sums only, in whatever pixels the caller uses; edgewarndraw.ts measures the screen and draws. Never the fight.
  */
 export interface WarnFoe {
-  id: number; x: number; y: number; act: string; dozing?: unknown; alert?: boolean; held?: unknown; tauntBy?: string; tauntUntil?: number; quarry?: string;
+  id: number; x: number; y: number; act: string; dozing?: unknown; alert?: boolean; held?: unknown; lost?: unknown; tauntBy?: string; tauntUntil?: number; quarry?: string;
   attack: { t: number; windup: number; active: number; aimed?: string } | null;
 }
 export interface WarnHero { id: string; x: number; y: number; act: string }
@@ -27,7 +27,8 @@ export function heatOf(a: WarnFoe['attack']): Heat {
 
 /** Whether a foe is after `me`: awake, coming or swinging, and at me: whoever it aimed at, was taunted by or was turned on, else whoever stands nearest it. */
 export function after(e: WarnFoe, me: WarnHero, heroes: readonly WarnHero[], time: number): boolean {
-  if ((e.act !== 'chase' && e.act !== 'attack') || e.dozing || e.alert === false || e.held || me.act === 'down') return false;
+  // (Nor one that has lost a Rogue it cannot see: sim/unseen.ts.)
+  if ((e.act !== 'chase' && e.act !== 'attack') || e.dozing || e.alert === false || e.held || e.lost || me.act === 'down') return false;
   const d = Math.hypot(e.x - me.x, e.y - me.y);
   if (d > (heatOf(e.attack) ? WARN.far : WARN.reach)) return false;
   if (e.act === 'attack' && e.attack?.aimed) return e.attack.aimed === me.id;

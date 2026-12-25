@@ -60,6 +60,8 @@ void main(){
       col = over > 0.5 ? c.rgb * mix(vec3(0.36, 0.34, 0.42), vec3(0.62, 0.6, 0.65), gob * away(d)) : same < 0.5 && n > 3.5 ? s / n : c.rgb;
     } else if (n > 0.5 && seen > 0.5) {
       col = s / n * 0.13 + vec3(0.016, 0.012, 0.024);
+      // (A hero hidden from the goblins keeps a pale line, or on dark grass you could not find your own.)
+      col = mix(col, vec3(0.34, 0.42, 0.54), 0.75 * gone);
       // (Broken: only where what it runs along is lit itself.)
       vec3 lit = s / n; float w = gob * away(by) * (sun > lee ? 1.0 : 0.0);
       if (w > 0.0) col = mix(col, lit * 1.12 + vec3(0.06, 0.058, 0.04), w * step(0.17, dot(lit, vec3(0.3, 0.59, 0.11))));
@@ -77,7 +79,7 @@ void main(){
   if (uVig > 0.0) col *= 1.0 - airVig(px, uRes, 0.0);
   // (Half seen: cooled, and the world through him.)
   col = mix(col, vec3(dot(col, vec3(0.3, 0.5, 0.2))) * vec3(0.8, 0.95, 1.2), 0.5 * gone);
-  gl_FragColor = vec4(mix(pow(max(col, 0.0), vec3(uGamma)), under, 0.48 * gone), 1.0);
+  gl_FragColor = vec4(mix(pow(max(col, 0.0), vec3(uGamma)), under, (me > 0.5 ? 0.42 : 0.2) * gone), 1.0);
 }`;
 
 export function layMaterial(air: Record<string, THREE.IUniform>): THREE.ShaderMaterial {

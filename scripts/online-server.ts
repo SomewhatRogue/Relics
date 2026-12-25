@@ -78,7 +78,8 @@ const firsts = new Set<string>();
 const pinned = (id: string) => pins.get(id) ?? (pins.set(id, pins.size % 2), pins.get(id)!);
 
 const PORT = Number(process.env.PORT ?? 8790);
-const DIST = join(process.cwd(), 'dist');
+/** (DIST=<folder> for a build kept elsewhere: a stale dist/ was once tested for the new one.) */
+const DIST = process.env.DIST ?? join(process.cwd(), 'dist');
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.wav': 'audio/wav' };
 
 const http = createServer((req, res) => {

@@ -70,7 +70,7 @@ export class Aiming {
     this.pointer = hand.pointer;
     const over = hand.pointer ? tapped(this.bars, hand.pointer[0], hand.pointer[1], POINTER) : null, drawing = h.act === 'charge' || (h.act === 'attack' && h.heavy);
     this.keepLock(list, over, now);
-    const relic = this.skill(h, i, now), fighting = this.fighting(h, i, now, relic), way = wayNow(arms, drawing);
+    const relic = this.skill(h, i, now), fighting = this.fighting(h, i, now, relic), way = wayNow(arms, drawing, !!h.unseen);
     const chosen = LOCK.id !== null && !hand.drag ? list.find((q) => q.id === LOCK.id) : undefined, blocking = i.block || h.blocking, busy = fighting || now - this.at.attack < AIM.busy;
     if (!chosen || this.sight.open(h, chosen, t)) this.hidden = now;
     // (Who is on you now comes before who you chose: a tap or a block answers them. A draw is for the one you chose, and so is walking about.)
@@ -87,7 +87,7 @@ export class Aiming {
     const d = Math.hypot(c.dx, c.dy);
     // (A wall between you: whatever the distance, it will not get there.)
     // (A smite falls on them from above, wall or no wall.)
-    MARK.reads = this.sight.open(h, c, t) || (drawing && WEAPONS[h.weapon].heavy.shot === 'smite') ? readsAt(arms, d, c.r, drawing, was) : 'far';
+    MARK.reads = this.sight.open(h, c, t) || (drawing && WEAPONS[h.weapon].heavy.shot === 'smite') ? readsAt(arms, d, c.r, drawing, was, !!h.unseen) : 'far';
     // A skill for a friend is never turned by a foe.
     if (relic && FRIENDLY.has(relic)) return hand.pointer ? hand.hand : null;
     const [vx, vy] = this.paces.of(c.id), at = led(c.dx, c.dy, vx, vy, (relic && THROWN[relic]) || (drawing ? arms.hold : arms.tap));

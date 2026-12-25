@@ -19,6 +19,8 @@ describe('edge warnings', () => {
     const us = [me, { id: 'pal', x: 9, y: 0, act: 'idle' }];
     expect(after(foe(1, 3, 0), me, us, 0)).toBe(true);
     expect(after(foe(1, 7, 0), me, us, 0)).toBe(false);
+    // (One looking about for a Rogue it has lost is after nobody.)
+    expect(after(foe(1, 3, 0, { lost: { x: 0, y: 0, at: 0 } }), me, us, 0)).toBe(false);
     expect(after(foe(1, 7, 0, { act: 'attack', attack: blow(0.2, 'me') }), me, us, 0)).toBe(true);
     expect(after(foe(1, 1, 0, { act: 'attack', attack: blow(0.2, 'pal') }), me, us, 0)).toBe(false);
     expect(after(foe(1, 1, 0, { tauntBy: 'pal', tauntUntil: 5 }), me, us, 0)).toBe(false);
