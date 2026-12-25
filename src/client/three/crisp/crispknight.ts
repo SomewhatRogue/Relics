@@ -19,8 +19,8 @@ function trunk(g: Record<string, Part>): void {
   // Hips: a mail-dark skirt, three plate lames, the belt.
   loft(g.pel, CLOTH, [[0.1, 0.12, 0.096], [0, 0.155, 0.122], [-0.16, 0.185, 0.146], [-0.24, 0.19, 0.15]]);
   // (A seat to his breeches: head over heels, the skirt's flat foot was all there was to see.)
-  for (const s of [1, -1]) blob(g.pel, CLOTH, [0.11, 0.085, 0.13], [s * 0.078, -0.185, -0.012]);
-  blob(g.pel, LEATHER, [0.045, 0.06, 0.145], [0, -0.2, 0.004]);
+  for (const s of [1, -1]) blob(g.pel, CLOTH, [0.11, 0.085, 0.13], [s * 0.078, -0.185, -0.012], [0, 0, 0], undefined, false, 10, 6);
+  blob(g.pel, LEATHER, [0.045, 0.06, 0.145], [0, -0.2, 0.004], [0, 0, 0], undefined, false, 8, 6);
   for (const [y, r] of [[0.07, 0.144], [0.0, 0.17], [-0.075, 0.196]]) loft(g.pel, STEEL, [[y, r - 0.03, (r - 0.03) * 0.8, 0, 0, 2.3], [y - 0.075, r + 0.012, (r + 0.012) * 0.8, 0, 0, 2.3], [y - 0.09, r + 0.004, r * 0.8, 0, 0, 2.3]]);
   loft(g.pel, LEATHER, [[0.125, 0.136, 0.112], [0.075, 0.148, 0.12]]);
   cut(g.pel, GOLD, [[-0.036, 0.03], [0.036, 0.03], [0.036, -0.03], [-0.036, -0.03]], 0.02, [0, 0.1, 0.13], [0, 0, 0], 0.006);

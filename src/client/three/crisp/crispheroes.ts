@@ -21,11 +21,12 @@ import { clericPaints } from './clericpaint';
 import { CrispCleric } from './crispcleric';
 import { CrispGobs } from './crispgobs';
 import { CrispHounds } from './crisphounds';
-import { CrispImage } from './crispimage';
+import { CrispImages } from './crispimage';
 import { CrispKnight } from './crispknightbody';
 import { CrispMage } from './crispmage';
 import { CrispRanger } from './crispranger';
 import { CrispRogue } from './crisprogue';
+import { Dizzy } from './dizzy';
 import { UNDRAWN_LAYER } from './crispon';
 import { across, noteFallen } from './fallen';
 import { Walker } from './gait';
@@ -78,6 +79,7 @@ class CrispHero {
   readonly woes = new KnightWoes();
   readonly borne = new Borne();
   rope: Rope | null = null;
+  stars: Dizzy | null = null;
   constructor(readonly body: CrispBody, readonly sort: string) {}
 }
 
@@ -91,7 +93,7 @@ export class CrispHeroes {
   /** The hounds (crisphounds.ts), as the goblins are. */
   readonly hounds = new CrispHounds(this.group, this);
   /** Images left standing where a hero was (crispimage.ts). */
-  private images = new Map<string, CrispImage>();
+  private images = new CrispImages(this.group, (h) => BODIES[h.weapon]?.(h));
   private all = new Map<string, CrispHero>();
   private frame = 0;
   private spare = newPose();
@@ -103,9 +105,8 @@ export class CrispHeroes {
   /** Once everyone has been handed over: the room's own (actors3d.ts) and whoever else is about (people3d.ts). */
   end(): void {
     this.hounds.end();
-    // (Put out of sight, not taken apart: the next dash is seconds away. Gone with whose it is.)
-    for (const [id, i] of this.images) if (!this.all.has(id)) this.group.remove(i.body.root), i.body.dispose(), this.images.delete(id); else if (i.seen !== this.frame) i.body.root.visible = false;
-    for (const [id, c] of this.all) if (c.seen !== this.frame) this.group.remove(c.body.root), c.body.dispose(), c.rope?.dispose(), this.all.delete(id);
+    this.images.end((id) => this.all.has(id));
+    for (const [id, c] of this.all) if (c.seen !== this.frame) this.group.remove(c.body.root), c.body.dispose(), c.rope?.dispose(), c.stars?.dispose(), this.all.delete(id);
   }
 
   /** Hero `h`, whose figure of today `f` stands posed at (x, y): drawn crisp if his kit has a body. `me`: your own hero. */
@@ -143,6 +144,8 @@ export class CrispHeroes {
     b.pose(p.p, (!!u.stowed && !fishing) || Borne.full(h) || key === 'help', !!h.chainOut);
     if (key === 'hung') b.root.add((c.rope ??= new Rope(b.wear)).mesh), c.rope.set(p.p);
     else c.rope?.mesh.removeFromParent();
+    if (key === 'hung' || key === 'dazed') b.root.add((c.stars ??= new Dizzy(b.wear)).mesh), c.stars.set(b.g.hd, now, key === 'hung');
+    else c.stars?.mesh.removeFromParent();
     this.arc(c, h, cut);
     // (A leap or a climb lifts him off the ground his cloak must not go under.)
     b.blow(x, f.root.position.y, y, c.yaw, now, dt, h.moving ? c.walk.v : 0, c.walk.dx * (c.walk.back ? -1 : 1), c.walk.dz * (c.walk.back ? -1 : 1), (up - f.root.position.y) / scale, STILL.has(key));
@@ -156,18 +159,10 @@ export class CrispHeroes {
     if (this.lights) light(w, c.lit, this.lights, x, f.root.position.y, y, dt);
   }
 
-  /** The image `h` leaves standing at (x, y) where he dashed from, for `left` more seconds: the body he has now, in flat pale tones, gone in steps. */
+  /** The image `h` leaves standing at (x, y) where he dashed from, for `left` more seconds (crispimage.ts). */
   image(h: Hero, x: number, up: number, y: number, now: number, left: number): void {
-    const make = BODIES[h.weapon], sort = sortOf(h), him = this.all.get(h.id);
-    let i = this.images.get(h.id);
-    if (i && i.sort !== sort) this.group.remove(i.body.root), i.body.dispose(), (i = undefined);
-    if (!i) {
-      if (!make || !him) return;
-      this.images.set(h.id, (i = new CrispImage(make(h), sort))), this.group.add(i.body.root);
-    }
-    i.seen = this.frame;
-    i.stand(h, x, up, y, now, left, { p: him?.shown.p ?? i.p, yaw: him?.yaw ?? 0 });
-    if (this.lights) light(i.body.wear, i.lit, this.lights, x, up, y, 0.016);
+    const him = this.all.get(h.id);
+    if (him) this.images.put(h, sortOf(h), x, up, y, now, left, { p: him.shown.p, yaw: him.yaw }, this.lights);
   }
 
   /** The crescent behind the blade, or the streak behind a point: where it has been this last moment of the blow, by the same keys that pose it. */
@@ -192,7 +187,7 @@ export class CrispHeroes {
   /** Today's figure left standing where it is, undrawn: its parts on a layer nothing draws, its dark pool kept only where there are no real shadows. */
   private hide(f: KnightFig): void {
     onLayer(f, UNDRAWN_LAYER);
-    f.smear.visible = false;
+    f.smear.visible = f.stars.visible = false;
     // (Today's Ranger's bowstring and nocked arrow are never put on that layer, `keep`: drawn, the string stood up out of the crisp hood like an aerial.)
     const { string, arrow } = f as Partial<RangerFig>;
     if (string) string.visible = false;

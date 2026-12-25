@@ -124,7 +124,7 @@ void main(){
   float fl = abs(vBone - uFlBone) < 0.5 ? 1.0 : uFl;
   if (fl > 3.5) {
     c = (v > 0.70 ? vec3(0.80, 0.77, 0.88) : v > 0.45 ? vec3(0.60, 0.57, 0.71) : vec3(0.42, 0.39, 0.54)) * max(uLit, vec3(0.6));
-    vec2 q = floor(gl_FragCoord.xy / 4.0);
+    vec2 q = floor(gl_FragCoord.xy / 8.0);
     // (Let through with nothing written in its place, not discarded: every other figure shares this program.)
     gl_FragColor = vec4(c, fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453) < uGone ? 0.0 : uTag);
     return;

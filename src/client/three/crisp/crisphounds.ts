@@ -47,7 +47,7 @@ export class CrispHounds {
     const over = her && p.own.state === 'heel' && !p.mood && !p.d.down ? her : undefined;
     // Where it goes: its place, or over her; at a run between the two, never at a jump.
     let tx = p.x, ty = p.y, face = Math.atan2(p.d.fx, p.d.fy);
-    if (over) (tx = over.x + (over.h.fy < 0 ? 0.25 : -0.25)), (ty = over.y - 0.72), (face = over.h.fy < 0 ? 1.15 : -1.15), (c.off = true);
+    if (over) (tx = over.x + (over.h.fy < 0 ? 0.25 : -0.25)), (ty = over.y - 0.5), (face = over.h.fy < 0 ? 1.15 : -1.15), (c.off = true);
     const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy), most = HURRY * dt;
     if (first || !c.off || d <= most || d > 5) (c.x = tx), (c.y = ty), (c.off = !!over);
     else (c.x += (dx / d) * most), (c.y += (dy / d) * most);

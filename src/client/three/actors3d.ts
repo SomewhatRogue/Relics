@@ -294,7 +294,8 @@ export class Actors {
     }
     f.root.position.x = x;
     f.root.position.z = y;
-    f.root.position.y += (carrier ? 1.25 : 0) + up;
+    // (On the crisp hero's own hands: they are lower than today's figure's: crisp/borne.ts.)
+    f.root.position.y += (carrier ? (crisp ? 0.65 : 1.25) : 0) + up;
     if (carrier && r1) held(f as FoeFig, carrier, now);
     if (carrier) (f.mid.rotation.z = Math.PI / 2), (f.legs[0].rotation.x = Math.sin(now * 14) * 0.6);
     if (asleep(room.map, e)) (f.mid.rotation.z = Math.PI / 2), (f.mid.position.y = 0.15);

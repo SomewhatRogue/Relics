@@ -6,8 +6,8 @@ import { hs } from './heroscale';
 import { drawText } from './pixfont';
 import { drawRaise } from './raisemark';
 
-/** Over `h`, lying at (x, y) on screen; `t` the room's time. */
-export function downMarks(c: Ctx, h: Hero, x: number, y: number, t: number): void {
+/** Over `h`, lying at (x, y) on screen; `t` the room's time. `top`: where the count goes; `wide`: the ring's half breadth. */
+export function downMarks(c: Ctx, h: Hero, x: number, y: number, t: number, top = y - hs(18), wide = hs(8)): void {
   // Out, and a Cleric raising them: the light going in.
   drawRaise(c, h, x, y, t);
   // Alone: up in a moment. In a party: the seconds left to be picked up, and how far along it is.
@@ -15,6 +15,6 @@ export function downMarks(c: Ctx, h: Hero, x: number, y: number, t: number): voi
   // In a party: gold while your own get-up is still to come, red once it's spent (then it's out).
   const left = h.bleeding ? PARTY.bleed - h.actT : h.actDur - h.actT;
   // (Out in the land there is no count: down till lifted, or till you get yourself up, sim/landrules.ts.)
-  if (Number.isFinite(left)) drawText(c.glow, String(Math.max(0, Math.ceil(left))), Math.round(x - 1), Math.round(y - hs(18)), h.bleeding && !h.selfUp ? '#ffd27a' : '#ff6a5a');
-  if (h.pickT) ring(c, x, y, hs(8), '#f0e0b0', h.pickT / PARTY.pickUp, '#3a3428');
+  if (Number.isFinite(left)) drawText(c.glow, String(Math.max(0, Math.ceil(left))), Math.round(x - 1), Math.round(top), h.bleeding && !h.selfUp ? '#ffd27a' : '#ff6a5a');
+  if (h.pickT) ring(c, x, y, wide, '#f0e0b0', h.pickT / PARTY.pickUp, '#3a3428');
 }
