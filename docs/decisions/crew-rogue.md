@@ -20,5 +20,7 @@
 - His Deep skill, the long cut, has its own poses as well: the stillness, the cut, the blade put away.
 - 5,000 to 5,600 triangles in 2 draws (3 in a cut), and 2 in the shadow; about 0.1 to 0.15 ms a frame on the processor in node here, as the Ranger's (the knight 0.19, the Mage 0.45). Sheets: `poses:daggers` (`rapier` the claws, `poisoner`), `strip:<kit>:<move>`, `four`, `looks:<kit>`; his moments are in `scripts/herorogue.cjs`.
 - Not done: edges and badges on the cloak; carrying a goblin, being carried or thrown (today's figure read); no sign on him while VANISH lasts (the pose does not know the room's time).
+- Checked: the twelve sheets of the Warrior, Ranger and Mage are byte for byte what they were (the real browser, against the commit he began from); every one of his moves played
+  at 60 frames a second has no frame that jumps out and back. The pipe blown and the daggers' chain were seen on the sheets, not in play on the page.
 
 Claude Opus 5.6
