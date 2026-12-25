@@ -72,7 +72,7 @@ export const CHAPTER_1 = {
   mission: {
     id: 'barrowby-bell', place: PLACES[0], objective: 'story', twist: 'night', rooms: 4, reward: 150, seed: 4242,
     title: "Barrowby's Bell",
-    text: "Barrowby's bell used to call the whole valley in from the fields. It's the last bell for twenty miles that nobody melted down. The Gnawer sleeps under it now, with what's left of Barrowby penned round the font. Kill it. Free them. Then pull that rope with everything you've got, and listen to what the hungry do.",
+    text: "Barrowby's bell used to call half the valley in from the fields, and as far as we know it's the last one that nobody melted down. The Gnawer sleeps under it now, with what's left of Barrowby penned round the font. Kill it. Free them. Then pull that rope with everything you've got, and listen to what the hungry do.",
     boss: 'THE GNAWER',
   } as Job,
   decision: {
