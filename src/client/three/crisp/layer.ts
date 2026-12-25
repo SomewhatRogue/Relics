@@ -44,7 +44,7 @@ export class CrispLayer {
   begin(lights: Lights, cam: THREE.Camera): void {
     this.heroes.lights = lights;
     this.heroes.shadows = lights.sky.castShadow;
-    this.heroes.gobs.look(cam);
+    this.heroes.gobs.look(cam), this.heroes.folk.begin(cam);
     if (this.lit === lights) return;
     this.lit = lights;
     lights.group.traverse((o) => o.layers.enable(CRISP_LAYER));
@@ -57,6 +57,7 @@ export class CrispLayer {
   /** The figures, into their own target (after the world; nothing has moved since). */
   draw(gl: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.Camera): void {
     this.calls = this.tris = 0;
+    this.heroes.folk.end();
     this.lay.uniforms.uAny.value = this.heroes.any ? 1 : 0;
     if (!this.heroes.any) return;
     const a = gl.getClearAlpha(), auto = gl.autoClear;

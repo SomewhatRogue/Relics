@@ -1,6 +1,6 @@
 // A hero's or a goblin's sheet drawn in Node by a small software painter: no build, no browser, seconds not minutes. The colours and
 // shapes are the game's; the outline and the light are near, not exact, so judge the last pictures with hero-sheet.cjs or the page.
-// Usage: scripts/hero-soft.sh <sheet> [--out=shots/soft]   (sheets as scripts/hero-sheet.cjs names them: poses:wand, strip:...)
+// Usage: scripts/hero-soft.sh <sheet> [--out=shots/soft]   (sheets as scripts/hero-sheet.cjs names them: poses:wand, strip:...; the townsfolk's, folk:town and so on, are folk.ts)
 import * as THREE from 'three';
 import * as fs from 'fs';
 import { CrispHeroes } from '../../src/client/three/crisp/crispheroes';
@@ -8,6 +8,7 @@ import { noteKneels } from '../../src/client/kneel';
 import { poseHero } from '../../src/client/three/heropose3d';
 import { makeR1, poseR1 } from '../../src/client/three/route1figs';
 import { newHero } from '../../src/sim/hero';
+import { folkSheet } from './folk';
 const { sheetOf } = require('../heromoves.cjs');
 const OUT = process.env.SOFT_OUT ?? 'shots/soft', CELLS = require('os').tmpdir() + `/soft-${process.pid}.json`;
 const argv = process.argv.slice(2), opt: any = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));
@@ -21,16 +22,24 @@ function draw(s: any, group: THREE.Object3D, cam: THREE.PerspectiveCamera): { px
   group.traverseVisible((o: any) => {
     if (!o.isMesh || !o.geometry.index || !o.visible) return;
     const g = o.geometry as THREE.BufferGeometry, P = g.getAttribute('position'), n = P.count, ix = g.index!.array, u = o.material.uniforms, lum = g.getAttribute('lum');
-    const Nn = g.getAttribute('normal'), pa = g.getAttribute('paint'), si = g.getAttribute('skinIndex'), two = o.material.side === THREE.DoubleSide;
+    const Nn = g.getAttribute('normal'), pa = g.getAttribute('paint'), si: any = g.getAttribute('skinIndex'), sw: any = g.getAttribute('skinWeight'), two = o.material.side === THREE.DoubleSide;
     if (!lum && !pa) return;
-    const sx = new Float32Array(n), sy = new Float32Array(n), sz = new Float32Array(n), nx = new Float32Array(n * 3), shx = new Float32Array(n), shy = new Float32Array(n), v = V(), w = V(), nm = V(), m = new THREE.Matrix4(), nmats = new Map<any, THREE.Matrix3>(), vr = new THREE.Matrix3().setFromMatrix4(view);
+    const sx = new Float32Array(n), sy = new Float32Array(n), sz = new Float32Array(n), nx = new Float32Array(n * 3), shx = new Float32Array(n), shy = new Float32Array(n), v = V(), w = V(), nm = V(), at = V(), nn = V(), m = new THREE.Matrix4(), nmats = new Map<any, THREE.Matrix3>(), vr = new THREE.Matrix3().setFromMatrix4(view);
     for (let i = 0; i < n; i++) {
-      const M = o.isSkinnedMesh ? o.skeleton.bones[si.getX(i)].matrixWorld : o.matrixWorld;
-      v.fromBufferAttribute(P, i).applyMatrix4(M), w.copy(v);
+      // (A stiff body's points are on one bone each; the townsfolk's skirts are shared between up to four.)
+      const many = o.isSkinnedMesh && sw && sw.getX(i) < 0.999 ? 4 : 1;
+      const boneOf = (j: number) => (o.isSkinnedMesh ? o.skeleton.bones[si.getComponent(i, j)].matrixWorld : o.matrixWorld);
+      w.set(0, 0, 0);
+      for (let j = 0; j < many; j++) w.addScaledVector(at.fromBufferAttribute(P, i).applyMatrix4(boneOf(j)), many > 1 ? sw.getComponent(i, j) : 1);
+      v.copy(w);
       const zz = v.clone().applyMatrix4(view).z;
       v.applyMatrix4(vp), (sx[i] = (v.x * 0.5 + 0.5) * W), (sy[i] = (0.5 - v.y * 0.5) * H), (sz[i] = -zz);
       const k = w.y / 20; w.x += 9 * k, w.z -= 11 * k, w.y = 0; w.applyMatrix4(vp), (shx[i] = (w.x * 0.5 + 0.5) * W), (shy[i] = (0.5 - w.y * 0.5) * H);
-      if (Nn) { let q = nmats.get(M); if (!q) nmats.set(M, (q = new THREE.Matrix3().getNormalMatrix(M))); nm.fromBufferAttribute(Nn, i).applyMatrix3(q).normalize().applyMatrix3(vr); nx[i * 3] = nm.x, nx[i * 3 + 1] = nm.y, nx[i * 3 + 2] = nm.z; }
+      if (Nn) {
+        nm.set(0, 0, 0);
+        for (let j = 0; j < many; j++) { const M = boneOf(j); let q = nmats.get(M); if (!q) nmats.set(M, (q = new THREE.Matrix3().getNormalMatrix(M))); nm.addScaledVector(nn.fromBufferAttribute(Nn, i).applyMatrix3(q).normalize(), many > 1 ? sw.getComponent(i, j) : 1); }
+        nm.normalize().applyMatrix3(vr); nx[i * 3] = nm.x, nx[i * 3 + 1] = nm.y, nx[i * 3 + 2] = nm.z;
+      }
     }
     const pd = u.tPaint?.value.image.data as Uint8Array, fl = u.uFl?.value ?? 0, T = (r: number, i: number) => { const k = (r * 6 + i) * 4; return [pd[k] / 255, pd[k + 1] / 255, pd[k + 2] / 255, pd[k + 3] / 255]; };
     const fill = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number, put: (i: number, a: number, b: number, c: number) => void) => {
@@ -108,8 +117,8 @@ function play(r: any, s: any, put: (i: number, px: Uint8Array, st: string) => vo
 }
 const t0 = Date.now();
 for (const name of argv.filter((a) => !a.startsWith('--'))) {
-  const s = sheetOf(name, opt), cells: any[] = [];
-  for (const r of s.rows) { const base = cells.length; for (const c of r.cells) cells.push({ label: c.label }); play(r, s, (i, px, st) => { cells[base + i].px = Buffer.from(px).toString('base64'); if (!i) cells[base].label += '  ' + st; }); }
+  const folk = name.startsWith('folk:') ? folkSheet(name.slice(5), opt, draw) : null, s = folk?.s ?? sheetOf(name, opt), cells: any[] = folk?.cells ?? [];
+  if (!folk) for (const r of s.rows) { const base = cells.length; for (const c of r.cells) cells.push({ label: c.label }); play(r, s, (i, px, st) => { cells[base + i].px = Buffer.from(px).toString('base64'); if (!i) cells[base].label += '  ' + st; }); }
   fs.writeFileSync(CELLS, JSON.stringify({ w: s.w, h: s.h, zoom: s.zoom, cols: s.cols, cells }));
   const out = `${OUT}/${name.replace(/[^a-z0-9]+/gi, '-')}${opt.tag ? '-' + opt.tag : ''}.png`;
   fs.mkdirSync(OUT, { recursive: true });
