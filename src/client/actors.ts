@@ -25,10 +25,9 @@ import { drawLoad } from './xbowmark';
 import { drawDarts } from './dartmark';
 import { drawBladeMark } from './blademark';
 import { drawHolyGuard } from './holyguardmark';
-import { drawRaise } from './raisemark';
+import { downMarks } from './downmarks';
 import { drawHolyShield } from './holyshield';
 import { drawText, textWidth } from './pixfont';
-import { PARTY } from '../shared/tuning';
 import { SPRITES } from './sprites';
 import { heroLookIn, lookDefIn } from './clothsprites';
 import type { Cls, LookDef } from './lookkit';
@@ -83,15 +82,7 @@ function heroBody(c: Ctx, h: Hero, x: number, y: number, me: boolean | 'bare', t
   if (h.act === 'down') {
     shadow(c, x, y, hs(6));
     spin(c, look.down, x, y - hs(4), Math.PI / 2, 0.85);
-    // Out, and a Cleric raising them: the light going in (raisemark.ts).
-    drawRaise(c, h, x, y, t);
-    // Alone: up in a moment. In a party: the seconds left to be picked up, and how far along it is.
-    if (h.out || h.lying) return;
-    // In a party: gold while your own get-up is still to come, red once it's spent (then it's out).
-    const left = h.bleeding ? PARTY.bleed - h.actT : h.actDur - h.actT;
-    // (Out in the land there is no count: down till lifted, or till you get yourself up, sim/landrules.ts.)
-    if (Number.isFinite(left)) drawText(c.glow, String(Math.max(0, Math.ceil(left))), Math.round(x - 1), Math.round(y - hs(18)), h.bleeding && !h.selfUp ? '#ffd27a' : '#ff6a5a');
-    if (h.pickT) ring(c, x, y, hs(8), '#f0e0b0', h.pickT / PARTY.pickUp, '#3a3428');
+    downMarks(c, h, x, y, t);
     return;
   }
   // Just come into the room: flickering, so everyone can see nothing lands on you yet.

@@ -4,7 +4,7 @@
  */
 import { BOXFIGS } from '../look';
 import { HD } from '../hdlook';
-import { ROUTE1 } from '../route1';
+import { ALWAYS, ROUTE1 } from '../route1';
 import { STREET } from '../streetkit';
 
 const KEY = 'relic.crisp';
@@ -20,6 +20,7 @@ function asked(): boolean {
 }
 
 export const CRISP = asked() && ROUTE1 && !BOXFIGS && !HD && !STREET;
+ALWAYS.on = CRISP;
 /** The crisp figures' own layer (0 to 4 are the world's: actors3d.ts, hazards3d.ts, xray3d.ts), and one nothing draws. */
 export const CRISP_LAYER = 5, UNDRAWN_LAYER = 6;
 /** The world's pixel grid (layer.ts sets it): pixels a tile, and the half pixel an odd width or height puts it over. */

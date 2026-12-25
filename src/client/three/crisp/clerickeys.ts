@@ -70,3 +70,5 @@ export const WINCE_C = as({ hR: [-0.42, 1.0, 0.24], wR: [-0.5, 0.6, 0.6], hL: [0
 export const KNEES_C = as({ hR: [-0.4, 0.72, 0.32], wR: [-0.8, 0.2, 0.5], hL: [0.36, 0.74, 0.36] }, BUCKLE);
 export const FALLEN_C = as({ pel: [0.02, 0.18, 0], hR: [-0.86, 0.07, 0.55], wR: [-0.6, 0.03, 0.8], hL: [-0.12, 0.12, 0.56], fL: [0.6, 0.12, 0.08, 0, 0] }, DOWN);
 export const KNEEL_C = as({ hR: [-0.4, 0.8, 0.34], wR: [-0.1, 0.99, 0.1], hL: [0.3, 0.92, 0.4], eL: [0.9, 0, 0] }, ONE_KNEE);
+/** Stunned: his head hung, the mace dragging at his arm (clericmoves.ts has him reel). */
+export const DAZED_C = as({ pel: [0, 0.8, -0.03], pr: [0.07, 0, 0], ch: [0.44, 0, 0], hd: [0.55, 0, 0], hR: [-0.42, 0.78, 0.24], wR: [-0.4, -0.7, 0.5], eR: [-0.8, 0.1, -0.5], hL: [0.42, 0.78, 0.24], eL: [0.8, 0.1, -0.5], fL: [0.2, 0, 0.14, 0, 0.35], fR: [-0.2, 0, -0.14, 0, -0.5] }, BASE_C);

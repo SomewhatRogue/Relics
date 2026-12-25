@@ -61,6 +61,7 @@ import { poseFoe } from './foepose3d';
 import { makeFolk, makeHound, poseFolk, poseHound } from './folk3d';
 import { Pool, type Held } from './pool3d';
 import { makeTele, shapeTele } from './teleg3d';
+import { beatDown } from './vale/fell';
 import { OpenFoes, openPose } from './vale/openfoes3d';
 import { strikeShape } from '../../sim/stormshape';
 import { sparkShapes } from '../../sim/sparkshape';
@@ -123,6 +124,7 @@ export class Actors {
   private things = new Pool<Held>(this.group);
   private chests = new Pool<ChestFig>(this.group);
   private walked = new Map<string, [number, number, number]>();
+  private was = 0;
 
   /** How far (tiles) this thing has walked, for its stride. */
   private stride(key: string, x: number, y: number): number {
@@ -148,10 +150,11 @@ export class Actors {
   update(room: ArenaRoom, meId: string, now: number, lerp: Lerp): void {
     const t = room.time, lift = (z?: number) => (z ?? 0) * LEDGE_H;
     for (const p of [this.heroes, this.foes, this.folk, this.hounds, this.villagers, this.teles, this.things, this.chests]) p.begin();
-    this.crisp?.begin();
+    this.crisp?.begin(room.heroes, t);
+    if (room.map.vale) beatDown(room.heroes, now - this.was);
+    this.was = now;
     // The figures are flat cards (cards3d.ts) unless ?figs=3d: then these, built from boxes.
     for (const h of room.heroes) if (BOXFIGS || route1Hero(h)) this.hero(h, lerp, now, bodyLv(room.map, h.x, h.y, h.z) * LEDGE_H, room.map, h.id === meId);
-    this.crisp?.end();
     this.crisp?.gobs.begin();
     const here = room.map.vale ? room.heroes.find((h) => h.id === meId) : undefined, until = performance.now() + FOE_MS;
     for (const e of room.enemies) {
@@ -316,7 +319,10 @@ export class Actors {
     if (r1) this.crisp?.hero(h, f as KnightFig, x, up, y, now, me);
     // (After the crisp pose: spells gather at the wand's tip as it is drawn this frame, not the last.)
     if (r1) this.fxs?.hand(h, (f as KnightFig).bladeTip);
-    if (h.hound && r1) {
+    if (h.hound && r1 && this.crisp) {
+      const d = h.hound, [dx, dy] = lerp('d:' + h.id, d.x, d.y), p = houndPlace(h, d, dx, dy, x, y, now);
+      this.crisp.hounds.put('d' + h.id, h.houndLook, p, now, bodyLv(map, p.x, p.y, levelAt(map, p.x, p.y)) * LEDGE_H, h.act === 'down' ? { h, x, y } : undefined);
+    } else if (h.hound && r1) {
       // (Jointed, in its coat, where it plays: houndr1.ts.)
       const d = h.hound, [dx, dy] = lerp('d:' + h.id, d.x, d.y), p = houndPlace(h, d, dx, dy, x, y, now), g = this.hounds.get('d' + h.id, 'r1' + houndKey(h.houndLook), () => makeHoundIn(h.houndLook));
       poseHoundIn(g, p, this.stride('d' + h.id, p.x, p.y), now, bodyLv(map, p.x, p.y, levelAt(map, p.x, p.y)) * LEDGE_H);

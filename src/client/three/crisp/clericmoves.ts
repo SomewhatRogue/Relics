@@ -11,14 +11,17 @@ import { kneelOf } from '../../kneel';
 import type { ClericKit } from './clericarms';
 import { BLOWS_C, LET_GO, SMITE, WHIRL } from './clericblows';
 import { clericFidget, clericRun, turned, wholeTurn } from './clericgait';
-import { AWAY_C, BORNE, CAUGHT, EASY_C, FALLEN_C, KNEEL_C, KNEES_C, LIGHT_UP, LOW_C, OVER, READY_C, STRUCK_C, WINCE_C } from './clerickeys';
+import { AWAY_C, BORNE, CAUGHT, DAZED_C, EASY_C, KNEEL_C, LIGHT_UP, LOW_C, OVER, READY_C, STRUCK_C, WINCE_C } from './clerickeys';
 import { rites } from './clericskills';
 import type { ClericGear } from './crispcleric';
+import { Fallen, helpPose } from './fallen';
+import { CLERIC_FALL } from './fallkeys';
 import { feet } from './gait';
 import { clamp, smooth } from './kit';
 import { rollPose, type Now } from './knightmoves';
+import { reel } from './knightwoes';
 import { castPose, goPose, holdPose, swingPose } from './mageblend';
-import { copyP, keyed, mixInto, newPose, stepInto, type KP } from './pose';
+import { copyP, keyed, mixInto, newPose, type KP } from './pose';
 import { under, type Clock } from './rangerblend';
 import { breathe, held20 } from './rangeridle';
 
@@ -26,10 +29,11 @@ import { breathe, held20 } from './rangeridle';
 const READY = 2.5, SHOOK = 0.34, ROUND = 14, TAU = Math.PI * 2;
 export class ClericMoves {
   private act = '';
-  private fought = -9; private rose = -9; private landed = -9; private stood = -9; private shook = -9; private knelt = -9; private gearAt = -9;
+  private fought = -9; private landed = -9; private stood = -9; private shook = -9; private gearAt = -9;
   /** The faith he had: a sudden drop while he guards is a blow borne on the light (the room says no more of it). */
   private faith = 0;
   private readonly tmp = newPose();
+  private readonly fallen = new Fallen(CLERIC_FALL);
   constructor(readonly kit: ClericKit, private readonly gear: ClericGear) {}
   private get ready(): KP { return READY_C[this.kit]; }
 
@@ -55,7 +59,6 @@ export class ClericMoves {
   pose(out: KP, n: Now): string {
     const { h, u, now } = n, was = this.act, g = this.gear;
     if (h.act !== was) {
-      if (was === 'down') this.rose = now;
       if (was === 'roll') this.landed = now;
       if (!was) this.stood = now;
       this.act = h.act;
@@ -86,22 +89,15 @@ export class ClericMoves {
         if (t >= 0.08) t < 0.16 ? mixInto(out, out, WINCE_C, smooth((t - 0.08) / 0.08)) : mixInto(out, WINCE_C, this.ready, 0.4 * smooth(clamp((t - 0.16) / (d - 0.1))));
         return 'hurt';
       }
-      case 'down': {
-        const t = h.actT;
-        copyP(out, KNEES_C);
-        if (t >= 0.18) mixInto(out, out, FALLEN_C, clamp((t - 0.18) / 0.26) ** 1.8);
-        if (t > 0.44 && t < 0.6) out.pel[1] += 0.03 * Math.sin((Math.PI * (t - 0.44)) / 0.16);
-        return (out.ch[2] += Math.sin(held20(now) * 1.8) * 0.03), 'down';
-      }
+      case 'stun': return h.hoisted ? '' : (reel(out, DAZED_C, now), 'dazed');
+      case 'down': return this.fallen.down(out, h, now), 'down';
       case 'idle': break;
       default: return '';
     }
     if (h.blocking) return this.guard(out, n), 'light';
-    const rose = now - this.rose, landed = now - this.landed;
-    if (rose < 0.6 && !(h.moving && rose > 0.2)) {
-      rose < 0.26 ? mixInto(out, FALLEN_C, KNEEL_C, smooth(rose / 0.26)) : stepInto(out, KNEEL_C, EASY_C[kit], smooth((rose - 0.26) / 0.34));
-      return 'rise';
-    }
+    const landed = now - this.landed;
+    if (this.fallen.rise(out, h, now, away ? AWAY_C[kit] : EASY_C[kit])) return 'rise';
+    if (helpPose(out, KNEEL_C, h, now)) return 'help';
     if (h.moving) return clericRun(out, walk, full, kit, away), away ? 'go' : 'run';
     const wary = !n.peace && !away && now - this.fought < READY;
     copyP(out, away ? AWAY_C[kit] : wary ? this.ready : EASY_C[kit]);
@@ -122,8 +118,6 @@ export class ClericMoves {
 
   /** Knelt by a friend who is out (kneel.ts), turned to them, the light let down over them and growing. */
   private raise(out: KP, k: NonNullable<ReturnType<typeof kneelOf>>, h: Hero, now: number): string {
-    if (now - this.knelt > 0.5) this.rose = -9;
-    this.knelt = now;
     const j = held20(now), off = Math.atan2(k.dx, k.dy) - Math.atan2(h.fx, h.fy);
     copyP(out, OVER[this.kit]);
     (out.hL[0] += Math.sin(j * 2.6) * 0.05), (out.hL[1] += 0.03 * Math.sin(j * 1.7)), (out.ch[0] += 0.03 * Math.sin(j * 1.7));

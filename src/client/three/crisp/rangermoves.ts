@@ -12,14 +12,17 @@ import { CHARGE, WEAPONS } from '../../../shared/tuning';
 import { SHOTS, SKY, WIND_STOOD, WIND_WALK, type Shots } from './shotkeys';
 import type { BowKind } from './bowshape';
 import type { Gear } from './crispranger';
-import { feet, type Walker } from './gait';
+import { Fallen, helpPose } from './fallen';
+import { RANGER_FALL } from './fallkeys';
+import { feet } from './gait';
 import { clamp, smooth } from './kit';
 import { K } from './knightkeys';
 import { rollPose, type Now } from './knightmoves';
-import { copyP, keyed, mixInto, newPose, stepInto, type KP } from './pose';
+import { reel } from './knightwoes';
+import { copyP, keyed, mixInto, newPose, type KP } from './pose';
 import { cutPose, under, type Clock } from './rangerblend';
 import { breathe, fidget, held20 } from './rangeridle';
-import { AWAY, BLADED, CATCH, CUTS, DROP, EASY, FALLEN, KNEEL, KNEES, PUSH, REACH, SLIDE, STRUCK, TUCK, WINCE } from './rangerkeys';
+import { AWAY, BLADED, CATCH, CUTS, DAZED, DROP, EASY, KNEEL, PUSH, REACH, SLIDE, STRUCK, TUCK, WINCE } from './rangerkeys';
 import { rangerRun } from './rangerrun';
 
 /** How long after a shot she stands ready, and after a cut keeps the sword out (s). */
@@ -29,11 +32,12 @@ export class RangerMoves {
   private on = false;
   private act = '';
   private since = 0;
-  private shot = -9; private cut = -9; private rose = -9; private landed = -9; private loosed = -9; private stood = -9; private bowAt = -9;
+  private shot = -9; private cut = -9; private landed = -9; private loosed = -9; private stood = -9; private bowAt = -9;
   /** How long this draw spends fetching its arrow. */
   private fetch = 0;
   private readonly s: Shots;
   private readonly tmp = newPose();
+  private readonly fallen = new Fallen(RANGER_FALL);
   constructor(readonly kind: BowKind, private readonly gear: Gear) { this.s = SHOTS[kind]; }
   private get xbow(): boolean { return this.kind === 'crossbow'; }
 
@@ -59,7 +63,6 @@ export class RangerMoves {
     const { h, u, now } = n, g = this.gear, was = this.act;
     if (h.act !== was) {
       if (!was) this.stood = now;
-      if (was === 'down') this.rose = now;
       if (was === 'roll') this.landed = now;
       (this.act = h.act), (this.since = now), (this.loosed = -9);
       this.fetch = h.act !== 'charge' || this.on || h.actT > 0.2 ? 0 : this.s.fetch;
@@ -98,26 +101,20 @@ export class RangerMoves {
         return 'hurt';
       }
       case 'down': {
-        this.bow('hand', now), (this.on = false);
-        const t = h.actT;
-        t < 0.18 ? copyP(out, KNEES) : mixInto(out, KNEES, FALLEN, clamp((t - 0.18) / 0.26) ** 1.8);
-        if (t > 0.44 && t < 0.6) out.pel[1] += 0.03 * Math.sin((Math.PI * (t - 0.44)) / 0.16);
-        // (A crossbow lies on its side already. She is still breathing.)
+        // (The bow let go as she lands: it lies by her, and both her hands are empty.)
+        this.bow(h.actT > 0.3 ? 'lies' : 'hand', now), (this.on = false), this.fallen.down(out, h, now);
         if (this.xbow) out.face[0] = 0;
-        out.ch[2] += Math.sin(held20(now) * 1.8) * 0.03;
         return 'down';
       }
+      case 'stun': return h.hoisted ? '' : (this.bow('hand', now), reel(out, DAZED, now), 'dazed');
       case 'throw': return this.skill(out, n);
       case 'idle': break;
       default: return '';
     }
     if (h.blocking) return '';
-    const up = now - this.rose, down = now - this.landed;
-    if (up < 0.6 && !(h.moving && up > 0.2)) {
-      this.bow('hand', now);
-      up < 0.26 ? mixInto(out, FALLEN, KNEEL, smooth(up / 0.26)) : stepInto(out, KNEEL, EASY[this.kind], smooth((up - 0.26) / 0.34));
-      return 'rise';
-    }
+    const down = now - this.landed;
+    if (this.fallen.rise(out, h, now, away ? AWAY : EASY[this.kind])) return this.bow('hand', now), 'rise';
+    if (helpPose(out, KNEEL, h, now)) return this.bow('back', now), 'help';
     const wary = !n.peace && !away && now - this.shot < READY, sworded = !away && now - this.cut < OUT, winding = this.xbow && h.xbowEmpty && !away;
     if (h.moving) {
       this.on = false;

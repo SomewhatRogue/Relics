@@ -12,6 +12,7 @@ import type { Ground } from '../ground';
 import { toonize } from '../post';
 import { STANDS } from '../seefade';
 import * as B from './build';
+import { FELL, FELL_GLSL } from './fell';
 import { FLOCK, Flock } from './flock';
 import { floorSteps, groundUp } from './floor';
 import { Geo } from './geo';
@@ -47,12 +48,13 @@ export function paint(sway: boolean): THREE.MeshLambertMaterial {
   const was = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     was.call(m, sh, r);
-    sh.uniforms.uBlow = BLOW.uBlow;
+    sh.uniforms.uBlow = BLOW.uBlow, (sh.uniforms.uFell = FELL.uFell);
     // (`over`: how high a point stands over its own ground, geo.ts drape.)
-    sh.vertexShader = 'uniform vec4 uBlow; attribute float over;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform vec4 uBlow; attribute float over;\n' + FELL_GLSL.head + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec2 to = position.xz - uBlow.xy; float d = length(to), near = clamp(1.0 - d / 1.3, 0.0, 1.0);
         float gust = sin(uBlow.z * 1.7 + position.x * 0.35 + position.z * 0.22) + 0.5 * sin(uBlow.z * 3.1 + position.x * 0.9);
-        transformed.x += over * gust * 0.07; transformed.xz += to / max(d, 0.2) * near * over * 0.75; transformed.y -= near * over * 0.35; }`);
+        transformed.x += over * gust * 0.07; transformed.xz += to / max(d, 0.2) * near * over * 0.75; transformed.y -= near * over * 0.35;
+      ${FELL_GLSL.body} }`);
     // (Seen from either side it is lit the same.)
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');
   };

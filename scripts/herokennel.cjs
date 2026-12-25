@@ -1,0 +1,11 @@
+// The hound's moments for scripts/hero-soft.sh (heromoves.cjs): hound:poses, hound:walk, hound:trot, hound:run, hound:bite, hound:breeds. [--breed=lurcher --coat=1 --mark=both]
+const SIDE = -Math.PI / 2, QUARTER = -0.8, V = { walk: 1.6, trot: 4.4, run: 8 };
+const snap = (t) => Math.round(t * 60) / 60;
+module.exports = (b, what, o) => {
+  const look = { breed: o.breed ?? 'wolfhound', coat: Number(o.coat ?? 0), mark: o.mark ?? 'none', name: 'TESS' }, base = { ...b, w: Number(o.w ?? 124), h: Number(o.h ?? 92), up: Number(o.up ?? 0.62) };
+  const row = (label, beat, t = 1, l = look, yaws = [0, Math.PI, SIDE, QUARTER]) => ({ hound: true, look: l, beats: [{ t: 0 }, { t: 0.5, ...beat }], cells: yaws.map((yaw) => ({ label, t: snap(t), yaw })) });
+  if (what === 'poses') return { ...base, cols: 12, zoom: 2, rows: [row('stand', {}), row('sit', { mood: { sit: true, wag: true } }), row('lie', { d: { down: true } }), row('down with its head up', { mood: undefined, d: { down: true } }), row('sniff', { mood: { headDown: true } }), row('bow', { mood: { bow: true, wag: true } }), row('belly', { mood: { belly: true } }), row('leap', { mood: { lift: 5 } }), row('lunge', { d: { state: 'bite' } }, 0.56), row('snap', { d: { state: 'bite' } }, 0.72), row('hold', { d: { state: 'bite', pin: true } }), row('yelp', { d: { state: 'fled' } }, 0.6), row('bolt', { d: { state: 'fled' }, v: 7 }, 1.1), row('stick', { mood: { stick: true, sit: true } }), row('guard', { her: [0, 0.72] }, 2.4), row('nudge', { her: [0, 0.72] }, 4.4)] };
+  if (V[what]) return { ...base, cols: 10, rows: [SIDE, 0, Math.PI].map((yaw) => ({ hound: true, look, beats: [{ t: 0, v: V[what], d: what === 'run' ? { state: 'run' } : {} }], cells: Array.from({ length: 10 }, (_, i) => ({ label: `${what} ${i}`, t: snap(1 + (i * { walk: 0.55, trot: 0.36, run: 0.55 }[what]) / 9), yaw })) })) };
+  if (what === 'breeds') return { ...base, cols: 8, rows: ['wolfhound', 'lurcher', 'hillhound', 'collie'].flatMap((breed) => [0, 1, 2].flatMap((coat) => [row(`${breed} ${coat}`, {}, 1, { breed, coat, mark: coat === 1 ? 'both' : 'none', name: '' }, [SIDE, QUARTER]), row(`${breed} ${coat} run`, { v: 8, d: { state: 'run' } }, 1.25, { breed, coat, mark: 'none', name: '' }, [SIDE, 0])])) };
+  throw new Error('no such hound sheet: ' + what);
+};

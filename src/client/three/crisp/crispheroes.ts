@@ -14,19 +14,24 @@ import type { RangerFig } from '../ranger3d';
 import { PEACE, fullPace } from '../rigpose3d';
 import { onLayer } from '../xray3d';
 import type { CrispBody } from './body';
+import { Borne, Rope } from './borne';
 import type { BowKind } from './bowshape';
 import type { ClericKit } from './clericarms';
 import { clericPaints } from './clericpaint';
 import { CrispCleric } from './crispcleric';
 import { CrispGobs } from './crispgobs';
+import { CrispHounds } from './crisphounds';
+import { CrispImage } from './crispimage';
 import { CrispKnight } from './crispknightbody';
 import { CrispMage } from './crispmage';
 import { CrispRanger } from './crispranger';
 import { CrispRogue } from './crisprogue';
 import { UNDRAWN_LAYER } from './crispon';
+import { across, noteFallen } from './fallen';
 import { Walker } from './gait';
 import { ARMS, type KnightArms, type KnightKit } from './knightarms';
 import { blowName, ownBlow, ownPose, type Now, type RigMarks } from './knightmoves';
+import { KnightWoes, charging } from './knightwoes';
 import { light, newLit, type RoomLights } from './light';
 import { magePaints } from './magepaint';
 import { FLASH } from './paint';
@@ -68,6 +73,11 @@ class CrispHero {
   seen = 0;
   t = NaN;
   yaw = 0;
+  /** When he was last down: he turns out of it slowly. */
+  downAt = -9;
+  readonly woes = new KnightWoes();
+  readonly borne = new Borne();
+  rope: Rope | null = null;
   constructor(readonly body: CrispBody, readonly sort: string) {}
 }
 
@@ -78,15 +88,24 @@ export class CrispHeroes {
   shadows = true;
   /** The goblins (crispgobs.ts), in the same group under the same lights. */
   readonly gobs = new CrispGobs(this.group, this);
+  /** The hounds (crisphounds.ts), as the goblins are. */
+  readonly hounds = new CrispHounds(this.group, this);
+  /** Images left standing where a hero was (crispimage.ts). */
+  private images = new Map<string, CrispImage>();
   private all = new Map<string, CrispHero>();
   private frame = 0;
   private spare = newPose();
 
   /** Any to draw? */
-  get any(): boolean { return this.all.size > 0 || this.gobs.any; }
-  begin(): void { this.frame++; }
+  get any(): boolean { return this.all.size > 0 || this.gobs.any || this.hounds.any; }
+  /** `all`: the room's heroes, for who is getting whom up; `t` its clock. */
+  begin(all: readonly Hero[] = [], t = 0): void { this.frame++, this.hounds.begin(), noteFallen(all, t); }
+  /** Once everyone has been handed over: the room's own (actors3d.ts) and whoever else is about (people3d.ts). */
   end(): void {
-    for (const [id, c] of this.all) if (c.seen !== this.frame) this.group.remove(c.body.root), c.body.dispose(), this.all.delete(id);
+    this.hounds.end();
+    // (Put out of sight, not taken apart: the next dash is seconds away. Gone with whose it is.)
+    for (const [id, i] of this.images) if (!this.all.has(id)) this.group.remove(i.body.root), i.body.dispose(), this.images.delete(id); else if (i.seen !== this.frame) i.body.root.visible = false;
+    for (const [id, c] of this.all) if (c.seen !== this.frame) this.group.remove(c.body.root), c.body.dispose(), c.rope?.dispose(), this.all.delete(id);
   }
 
   /** Hero `h`, whose figure of today `f` stands posed at (x, y): drawn crisp if his kit has a body. `me`: your own hero. */
@@ -105,22 +124,25 @@ export class CrispHeroes {
 
     // Turned the way he faces, on sixteen points, quickly but not at a snap; as today's figure when a move turns him itself.
     const face = Math.atan2(h.fx, h.fy), rig = f.root.rotation.y, off = Math.abs(Math.atan2(Math.sin(rig - face), Math.cos(rig - face)));
-    const want = h.act === 'roll' && WEAPONS[h.weapon].dodge.kind === 'roll' ? Math.atan2(h.rollDx, h.rollDy) : she?.aims(h) ? face : off < 0.45 ? Math.round(face / (Math.PI / 8)) * (Math.PI / 8) : rig, da = Math.atan2(Math.sin(want - c.yaw), Math.cos(want - c.yaw));
-    c.yaw += dt ? da * (1 - Math.exp(-dt / 0.045)) : da;
+    const want = h.act === 'down' ? across(face) : h.act === 'roll' && WEAPONS[h.weapon].dodge.kind === 'roll' ? Math.atan2(h.rollDx, h.rollDy) : she?.aims(h) ? face : off < 0.45 ? Math.round(face / (Math.PI / 8)) * (Math.PI / 8) : rig, da = Math.atan2(Math.sin(want - c.yaw), Math.cos(want - c.yaw));
+    if (h.act === 'down') c.downAt = now;
+    c.yaw += dt ? da * (1 - Math.exp(-dt / (now - c.downAt < 0.6 ? 0.13 : 0.045))) : da;
 
     // The pose: his own for the moves drawn for him, else today's.
     const full = fullPace(f, h), fishing = FISH3D.on && FISH3D.who === h.id, u = f.root.userData as RigMarks, p = c.shown;
-    c.walk.move(x, y, c.yaw, scale, dt, full, h.moving);
+    c.walk.move(x, y, c.yaw, scale, dt, full, h.moving || (!she && charging(h)));
     const cut = !fishing && (she ? she.strikes(h) : ownBlow(h));
     if (cut) p.turn(blowName(h), now, true);
-    const at: Now = { h, u, walk: c.walk, full, now, peace: PEACE.on, swing: () => currentSwing(h), was: p.was }, key = fishing ? '' : she ? she.pose(c.own, at) : ownPose(c.own, at);
+    const at: Now = { h, u, walk: c.walk, full, now, peace: PEACE.on, swing: () => currentSwing(h), was: p.was, woes: she ? undefined : c.woes }, own = fishing ? '' : she ? she.pose(c.own, at) : ownPose(c.own, at), key = fishing ? '' : c.borne.pose(c.own, own, h, now, c.walk, full);
     if (fishing) she?.empty(now);
     if (!key) readRig(f, c.rig);
     if (!cut) p.turn(key || 'rig', now);
     p.show(key ? c.own : c.rig, now);
     b.stand(x, f.root.position.y, y, c.yaw, scale, me ? 1 : 2);
     him?.light(castElement(h));
-    b.pose(p.p, !!u.stowed && !fishing, !!h.chainOut);
+    b.pose(p.p, (!!u.stowed && !fishing) || Borne.full(h) || key === 'help', !!h.chainOut);
+    if (key === 'hung') b.root.add((c.rope ??= new Rope(b.wear)).mesh), c.rope.set(p.p);
+    else c.rope?.mesh.removeFromParent();
     this.arc(c, h, cut);
     // (A leap or a climb lifts him off the ground his cloak must not go under.)
     b.blow(x, f.root.position.y, y, c.yaw, now, dt, h.moving ? c.walk.v : 0, c.walk.dx * (c.walk.back ? -1 : 1), c.walk.dz * (c.walk.back ? -1 : 1), (up - f.root.position.y) / scale, STILL.has(key));
@@ -132,6 +154,20 @@ export class CrispHeroes {
     w.uFl.value = f.flashed ? FLASH.hit : FLASH.none;
     w.uFlBone.value = (u as { lit?: boolean }).lit ? b.shape.bones.indexOf(ARMS[h.weapon as KnightKit]?.shield ? 'sh' : 'sw') : -1;
     if (this.lights) light(w, c.lit, this.lights, x, f.root.position.y, y, dt);
+  }
+
+  /** The image `h` leaves standing at (x, y) where he dashed from, for `left` more seconds: the body he has now, in flat pale tones, gone in steps. */
+  image(h: Hero, x: number, up: number, y: number, now: number, left: number): void {
+    const make = BODIES[h.weapon], sort = sortOf(h), him = this.all.get(h.id);
+    let i = this.images.get(h.id);
+    if (i && i.sort !== sort) this.group.remove(i.body.root), i.body.dispose(), (i = undefined);
+    if (!i) {
+      if (!make || !him) return;
+      this.images.set(h.id, (i = new CrispImage(make(h), sort))), this.group.add(i.body.root);
+    }
+    i.seen = this.frame;
+    i.stand(h, x, up, y, now, left, { p: him?.shown.p ?? i.p, yaw: him?.yaw ?? 0 });
+    if (this.lights) light(i.body.wear, i.lit, this.lights, x, up, y, 0.016);
   }
 
   /** The crescent behind the blade, or the streak behind a point: where it has been this last moment of the blow, by the same keys that pose it. */

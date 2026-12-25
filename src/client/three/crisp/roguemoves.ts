@@ -8,10 +8,13 @@ import { KNIVES, RELICS, SHADOWSTEP, SMOKEBOMB, VANISH } from '../../../shared/t
 import type { Hero } from '../../../sim/types';
 import type { Cast } from './castkeys';
 import type { RogueGear } from './crisprogue';
+import { Fallen, helpPose } from './fallen';
+import { ROGUE_FALL } from './fallkeys';
 import { clamp, smooth } from './kit';
 import type { Now } from './knightmoves';
+import { reel } from './knightwoes';
 import { castPose, swingPose } from './mageblend';
-import { copyP, keyed, mixInto, newPose, stepInto, type KP } from './pose';
+import { copyP, keyed, mixInto, newPose, type KP } from './pose';
 import type { Clock } from './rangerblend';
 import { held20 } from './rangeridle';
 import type { Cut } from './rangerkeys';
@@ -21,7 +24,7 @@ import { dashPose, flyPose, holdPose, longPose } from './rogueblend';
 import { CLAWS_R, RAKED } from './rogueclaws';
 import { BACKSTAB, COCKED, DAGGERS_R, FOLLOW, NEXT, SLIDE_R, SWORD_R, THROWN } from './roguecuts';
 import { rogueFidget, weave } from './rogueidle';
-import { AWAY_R, DAZED_R, EASY_R, FALLEN_R, KNEEL_R, KNEES_R, READY_R, SKID, STRUCK_R, WINCE_R } from './roguekeys';
+import { AWAY_R, DAZED_R, EASY_R, KNEEL_R, READY_R, SKID, STRUCK_R, WINCE_R } from './roguekeys';
 import { rogueRun } from './roguerun';
 import { DROPPED, FAN, FEED, FIND, LOB, PUFF, RISE, SINK, VEIL } from './rogueskills';
 
@@ -33,7 +36,7 @@ const HANDS: Side[][] = [['R'], ['L'], ['R'], ['R', 'L']], BOTH: Side[] = ['R', 
 
 export class RogueMoves {
   private act = '';
-  private fought = -9; private rose = -9; private landed = -9; private stood = -9; private stepped = -9; private puffed = -9; private gearAt = -9;
+  private fought = -9; private landed = -9; private stood = -9; private stepped = -9; private puffed = -9; private gearAt = -9;
   /** This blow is the stab in the back. */
   private back = false;
   private readonly tmp = newPose();
@@ -41,6 +44,7 @@ export class RogueMoves {
   private readonly last = newPose();
   readonly from = newPose();
   private t = 0;
+  private readonly fallen = new Fallen(ROGUE_FALL);
   constructor(readonly kit: RogueKit, private readonly gear: RogueGear) {}
   private get ready(): KP { return READY_R[this.kit]; }
 
@@ -80,7 +84,6 @@ export class RogueMoves {
     this.t = h.actT;
     if (h.act !== was) {
       if (!was) this.stood = now;
-      if (was === 'down') this.rose = now;
       if (was === 'roll') this.landed = now;
       this.act = h.act;
     }
@@ -111,25 +114,17 @@ export class RogueMoves {
         return 'hurt';
       }
       case 'stun': {
-        const t = held20(now) * 3.2, s = Math.sin(t), c = Math.cos(t);
-        copyP(out, DAZED_R), (out.pel[0] += s * 0.07), (out.pr[2] += s * 0.1), (out.ch[2] -= s * 0.2), (out.ch[0] += c * 0.1), (out.hd[2] += s * 0.35), (out.hd[1] += c * 0.25), (out.hR[0] += s * 0.1), (out.hL[0] += s * 0.1);
-        return 'dazed';
+        if (h.hoisted) return '';
+        return reel(out, DAZED_R, now), 'dazed';
       }
-      case 'down': {
-        const t = h.actT;
-        t < 0.16 ? copyP(out, KNEES_R) : mixInto(out, KNEES_R, FALLEN_R, clamp((t - 0.16) / 0.26) ** 1.8);
-        if (t > 0.42 && t < 0.58) out.pel[1] += 0.03 * Math.sin((Math.PI * (t - 0.42)) / 0.16);
-        return (out.ch[2] += Math.sin(held20(now) * 1.8) * 0.03), 'down';
-      }
+      case 'down': return this.fallen.down(out, h, now), (this.gear.claws = 1 - clamp(h.actT / 0.4)), 'down';
       case 'idle': break;
       default: return '';
     }
     if (h.blocking) return '';
-    const up = now - this.rose, down = now - this.landed, fed = now - this.puffed, wary = !n.peace && !away && now - this.fought < WARY;
-    if (up < 0.5 && !(h.moving && up > 0.18)) {
-      up < 0.22 ? mixInto(out, FALLEN_R, KNEEL_R, smooth(up / 0.22)) : stepInto(out, KNEEL_R, EASY_R[this.kit], smooth((up - 0.22) / 0.28));
-      return 'rise';
-    }
+    const down = now - this.landed, fed = now - this.puffed, wary = !n.peace && !away && now - this.fought < WARY;
+    if (this.fallen.rise(out, h, now, away ? AWAY_R : EASY_R[this.kit])) return 'rise';
+    if (helpPose(out, KNEEL_R, h, now)) return this.hold('away', now), 'help';
     if (h.moving) {
       rogueRun(out, walk, full, this.kit, away, wary);
       if (down < OUT) mixInto(out, { ...SKID, fL: out.fL, fR: out.fR }, out, smooth(clamp(down / OUT)));

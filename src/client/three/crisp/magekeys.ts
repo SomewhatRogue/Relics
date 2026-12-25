@@ -57,6 +57,8 @@ export const WINCE_M = as({ hR: [-0.34, 1.02, 0.24], wR: [-0.5, 0.75, 0.45], hL:
 export const KNEES_M = as({ hR: [-0.36, 0.72, 0.32], wR: [-0.8, 0.4, 0.4], hL: [0.3, 0.62, 0.36] }, BUCKLE);
 export const FALLEN_M = as({ hR: [-0.86, 0.05, 0.55], wR: [-0.93, 0, 0.36], hL: [-0.16, 0.08, 0.5] }, DOWN);
 export const KNEEL_M = as({ hR: [-0.34, 0.82, 0.36], wR: [-0.25, 0.9, 0.3], hL: [0.26, 1.2, 0.2], eL: [0.9, 0, 0] }, ONE_KNEE);
+/** Stunned: hung forward over his own beard, both arms loose (magemoves.ts has him reel). */
+export const DAZED_M = as({ pel: [0, 0.86, -0.02], pr: [0.06, 0, 0], ch: [0.42, 0, 0], hd: [0.55, 0, 0], hR: [-0.38, 0.86, 0.26], wR: [-0.5, 0.3, 0.8], eR: [-0.8, 0.1, -0.5], hL: [0.36, 0.76, 0.24], eL: [0.8, 0.1, -0.5], fL: [0.13, 0, 0.1, 0, 0.35], fR: [-0.13, 0, -0.1, 0, -0.45] }, BASE_M);
 /** (The staff goes down with him along the ground, and he comes up by it.) */
 export const STAVES: Record<'struck' | 'wince' | 'knees' | 'fallen' | 'kneel', number[]> = { struck: up(-0.6, 0.76, 0.2), wince: up(-0.4, 0.86, 0.3), knees: up(-0.7, 0.6, 0.35), fallen: up(-0.93, 0.02, 0.36), kneel: up(-0.12, 0.98, 0.12) };
 /** The spellblade's magic takes a blow for him: the blade up across him, his palm to the shell. */

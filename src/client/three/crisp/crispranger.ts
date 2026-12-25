@@ -19,9 +19,10 @@ import { RangerMoves } from './rangermoves';
 import { FA, HIPX, NKY, PLAIT, SHX, SHY, UA, rangerShape } from './rangershape';
 
 /** What she has where, this frame (rangermoves.ts says): never mixed, a string is let go in an instant. */
+type Where = 'hand' | 'back' | 'ground' | 'lies';
 export interface Gear {
-  /** The bow: in her left hand, on her back, or stood on its stirrup; where it was before, and how far it has gone over (0 to 1). */
-  bow: 'hand' | 'back' | 'ground'; was: 'hand' | 'back' | 'ground'; over: number;
+  /** The bow: in her left hand, on her back, or stood on its stirrup, or let go on the ground by her; where it was before, and how far it has gone over (0 to 1). */
+  bow: Where; was: Where; over: number;
   /** The short sword drawn; the right hand holding the string; the arrow. */
   sword: boolean; string: boolean; arrow: 'none' | 'string' | 'hand';
   /** The string's shiver after a shot. */
@@ -142,6 +143,7 @@ export class CrispRanger extends CrispBody {
       return;
     }
     if (where === 'ground') a.set(-0.02, 0.44, 0.36), n.set(0, -1, 0.08).normalize(), cant = 0;
+    else if (where === 'lies') a.set(0.02, 0.05, 0.56), n.set(0.3, 0, 0.95).normalize(), (cant = this.kind === 'crossbow' ? 0 : 1.5);
     else a.copy(fistL), n.fromArray(p.sh).normalize();
     yy.set(0, 1, 0).addScaledVector(n, -n.y);
     if (yy.lengthSq() < 1e-4) yy.set(0, 0, 1);

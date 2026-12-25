@@ -1,6 +1,6 @@
 /**
  * The crisp Rogue in a pose: rogueshape.ts's bones put where a plain pose (pose.ts) has them. In a pose of his, `wR` is the way the right
- * blade points and `sh` the way the left one does (or the far end of the blowpipe), and `face` is [how much of the pipe is at his mouth].
+ * blade points and `sh` the way the left one does (or the far end of the blowpipe), and `face` is [how much of the pipe is at his mouth, how far what was in his left hand is let go on the ground].
  * Every blade shows its broad side to the camera, whichever way he is turned, so it takes the light. A short cloak and the two torn ends
  * of his wrap are cloth (cloth.ts).
  */
@@ -12,6 +12,7 @@ import { CrispBody } from './body';
 import { Cloth } from './cloth';
 import { V, aim, clamp, lerp, smooth } from './kit';
 import type { Ramp } from './paint';
+import { KNIFE_LIES, PIPE_LIES, letGo } from './letgo';
 import { newPose, type KP } from './pose';
 import { BY, EDGES, PIPE, SLUNG, type RogueKit } from './roguearms';
 import { ghostOf } from './rogueghost';
@@ -100,6 +101,7 @@ export class CrispRogue extends CrispBody {
     };
     if (u < 1 && o.was !== o.at) at(o.was), b.copy(w.position), q2.copy(w.quaternion), at(o.at), w.position.lerpVectors(b, a.copy(w.position), u), w.quaternion.slerpQuaternions(q2, q.copy(w.quaternion), u);
     else at(o.at);
+    if (s === 'L' && !claws && !o.read) letGo(w, KNIFE_LIES, p.face[1]);
     edge.position.copy(w.position), edge.quaternion.copy(w.quaternion);
     const out = claws ? Math.max(0.001, o.claws) : o.at === 'away' && u > 0.6 ? 0.001 : 1, gone = s === 'R' && !o.right;
     w.scale.setScalar(gone ? 0.001 : 1), gone ? edge.scale.setScalar(0.001) : claws && out > 0.03 ? edge.scale.set(1, out, 1) : edge.scale.setScalar(out);
@@ -122,6 +124,7 @@ export class CrispRogue extends CrispBody {
     };
     at(o.at);
     if (u < 1 && o.was !== o.at) h.copy(P.position), q2.copy(P.quaternion), at(o.was), P.position.lerp(h, u), P.quaternion.slerp(q2, u);
+    if (!o.read) letGo(P, PIPE_LIES, p.face[1]);
   }
 
   /** Where the right blade's two ends are in this pose. */

@@ -1,5 +1,5 @@
 // The moments scripts/hero-sheet.cjs draws: what the room would say a hero is doing, beat by beat (herostage.ts Beat).
-const mage = require('./heromage.cjs'), cleric = require('./herocleric.cjs'), rogue = require('./herorogue.cjs');
+const mage = require('./heromage.cjs'), cleric = require('./herocleric.cjs'), rogue = require('./herorogue.cjs'), woes = require('./herowoes.cjs'), kennel = require('./herokennel.cjs');
 const BACK = 0, FRONT = Math.PI, SIDE = -Math.PI / 2, V = 4.84;
 const idle = (t, more = {}) => ({ t, h: { act: 'idle', ...more } });
 const DRAW = { longbow: 1.52, shortbow: 0.32, crossbow: 0.54 };
@@ -42,6 +42,8 @@ const MOVES = {
 exports.sheetOf = (name, opt) => {
   const [what, weapon, move] = name.split(':'), cls = { sword: 'WARRIOR', greatsword: 'WARRIOR', spear: 'WARRIOR' }[weapon] ?? (mage.MAGE[weapon] ? 'MAGE' : cleric.CLERIC[weapon] ? 'HEALER' : rogue.ROGUE[weapon] ? 'ROGUE' : 'RANGER'), look = Number(opt.look ?? 0), dye = Number(opt.dye ?? 0), zoom = Number(opt.zoom ?? 3);
   const base = { w: Number(opt.w ?? 104), h: Number(opt.h ?? 150), zoom, tile: Number(opt.tile ?? 48), up: Number(opt.up ?? 0.98) };
+  if (what === 'hound') return kennel(base, weapon, opt);
+  if (woes[what]) return woes[what](base, { cls, weapon, look, dye }, opt);
   if (what === 'poses') {
     const views = [['', BACK], [' front', FRONT], [' side', SIDE]], only = opt.only?.split(',');
     return { ...base, cols: Number(opt.cols ?? 9), rows: (cls === 'MAGE' ? mage.poses : cls === 'HEALER' ? cleric.poses : cls === 'ROGUE' ? rogue.poses : poses)(weapon).filter(([n]) => !only || only.includes(n)).map(([n, beats, t, stowed]) => ({ cls, weapon, look, dye, stowed, beats: fix(beats), cells: views.map(([v, yaw]) => ({ label: n + v, t: snap(t), yaw })) })) };

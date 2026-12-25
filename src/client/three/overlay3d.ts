@@ -26,6 +26,9 @@ import { drawWoodGround } from '../wooddraw';
 import { OX, OY, PX } from '../world';
 import type { Lerp } from './actors3d';
 import { BOXFIGS } from './look';
+import { CRISP } from './crisp/crispon';
+import { downMarks } from '../downmarks';
+import { HOUND_TAGS } from '../houndname';
 import { ROWS, boardRows } from '../voteboards';
 import { LEDGE_H, WALL_H } from './ground';
 import { stacked } from './layoutledges';
@@ -140,6 +143,8 @@ export class Overlay {
     // Friends' names over their heads; a downed hero's count (a flat figure's card carries that).
     for (const h of room.heroes) {
       const [hx, hy] = lerp('h:' + h.id, h.x, h.y), [x, y] = P(hx, (BOXFIGS ? 1.75 : 1.5) + up(h.z, hx, hy), hy);
+      // (Drawn crisp he has no card to carry it: crisp/fallen.ts.)
+      if (h.act === 'down' && CRISP) { const [fx0, fy0] = P(hx, up(h.z, hx, hy), hy); downMarks({ lit: g, glow: g, now, t: room.time }, h, fx0, fy0, room.time); continue; }
       if (h.act === 'down' && (h.out || h.lying || !BOXFIGS)) continue;
       if (h.act === 'down') {
         const left = h.bleeding ? PARTY.bleed - h.actT : h.actDur - h.actT, s = Number.isFinite(left) ? String(Math.max(0, Math.ceil(left))) : '';
@@ -151,6 +156,8 @@ export class Overlay {
         drawText(g, name, Math.round(x - textWidth(name) / 2), Math.round(y - 6), '#9ad8a8');
       }
     }
+    // A hound's name, over its head (cards3d.ts says which shows).
+    for (const q of HOUND_TAGS.splice(0)) { const [x, y] = P(q.x, q.up + 1.45, q.y); drawText(g, q.name, Math.round(x - textWidth(q.name) / 2), Math.round(y - 6), '#e8d4a0'); }
     // An expedition: the rings on the ground and friends off screen (../expeddraw.ts); the beacon stands in 3D (beacon3d.ts).
     drawExpedGround(g, room, (x, y) => P(x, 0, y), now);
     // The Staithe: its log's clock, the jetty's ring and the punt on the water (../staithedraw.ts).

@@ -1,0 +1,17 @@
+// A hero when it goes badly, for scripts/hero-soft.sh (heromoves.cjs): `fallen` (all five, or fallen:<kit>), `lifting`, `hit`, `bash`, `held`.
+const FIVE = [['WARRIOR', 'sword'], ['RANGER', 'longbow'], ['ROGUE', 'daggers'], ['MAGE', 'staff'], ['HEALER', 'mace']], PICK = 2.5;
+const idle = (t, more = {}) => ({ t, h: { act: 'idle', ...more } }), snap = (t) => Math.round(t * 60) / 60;
+const whose = (w) => (w.weapon ? [[w.cls, w.weapon]] : FIVE);
+const rows = (w, beats, cells, yaw = 0, h) => whose(w).map(([cls, weapon]) => ({ cls, weapon, look: w.look, dye: w.dye, h, beats: beats.map((b) => ({ ...b, t: snap(b.t) })), cells: cells.map(([label, t]) => ({ label: `${weapon} ${label}`, t: snap(t), yaw })) }));
+/** Down at 0.5, a friend's hand from 3.6 (`mate`: where they are) to 6.1, and up. */
+const lifted = (mate) => [idle(0), { t: 0.5, h: { act: 'down', bleeding: true, pickT: 0 } }, ...Array.from({ length: 150 }, (_, i) => ({ t: 3.6 + i / 60, h: { raiser: 'friend', mate, pickT: Math.min(PICK, i / 60) } })), idle(6.1, { bleeding: false, raiser: undefined, mate: undefined, pickT: 0 })];
+const SHOWN = [['0.05', 0.55], ['0.12', 0.62], ['0.25', 0.75], ['0.35', 0.85], ['0.42', 0.92], ['asks', 2.1], ['rests', 4.55 - 1], ['held .2', 4.1], ['held .6', 5.1], ['held 1', 6.05], ['up .1', 6.2], ['up .25', 6.35], ['up .4', 6.5], ['up .6', 6.72]];
+exports.fallen = (b, w, o) => ({ ...b, w: 150, cols: SHOWN.length, rows: rows(w, lifted([-1.1, 0.3]), SHOWN, o.view === 'front' ? Math.PI : 0, o.face ? { fx: Math.sin(Number(o.face)), fy: Math.cos(Number(o.face)) } : undefined) });
+/** Lying, seen every way he could have been facing. */
+exports.lying = (b, w) => ({ ...b, w: 150, cols: 8, rows: whose(w).flatMap(([cls, weapon]) => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ cls, weapon, h: { fx: Math.sin((i * Math.PI) / 4), fy: Math.cos((i * Math.PI) / 4) }, beats: [idle(0), { t: 0.5, h: { act: 'down', bleeding: true } }], cells: [{ label: `${weapon} faced ${i * 45}`, t: 2, yaw: 0 }] }))) });
+exports.lifting = (b, w) => ({ ...b, cols: 6, w: 130, rows: [[0, -1.1], [-1, 0.2]].flatMap((at) => rows(w, [idle(0), { t: 0.5, h: { lifts: [...at, 0] } }, { t: 1, h: { lifts: [...at, 1.2] } }, { t: 1.5, h: { lifts: [...at, 2.4] } }], [['kneels', 0.8], ['lifts', 1.3], ['up', 1.8]])) });
+const hurt = [idle(0), { t: 0.5, h: { act: 'hurt', actDur: 0.25 } }, idle(0.75)];
+exports.hit = (b, w) => ({ ...b, w: 130, cols: 9, rows: [0, Math.PI, -Math.PI / 2].flatMap((yaw) => rows(w, hurt, [['0.03', 0.53], ['0.08', 0.58], ['0.13', 0.63], ['0.2', 0.7], ['0.3', 0.8]], yaw).concat(rows(w, [idle(0), { t: 0.5, h: { act: 'stun', actDur: 9 } }], [['stun', 1], ['stun 2', 1.5], ['stun 3', 2], ['stun 4', 2.4]], yaw))) });
+exports.bash = (b, w) => ({ ...b, w: 130, cols: 10, rows: [0, Math.PI, -Math.PI / 2].flatMap((yaw) => rows(w, [idle(0), { t: 0.5, h: { act: 'throw', relic: 'bash' } }, { t: 0.62, h: { act: 'bash' }, v: 12.5 }, idle(1.02)], [['wind', 0.6], ['0.03', 0.65], ['0.1', 0.72], ['0.15', 0.77], ['0.2', 0.82], ['0.25', 0.87], ['0.35', 0.97], ['dug', 1.07], ['dug 2', 1.15], ['after', 1.4]], yaw)) });
+/** Carrying, slamming, hung by the ankle. */
+exports.held = (b, w) => ({ ...b, w: 130, cols: 6, rows: [0, Math.PI].flatMap((yaw) => rows(w, [idle(0), { t: 0.5, h: { act: 'carry', carrying: 1 } }, { t: 1.2, h: { act: 'slam' } }], [['carry', 1], ['slam', 1.3], ['slam 2', 1.42]], yaw).concat(rows(w, [idle(0), { t: 0.5, h: { act: 'stun', actDur: 9, hoisted: true, netUntil: 1e9 } }], [['hung', 1], ['hung 2', 1.6], ['hung 3', 2.3]], yaw))) });

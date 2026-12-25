@@ -17,6 +17,7 @@ import { makeNpc, type NpcFig } from './npcs3d';
 import { letGo, Pool } from './pool3d';
 import { flash, part, type Figure } from './rig';
 import { poseNpc } from './work3d';
+import type { CrispHeroes } from './crisp/crispheroes';
 import { BOXFIGS } from './look';
 import { ROUTE1, route1Hero } from './route1';
 import { clothKey, makeR1, poseR1 } from './route1figs';
@@ -43,6 +44,8 @@ export class People {
   private dogs = new TownHounds(this.group);
   private decoys = new Pool<HeroFig>(this.group);
   private walked = new Map<string, [number, number, number]>();
+  /** `crisp`: the figures drawn at twice the pixels (crisp/crispheroes.ts), which take other players, the images and every hound. */
+  constructor(private readonly crisp: CrispHeroes | null = null) {}
   /** The yard's cage, someone in it swaying (the flat scene's cage). */
   private cage: THREE.Group | null = null;
   /** The yard's straw-man rack and Pell's board (rack3d.ts). */
@@ -81,17 +84,22 @@ export class People {
       const walked = this.stride(key, h.x, h.y);
       poseHero(f, h, now, walked);
       poseR1(f as KnightFig, h, now, walked);
-      f.root.position.set(h.x, f.root.position.y + bodyLv(room.map, h.x, h.y, levelAt(room.map, h.x, h.y)) * LEDGE_H, h.y);
+      const lift = bodyLv(room.map, h.x, h.y, levelAt(room.map, h.x, h.y)) * LEDGE_H;
+      f.root.position.set(h.x, f.root.position.y + lift, h.y);
+      this.crisp?.hero(h, f as KnightFig, h.x, lift, h.y, now, false);
       // Their Ranger's hound at heel, as this screen walks it (idlehound.ts), jointed too (houndr1.ts).
       const d = companion(h, now);
       if (!d) continue;
-      const p = houndPlace(h, d, d.x, d.y, h.x, h.y, now), g = this.hounds.get('d' + h.id, 'r1' + houndKey(h.houndLook), () => makeHoundIn(h.houndLook));
+      const p = houndPlace(h, d, d.x, d.y, h.x, h.y, now);
+      if (this.crisp) { this.crisp.hounds.put('o' + h.id, h.houndLook, p, now, bodyLv(room.map, p.x, p.y, levelAt(room.map, p.x, p.y)) * LEDGE_H); continue; }
+      const g = this.hounds.get('d' + h.id, 'r1' + houndKey(h.houndLook), () => makeHoundIn(h.houndLook));
       poseHoundIn(g, p, this.stride('d' + h.id, p.x, p.y), now, bodyLv(room.map, p.x, p.y, levelAt(room.map, p.x, p.y)) * LEDGE_H);
     }
     // A Mage's blink image where they stood: their own jointed figure, stood still, in the violet see-through ghost,
     // flickering and thinning in its last half second (Kyle, 2026-12-07: still the old flat sprite).
     if (ROUTE1) for (const h of room.heroes) {
       if (!(h.decoyUntil > room.time) || !route1Hero(h)) continue;
+      if (this.crisp) { this.crisp.image(h, h.decoyX, bodyLv(room.map, h.decoyX, h.decoyY, levelAt(room.map, h.decoyX, h.decoyY)) * LEDGE_H, h.decoyY, now, h.decoyUntil - room.time); continue; }
       const key = 'v' + h.id, f = this.decoys.get(key, 'r1' + h.weapon + (h.look ?? 0) + wornKey(wornOf(h)) + clothKey(h.clothLook), () => dress(makeR1(h.weapon, clsOf(h.weapon), h.look ?? 0, h.clothLook) as KnightFig, wornOf(h)));
       const still = { ...h, act: 'idle' as const, actT: 0, moving: false, blocking: false, x: h.decoyX, y: h.decoyY };
       poseHero(f, still, now, 0);
@@ -102,7 +110,7 @@ export class People {
       f.root.visible = Math.sin(room.time * 18) > -0.5 && (left > 0.5 || Math.floor(now * 20) % 2 === 0);
     }
     // Maeve's hound at the lodge, her runner, Tollan's farm dog: jointed too (townhounds3d.ts).
-    if (ROUTE1) this.dogs.update(room.map, others.length ? [...room.heroes, ...others] : room.heroes, room.enemies.some((e) => !!e.name && e.act !== 'dead'), now);
+    if (ROUTE1) this.dogs.update(this.crisp, room.map, others.length ? [...room.heroes, ...others] : room.heroes, room.enemies.some((e) => !!e.name && e.act !== 'dead'), now);
     if (ROUTE1 && !BOXFIGS) this.yard(room, map, now);
     for (const p of [this.npcs, this.others, this.decoys, this.hounds]) p.end();
     if (map === ARENA && !this.cage) this.group.add((this.cage = cage()));

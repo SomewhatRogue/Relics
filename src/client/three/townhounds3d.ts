@@ -19,6 +19,7 @@ import { Pool } from './pool3d';
 import { makeHoundR1 } from './hound3dr1';
 import { poseHoundR1 } from './houndpose3dr1';
 import { houndKey } from './houndr1';
+import type { CrispHeroes } from './crisp/crispheroes';
 import type { Figure } from './rig';
 import type * as THREE from 'three';
 
@@ -38,13 +39,16 @@ export class TownHounds {
     return w[2];
   }
 
+  private crisp: CrispHeroes | null = null;
   private dog(key: string, look: HoundLook, d: Hound, x: number, y: number, lift: number, now: number, mood?: Mood): void {
+    if (this.crisp) return this.crisp.hounds.put('t' + key, look, { x, y, d, mood, seed: 7, own: d }, now, lift);
     const g = this.pool.get(key, houndKey(look), () => makeHoundR1(look));
     poseHoundR1(g, d, this.stride(key, x, y), now, { mood });
     g.root.position.set(x, g.root.position.y + lift, y);
   }
 
-  update(map: GameMap, heroes: Hero[], named: boolean, now: number): void {
+  update(crisp: CrispHeroes | null, map: GameMap, heroes: Hero[], named: boolean, now: number): void {
+    this.crisp = crisp;
     this.pool.begin();
     const lv = (x: number, y: number) => bodyLv(map, x, y, levelAt(map, x, y)) * LEDGE_H;
     runnerHounds().forEach((rh, i) => this.dog('run' + i, MAEVE_HOUND, rh.d, rh.x, rh.y, lv(rh.x, rh.y), now, rh.moving ? { moving: true, gait: 'run' } : { sit: true, wag: true }));

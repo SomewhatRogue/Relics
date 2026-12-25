@@ -7,15 +7,20 @@ import * as THREE from 'three';
 import { CrispBody } from './body';
 import { Cloth, type ClothSpec } from './cloth';
 import { FA, HIPX, KNIGHT_PAINTS, NKY, SHX, SHY, SN, TH, UA, knightShape, paintNo } from './crispknight';
-import { ARMS, type KnightArms, type KnightKit } from './knightarms';
-import { V, aim, joint } from './kit';
+import { ARMS, shieldBack, type KnightArms, type KnightKit } from './knightarms';
+import { V, aim, joint, lerp } from './kit';
 import { CLOAK, CRIMSON, type Ramp } from './paint';
 import type { KP } from './pose';
+import { SHIELD_LIES, WEAPON_LIES, letGo } from './letgo';
 import { onGrip } from './twohand';
 
-const S = V(), h = V(), e = V(), t = V(), n = V(), k = V(), pole = V(), fwd = V(), fore = V(), hip = V(), foot = V(), xx = V(), yy = V(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler();
+const S = V(), h = V(), e = V(), t = V(), n = V(), k = V(), pole = V(), fwd = V(), fore = V(), hip = V(), foot = V(), xx = V(), yy = V(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), eu = new THREE.Euler(), X = V(1, 0, 0);
 /** The right fist's middle and the weapon's line from it, and how far past the forearm's end a fist's middle is. */
 const fist = V(), along = V(), HAND = 0.03;
+/** Points down the left fist past the forearm's end, and how thick it is about them. */
+const FIST = [-0.02, 0.05], FIST_ROUND = 0.078;
+/** As fast as his cloak is ever carried through the air (his own units a second): the charge pulled it out into a plank. */
+const MOST = 5.5;
 const CLOAK_CUT = [0, -0.12, 0.05, -0.05, 0.09, -0.09, 0.03, 0.08, -0.07, 0.04, -0.13], TAB_CUT = [0, -0.07, 0.06, -0.03, -0.09];
 
 export class CrispKnight extends CrispBody {
@@ -69,6 +74,8 @@ export class CrispKnight extends CrispBody {
       onGrip(fist, along, h, S, UA + FA + 0.02, grip[0], grip[1], k);
       pole.fromArray(p.eL), fore.copy(k).sub(S).normalize();
       for (let i = 0; i < 3; i++) h.copy(k).addScaledVector(fore, -HAND), joint(S, h, UA, FA, pole, e), fore.copy(h).sub(e).normalize();
+      // (Let go of it: down, or with a friend's hand in his.)
+      if (p.face[2] > 0) h.lerp(k.fromArray(p.hL), Math.min(1, p.face[2]));
     }
     pole.fromArray(R ? p.eR : p.eL);
     joint(S, h, UA, FA, pole, e);
@@ -90,24 +97,35 @@ export class CrispKnight extends CrispBody {
     if (stowed) {
       // The sword sheathed at the left hip, the point down behind; the spear slung up across his back; the shield over the cloak.
       if (this.kit === 'spear') h.set(0.2, 0.0, -0.19).applyMatrix4(g.ch.matrix), t.set(-0.42, 0.9, 0.02).applyQuaternion(g.ch.quaternion).add(h), n.set(1, 0, 0).applyQuaternion(g.ch.quaternion);
+      // (The greatsword goes there only while a goblin is over his head: borne.ts.)
+      else if (this.kit === 'greatsword') h.set(-0.24, 0.5, -0.2).applyMatrix4(g.ch.matrix), t.set(0.42, -0.9, 0).applyQuaternion(g.ch.quaternion).add(h), n.set(1, 0, 0).applyQuaternion(g.ch.quaternion);
       else h.set(0.215, 0.12, 0.06).applyMatrix4(g.pel.matrix), t.set(0.12, -0.7, -0.7).applyQuaternion(g.pel.quaternion).add(h), n.set(1, 0, 0).applyQuaternion(g.pel.quaternion);
       aim(g.sw, h, t, n);
       g.sh.position.set(0, 0.2, -0.2).applyMatrix4(g.ch.matrix), g.sh.quaternion.copy(g.ch.quaternion).multiply(q.set(0, 1, 0, 0));
     }
+    // (Fallen, they lie on the ground by him: knighthurt.ts.)
+    else if (p.face[0] > 0 || p.face[1] > 0) letGo(g.sw, WEAPON_LIES[this.kit], p.face[0]), letGo(g.sh, SHIELD_LIES, p.face[1]);
     for (const o of Object.values(g)) o.updateMatrix();
   }
+  blow(...o: Parameters<CrispBody['blow']>): void {
+    const [x, y, z, , , dt] = o, s = this.root.scale.x, l = this.last, d = Math.hypot(x - l.x, y - l.y, z - l.z), most = MOST * s * dt;
+    if (d > most && d < 1.5) (l.x = lerp(x, l.x, most / d)), (l.y = lerp(y, l.y, most / d)), (l.z = lerp(z, l.z, most / d));
+    o[6] = Math.min(o[6], MOST);
+    super.blow(...o);
+  }
   private leg(p: KP, s: 'R' | 'L'): void {
-    const g = this.g, x = s === 'R' ? -1 : 1, f = s === 'R' ? p.fR : p.fL, F = g['ft' + s];
+    const g = this.g, x = s === 'R' ? -1 : 1, f = s === 'R' ? p.fR : p.fL, F = g['ft' + s], lying = Math.abs(p.pr[2]) > 0.8, w = lying ? 0 : f[4];
     hip.set(x * HIPX, 0, 0).applyMatrix4(g.pel.matrix);
     F.rotation.set(f[3], f[4], 0, 'YXZ');
     // (The foot turns about its ball when the heel lifts.)
     foot.set(f[0], f[1] + 0.09 + (f[3] > 0 ? Math.sin(f[3]) * 0.12 : 0), f[2]);
-    // Knees bend the way the hips face, the feet turning them out; head over heels, they go over with him.
-    q.setFromEuler(eu.set(p.pr[0], 0, 0));
-    fwd.set(Math.sin(f[4]), 0, Math.cos(f[4])).applyQuaternion(q);
-    joint(hip, foot, TH, SN, t.set(Math.sin(f[4]) + x * 0.12, 0.1, Math.cos(f[4])).applyQuaternion(q), k);
+    // Knees bend the way the hips face, the feet turning them out; head over heels, or lying down, they go over with him.
+    lying ? q.copy(g.pel.quaternion) : q.setFromEuler(eu.set(p.pr[0], 0, 0));
+    fwd.set(Math.sin(w), 0, Math.cos(w)).applyQuaternion(q);
+    joint(hip, foot, TH, SN, t.set(Math.sin(w) + x * 0.12, 0.1, Math.cos(w)).applyQuaternion(q), k);
     F.position.copy(foot);
     aim(g['th' + s], hip, k, fwd), aim(g['sn' + s], k, foot, fwd);
+    if (lying) F.quaternion.copy(g['sn' + s].quaternion).multiply(q2.setFromAxisAngle(X, 0.5));
   }
   private side(p: KP, s: 'R' | 'L'): void {
     const g = this.g, x = s === 'R' ? -1 : 1;
@@ -122,8 +140,12 @@ export class CrispKnight extends CrispBody {
       aim(g.sw, fist, t.copy(fist).add(along), fore);
     } else if (this.arms.shield) {
       n.fromArray(p.sh).normalize();
-      g.sh.position.copy(h).lerp(e, 0.3).addScaledVector(n, 0.05);
       yy.set(0, 1, 0).addScaledVector(n, -n.y).normalize(), xx.crossVectors(yy, n);
+      g.sh.position.copy(h).lerp(e, 0.3);
+      // (Out past his fist, however he holds it: a knuckle came through the face of it like a dent.)
+      let clear = 0.05;
+      for (const far of FIST) t.copy(h).addScaledVector(fore, far).sub(g.sh.position), (clear = Math.max(clear, t.dot(n) + FIST_ROUND - shieldBack(t.dot(xx), t.dot(yy))));
+      g.sh.position.addScaledVector(n, clear);
       g.sh.quaternion.setFromRotationMatrix(m4.makeBasis(xx, yy, n));
     }
   }
