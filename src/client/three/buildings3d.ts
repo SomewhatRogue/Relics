@@ -36,7 +36,13 @@ export class Buildings {
 
   private drop(b: Built): void {
     this.group.remove(b.group);
-    b.group.traverse((o) => (o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.dispose());
+    // (With the picture painted for each of its faces, redraw3d.ts; one something else still shows is simply sent again.)
+    b.group.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.geometry.dispose();
+      for (const k of [m.material].flat()) (k as THREE.MeshLambertMaterial).map?.dispose();
+    });
   }
 
   /**
