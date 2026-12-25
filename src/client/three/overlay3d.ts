@@ -16,6 +16,7 @@ import { GUARD, PARTY, WEAPONS } from '../../shared/tuning';
 import { drawText, lineHeight, textWidth } from '../pixfont';
 import { READ_LIFE, clearTop, drawBlock, type SayBlock } from '../saylines';
 import { stood } from '../lowwordsdraw';
+import { PERSON } from '../../shared/vale/scale';
 import { TALL } from '../aimfoes';
 import { edgeAt, type Box, type Screen } from '../edgewarn';
 import { FRIEND } from '../friendmark';
@@ -144,7 +145,7 @@ export class Overlay {
     const said: SayBlock[] = [];
     // Friends' names over their heads; a downed hero's count (a flat figure's card carries that).
     for (const h of room.heroes) {
-      const [hx, hy] = lerp('h:' + h.id, h.x, h.y), [x, y] = P(hx, (CRISP ? 2.4 : BOXFIGS ? 1.75 : 1.5) + up(h.z, hx, hy), hy);
+      const [hx, hy] = lerp('h:' + h.id, h.x, h.y), [x, y] = P(hx, (CRISP ? PERSON : BOXFIGS ? 1.75 : 1.5) + up(h.z, hx, hy), hy);
       // (Drawn crisp he has no card to carry it: crisp/fallen.ts.)
       if (h.act === 'down' && CRISP) { const at = up(h.z, hx, hy), [fx0, fy0] = P(hx, at, hy); downMarks({ lit: g, glow: g, now, t: room.time }, h, fx0, fy0, room.time, P(hx, at + 1.75, hy)[1], Math.max(8, P(hx + 1.15, at, hy)[0] - fx0)); continue; }
       if (h.act === 'down' && (h.out || h.lying || !BOXFIGS)) continue;
