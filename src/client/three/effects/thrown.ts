@@ -19,10 +19,10 @@ type Kind = 'stone' | 'pot' | 'oil' | 'net' | 'torch';
 const kindOf = (a: EnemyAttack): Kind | '' => (a.stone ? 'stone' : a.kind === 'lob' ? (a.pot ? 'pot' : 'oil') : a.kind === 'net' ? 'net' : a.kind === 'torch' ? 'torch' : '');
 /** How fast a stone goes, and a lob (tiles a second). */
 const PACE = 26, LOB = 11.5, CHEST = 1.05;
-interface Throw { on: boolean; foe: number; kind: Kind; of: object | null; t: number; last: number; w: number; fly: number; x: number; y: number; z: number; dx: number; dz: number; end: number; hit: boolean; r: number; arc: Arc; seed: number }
+interface Throw { on: boolean; foe: number; kind: Kind; /** It has landed: kept till the blow is over, or the same one would be thrown again. */ down: boolean; t: number; last: number; w: number; fly: number; x: number; y: number; z: number; dx: number; dz: number; end: number; hit: boolean; r: number; arc: Arc; seed: number }
 
 export class Thrown {
-  private all: Throw[] = Array.from({ length: 16 }, () => ({ on: false, foe: -1, kind: 'stone' as Kind, of: null, t: 0, last: -9, w: 1, fly: 0.3, x: 0, y: 0, z: 0, dx: 0, dz: 1, end: 0, hit: false, r: 1, arc: { x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0, up: 0 }, seed: 1 }));
+  private all: Throw[] = Array.from({ length: 16 }, () => ({ on: false, foe: -1, kind: 'stone' as Kind, down: false, t: 0, last: -9, w: 1, fly: 0.3, x: 0, y: 0, z: 0, dx: 0, dz: 1, end: 0, hit: false, r: 1, arc: { x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0, up: 0 }, seed: 1 }));
 
   draw(e: Frame): void {
     for (const f of e.room.enemies) {
@@ -32,7 +32,7 @@ export class Thrown {
     for (const s of this.all) {
       if (!s.on) continue;
       // (Dropped before it was let go of, it falls at its feet; cut off in the air, short.)
-      if (e.now - s.last > 0.12) (s.on = false), s.t > s.w * 0.4 && this.fumbled(e, s);
+      if (e.now - s.last > 0.12) (s.on = false), !s.down && s.t > s.w * 0.4 && this.fumbled(e, s);
     }
     this.fuses(e);
   }
@@ -40,9 +40,14 @@ export class Thrown {
   private wind(e: Frame, f: Enemy, a: EnemyAttack, kind: Kind): void {
     let s = this.all.find((q) => q.on && q.foe === f.id && q.kind === kind);
     if (!s) {
-      if (a.t > a.windup) return;
+      if (a.t >= a.windup) return;
       s = this.all.find((q) => !q.on) ?? this.all[0];
-      (s.on = true), (s.foe = f.id), (s.kind = kind), (s.t = a.t), (s.seed = (f.id % 90) + 1), (s.last = e.now);
+      (s.on = true), (s.foe = f.id), (s.kind = kind), (s.t = a.t), (s.seed = (f.id % 90) + 1), (s.last = e.now), (s.down = false);
+    }
+    if (s.down) {
+      // (The next blow already: a stone after a stone.)
+      if (a.t < a.windup * 0.5) s.on = false;
+      return void (s.last = e.now);
     }
     const { k, step } = e, dt = e.now - s.last, big = f.scale ?? 1, [x, z] = e.at('e:' + f.id, f.x, f.y), g = e.floor(x, z), arc = s.arc;
     // (The room's clock for the blow, smooth between its ticks.)
@@ -66,7 +71,7 @@ export class Thrown {
       // A pot's rag and a torch leave licks of flame behind them on the way.
       if (u > 0 && (kind === 'pot' || kind === 'torch')) for (let i = 1; i < 4; i++) if (u > i * 0.09) lob(arc, u - i * 0.09), tongue(k, AT.x, AT.y + i * 0.05, AT.z, 0.34 - i * 0.07, 0.09, 0, step, s.seed + i * 3, i < 2 ? FIRE : FIRE_LOW, true);
     }
-    if (s.t >= s.w) (s.on = false), this.lands(e, s);
+    if (s.t >= s.w) (s.down = true), this.lands(e, s);
   }
 
   private lands(e: Frame, s: Throw): void {

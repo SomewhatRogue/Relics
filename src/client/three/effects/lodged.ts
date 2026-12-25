@@ -14,8 +14,8 @@ const STAYS = 1.7, IN = 0.13;
 interface Stuck { on: boolean; what: What; foe: number; t0: number; along: number; across: number; up: number; side: number; y: number }
 const WHITE: Tones = [0xc4cad2, 0xffffff], BLOW: Tones = [0xb07a24, 0xf0c456, 0xffffff];
 
-/** How tall a goblin's chest stands (tiles), and how thick it is there. */
-export const chest = (e: Enemy): number => (e.kind === 'butcher' ? 1.35 : 0.94) * (e.scale ?? 1);
+/** How high the middle of each body stands (tiles). */
+export const chest = (e: Enemy): number => (e.kind === 'butcher' ? 1.35 : e.kind === 'spider' ? 0.4 : e.kind === 'nest' ? 0.5 : e.variant === 'wolf' ? 0.65 : 0.94) * (e.scale ?? 1);
 
 export class Lodged {
   private all: Stuck[] = Array.from({ length: 18 }, () => ({ on: false, what: { kind: 'arrow', ours: true, el: '', seed: 0 }, foe: 0, t0: 0, along: 1, across: 0, up: 0, side: 0, y: 1 }));
