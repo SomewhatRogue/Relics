@@ -4,6 +4,8 @@ import { noSpread } from './nospread';
 import { CHAIN, CLASS_KITS, FIRE_RING, HEARTSEEKER, KNIVES, LIGHT, SKILL_CHOICES, TETHER, TICK, VANISH, VOLLEY, RELICS, type HeroClass, type RelicId } from '../src/shared/tuning';
 import { ArenaRoom } from '../src/sim/room';
 import { castElement } from '../src/sim/channel';
+import { boardFor } from '../src/sim/board';
+import { heartseeker } from '../src/sim/heartseeker';
 import { fallDmg } from '../src/sim/rogue';
 import { walkSpeed } from '../src/sim/walkspeed';
 import { hitEnemy } from '../src/sim/combat';
@@ -66,6 +68,15 @@ describe('three skills a class', () => {
     expect(g.hp).toBe(400);
     run(room, HEARTSEEKER.windup * 0.3 + 0.5);
     expect(400 - g.hp).toBeGreaterThanOrEqual(HEARTSEEKER.dmg * 0.9);
+  });
+
+  it('HEARTSEEKER goes through a shield, as its card says; a plain arrow stops on it', () => {
+    const { room, h, s: g } = setup('RANGER', 'sic');
+    Object.assign(g, { x: 9, y: 5, variant: 'shield', act: 'idle', alert: true, fx: 0, fy: 1, hp: 400, maxHp: 400 });
+    Object.assign(h, { x: 9, y: 9, fx: 0, fy: -1 });
+    const b = heartseeker(h, '' as never, 1, []);
+    expect(boardFor(g, b, room.time)).toBe('open');
+    expect(boardFor(g, { ...b, heart: undefined }, room.time)).toBe('blocked');
   });
 
   it('VANISH: goblins lose you (even close) and drop a blow wound up at you, until it clears or you strike', () => {

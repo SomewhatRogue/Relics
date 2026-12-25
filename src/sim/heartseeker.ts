@@ -11,7 +11,7 @@ const ARROW: Swing = { windup: 0, active: 0, recover: 0, dmg: HEARTSEEKER.dmg, r
 
 export function heartseeker(h: Hero, el: Augment, mult: number, ev: FightEvent[]): Bolt {
   const b = shoot(h, ARROW, el, mult);
-  b.charged = true;
+  b.charged = b.heart = true;
   ev.push({ k: 'sic', x: h.x, y: h.y });
   return b;
 }

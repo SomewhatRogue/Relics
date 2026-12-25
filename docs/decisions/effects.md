@@ -113,7 +113,7 @@ facets (standing + ground, the most at any moment): a knife 60, KNIVES 810 as th
 - A goblin has no throwing pose, so what it holds up is near its hand, not in it.
 - The Rogue and the Cleric were looked at with other bodies standing in (theirs are on their own branches): see where a knife, a dart and the light leave them.
 - That a friend sees the same is tested on a copy of the room as it would be sent, not with two browsers.
-- HEARTSEEKER is stopped by a shield-bearer's board, and drawn so, because the room stops it (sim/board.ts); shared/skillkit.ts says it goes through.
+- HEARTSEEKER was stopped by a shield-bearer's board, while its card on screen says it goes through shields. The room was wrong: put right the same day (`Bolt.heart`, sim/board.ts).
 - Still old: a glinted bolt's bright line (fxranger.ts), a hurled goblin, what bosses throw, the javelin's blue-green light on the grass (roomlights.ts).
 - A dart is hard to pick out at 25 tiles. It flies 9.
 - Not measured on a real phone.

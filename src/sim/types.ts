@@ -1275,6 +1275,8 @@ export interface Bolt {
   pierceLeft?: number;
   /** Loosed on a full charge: it gets through a shield-bearer's board (sim/board.ts). */
   charged?: boolean;
+  /** Goes on through a shield-bearer's board (HEARTSEEKER). */
+  heart?: boolean;
   /** The shooter's weapon traits (BRUTAL counts on a shot). */
   traits: TraitId[];
   /** Lobbed and dropped things go from (sx, sy) to (tx, ty) over `flight` seconds, `t` so far. */

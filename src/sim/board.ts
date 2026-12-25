@@ -35,7 +35,9 @@ export function shieldFaces(e: Enemy, dx: number, dy: number, now: number): bool
 export function boardFor(e: Enemy, b: Bolt, now: number): Board {
   // A Planker's barn door stops anything at its front, a charged or perfect shot and lightning too (sim/meaty.ts).
   if (e.variant === 'planker') return plankFaces(e, -b.dx, -b.dy, now) ? 'blocked' : 'open';
-  // Facing the shot: its facing points back along the shot's line. Nothing gets through from the front.
+  // HEARTSEEKER goes through a shield, as its card says (a full draw did once, and it lost this when that did).
+  if (b.heart) return 'open';
+  // Facing the shot: its facing points back along the shot's line. Nothing else gets through from the front.
   return shieldFaces(e, -b.dx, -b.dy, now) ? 'blocked' : 'open';
 }
 
