@@ -23,6 +23,13 @@ describe('the low view', () => {
     expect(n.feet * 844).toBeLessThan(844 - CLUSTER_H);
     expect((1.55 * 422) / half / (n.behind + 20)).toBeGreaterThan(29.5);
   });
+  it('on a laptop has the horizon where the phone has it, and your hero no smaller for it', () => {
+    const n = WIDE.low, half = Math.tan((n.fov * Math.PI) / 360), down = (n.down * Math.PI) / 180, horizon = (1 - (Math.tan(down) / half + slide(n))) / 2;
+    expect(horizon).toBeGreaterThan(0.25);
+    expect(horizon).toBeLessThan(0.3);
+    // (Before: 7 up, 14.5 behind, 12.5 down, a lens of 46.)
+    expect(1 / half / (n.behind * Math.cos(down) + n.up * Math.sin(down))).toBeGreaterThan(0.97 / Math.tan((46 * Math.PI) / 360) / 15.67);
+  });
   it('lifts faster than it settles, the same at any frame rate', () => {
     expect(nextLift(0, 1, 0.1)).toBeGreaterThan(1 - nextLift(1, 0, 0.1));
     const once = nextLift(0, 1, 0.1), twice = nextLift(nextLift(0, 1, 0.05), 1, 0.05);
@@ -39,5 +46,10 @@ describe('the low view', () => {
   it('shows the near marks and one beyond', () => {
     const at = (x: number) => ({ x, y: 0 });
     expect(lowMarks([at(90), at(5), at(40), at(20)], at(0)).map((m) => m.x)).toEqual([5, 20, 40]);
+  });
+  it('marks at most the two nearest foes, and never the one you are aiming at', () => {
+    const foe = (id: number, x: number) => ({ x, y: 0, id }), all = [foe(1, 9), foe(2, 3), foe(3, 6), foe(4, 30)];
+    expect(lowMarks(all, { x: 0, y: 0 }).map((m) => m.id)).toEqual([2, 3]);
+    expect(lowMarks(all, { x: 0, y: 0 }, 2).map((m) => m.id)).toEqual([3]);
   });
 });

@@ -19,7 +19,7 @@ import { Gore } from './gore';
 import type { Light } from './light';
 import { clearTop, drawBlock, READ_LIFE, READ_RISE, wrapLine } from './saylines';
 import { stack } from './saystack';
-import { LIFT, toPx } from './world';
+import { LIFT, OX, OY, PX, toPx } from './world';
 import { currentMap } from '../shared/arena';
 import { groundLv } from '../shared/heights';
 import { CRY } from './captives';
@@ -52,10 +52,12 @@ import { worldFx } from './fxworld';
 import { chalkFx } from './chalkfx';
 import { shown } from '../shared/shown';
 import { landed, news } from './three/effects/news';
+import { fitLow, whoseIs, type LowText } from './lowwords';
+import type { Enemy } from '../sim/types';
 
 /** `up` (on a particle, a ring, an arc, a line of text): the level of the ground it was made on, on a land (it is drawn that high). */
 interface Part { x: number; y: number; vx: number; vy: number; life: number; max: number; col: string; glow: boolean; grav: number; stick: boolean; up?: number }
-interface Text { up?: number; small?: boolean; off?: number; x: number; y: number; s: string; col: string; life: number; rise?: number; /** `s` as drawn, broken to fit a phone (saylines.ts). */ lines: string[]; /** Up this long at the start (seconds). */ max: number }
+interface Text extends LowText { up?: number; small?: boolean; off?: number; x: number; y: number; s: string; col: string; life: number; rise?: number; /** `s` as drawn, broken to fit a phone (saylines.ts). */ lines: string[]; /** Up this long at the start (seconds). */ max: number }
 interface Ring { x: number; y: number; life: number; max: number; col: string; size?: number; up?: number }
 /** A lightning arc between two points, in world pixels. */
 interface Arc { up?: number; x: number; y: number; x2: number; y2: number; life: number; col?: string; /** A straight line (a glinted bolt's path), not lightning. */ straight?: boolean }
@@ -84,6 +86,11 @@ export class Fx {
   private soon: { in: number; up: number; fn: () => void }[] = [];
   /** The room's heroes (set each frame), so an effect can tell whose cast it was. */
   heroes: readonly Hero[] = [];
+  /** Its foes too, and whether the low view is on (three/view3d.ts): there a quick word is somebody's, one at a time (lowwords.ts). */
+  foes: readonly Enemy[] = [];
+  low = false;
+  /** Where the event being shown happened (tiles). */
+  private here: { x: number; y: number } | null = null;
 
   burst(x: number, y: number, n: number, cols: string[], speed: number, glow: boolean, grav = 0, stick = false): void {
     for (let i = 0; i < n; i++) {
@@ -99,8 +106,14 @@ export class Fx {
     const top = read ? clearTop({ x, y, lines }, this.texts.filter((t) => t.max >= READ_LIFE)) : y;
     // Words to be read all rise at one pace, so one stacked under another never catches it up.
     const t: Text = { x, y: top, s, col, life, max: life, lines, rise: read ? READ_RISE : 18 * Math.min(1, 0.8 / life) };
+    // (In the low view each knows whose it is, and a body has one word and one number: lowwords.ts.)
+    if (this.low) {
+      const h = this.here, [hx, hy] = h ? toPx(h.x, h.y) : [0, 0];
+      t.on = h && Math.abs(x - hx) <= 6 && Math.abs(y - hy) < 60 ? h : { x: (x - OX) / PX, y: (y + 26 - OY) / PX };
+      t.who = whoseIs(t.on, [...this.heroes.map((o) => ({ key: 'h:' + o.id, x: o.x, y: o.y })), ...this.foes.map((o) => ({ key: 'e:' + o.id, x: o.x, y: o.y }))]);
+    }
     // Quick words landing on one body together stack upward, the payoff nearest (saystack.ts).
-    if (read || stack(this.texts, t)) this.texts.push(t);
+    if (read || (this.low ? fitLow(this.texts, t) : stack(this.texts, t))) this.texts.push(t);
   }
 
   /** A jagged crack in the stone, left for good (javelins, slams into walls). */
@@ -142,7 +155,9 @@ export class Fx {
 
   /** A fight event's effects, each stamped with the level of the ground it happened on (a land's raised area). */
   on(ev: FightEvent): void {
+    this.here = { x: ev.x, y: ev.y };
     this.atLevel(groundLv(currentMap(), ev.x, ev.y), () => this.handle(ev));
+    this.here = null;
   }
 
   /** Run `make`; whatever effects it adds are drawn `up` levels high. */

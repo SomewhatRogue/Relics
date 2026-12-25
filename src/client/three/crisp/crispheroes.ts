@@ -10,6 +10,7 @@ import type { MageKit } from '../../../shared/spellbook';
 import { WEAPONS } from '../../../shared/weapons';
 import { FISH3D } from '../fishing3d';
 import type { KnightFig } from '../knight3d';
+import type { RangerFig } from '../ranger3d';
 import { PEACE, fullPace } from '../rigpose3d';
 import { onLayer } from '../xray3d';
 import type { CrispBody } from './body';
@@ -156,6 +157,10 @@ export class CrispHeroes {
   private hide(f: KnightFig): void {
     onLayer(f, UNDRAWN_LAYER);
     f.smear.visible = false;
+    // (Today's Ranger's bowstring and nocked arrow are never put on that layer, `keep`: drawn, the string stood up out of the crisp hood like an aerial.)
+    const { string, arrow } = f as Partial<RangerFig>;
+    if (string) string.visible = false;
+    if (arrow) arrow.visible = false;
     const pool = f.root.children.find((o) => (o as THREE.Mesh).isMesh && o.userData.keep && o !== f.smear);
     if (pool) pool.visible = !this.shadows;
   }

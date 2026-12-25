@@ -77,7 +77,8 @@ export function faceWidth(f: PixFace, s: string): number {
 
 /** `s` in `col` with a one-pixel dark outline, painted once and kept. Its top-left is one pixel up and left of the cap top. */
 export function faceSprite(f: PixFace, s: string, col: string): HTMLCanvasElement {
-  const key = col + '|' + s;
+  // (Two faces can be in use at once: lowwordsdraw.ts.)
+  const key = f.capH + '|' + f.avg + '|' + col + '|' + s;
   const hit = cache.get(key);
   if (hit) return hit;
   const c = document.createElement('canvas');

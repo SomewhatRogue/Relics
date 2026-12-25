@@ -25,6 +25,7 @@ import { PITCH } from './camera3d';
 import type { Figs } from './figs3d';
 import { LEDGE_H } from './ground';
 import type { Lights } from './lights3d';
+import { plainDecay } from './post';
 import { loadKit, type Frame, type Kit } from './spritekit';
 
 export const SPRITES = (typeof location !== 'undefined' && new URLSearchParams(location.search).has('sprites')) || import.meta.env.VITE_SPRITES === '1';
@@ -223,7 +224,7 @@ function light(ls: Lights, x: number, y: number, z: number): [number, number, nu
     lp.set(pl.position.x - x, pl.position.y - y, pl.position.z - z);
     const d = lp.length();
     if (pl.distance > 0 && d >= pl.distance) continue;
-    let fall = 1 / Math.max(Math.pow(d, pl.decay), 0.01);
+    let fall = 1 / Math.max(Math.pow(d, plainDecay(pl.decay)), 0.01);
     if (pl.distance > 0) fall *= Math.max(0, 1 - (d / pl.distance) ** 4) ** 2;
     const k = (0.35 + 0.65 * Math.max(0, lp.normalize().dot(FACE))) * fall * pl.intensity * I;
     (r += pl.color.r * k), (g += pl.color.g * k), (b += pl.color.b * k);

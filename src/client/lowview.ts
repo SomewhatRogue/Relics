@@ -27,7 +27,11 @@ export const lowFits = (m: Pick<GameMap, 'h' | 'wallH' | 'name' | 'vale'>): bool
 
 /** `up` above the ground, `behind` the hero (tiles), `down` degrees below level, `fov` upright, `feet` how far down the screen the hero stands. */
 export interface LowNumbers { up: number; behind: number; down: number; fov: number; feet: number }
-export const WIDE = { low: { up: 7, behind: 14.5, down: 12.5, fov: 46, feet: 0.66 }, high: { up: 17, behind: 12, down: 52, fov: 46, feet: 0.55 } };
+/**
+ * A laptop, refitted like the upright phone (2026-12-24, crew-fixview.md): the horizon was 12% down and the mill's top off the picture
+ * from the gate itself. Now 27.5% down, by a lens lower, closer and wider: your hero is as big as before, what stands on the skyline is whole.
+ */
+export const WIDE = { low: { up: 5.7, behind: 13.6, down: 2.5, fov: 52, feet: 0.7 }, high: { up: 14.8, behind: 10.4, down: 52, fov: 52, feet: 0.55 } };
 /** A phone held sideways: short, so closer in, and your hero lower down (the thumbs are at the sides) so the horizon has sky over it. */
 export const SIDE = { low: { up: 5, behind: 11, down: 8, fov: 46, feet: 0.74 }, high: { up: 15, behind: 10.5, down: 52, fov: 46, feet: 0.56 } };
 /**
@@ -66,8 +70,13 @@ export function wantLift(goingDown: number, me: { x: number; y: number }, foes: 
   return behind ? Math.min(1, 0.5 + behind * 0.15) : 0;
 }
 
-/** Marks shown in the low view: what is near, and the one nearest beyond that. */
-export function lowMarks<T extends { x: number; y: number }>(marks: readonly T[], me: { x: number; y: number }, near = 24): T[] {
-  const d = (m: T) => Math.hypot(m.x - me.x, m.y - me.y), far = marks.filter((m) => d(m) >= near).sort((a, b) => d(a) - d(b));
-  return [...marks.filter((m) => d(m) < near), ...far.slice(0, 1)];
+/** What can be marked: a place, or with an `id` somebody who moves. */
+export interface Marked { x: number; y: number; id?: number }
+/**
+ * Marks shown in the low view. Places: what is near, and the one nearest beyond that. Foes the goal is about: only the nearest
+ * two, and never the one you are aiming at (`aimed`), which has its ring; a dozen of them sat on faces and round the edges.
+ */
+export function lowMarks<T extends Marked>(marks: readonly T[], me: { x: number; y: number }, aimed: number | null = null, near = 24): T[] {
+  const d = (m: T) => Math.hypot(m.x - me.x, m.y - me.y), by = (a: T, b: T) => d(a) - d(b), places = marks.filter((m) => m.id === undefined), far = places.filter((m) => d(m) >= near).sort(by);
+  return [...places.filter((m) => d(m) < near), ...far.slice(0, 1), ...marks.filter((m) => m.id !== undefined).sort(by).slice(0, 2).filter((m) => m.id !== aimed)];
 }

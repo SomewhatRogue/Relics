@@ -65,6 +65,12 @@ export const ICONS: Record<string, Grid> = {
   fog: ['.........', 'gggggg...', '.........', '..gggggg.', '.........', 'gggggggg.', '.........', '.ggggg...', '.........'],
   storm: ['...sss...', '.ssssss..', 'ssssssssd', 'ddddddddd', '....e....', '...ee....', '..eeee...', '....e....', '...e.....'],
   lit: ['....F....', '...FfF...', '...FfF...', '....f....', '...www...', '...www...', '...www...', '...www...', '..BBBBB..'],
+  // A class's own mark, for a friend off the screen (friendmarkdraw.ts), tinted in the class's colour: shield, bow, dagger, hat, cross.
+  WARRIOR: ['wwwwwwwww', 'wdddwdddw', 'wdddwdddw', 'wwwwwwwww', 'wdddwdddw', 'wdddwdddw', '.wddwddw.', '..wdwdw..', '...www...'],
+  RANGER: ['.www.....', '.d.www...', '.d...ww..', '.d....ww.', 'wwwwwwwww', '.d....ww.', '.d...ww..', '.d.www...', '.www.....'],
+  ROGUE: ['....w....', '...wwd...', '...wwd...', '...wwd...', '...wwd...', 'wwwwwwwww', '.d.ddd.d.', '...ddd...', '...www...'],
+  MAGE: ['.....w...', '....ww...', '...www...', '...wwd...', '..wwwd...', '..wwwdd..', '.ddddddd.', 'wwwwwwwww', '.wwwwwww.'],
+  HEALER: ['...www...', '...wdw...', '...wdw...', 'wwwwdwwww', 'wdddddddw', 'wwwwdwwww', '...wdw...', '...wdw...', '...www...'],
 };
 
 export type IconId = keyof typeof ICONS;

@@ -8,9 +8,10 @@ import type { Theme } from '../../shared/arena';
 import { REDRAW } from '../tilelook';
 import { sunAt } from './sun3d';
 import { liftedAmbient } from '../darklift';
+import { HARD } from './post';
 
-/** A light in tiles: x, height, z; reach; strength; colour 0..1; flicker rate (0: steady). */
-export interface L3 { x: number; y: number; z: number; r: number; i: number; c: [number, number, number]; f?: number }
+/** A light in tiles: x, height, z; reach; strength; colour 0..1; flicker rate (0: steady); `hard`: in flat steps (post.ts HARD). */
+export interface L3 { x: number; y: number; z: number; r: number; i: number; c: [number, number, number]; f?: number; hard?: boolean }
 
 /** How strong the moon's blue-silver key is (FLAT's moon is a pool over the middle at its theme strength). */
 const MOON = 0.6;
@@ -98,6 +99,7 @@ export class Lights {
       const fl = l.f ? 1 + Math.sin(now * l.f + l.x * 3.1) * 0.06 + Math.sin(now * l.f * 0.57 + l.z) * 0.05 : 1;
       p.position.set(l.x, l.y, l.z);
       p.color.setRGB(l.c[0], l.c[1], l.c[2]);
+      p.decay = l.hard ? HARD + 5 : 1.5;
       p.distance = l.r * REACH * fl;
       p.intensity = l.i * POINT * Math.PI;
     });

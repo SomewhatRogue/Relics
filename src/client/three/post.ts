@@ -34,9 +34,18 @@ float bay2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float bay4(vec2 a){ return bay2(0.5 * a) * 0.25 + bay2(a); }
 `;
 
+/** Added to a point light's `decay`: its light falls off in flat steps on the ground; a figure standing in it is lit by the plain sum (`plainDecay`). */
+export const HARD = 8;
+export const plainDecay = (decay: number): number => (decay > HARD ? 1.5 : decay);
 // Point lights fall off as the 2D pass's do: (1 - d / r) to the power `decay`, nothing past r.
 const ATT = 'float getDistanceAttenuation( const in float lightDistance, const in float cutoffDistance, const in float decayExponent ) {\n\n\t#if defined ( LEGACY_LIGHTS )';
 if (THREE.ShaderChunk.lights_pars_begin.includes(ATT)) THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace(ATT, ATT.replace('#if defined ( LEGACY_LIGHTS )', '#if 1'));
+// (One marked HARD, a blow's flash in the low view: three flat tones with an edge to each, never a blur on the ground; and as if from straight
+// above, so the ground takes each tone flat. Said before the rest of the sum, which is as it was: lights3d.ts. The first direction is the point light's.)
+const FALLS = 'float getDistanceAttenuation( const in float lightDistance, const in float cutoffDistance, const in float decayExponent ) {', FROM = 'light.direction = normalize( lVector );', H = HARD.toFixed(1);
+THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin
+  .replace(FALLS, `${FALLS}\n\tif ( decayExponent > ${H} ) return floor( pow( saturate( 1.0 - lightDistance / cutoffDistance ), decayExponent - ${H} ) * 3.0 + 0.55 ) / 3.0;`)
+  .replace(FROM, `light.direction = pointLight.decay > ${H} ? ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz : normalize( lVector );`);
 // Hex colours mean what they say (as the 2D canvas paints them): no colour-space conversion anywhere.
 THREE.ColorManagement.enabled = false;
 // Wrapped light: a face turned partly away from a light still takes some of it. The flat view lights
