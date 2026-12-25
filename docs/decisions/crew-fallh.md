@@ -23,10 +23,11 @@ A checker played the five on the phone and found where today's figure still show
   hold, the yelp and the bolt, sit, lie, belly, bow, sniff, scratch, shake, leap. About 3,100 triangles in one draw. When she falls it runs to stand past her from the camera, so it never hides her, and looks round with its teeth
   showing or noses at her. The room's hound is where it was.
 - A hound's name is written over the picture (`HOUND_TAGS`): on a card the low camera ate rows of it.
+- A friend's name stood across his chest (it was set for today's shorter figure): it is over his head.
 - **Found on the way:** other players in town, their hounds, Maeve's and the farm's were still today's figures under `?crisp`. They go through the same crisp figures now (`people3d.ts`, `townhounds3d.ts`).
 - Tests: `tests/crisp-fallen.test.ts`, `tests/crisp-hound.test.ts`. Sheets, no browser: `scripts/hero-soft.sh fallen lying lifting rite`, `hit:<kit> bash:<kit> held:<kit>`, `hound:poses|walk|trot|run|breeds`.
 
-**Left:** thrown by a net or the Staithe a hero shows the stunned pose, not one of his own in the air. A netter's net, and crows, were drawn on the flat card and do not show on a jointed hero, before or after this. Leaps, the stance, the
+**Left:** thrown by a net or the Staithe a hero shows the stunned pose, not one of his own in the air. Crows round a hero were drawn on the flat card and do not show on a jointed one, before or after this (his net does: `effects/nets.ts`). Leaps, the stance, the
 hook's pull and fishing still read today's figure's pose on the crisp body.
 
 Claude Opus 5.6

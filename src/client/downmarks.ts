@@ -16,5 +16,13 @@ export function downMarks(c: Ctx, h: Hero, x: number, y: number, t: number, top 
   const left = h.bleeding ? PARTY.bleed - h.actT : h.actDur - h.actT;
   // (Out in the land there is no count: down till lifted, or till you get yourself up, sim/landrules.ts.)
   if (Number.isFinite(left)) drawText(c.glow, String(Math.max(0, Math.ceil(left))), Math.round(x - 1), Math.round(top), h.bleeding && !h.selfUp ? '#ffd27a' : '#ff6a5a');
-  if (h.pickT) ring(c, x, y, wide, '#f0e0b0', h.pickT / PARTY.pickUp, '#3a3428');
+  if (!h.pickT) return;
+  if (wide <= hs(8)) return ring(c, x, y, wide, '#f0e0b0', h.pickT / PARTY.pickUp, '#3a3428');
+  // (Round a figure that size `ring`'s forty dots stand apart: as many as it takes, two deep.)
+  const n = Math.round(wide * 7), share = h.pickT / PARTY.pickUp;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    c.glow.fillStyle = i / n < share ? '#f0e0b0' : '#3a3428';
+    c.glow.fillRect(Math.round(x + Math.cos(a) * wide), Math.round(y + Math.sin(a) * wide * 0.34), 1, 2);
+  }
 }
