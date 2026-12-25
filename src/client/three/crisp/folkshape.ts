@@ -41,7 +41,7 @@ function trunk(t: Tailor, d: Dress): void {
 }
 
 function limb(t: Tailor, d: Dress, s: 'R' | 'L'): void {
-  const k = t.w.limb, T = 'th' + s, S = 'sn' + s, A = 'fa' + s, U = 'ua' + s, r = (rings: Ring[]): Ring[] => rings.map(([y, x, z, a, b, q]): Ring => [y, x * k, z * k, a, b, q]), peg = d.legs === 'peg' && s === 'L';
+  const k = t.w.limb, T = 'th' + s, S = 'sn' + s, A = 'fa' + s, U = 'ua' + s, r = (rings: Ring[]): Ring[] => rings.map(([y, x, z, a, b, q]): Ring => [y, x * k, z * k, a, b, q]), peg = d.legs === 'peg' && s === 'R';
   t.loft(T, HOSE, r([[0.03, 0.082, 0.084], [-0.16, 0.08, 0.086], [-0.34, 0.063, 0.069], [-TH, 0.054, 0.058]]), 9);
   if (peg) {
     // A turned leg, strapped at the knee, an iron shoe on it.

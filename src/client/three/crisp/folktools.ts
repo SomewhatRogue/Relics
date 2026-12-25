@@ -80,7 +80,7 @@ const GROUND = {
     for (const x of [1, -1]) t.box(b, WOOD, 0.04, 0.2, 0.8, [x * 0.33, 0.68, 1.06]), t.rod(b, WOOD, [x * 0.29, 0.58, 0.72], [x * 0.27, 0.9, 0.2], 0.022, 5), t.loft(b, IRON, [[-0.03, 0.34, 0.34], [0.03, 0.34, 0.34], [0.03, 0.28, 0.28], [-0.03, 0.28, 0.28]], 13, { open: true, at: [x * 0.4, 0.34, 1.1], rot: [0, 0, Math.PI / 2] }), t.box(b, WOOD, 0.03, 0.58, 0.05, [x * 0.4, 0.34, 1.1]), t.box(b, WOOD, 0.03, 0.05, 0.58, [x * 0.4, 0.34, 1.1]);
     for (const [x, z, r] of [[-0.14, 0.86, 0.17], [0.15, 0.98, 0.18], [-0.06, 1.2, 0.19]]) t.ball(b, LINEN, [r, 0.14, r * 0.9], [x, 0.72, z], [0, x * 9, 0.1], undefined, 8, 5);
   }),
-  hoop: at('root', (t, b) => t.loft(b, WOOD, [[-0.018, 0.36, 0.36], [0.018, 0.36, 0.36], [0.018, 0.325, 0.325], [-0.018, 0.325, 0.325]], 15, { open: true, at: [-0.18, 0.36, 0.72], rot: [0, 0, Math.PI / 2] })),
+  hoop: at('root', (t, b) => t.loft(b, WOOD, [[-0.022, 0.37, 0.37], [0.022, 0.37, 0.37], [0.022, 0.318, 0.318], [-0.022, 0.318, 0.318]], 15, { open: true, at: [-0.18, 0.36, 0.72], rot: [0, 0, Math.PI / 2] })),
   /** The well's rope and pail, a tile before her: the pose lifts it. */
   drawn: at('root', (t, b) => { t.rod(b, LINEN, [0, 0, 1], [0, 1.9, 1], 0.011, 4), pailAt(t, b); }),
   /** The other end of that rope, over the beam and down to her hands. */

@@ -64,7 +64,7 @@ Cloaks, tabards, plumes, rags: points on strings, stepped at a fixed 60 a second
 | 13 | The Listener | |
 | 14 | The Leechman | |
 | 15 | Deaths, on every body | halved, beheaded, burned, thrown |
-| 16 | Townsfolk, the freed, the caged | A guard is not a red block |
+| 16 | Townsfolk, the freed, the caged (in: docs/decisions/crew-folk.md) | A guard is not a red block |
 | 17 | Wolf, spiders, log carriers, dummies | |
 | 18 | All together: shots of everyone, the frame time again, the suite; then Kyle plays it and says | |
 
