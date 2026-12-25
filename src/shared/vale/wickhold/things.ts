@@ -38,7 +38,7 @@ export function streetRounds(w: WorldState): Round[] {
     rd('barrels', 9.9, 76.3, 0.45), rd('barrels', 30.4, 101.3, 0.45), rd('barrels', 52, 64.6, 0.45), rd('crates', 49.7, 80, 0.45), rd('crates', 51.4, 77.8, 0.45),
     rd('pots', 36.6, 37.1, 0.15), rd('pots', 40.4, 37.1, 0.15), rd('pots', 46.2, 50.5, 0.15), rd('pots', 49.4, 50.5, 0.15), rd('pots', 27.4, 64, 0.15), rd('pots', 30.7, 64, 0.15),
     rd('statue', 7.6, 96.4, 0.5), rd('grate', 31.9, 92.8, 0.05),
-    ...[[45.4, 94.6], [46.4, 94], [53.4, 95.6], [53.8, 97.4], [47.2, 101.4], [52, 101.2], [45.3, 99.8]].map(([x, y]) => rd('reed', x, y, 0.2)),
+    ...[[45.4, 94.6], [46.4, 94], [53.4, 95.6], [53.8, 97.4], [46.3, 100.6], [52.4, 100.9], [45.3, 99.8]].map(([x, y]) => rd('reed', x, y, 0.2)),
     ...[[55.2, 93.2], [12.6, 39.4], [25.8, 26.2], [60.8, 40.6], [72.4, 38.4], [60.4, 62.3], [70, 86.4]].map(([x, y]) => rd('bush', x, y, 0.35)),
     ...(workDone(w, 'wash') ? [] : [rd('crows', 54.6, 9.6, 0.02), rd('crows', 24, 37.2, 0.02), rd('crows', 41.6, 74, 0.02)]), rd('dog', 46.6, 86.8, 0.01),
   ];
@@ -53,7 +53,7 @@ export function streetBlocks(w: WorldState, market: boolean): Block[] {
   return [
     at('stall', 45.4, 80.6, 4.2, 2.2, { label: 'TAILOR' }), at('stall', 46.4, 74.8, 4.2, 2.2, { label: 'PAWN' }), ...(market ? [at('stall', 47.6, 69.3, 4.2, 2.2, { label: 'TRADER' })] : []),
     at('stall', 33, 65.2, 2.9, 0.5, { label: 'JOBS' }), at('stall', 44.2, 102.6, 3.4, 0.6, { label: 'PUBLIC WORKS' }), at('stall', 42.3, 73.6, 1.9, 0.4, { look: 9 }),
-    at('bench', 34.4, 87.4, 2, 0.5), at('bench', 44.8, 87.6, 2, 0.5), at('bench', 47.4, 92.4, 1.8, 0.5), at('cart', 49.8, 104.4, 2.4, 1.2), at('gallows', 50.4, 65.2, 1.8, 0.8), at('rack', 16.6, 76.3, 2.2, 0.5),
+    at('bench', 34.4, 87.4, 2, 0.5), at('bench', 44.8, 87.6, 2, 0.5), at('bench', 47.4, 92.4, 1.8, 0.5), at('cart', 53, 104.6, 2.4, 1.2), at('gallows', 50.4, 65.2, 1.8, 0.8), at('rack', 16.6, 76.3, 2.2, 0.5),
     ...(workDone(w, 'timber') ? [] : [at('hurdle', 52, 8.2, 2.2, 0.45), at('hurdle', 60.4, 8.2, 2, 0.45)]),
     ...(workDone(w, 'wash') ? [] : [at('cart', 24.6, 38.4, 2.4, 1.2, { look: 3 })]),
     ...(workDone(w, 'lanes') ? [] : [at('cart', 24.4, 84.4, 2.4, 1.2, { look: 1 }), at('cart', 56.2, 103, 2.4, 1.2, { look: 1 }), at('rubble', 51, 72.6, 1.6, 1), at('rubble', 32.4, 98.6, 1.4, 0.9), at('rubble', 59.6, 17.4, 1.3, 0.8), at('rubble', 21.8, 80.6, 1.2, 0.7)]),
@@ -77,7 +77,7 @@ export const streetFires = (w: WorldState): (Circle & { wild?: boolean })[] => [
 
 export const LIVES: Life[] = [
   { kind: 'hens', x: 69, y: 91.6, n: 5, r: 1.9, seed: 3 }, { kind: 'cat', x: 49.7, y: 80, up: CRATES_UP, seed: 1 }, { kind: 'cat', x: 45.9, y: 101.25, up: 0.42, seed: 2 },
-  { kind: 'ducks', x: 51.4, y: 99.6, n: 5, path: [[51.4, 99.6], [52.6, 102], [54.2, 103.4], [52.4, 103.1], [50.6, 102.4], [49.6, 100.4]] },
+  { kind: 'ducks', x: 51.4, y: 99.6, n: 5, path: [[51.4, 99.6], [53.4, 101.4], [55, 102.6], [53.8, 102.9], [52.2, 102.2], [51, 100.2]] },
 ];
 
 /** The barrels and crates you can shove, one for one with today's (shared/town.ts TOWN_PROPS). */

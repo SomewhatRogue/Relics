@@ -60,13 +60,25 @@ export function unseen(x: number, up: number, z: number): boolean {
   }
   return false;
 }
+/** Whose shadow is not drawn just now, and what of them cast one: from here on a shadow is a pixel or two, and drawing it costs as much as drawing them. */
+const PALE = 15, dim = new WeakMap<THREE.Object3D, THREE.Object3D[]>();
+function shadowed(o: THREE.Object3D, near: boolean): void {
+  const cast = dim.get(o);
+  if (near && cast) for (const m of (dim.delete(o), cast)) m.castShadow = true;
+  if (near || cast) return;
+  const list: THREE.Object3D[] = [];
+  o.traverse((m) => { if (m.castShadow) (m.castShadow = false), list.push(m); });
+  dim.set(o, list);
+}
 /** People too far off to matter or wholly behind something, hidden for one frame's drawing (as lowcam3d.ts farHidden's: the caller shows them again). */
 export function townHidden(groups: readonly THREE.Object3D[], hero: [number, number] | null): THREE.Object3D[] {
   const out: THREE.Object3D[] = [];
   if (hero) for (const g of groups) for (const o of g.children) {
     const { x, y, z } = o.position;
-    if (!o.visible || (!x && !z) || Math.hypot(x - hero[0], z - hero[1]) < 2) continue;
-    if (Math.hypot(x - hero[0], z - hero[1]) > FAR || (unseen(x - 0.7, y + 2.8, z) && unseen(x + 0.7, y + 2.8, z))) (o.visible = false), out.push(o);
+    if (!o.visible || (!x && !z)) continue;
+    const far = Math.hypot(x - hero[0], z - hero[1]);
+    shadowed(o, far < PALE);
+    if (far > FAR || (far > 2 && unseen(x - 0.7, y + 2.8, z) && unseen(x + 0.7, y + 2.8, z))) (o.visible = false), out.push(o);
   }
   return out;
 }

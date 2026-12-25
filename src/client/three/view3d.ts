@@ -240,7 +240,7 @@ export class View3D {
       (W = Math.ceil(Dw / S)), (H = Math.ceil(Dh / S)), (ppu = fix);
     }
     // Fishing: a whole step closer (fishing3d.ts), the pixels still whole, the pond all in view.
-    if (this.closer) (S = this.S = S + 1), (W = Math.ceil(Dw / S)), (H = Math.ceil(Dh / S));
+    if (this.closer && !this.view.lowOn) (S = this.S = S + 1), (W = Math.ceil(Dw / S)), (H = Math.ceil(Dh / S));
     this.view.size(W, H, ppu);
     const F = this.fine;
     this.crisp ? this.crisp.resize(this.gl, W, H, ppu, F) : this.gl.setSize(W * F, H * F, false);
