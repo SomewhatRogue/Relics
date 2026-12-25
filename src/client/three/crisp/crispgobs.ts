@@ -76,6 +76,7 @@ export class CrispGobs {
     this.group.remove(c.body.root);
     const pool = poolOf(c.f);
     if (pool) pool.visible = true;
+    c.f.mid.visible = true;
     c.body.putBy();
     if (this.spare.length >= SPARE) this.group.remove(this.spare[0].body.root), this.spare.shift()!.body.dispose();
     this.spare.push(c);
@@ -104,11 +105,14 @@ export class CrispGobs {
     if (c && (c.sort !== sort || c.marks !== marks)) this.live.delete(e.id), this.putBy(c), (c = undefined);
     const first = !c;
     c ??= this.take(e, f, sort, marks);
+    if (c.f !== f) c.f.mid.visible = true;
     (c.seen = this.frame), (c.f = f);
     const dt = first ? 0 : Math.max(0, now - c.t), b = c.body, at = f.root.position, scale = f.root.scale.x * GROW, yaw = f.root.rotation.y, u = f.root.userData as { hit?: Blow; lit?: boolean; turned?: number }, frozen = e.frozenUntil > t;
     c.t = now;
     const pool = poolOf(f);
     if (pool) pool.visible = !this.room.shadows;
+    // (Today's figure is only read from here on: hidden, so no pass walks its parts. putBy shows it again, for its death.)
+    f.mid.visible = false;
     b.root.visible = f.root.visible;
     if (!f.root.visible) return;
 
