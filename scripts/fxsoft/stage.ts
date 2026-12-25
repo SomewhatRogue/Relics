@@ -1,21 +1,21 @@
 // The effects' stage: the real room, the real effects, drawn in Node. usage: run.sh <scene...> [--tag=] [--only=]
 import * as THREE from 'three';
 import * as fs from 'fs';
-import { CrispHeroes } from '@/client/three/crisp/crispheroes';
-import { poseHero } from '@/client/three/heropose3d';
-import { makeR1, poseR1 } from '@/client/three/route1figs';
-import { makeGob } from '@/client/three/gob3d';
-import { poseGob } from '@/client/three/gobpose3d';
-import { clsOf } from '@/client/three/heroes3d';
-import { Effects } from '@/client/three/effects/effects';
-import { ArenaRoom } from '@/sim/room';
-import { newEnemy } from '@/sim/enemies';
-import { shotLv } from '@/shared/heights';
-import { useMap } from '@/shared/arena';
-import { THEMES } from '@/shared/terrain';
-import { news } from '@/client/three/effects/news';
-import { Fx } from '@/client/fx';
-import { TICK } from '@/shared/tuning';
+import { CrispHeroes } from '../../src/client/three/crisp/crispheroes';
+import { poseHero } from '../../src/client/three/heropose3d';
+import { makeR1, poseR1 } from '../../src/client/three/route1figs';
+import { makeGob } from '../../src/client/three/gob3d';
+import { poseGob } from '../../src/client/three/gobpose3d';
+import { clsOf } from '../../src/client/three/heroes3d';
+import { Effects } from '../../src/client/three/effects/effects';
+import { ArenaRoom } from '../../src/sim/room';
+import { newEnemy } from '../../src/sim/enemies';
+import { shotLv } from '../../src/shared/heights';
+import { useMap } from '../../src/shared/arena';
+import { THEMES } from '../../src/shared/terrain';
+import { news } from '../../src/client/three/effects/news';
+import { Fx } from '../../src/client/fx';
+import { TICK } from '../../src/shared/tuning';
 import { SCENES } from './scenes';
 import { draw } from './paint';
 

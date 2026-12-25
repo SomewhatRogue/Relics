@@ -1,11 +1,11 @@
-import { NO_INTENT as NONE } from '@/sim/types';
-import { begin } from '@/sim/enemies';
-import { POT, STONE } from '@/shared/foepatterns';
-import { NETTER, OIL, TICK } from '@/shared/tuning';
+import { NO_INTENT as NONE } from '../../src/sim/types';
+import { begin } from '../../src/sim/enemies';
+import { POT, STONE } from '../../src/shared/foepatterns';
+import { NETTER, OIL, TICK } from '../../src/shared/tuning';
 const FAR = [5, 12, 25];
-import { throwNet, shoot, smite } from '@/sim/bolts';
-import { throwJavelin } from '@/sim/javelin';
-import { WEAPONS } from '@/shared/tuning';
+import { throwNet, shoot, smite } from '../../src/sim/bolts';
+import { throwJavelin } from '../../src/sim/javelin';
+import { WEAPONS } from '../../src/shared/tuning';
 export const intent = (room: any, o: any) => room.intents.set('me', { ...(room.intents.get('me') ?? NONE), ...o });
 const near = (t: number, a: number) => Math.abs(t - a) < TICK / 2;
 /** Hold attack from a to b. */
