@@ -21,6 +21,12 @@ export const LINKS = 6;
 
 const side: [number, number, number] = [0, Math.PI / 2, 0];
 
+/** A point of light from the middle of `p` toward (x, y, z). */
+function ray(p: Part, r: typeof LIGHT, x: number, y: number, z: number, l: number, w: number): void {
+  const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x, y, z).normalize()));
+  thorn(p, r, w, l, [0, 0, 0], [e.x, e.y, e.z], 0, 4);
+}
+
 function mace(w: Part, g: Part): void {
   loft(w, IRON, [[0.2, 0.02, 0.02], [0.02, 0.023, 0.023], [-0.36, 0.021, 0.021]], { seg: 7 });
   loft(w, LEATHER, [[0.14, 0.026, 0.026], [-0.09, 0.028, 0.028]], { seg: 7 });
@@ -32,6 +38,8 @@ function mace(w: Part, g: Part): void {
   thorn(w, GOLD, 0.03, 0.09, [0, -0.575, 0], [Math.PI, 0, 0], 0, 6);
   // The light between them.
   blob(g, LIGHT, [0.07, 0.075, 0.07], [0, 0, 0], [0, 0.3, 0], undefined, true, 7, 5), blob(g, HEART, [0.052, 0.058, 0.052], [0, 0, 0], [0, 0.3, 0], (v) => v.multiplyScalar(1 + 0.42 * Math.max(0, Math.cos(Math.atan2(v.z, v.x) * 3)) ** 3), true, 9, 5);
+  // (At the full it breaks out between the flanges.)
+  for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 + 0.2 + Math.PI / 6; ray(g, LIGHT, Math.cos(a), i % 2 ? 0.5 : -0.5, -Math.sin(a), 0.205, 0.05); }
 }
 
 /** The scabbard on the hips: its mouth, and how it slants down behind him. */
@@ -74,12 +82,8 @@ function censer(b: Part, c: Part): void {
 
 /** A held light: a hard bright heart and points every way, long and short, so it is a star from any side and never a disc. */
 function star(p: Part): void {
-  const put = (r: typeof LIGHT, x: number, y: number, z: number, l: number, w: number): void => {
-    const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x, y, z).normalize()));
-    thorn(p, r, w, l, [0, 0, 0], [e.x, e.y, e.z], 0, 4);
-  };
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; put(LIGHT, Math.sin(a), 0, Math.cos(a), 0.12, 0.034), put(COAL, Math.sin(a + 0.52), 0.8, Math.cos(a + 0.52), 0.088, 0.034), put(COAL, Math.sin(a + 0.52), -0.8, Math.cos(a + 0.52), 0.088, 0.034); }
-  put(LIGHT, 0, 1, 0, 0.16, 0.036), put(LIGHT, 0, -1, 0, 0.16, 0.036), blob(p, HEART, [0.046, 0.05, 0.046], [0, 0, 0], [0, 0, 0], undefined, true, 7, 5);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; ray(p, LIGHT, Math.sin(a), 0, Math.cos(a), 0.12, 0.034), ray(p, COAL, Math.sin(a + 0.52), 0.8, Math.cos(a + 0.52), 0.088, 0.034), ray(p, COAL, Math.sin(a + 0.52), -0.8, Math.cos(a + 0.52), 0.088, 0.034); }
+  ray(p, LIGHT, 0, 1, 0, 0.16, 0.036), ray(p, LIGHT, 0, -1, 0, 0.16, 0.036), blob(p, HEART, [0.046, 0.05, 0.046], [0, 0, 0], [0, 0, 0], undefined, true, 7, 5);
 }
 
 function links(g: Record<string, Part>, h: Hung): void {
