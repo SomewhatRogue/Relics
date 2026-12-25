@@ -10,6 +10,7 @@ import { MIST_GLSL } from '../../fenmistdraw';
 import { AIR_GLSL } from '../air3d';
 import { FAR, NEAR } from '../camera3d';
 import { QUAD_VS } from '../post';
+import { TAG } from './paint';
 
 const FRAG = /* glsl */ `
 uniform sampler2D tWorld, tNear, tCol, tDep; uniform vec2 uRes; uniform float uK, uAny, uGamma, uSmooth, uFogY; uniform vec4 uFog; uniform vec3 uFogC;
@@ -21,6 +22,8 @@ uniform vec4 uLow; uniform vec3 uHaze;
 float LN(float z){ return uLow.x > 0.5 ? ${LOW_FAR.toFixed(1)} / (${LOW_FAR.toFixed(1)} - z * ${(LOW_FAR - LOW_NEAR).toFixed(1)}) : SPAN * z; }
 float D(vec2 p){ return LN(texture2D(tDep, p).x); }
 float F(vec4 c){ return c.a > 0.93 ? 1.0 : 0.0; }
+// (How much of a hero is gone from sight: paint.ts TAG.gone.)
+float G(vec4 c){ return c.a > 0.9725 ? clamp((1.0 - c.a) / ${TAG.gone.toFixed(3)}, 0.0, 1.0) : 0.0; }
 void main(){
   vec2 at = floor(gl_FragCoord.xy), px = floor(at / uK), wuv = (px + 0.5) / uRes;
   vec3 under = texture2D(tWorld, wuv).rgb;
@@ -30,10 +33,11 @@ void main(){
   // (A little grace, so a sole pressed into the floor or a blade of grass is not taken for hidden.)
   float wall = LN(texture2D(tNear, wuv).x) + 0.14;
   vec2 o[4]; o[0] = vec2(-t.x, 0.0); o[1] = vec2(t.x, 0.0); o[2] = vec2(0.0, t.y); o[3] = vec2(0.0, -t.y);
-  vec4 c = C(uv); float d = D(uv), me = F(c), n = 0.0, seen = 0.0, over = 0.0, same = 0.0, by = d; vec3 s = vec3(0.0);
+  vec4 c = C(uv); float d = D(uv), me = F(c), n = 0.0, seen = 0.0, over = 0.0, same = 0.0, by = d, gone = G(c); vec3 s = vec3(0.0);
   for (int i = 0; i < 4; i++) {
     vec4 q = C(uv + o[i]); float f = F(q), e = D(uv + o[i]);
     n += f; s += q.rgb * f; if (f > 0.5) by = min(by, e);
+    gone = max(gone, G(q));
     if (f > 0.5 && e <= wall) seen = 1.0;
     if (f > 0.5 && me > 0.5) { if (d - e > 0.075) over = 1.0; if (distance(q.rgb, c.rgb) < 0.02) same += 1.0; }
   }
@@ -46,7 +50,7 @@ void main(){
         // Something nearer hides him: a hero still shows through it as a pale ghost, half laid over (xray3d.ts), a
         // foe only while it is behind a tree (paint.ts TAG.treed), its ghost leaning red.
         if (c.a < 0.955) gl_FragColor.rgb = mix(under, mix(max(c.rgb, vec3(0.12)) * 1.25, vec3(0.9, 0.62, 0.58), 0.35), 0.5);
-        if (c.a > 0.99) gl_FragColor.rgb = mix(under, mix(max(c.rgb, vec3(0.12)) * 1.25, vec3(0.72, 0.8, 0.92), 0.35), 0.5);
+        if (c.a > 0.9725) gl_FragColor.rgb = mix(under, mix(max(c.rgb, vec3(0.12)) * 1.25, vec3(0.72, 0.8, 0.92), 0.35), 0.5 - 0.22 * gone);
         return;
       }
       col = over > 0.5 ? c.rgb * vec3(0.36, 0.34, 0.42) : same < 0.5 && n > 3.5 ? s / n : c.rgb;
@@ -62,7 +66,9 @@ void main(){
   col = mix(col, uMC, mistRaw(px) * 0.88);
   if (uHN > 0) col += airHalo(px, uLow.x > 0.5 ? d : ${NEAR.toFixed(1)} + min(d, SPAN), 0.0);
   if (uVig > 0.0) col *= 1.0 - airVig(px, uRes, 0.0);
-  gl_FragColor = vec4(pow(max(col, 0.0), vec3(uGamma)), 1.0);
+  // (Half seen: cooled, and the world through him.)
+  col = mix(col, vec3(dot(col, vec3(0.3, 0.5, 0.2))) * vec3(0.8, 0.95, 1.2), 0.5 * gone);
+  gl_FragColor = vec4(mix(pow(max(col, 0.0), vec3(uGamma)), under, 0.48 * gone), 1.0);
 }`;
 
 export function layMaterial(air: Record<string, THREE.IUniform>): THREE.ShaderMaterial {

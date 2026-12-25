@@ -8,6 +8,7 @@ import { castElement } from '../../../sim/channel';
 import { currentSwing } from '../../../sim/hero';
 import type { MageKit } from '../../../shared/spellbook';
 import { WEAPONS } from '../../../shared/weapons';
+import { goneK } from '../../hidden';
 import { FISH3D } from '../fishing3d';
 import type { KnightFig } from '../knight3d';
 import type { RangerFig } from '../ranger3d';
@@ -29,7 +30,7 @@ import { ARMS, type KnightArms, type KnightKit } from './knightarms';
 import { blowName, ownBlow, ownPose, type Now, type RigMarks } from './knightmoves';
 import { light, newLit, type RoomLights } from './light';
 import { magePaints } from './magepaint';
-import { FLASH } from './paint';
+import { FLASH, TAG } from './paint';
 import { Shown, newPose } from './pose';
 import { rangerPaints } from './rangerpaint';
 import { readRig } from './rigread';
@@ -68,6 +69,8 @@ class CrispHero {
   seen = 0;
   t = NaN;
   yaw = 0;
+  /** How much of him is gone from sight, 0 to 1 (../../hidden.ts), eased. */
+  gone = 0;
   constructor(readonly body: CrispBody, readonly sort: string) {}
 }
 
@@ -80,11 +83,13 @@ export class CrispHeroes {
   readonly gobs = new CrispGobs(this.group, this);
   private all = new Map<string, CrispHero>();
   private frame = 0;
+  private time = 0;
   private spare = newPose();
 
   /** Any to draw? */
   get any(): boolean { return this.all.size > 0 || this.gobs.any; }
-  begin(): void { this.frame++; }
+  /** `time`: the room's clock. */
+  begin(time = 0): void { this.frame++, (this.time = time); }
   end(): void {
     for (const [id, c] of this.all) if (c.seen !== this.frame) this.group.remove(c.body.root), c.body.dispose(), this.all.delete(id);
   }
@@ -131,6 +136,8 @@ export class CrispHeroes {
     const w = b.wear;
     w.uFl.value = f.flashed ? FLASH.hit : FLASH.none;
     w.uFlBone.value = (u as { lit?: boolean }).lit ? b.shape.bones.indexOf(ARMS[h.weapon as KnightKit]?.shield ? 'sh' : 'sw') : -1;
+    c.gone += (goneK(h, this.time) - c.gone) * (dt ? 1 - Math.exp(-dt * 9) : 1);
+    w.uTag.value = TAG.hero - TAG.gone * c.gone;
     if (this.lights) light(w, c.lit, this.lights, x, f.root.position.y, y, dt);
   }
 

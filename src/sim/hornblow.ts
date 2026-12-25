@@ -67,7 +67,7 @@ export function stepCalls(w: World, spawn: (x: number, y: number) => Enemy): voi
       continue;
     }
     if (c || isDead(e) || e.alert === false || e.held || e.act === 'attack' || e.act === 'flinch' || held(e, now) || e.hp > e.maxHp * ELITE.horn.at) continue;
-    const near = heroes.filter((h) => up(h) && (h.z ?? 0) === (e.z ?? 0) && Math.hypot(h.x - e.x, h.y - e.y) <= ELITE.horn.near);
+    const near = heroes.filter((h) => up(h) && !h.unseen && (h.z ?? 0) === (e.z ?? 0) && Math.hypot(h.x - e.x, h.y - e.y) <= ELITE.horn.near);
     if (!near.length) continue;
     const t = near.reduce((a, b) => (Math.hypot(b.x - e.x, b.y - e.y) < Math.hypot(a.x - e.x, a.y - e.y) ? b : a));
     e.call = { at: +now.toFixed(3), until: +(now + ELITE.horn.time).toFixed(3), ...callSpot(e, t, heroes) };

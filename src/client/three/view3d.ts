@@ -82,6 +82,9 @@ import { setMovers } from './wind3d';
 import { LENS, LOW, easing, lowFits, lowMarks, wantLift } from '../lowview';
 import { LOWU, farHidden } from './lowcam3d';
 import { lookFrom, shadesBack, townHidden, unseen } from './vale/wickhold/behind';
+import { watching } from '../../sim/longdraw';
+import { LONG_DRAW } from '../../shared/ranger';
+import { closeOver } from '../hidden';
 import { LowSky } from './lowsky3d';
 import { EdgeWarns } from '../edgewarndraw';
 import { FriendIcons } from '../friendmarkdraw';
@@ -329,6 +332,7 @@ export class View3D {
     fx.low = this.view.lowOn;
     // (A tree felled since last frame: its mesh alone is rebuilt. ground.ts.)
     this.ground?.trees();
+    if (map.vale) closeOver(room.heroes.find((h) => h.id === meId), room.time, dt);
     if (this.heroAt) this.ground?.near?.(this.heroAt[0], this.heroAt[1], now);
     const lerp: Lerp = (key, x, y) => {
       const p = room.prev.get(key);
@@ -344,6 +348,7 @@ export class View3D {
         const [sx, sy] = this.view.px(hx, 0.9, hy);
         HOLE.value.set(sx, this.view.H - sy, this.view.ppu * 5.5);
       }
+      this.view.low?.long.aim(this.view.lowOn && !f && watching(me, room.time), me.fx, me.fy);
       // A cutscene's point of interest (the Stoker coming): the camera eases there instead.
       if (this.view.lowOn) f ? this.view.lowFollow(f.x, map.vale ? groundLv(map, f.x, f.y) * LEDGE_H : 0, f.y, 0.6, f.snap ? 99 : dt * 0.36, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined) : this.view.lowFollow(hx, this.heroUp, hy, wantLift(this.goingDown(me.id, hy, dt), { x: hx, y: hy }, room.enemies), dt, fx.shake, map.vale ? (x, z) => groundLv(map, x, z) * LEDGE_H : undefined);
       else if (f) this.view.follow(map, f.x, f.y, f.snap ? 99 : dt * 0.36, fx.shake);
@@ -425,7 +430,7 @@ export class View3D {
     const cam = this.view.cam, gl = this.gl;
     this.sky?.update(map.theme);
     if (this.lowSky && this.view.lowOn) this.lowSky.update(map, cam.position);
-    const town = this.view.lowOn && map.vale?.town, unseenOf: typeof townHidden = town ? (lookFrom(map, cam.position), townHidden) : (groups, hero) => farHidden(groups, hero);
+    const town = this.view.lowOn && map.vale?.town, unseenOf: typeof townHidden = town ? (lookFrom(map, cam.position), townHidden) : (groups, hero) => farHidden(groups, hero, me && watching(me, room.time) ? LONG_DRAW.wake : undefined);
     const hidden = this.view.lowOn ? unseenOf([this.actors.group, this.people.group, this.grim.group, ...(this.actors.crisp ? [this.actors.crisp.group] : [])], this.heroAt, town ? this.people.group : undefined) : null;
     gl.setRenderTarget(this.rt);
     cam.layers.set(0);

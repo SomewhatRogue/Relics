@@ -11,7 +11,7 @@ import { samePack } from './packs';
 import type { Enemy, FightEvent, Hero } from './types';
 
 type Lurk = { k: 'lurk'; up?: number };
-const up = (h: Hero) => h.id !== 'squire' && h.act !== 'down' && !h.out;
+const up = (h: Hero) => h.id !== 'squire' && h.act !== 'down' && !h.out && !h.unseen;
 
 /** Still lying hidden in the reeds. */
 export const lurking = (e: Pick<Enemy, 'task'>) => e.task?.k === 'lurk' && e.task.up === undefined;

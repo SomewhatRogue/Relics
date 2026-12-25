@@ -10,6 +10,7 @@ import { drawCrowsOn } from './beastdraw';
 import { chargeFull } from '../sim/hero';
 import { releaseWindow } from '../sim/knacks';
 import { castElement } from '../sim/channel';
+import { vanished } from '../sim/rogue';
 import type { Hero } from '../sim/types';
 import { BARE, PLAIN, blit, blitPose, line, ring, shadow, spin, stars, type Ctx } from './draw';
 import { LAYOUT, armOffset, drawFigure, layout } from './figure';
@@ -192,7 +193,7 @@ function heroBody(c: Ctx, h: Hero, x: number, y: number, me: boolean | 'bare', t
   // Poisoned: a green cast over the body, pulsing, stronger with each stack (unless a hit's flash is on it).
   if (h.poison && !pz.flash) (pz.flash = 0.16 + 0.07 * h.poison + 0.06 * Math.sin(c.now * 5)), (pz.tint = POISON_TINT);
   // A Rogue vanished, or going through the dark on a SHADOW STEP: gone to shadow (the cloak drawn shut, cloaklife.ts).
-  const dim = (h.vanishUntil ?? -9) > t ? 0.42 + 0.06 * Math.sin(c.now * 3) : h.act === 'throw' && h.signing ? 0.6 : 0;
+  const dim = vanished(h, t) ? 0.42 + 0.06 * Math.sin(c.now * 3) : h.act === 'throw' && h.signing ? 0.6 : 0;
   if (dim && !pz.flash) (pz.flash = dim), (pz.tint = SHADOW_TINT);
   // The eye dial's light round the body (heroeyes.ts), cloth behind, the body, cloth over it (herolife.ts).
   const dl = dialLook(h.dial);

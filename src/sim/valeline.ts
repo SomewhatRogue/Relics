@@ -32,7 +32,7 @@ export function stepLines(enemies: Enemy[], heroes: Hero[], rng: Rng, now: numbe
   PLACES.clear();
   const packs = new Map<number, Enemy[]>();
   for (const e of enemies) if (ranked(e) && e.line?.n !== 0) (packs.get(e.pack ?? -1) ?? packs.set(e.pack ?? -1, []).get(e.pack ?? -1)!).push(e);
-  const hs = packs.size ? heroes.filter((h) => h.act !== 'down' && !h.out && h.id !== 'squire') : [];
+  const hs = packs.size ? heroes.filter((h) => h.act !== 'down' && !h.out && h.id !== 'squire' && !h.unseen) : [];
   for (const all of packs.values()) {
     const es = all.filter((e) => !isDead(e)), ranks = es.filter((e) => e.role === 'rank');
     if (!es.length || es.every((e) => e.alert === false) || es.some((e) => e.held)) continue;

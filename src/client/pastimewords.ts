@@ -10,7 +10,7 @@ import type { HeroClass } from '../shared/weapons';
 export const FISHW = {
   who: 'OLD PENNOCK',
   /** At the millpond, offering a rod. */
-  greet: "There's a spare rod leaning on the wall there, if you want a go, and I don't charge for the loan. The fish don't pay either, so nobody's out of pocket. Roach and perch keep in close by the reeds, and if you cast further out it's bream and tench, mostly, and there's a *pike* in the deep end I've been after since before the siege.",
+  greet: "There's a spare rod here, if you want a go, and I don't charge for the loan. The fish don't pay either, so nobody's out of pocket. Roach and perch keep in close by the reeds, and if you cast further out it's bream and tench, mostly, and there's a *pike* in the deep end I've been after since before the siege.",
   /** What you've had out of it so far. */
   best: (name: string, oz: number) => `The biggest you've had out of here is a ${name.toLowerCase()} of ${weighs(oz)}.`,
   none: "You haven't had anything out of here yet.",

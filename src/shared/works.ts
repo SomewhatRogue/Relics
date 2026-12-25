@@ -32,8 +32,8 @@ export interface Work {
 
 export const WORKS: Record<WorkId, Work> = {
   watch: { name: 'Man the Walls', by: 'gold', need: 400, arms: true, text: 'Coin for spears, boots and wages. Two more on the walls means two more who see them coming.', done: 'Two more of the watch walk the walls and the square. In new boots.' },
-  oldquarter: { name: 'Clear the Old Quarter', by: 'gold', need: 600, text: 'Haul the siege rubble out of the east lane. Nobody has been past it in eleven years. Nobody much wants to.', done: 'The east lane is open. Beyond it, the Old Quarter, and the chapel Father Odric nailed shut.' },
-  sewers: { name: 'Drive Them from Below', by: 'dens', need: 6, text: 'Something scratches under the Drowned Rat at night. Burn out enough dens on jobs and the ones below lose their nerve.', done: 'The grate behind the Drowned Rat is open, and jobs under the town go on the board. Bring a lantern. Bring two.' },
+  oldquarter: { name: 'Clear the Old Quarter', by: 'gold', need: 600, text: 'Haul the siege rubble out of the lane. Nobody has been past it in eleven years. Nobody much wants to.', done: 'The lane is open. Beyond it, the Old Quarter, and the chapel Father Odric nailed shut.' },
+  sewers: { name: 'Drive Them from Below', by: 'dens', need: 6, text: 'Something scratches under the Drowned Rat at night. Burn out enough dens on jobs and the ones below lose their nerve.', done: 'The grate by the Drowned Rat is open, and jobs under the town go on the board. Bring a lantern. Bring two.' },
   wash: {
     name: 'Wash the Square', by: 'gold', need: 60, mend: true, lost: 'the square is bloodied again',
     text: "Scrub the blood off the square and bury the dead on Odric's cart.",

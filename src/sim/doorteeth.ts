@@ -107,7 +107,7 @@ export function heave(e: Enemy, heroes: Hero[], foes: Enemy[], now: number, ev: 
   const half = !!bk.half, pair = foes.filter((o) => o.boss?.job !== 'move'), mv = foes.find((o) => o !== e && o.boss?.job === 'move' && o.hp > 0);
   const own = (h: Hero) => (half || (D.pair.farToo && mv && far(mv, h) >= D.far.from) ? pair : foes);
   let t: Hero | undefined, td = half ? D.pair.heaveFrom : D.heaveFrom;
-  for (const h of heroes) if (up(h) && far(e, h) >= td && far(e, h) <= D.heaveTo && !clocked(h.id, own(h), e)) (t = h), (td = far(e, h));
+  for (const h of heroes) if (up(h) && !h.unseen && far(e, h) >= td && far(e, h) <= D.heaveTo && !clocked(h.id, own(h), e)) (t = h), (td = far(e, h));
   if (!t || ((t.x - e.x) * e.fx + (t.y - e.y) * e.fy) / Math.max(0.1, td) < 0.5 || !bossBegin(e, 'heave', t, ev)) return false;
   // The second sack: behind the spot from the wall; in the second half, on the side away from the mover.
   const s = secondSpot(t, (half && mv) || e);

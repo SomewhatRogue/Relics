@@ -13,14 +13,15 @@ import { Paces, led } from './aimlead';
 import { PICK, SoftMark, type Cand } from './aimpick';
 import { FRIENDLY, ROOMS_OWN, THROWN, armsOf, readsAt, wayNow, type Arms } from './aimreach';
 import { FINGER, POINTER, inTurn, nextOver, tapped, type Bar } from './aimscreen';
+import { FINE } from './longaim';
 import { LOCK, MARK } from './targetlock';
 import { WEAPONS } from '../shared/tuning';
 
 /** `lock`: how far off one can be locked (tiles), `grace`: out of that this long lets it go (s). `press`: a press counts as attacking this long. `mouse`, `blade`: how wide of the pointer a foe is still the one it means (radians), for a shot and a blade. `snap`: a thumb's drag this near a foe is at it. `reaction`: how far back a tap looks (s). */
 const AIM = { lock: 34, grace: 2, press: 0.35, mouse: 0.22, blade: 0.8, snap: 0.1, mouseGo: 90, reaction: 0.16, throat: 1.6, still: 3.2, busy: 0.8, wall: 1 };
 
-/** Where the aim comes from this frame besides the marks: `hand`, tiles from the hero (the mouse, or a drag); `pointer`, the mouse on the screen; `drag`: a thumb's drag off ATTACK is on. */
-export interface Hand { hand: [number, number] | null; pointer: [number, number] | null; drag: boolean }
+/** Where the aim comes from this frame besides the marks: `hand`, tiles from the hero (the mouse, or a drag); `pointer`, the mouse on the screen; `drag`: a thumb's drag off ATTACK is on; `fine`: it is the long draw's arrow being turned (longaim.ts), so nothing takes it that is not nearly on it. */
+export interface Hand { hand: [number, number] | null; pointer: [number, number] | null; drag: boolean; fine?: boolean }
 
 export class Aiming {
   readonly soft = new SoftMark();
@@ -78,7 +79,7 @@ export class Aiming {
     // Who is marked: the one locked on (unless a thumb is aiming for itself, or it is behind a wall and you are fighting), the one under the mouse, or the best placed.
     const locked = throat ? null : chosen && !asleep ? chosen.id : null, ways = hand.hand ?? (Math.hypot(i.mx, i.my) > 0.25 ? [i.mx, i.my] as [number, number] : [h.fx, h.fy] as [number, number]);
     if (throat) this.soft.id = throat.id;
-    const id = locked ?? throat?.id ?? (over !== null ? (this.soft.id = over) : this.soft.step(list, { way: ways, ...(fighting && !hand.hand ? { facing: [h.fx, h.fy] } : {}), ...(hand.hand ? { widest: way.shot ? AIM.mouse : AIM.blade } : {}), look: arms.look, reach: way.reach }, t, drawing, (c) => this.sight.open(h, c, t)));
+    const tight = hand.fine ? FINE.tight : 1, id = locked ?? throat?.id ?? (over !== null ? (this.soft.id = over) : this.soft.step(list, { way: ways, ...(fighting && !hand.hand ? { facing: [h.fx, h.fy] } : {}), ...(hand.hand ? { widest: way.shot ? AIM.mouse * tight : AIM.blade } : {}), look: arms.look, reach: way.reach }, t, drawing, (c) => this.sight.open(h, c, t)));
     if (locked !== null) this.soft.id = locked;
     const c = id === null ? undefined : list.find((q) => q.id === id), was = MARK.id === id ? MARK.reads : undefined;
     (MARK.id = c ? c.id : null), (MARK.hard = locked !== null && !!c);
@@ -91,7 +92,7 @@ export class Aiming {
     if (relic && FRIENDLY.has(relic)) return hand.pointer ? hand.hand : null;
     const [vx, vy] = this.paces.of(c.id), at = led(c.dx, c.dy, vx, vy, (relic && THROWN[relic]) || (drawing ? arms.hold : arms.tap));
     if (locked !== null || throat) return at;
-    if (hand.hand) return over === c.id || (hand.drag && this.near(hand.hand, at, c.r)) ? at : hand.hand;
+    if (hand.hand) return over === c.id || (hand.drag && this.near(hand.hand, at, c.r, hand.fine ? AIM.mouse * tight : AIM.snap)) ? at : hand.hand;
     return fighting ? at : null;
   }
 
@@ -137,7 +138,7 @@ export class Aiming {
     if (!c) return this.lock(null);
     // (Off the picture is as good as out of range: nothing on the screen says who it is, and your hero would walk backwards for it.)
     const d = Math.hypot(c.dx, c.dy);
-    if (this.at.near < 0 || (d <= AIM.lock && (c.seen || d < PICK.close))) this.at.near = now;
+    if (this.at.near < 0 || (d <= Math.max(AIM.lock, this.arms?.look ?? 0) && (c.seen || d < PICK.close))) this.at.near = now;
     if (now - this.at.near > AIM.grace) return this.lock(null);
     const p = this.pointer, l = this.lockedAt;
     if (over !== null && over !== LOCK.id && p && (!l || Math.hypot(p[0] - l[0], p[1] - l[1]) > AIM.mouseGo)) this.lock(over);
@@ -165,8 +166,8 @@ export class Aiming {
     return i.attack || h.act === 'attack' || h.act === 'charge' || h.act === 'throw' || now - this.at.attack < AIM.press || now - this.at.sign < AIM.press;
   }
   /** A thumb's drag passing this close to a body is at it. */
-  private near(hand: [number, number], at: [number, number], r: number): boolean {
+  private near(hand: [number, number], at: [number, number], r: number, snap: number): boolean {
     const d = Math.hypot(...at), k = (hand[0] * at[0] + hand[1] * at[1]) / ((Math.hypot(...hand) || 1) * (d || 1));
-    return Math.acos(Math.max(-1, Math.min(1, k))) < AIM.snap + Math.atan2(r, d);
+    return Math.acos(Math.max(-1, Math.min(1, k))) < snap + Math.atan2(r, d);
   }
 }

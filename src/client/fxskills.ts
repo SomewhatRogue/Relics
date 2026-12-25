@@ -93,6 +93,8 @@ export function skillFx(fx: Fx, ev: FightEvent, x: number, y: number): boolean {
 export const SKILL_SOUNDS: Partial<Record<FightEvent['k'], string>> = {
   counterup: 'block', countercatch: 'boom', volleyshot: 'throw', arrowfall: 'arrow', vanish: 'smoke', knives: 'throw', firering: 'oilfire',
   lanternlight: 'smite', tetherzap: 'spark', chainpull: 'hookfire', houndpin: 'pinned', sic: 'arrow',
+  // A Rogue in cover gone from sight, and seen again (sim/unseen.ts); the long draw's view going in (sim/longdraw.ts).
+  unseen: 'smoke', seenagain: 'latch', sight: 'latch',
   // Not a skill, but the same borrowing: a nest catching (sim/torch.ts).
   torched: 'oilfire',
   // The found relics (fxrelics.ts).

@@ -190,7 +190,7 @@ const up = (h: Hero) => h.act !== 'down' && !h.out;
 
 /** Whom it faces: a taunt, a block held within BOSS.keep of its face, whoever hurt it most lately, else the nearest. */
 export function bossTarget(e: Enemy, heroes: Hero[], now: number): Hero | null {
-  const live = heroes.filter((h) => up(h) && h.id !== 'squire');
+  const live = heroes.filter((h) => up(h) && h.id !== 'squire' && !h.unseen);
   if (!live.length) return null;
   const taunt = tauntTarget(e, heroes, now);
   if (taunt) return taunt;

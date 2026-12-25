@@ -11,6 +11,7 @@ import { HERO, STOW, STEALTH, STREAM, VANISH, WEAPONS, guardOf } from '../shared
 import { brandySpeed } from './brandy';
 import { quickMult } from './charge';
 import { statsOf } from './gearstats';
+import { sighted } from './longdraw';
 import type { Hero, Intent } from './types';
 
 /** The guard is up this tick: block held, breath left, not winded, and a kit that holds a block. */
@@ -43,7 +44,7 @@ export function actPace(h: Hero, inp: Intent): number | null {
   const w = WEAPONS[h.weapon];
   if (h.carrying || h.lifting) return null;
   if (h.act === 'idle') return guardUp(h, inp) ? w.blockSpeed : 1;
-  if (h.act === 'charge') return w.chargeSpeed;
+  if (h.act === 'charge') return sighted(h) ? 0 : w.chargeSpeed;
   if (h.act === 'attack' && !h.heavy && w.castWalk) return w.castWalk;
   return null;
 }

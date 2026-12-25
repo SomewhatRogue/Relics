@@ -42,8 +42,8 @@ const LOCKED: Record<string, string> = {
   // (The works stall: by the millpond in the new town, in the square in the old: shared/town.ts LAYOUT.)
   get oldquarter() {
     return LAYOUT.town
-      ? "Siege rubble chokes the east lane, roof beams and somebody's bed. The Old Quarter is past it. The town can clear it together, coin by coin, at PUBLIC WORKS down by the millpond."
-      : 'Siege rubble chokes the east lane, roof beams and somebody\'s bed. The Old Quarter is past it. The town can clear it together, coin by coin: PUBLIC WORKS, in the square.';
+      ? "Siege rubble chokes the lane, roof beams and somebody's bed. The Old Quarter is past it. The town can clear it together, coin by coin, at PUBLIC WORKS down by the millpond."
+      : 'Siege rubble chokes the lane, roof beams and somebody\'s bed. The Old Quarter is past it. The town can clear it together, coin by coin: PUBLIC WORKS, in the square.';
   },
 };
 

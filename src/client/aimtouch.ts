@@ -9,6 +9,8 @@ import { WEAPONS } from '../shared/tuning';
 import { lowFits } from './lowview';
 import { Aiming } from './aiming';
 import { flicked } from './aimscreen';
+import { sighted } from '../sim/longdraw';
+import { FineAim } from './longaim';
 import type { Game } from './game';
 import type { Input } from './input';
 import { LOCK, MARK, lockedFoe, pickTarget } from './targetlock';
@@ -21,7 +23,7 @@ const TAP = { ms: 400, px: 12, stick: 6 }, DRAG = { from: 20, off: 4, full: 72, 
 export function wireAim(input: Input, views: Views, game: Game, shut: () => boolean): Aiming {
   const aiming = new Aiming((x, y, up) => views.tileScreen(x, y, up)), clock = () => performance.now() / 1000;
   const playing = () => game.mode === 'run' && !!game.hero && !shut(), low = () => views.is3d && lowFits(game.room.map);
-  const drag = { id: null as number | null, x: 0, y: 0, cx: 0, cy: 0, r: 0, to: null as [number, number] | null, until: -9 };
+  const drag = { id: null as number | null, x: 0, y: 0, cx: 0, cy: 0, r: 0, at: [0, 0] as [number, number], to: null as [number, number] | null, until: -9 }, fine = new FineAim();
 
   // The old way: a Mage on a phone.
   const mage = () => playing() && !low() && WEAPONS[game.hero!.weapon]?.cls === 'MAGE';
@@ -36,7 +38,10 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
     // (A panel over the game: your hero stands still, and whoever you had chosen stays chosen.)
     if (shut()) return undefined;
     const now = clock(), on = drag.to && (drag.id !== null || now < drag.until) ? drag.to : null, far = aiming.arms ? Math.max(aiming.arms.tap.reach, aiming.arms.hold.reach) : 6;
-    const aim = aiming.step(game.room, game.hero, i, { hand: on ? [on[0] * far, on[1] * far] : hand, pointer: input.pointer, drag: !!on }, now);
+    // (THE LONG DRAW's view is in: the thumb or the mouse turns the arrow, finely; one locked on with the mouse stays so.)
+    const long = fine.turn(sighted(game.hero), game.hero, input.touch ? (drag.id !== null ? drag.at : null) : LOCK.id === null ? input.pointer : null, input.touch ? !!on : LOCK.id === null, now);
+    const aim = aiming.step(game.room, game.hero, i, long ? { hand: long.way && [long.way[0] * far, long.way[1] * far], pointer: null, drag: !!long.way, fine: true } : { hand: on ? [on[0] * far, on[1] * far] : hand, pointer: input.pointer, drag: !!on }, now);
+    if (long && aim) fine.rest(aim, now);
     if (aiming.show) Object.assign(MARK, aiming.show);
     return aim;
   };
@@ -62,6 +67,7 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
       if (t.identifier !== drag.id) continue;
       const dx = t.clientX - drag.x, dy = t.clientY - drag.y, l = Math.hypot(dx, dy), k = Math.min(1, l / DRAG.full) / (l || 1);
       // (On the screen right is east and down is south, as the stick has it. Back over the button: the mark's again.)
+      drag.at = [t.clientX, t.clientY];
       drag.to = l >= DRAG.from && Math.hypot(t.clientX - drag.cx, t.clientY - drag.cy) > drag.r + DRAG.off ? [dx * k, dy * k] : null;
     }
   }, { passive: true });
@@ -83,7 +89,7 @@ export function wireAim(input: Input, views: Views, game: Game, shut: () => bool
   }, { passive: true });
   document.querySelector('#touch .attack')?.addEventListener('touchstart', (e) => {
     const t = (e as TouchEvent).changedTouches[0], b = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    if (playing() && low()) Object.assign(drag, { id: t.identifier, x: t.clientX, y: t.clientY, cx: b.x + b.width / 2, cy: b.y + b.height / 2, r: b.width / 2, to: null });
+    if (playing() && low()) Object.assign(drag, { id: t.identifier, x: t.clientX, y: t.clientY, cx: b.x + b.width / 2, cy: b.y + b.height / 2, r: b.width / 2, at: [t.clientX, t.clientY], to: null });
   }, { passive: true });
 
   if (input.touch) return aiming;

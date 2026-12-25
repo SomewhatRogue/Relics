@@ -11,20 +11,24 @@ import type { Smoke } from './flasks';
 import type { Bolt, Enemy, FightEvent, Hero } from './types';
 import { stun } from './stuns';
 
+/** Lost you: anything winding up at you lets it go. */
+export function loseSight(h: Hero, enemies: Enemy[]): void {
+  for (const e of enemies) if (!isDead(e) && e.attack && e.attack.aimed === h.id && e.attack.t < e.attack.windup) Object.assign(e, { attack: null, act: 'chase', actT: 0 });
+}
+
 export function vanish(h: Hero, enemies: Enemy[], smokes: Smoke[], now: number, ev: FightEvent[]): void {
   h.vanishUntil = now + VANISH.time;
   smokes.push({ x: h.x, y: h.y, until: now + VANISH.time, soft: true });
   ev.push({ k: 'vanish', x: h.x, y: h.y });
+  loseSight(h, enemies);
   for (const e of enemies) {
     if (isDead(e)) continue;
-    // Lost you: anything winding up at you lets it go.
-    if (e.attack && e.attack.aimed === h.id && e.attack.t < e.attack.windup) Object.assign(e, { attack: null, act: 'chase', actT: 0 });
     if (e.weight <= 1 && !held(e, now) && Math.hypot(e.x - h.x, e.y - h.y) <= VANISH.radius + e.radius) stun(e, h.id, now, VANISH.cough, ev, 'flinch');
   }
 }
 
-/** Unseen: no goblin can find this hero now. */
-export const vanished = (h: Hero, now: number) => (h.vanishUntil ?? -9) > now;
+/** Vanished, or UNSEEN out of cover (sim/unseen.ts): no goblin can find this hero now. */
+export const vanished = (h: Hero, now: number) => !!h.unseen || (h.vanishUntil ?? -9) > now;
 
 /** SHARP RETURN (knack 'sharp'): the multiplier on this blow, out of a vanish (`out`) or the first from smoke (spent). */
 export function sharpBlow(h: Hero, out: boolean, now: number): number {
@@ -42,7 +46,7 @@ const KNIFE: Swing = { windup: 0, active: 0, recover: 0, dmg: KNIVES.dmg, range:
 export function fallDmg(b: Pick<Bolt, 'fall' | 'travelled' | 'range' | 'dmg'>): number {
   const f = b.fall;
   if (!f) return b.dmg;
-  const k = Math.max(0, Math.min(1, (b.travelled - f.at) / Math.max(0.01, b.range - f.at)));
+  const k = Math.max(0, Math.min(1, (b.travelled - f.at) / Math.max(0.01, (f.to ?? b.range) - f.at)));
   return Math.max(1, Math.round(f.near + (f.far - f.near) * k));
 }
 

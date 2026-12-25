@@ -12,13 +12,14 @@ import { addPoise } from './poise';
 import { HUNGRY_FX } from './hungry';
 import { collide } from '../shared/arena';
 import { highShot } from './afoot';
-import { CRIT, FLINCH, HEIGHT, HERO, LODESTONE, NET, WEAPONS, type Augment, type Swing, type TraitId } from '../shared/tuning';
+import { CRIT, FLINCH, HEIGHT, HERO, LODESTONE, NET, STEALTH, WEAPONS, type Augment, type Swing, type TraitId } from '../shared/tuning';
 import { shove } from './bodies';
 import { bendShot } from './mark';
 import { damage, frozen, isDead, isDummy } from './damage';
 import { backstabOf, fromBehind, rogueShot } from './backshot';
 import { backstabbed } from './techrogue';
-import { fallDmg } from './rogue';
+import { fallDmg, sharpBlow } from './rogue';
+import { knack } from './gearstats';
 import { afflict, shatter, type World } from './elements';
 import { shotElement } from './spellbook';
 import { fling } from './iceslide';
@@ -148,7 +149,9 @@ function strike(w: World, b: Bolt, e: Enemy): boolean {
   // A Rogue's bolt or knife in a goblin's back is a backstab too, at that weapon's rate.
   // (THROUGH THE LEGS: the next hit after dashing through a goblin's legs is a backstab: sim/ladderrogue.ts.)
   const back = !!by && rogueShot(b) && WEAPONS[by.weapon].cls === 'ROGUE' && !isDummy(e) && fromBehind(e, b.dx, b.dy, by);
-  const rear = back && by ? backstabOf(by) : 1;
+  // Loosed by a Rogue nobody could see (sim/unseen.ts): an ambush, or a backstab, whichever is the harder, and it reels.
+  const amb = !!b.out && !!by && !isDummy(e), rear = Math.max(back && by ? backstabOf(by) : 1, amb ? STEALTH.ambush * (1 + knack(by, 'ambush')) : 0) * (amb ? sharpBlow(by, true, w.now) : 1);
+  if (amb) b.out = undefined;
   // A boss of the kit: a shot into a shut door cuts its straps; a perfect, a full draw or one in its back fills its POISE (sim/doorwall.ts, poise.ts).
   if (e.boss) bossShot(e, b, back, w);
   // (A dart doesn't flinch what it hits, small or big: it poisons, it never staggers one out of a blow. Kyle, 2026-11-23.)
@@ -162,6 +165,7 @@ function strike(w: World, b: Bolt, e: Enemy): boolean {
   if (board !== 'blocked') shotKeg(e, w.now, w.ev);
   if (dead || board === 'blocked') return board !== 'blocked';
   if (e.act !== 'pinned') shove(e, b.dx, b.dy, b.knock, e.weight);
+  if (amb) stun(e, b.owner, w.now, STEALTH.reel, w.ev);
   interrupt(e, winding, !!b.breaks, b.owner, w.now, w.ev);
   if (b.hobble) hobble(e, w);
   if (b.poison) envenom(e, b.poison === 2, b.owner, w.now, w.ev);
@@ -201,7 +205,8 @@ export function stepBolt(b: Bolt, w: World, dt: number): boolean {
   // A Ranger's arrow or bolt bends a little toward their MARK (sim/mark.ts); a wind-up bow's flies at its goblin.
   if (b.seek) seekShot(b, w.enemies);
   else bendShot(b, w.enemies, w.now, dt);
-  const steps = 4, d = (b.speed * dt) / steps;
+  // (The long draw's flies twice as fast: in twice the steps, so it never steps over anyone.)
+  const steps = b.far ? 8 : 4, d = (b.speed * dt) / steps;
   for (let s = 0; s < steps; s++) {
     const want = { x: b.x + b.dx * d, y: b.y + b.dy * d }, p = { ...want };
     collide(p, 0.05);

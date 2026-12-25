@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import type { GameMap } from '../../../shared/arena';
 import { Rng } from '../../../shared/rng';
 import type { Thing, ThingKind } from '../../../shared/vale/things';
+import { CLOSING } from '../../hidden';
 import type { Ground } from '../ground';
 import { toonize } from '../post';
 import { STANDS } from '../seefade';
@@ -37,7 +38,7 @@ function farWoods(m: GameMap, skirt: number): Thing[] {
   return out;
 }
 
-/** Your hero, for the grass to part round, and the wind's clock. */
+/** Your hero, for the grass to part round, the wind's clock, and how far it has closed over them instead (a Rogue in cover: ../../hidden.ts). */
 export const BLOW = { uBlow: { value: new THREE.Vector4(0, 0, 0, 0) } };
 /** Paint on facets, under the room's light. `sway`: grass and corn, which lean with the wind and away from your hero. */
 export function paint(sway: boolean): THREE.MeshLambertMaterial {
@@ -52,7 +53,9 @@ export function paint(sway: boolean): THREE.MeshLambertMaterial {
     sh.vertexShader = 'uniform vec4 uBlow; attribute float over;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec2 to = position.xz - uBlow.xy; float d = length(to), near = clamp(1.0 - d / 1.3, 0.0, 1.0);
         float gust = sin(uBlow.z * 1.7 + position.x * 0.35 + position.z * 0.22) + 0.5 * sin(uBlow.z * 3.1 + position.x * 0.9);
-        transformed.x += over * gust * 0.07; transformed.xz += to / max(d, 0.2) * near * over * 0.75; transformed.y -= near * over * 0.35; }`);
+        transformed.x += over * gust * 0.07; float over2 = uBlow.w * clamp(1.0 - abs(d - 0.85) / 0.95, 0.0, 1.0); near *= 1.0 - uBlow.w;
+        transformed.xz += to / max(d, 0.2) * (near * 0.75 - over2 * 0.42) * over; transformed.y += (over2 * 0.22 - near * 0.35) * over;
+        vColor.rgb *= 1.0 - 0.72 * uBlow.w * clamp(1.75 - d / 1.9, 0.0, 1.0); }`);
     // (Seen from either side it is lit the same.)
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');
   };
@@ -108,7 +111,7 @@ export function* valeSteps(m: GameMap): Generator<void, Ground> {
     todo = todo.filter((p) => p.mesh === undefined).sort((a, b) => Math.hypot(a.x - x, a.z - z) - a.r - (Math.hypot(b.x - x, b.z - z) - b.r));
   };
   const near = (x: number, z: number, now: number) => {
-    BLOW.uBlow.value.set(x, z, now, 0);
+    BLOW.uBlow.value.set(x, z, now, CLOSING.k);
     const t0 = performance.now(), far = last && Math.hypot(x - last[0], z - last[1]) > 30;
     if (!last || far || Math.hypot(x - last[0], z - last[1]) > 3) plan(x, z);
     // (All of it at once if you have been put down somewhere new; after that one a frame.)

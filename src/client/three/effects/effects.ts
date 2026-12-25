@@ -40,6 +40,7 @@ import * as storm from './storm';
 import { Theirs } from './theirs';
 import { Thrown } from './thrown';
 import { STREAK, trail } from './trail';
+import { HeroSigns } from './herosigns';
 
 /** The most facets that can be up at once, standing and on the ground. */
 export const SOLID_MAX = 5000, GROUND_MAX = 1000;
@@ -67,6 +68,8 @@ export class Effects implements Frame {
   private tips: Tip[] = Array.from({ length: 8 }, () => ({ id: '', x: 0, y: 0, z: 0, seen: -9 }));
   /** The room's last two times and when the second came, to go smoothly between them. */
   private tick = { was: 0, is: -1, mark: 0 };
+  private signs = new HeroSigns();
+  private under = (x: number, z: number): number => this.floor(x, z);
   private wear = wear([STEEL]);
   private lit = newLit();
   private v = new THREE.Vector3();
@@ -124,10 +127,11 @@ export class Effects implements Frame {
   bolt(b: Bolt, base: number): boolean { return this.flights.bolt(this, b, base); }
   javelin(j: Javelin): true { return this.javs.draw(this, j), true; }
 
-  /** The wand's storm stream, for each Mage with one on. */
+  /** What the heroes' own signs say (herosigns.ts), and the wand's storm stream, for each Mage with one on. */
   streams(lerp: Lerp): void {
     const room = this.room;
     this.at = lerp;
+    this.signs.draw(this.k, room, this.now, this.step, this.under, lerp);
     for (const h of room.heroes) {
       if (!streaming(h, room.time)) continue;
       const st = h.stream!, built = (Math.min(STREAM_TOP, st.step ?? 1) - 1) / (STREAM_TOP - 1), flare = Math.max(0, 1 - (room.time - st.at) / 0.2), g = this.floor(h.x, h.y), seed = (st.id % 97) + 2;

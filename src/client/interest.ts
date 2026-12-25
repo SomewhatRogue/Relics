@@ -16,13 +16,15 @@
  * knockback, recovery, target and `done` are the leader's). Facing and knockback go to a tenth (and a
  * knockback under 1, the long tail of a slide, as none): they're drawn, never judged here.
  */
+import { LONG_DRAW } from '../shared/tuning';
+import { sighted } from '../sim/longdraw';
 import type { ArenaRoom } from '../sim/room';
 import type { FightEvent } from '../sim/types';
 import { stateOf } from './snap';
 
 export const INTEREST = { radius: 20, blocks: 26, hear: 30 };
-/** How far off a friend is told of things: in the valley as far as the low view draws a figure and a little over (three/lowcam3d.ts farHidden, 46), else today's ring. (Far goblins doze, so what is added is mostly said once.) */
-export const ringOf = (room: ArenaRoom): number => (room.map.vale ? 50 : INTEREST.radius);
+/** How far off a friend is told of things: in the valley as far as the low view draws a figure and a little over (three/lowcam3d.ts farHidden, 46), else today's ring. (Far goblins doze, so what is added is mostly said once.) Further while it is a Ranger looking down a long draw (sim/longdraw.ts). */
+export const ringOf = (room: ArenaRoom, id = ''): number => (!room.map.vale ? INTEREST.radius : room.heroes.some((h) => h.id === id && (sighted(h) || (h.farUntil ?? -9) > room.time)) ? LONG_DRAW.wake : 50);
 type State = ReturnType<typeof stateOf>;
 type Ent = Record<string, unknown>;
 /** Events every friend gets, wherever they happened. */
@@ -38,7 +40,7 @@ const near = (e: Ent, x: number, y: number, r2: number) => {
 export const isBig = (room: ArenaRoom) => room.sleepFar;
 
 /** The room as friend `id` needs it: the party, and what's near them. */
-export function stateFor(room: ArenaRoom, id: string, radius = ringOf(room)): State {
+export function stateFor(room: ArenaRoom, id: string, radius = ringOf(room, id)): State {
   return ringFor(room, stateOf(room), id, radius, (b, i) => ({ ...b, id: 'b' + i }));
 }
 

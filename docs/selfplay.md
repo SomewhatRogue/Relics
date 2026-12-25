@@ -111,6 +111,12 @@ numbers those tests hold do not move.
 worth carrying": the same scenario and seeds with each skill, comparing `secs`, `dealt.skill`, `taken.total`.
 With a party the counts are the party's together (and `friendly` is the bots hitting each other).
 
+### The valley's own abilities: `scripts/abil.ts`
+
+`npx tsx scripts/abil.ts [--seeds=12] [--level=3] [--player=average] [--only=camp|reapers] [--say]` plays one camp of the real valley with and
+without each: a Ranger's long draw at a camp 45 tiles off, a Rogue going unseen through the rye on the way in. What the bot knows of them is
+`src/sim/bot/abilsee.ts` (`ABIL_SENSE` turns either off); `land:valley` uses both. Pictures: `scripts/abil-look.cjs draw|hide`.
+
 ## 2. Pictures: `scripts/watch.cjs` (the real page, headless)
 
 ```

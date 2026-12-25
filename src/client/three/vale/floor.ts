@@ -15,8 +15,6 @@ import { leafLight } from './leaflight';
 export const TILE = 256, PX = 32;
 const css = (h: number) => '#' + h.toString(16).padStart(6, '0');
 
-export const roadAt = (v: Vale, x: number, y: number): number => v.roads.reduce((k, q) => Math.max(k, q.half - offRoad(q.pts, x, y)), -9);
-
 /** A tiling picture: a base tone, then strokes and specks laid over it, wrapping at the edges. */
 export function tile(seed: number, base: number, draw: (put: (x: number, y: number, w: number, h: number, col: number) => void, r: Rng) => void): THREE.CanvasTexture {
   const c = Object.assign(document.createElement('canvas'), { width: TILE, height: TILE }), g = c.getContext('2d')!;

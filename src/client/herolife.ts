@@ -6,6 +6,7 @@
  * light. Only draws; timings come from the wall clock and a phase seeded by the hero's id, so a party
  * never sways in step but a hero always moves the same way.
  */
+import { vanished } from '../sim/rogue';
 import type { Hero } from '../sim/types';
 import type { Ctx } from './draw';
 import { LAYOUT } from './figure';
@@ -177,7 +178,7 @@ export function drawLife(c: Ctx, h: Hero, d: LookDef, view: boolean | 'side', la
     else rect('front', 3 + sw, y + 2, 6, 2, L.hair, 1);
   }
   // A Rogue's long cloak (cloaklife.ts): its skirts, sway and flare, and what the kit hangs off the belt.
-  if (L.mantle) drawMantle(rect, h, L.mantle, up, layer, k, side, wave, (h.vanishUntil ?? -9) > t0, shade, now);
+  if (L.mantle) drawMantle(rect, h, L.mantle, up, layer, k, side, wave, vanished(h, t0), shade, now);
   // A robe's hem flaring at the foot, the side behind kicking out when walking.
   if (L.hem) {
     const sw = wave(3, 0.6 + k), y = bottom;
