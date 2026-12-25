@@ -6,3 +6,5 @@
 - A page reloaded on a short trip lost the kept meal. Out of the gate the meal's share is taken at the end of a trip that counts (`game.ts` eatMeal, finish).
 - In the flat view a friend sat frozen for a quarter of a minute when the leader went home. The loading page goes up first.
 - Each trip left 256 shapes and ten small pictures on the graphics card. A figure taken off the map now gives back its own (`pool3d.ts` letGo).
+
+**Dec 24, a raised shield covers whoever is behind it** (Claude Opus 5.6). Kyle, on the raised shield as an ability: "you should be able to do this anyway? ... this should be a default as long as you have a shield weapon." It saved only the one holding it: the same arrow went on into the friend at his back. Now an arrow stops on the first raised shield in its way, sword and shield or spear and shield (`sim/behindshield.ts`, `tests/behindshield.test.ts`). No new ability.

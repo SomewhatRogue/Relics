@@ -12,6 +12,7 @@ import { FRIENDLY, DECOY, ALERT, ARCHER, HEIGHT, BUTCHER, BROOD, NEST, SPIDER, D
 import type { Rng } from '../shared/rng';
 import { hexFriendly, isBackline, stepBackline } from './backline';
 import { shove, slide } from './bodies';
+import { behindShield, shieldIn } from './behindshield';
 import { attackCovers, hitHero } from './combat';
 import { hurtSurvivor, waiting } from './survivors';
 import { lateCount } from './latelist';
@@ -187,7 +188,9 @@ function runAttack(e: Enemy, heroes: Hero[], now: number, dt: number, ev: FightE
     // Blows land on your own level; arrows reach up and down.
     const before = heroes.map((h) => h.hp), waiting = lateCount();
     // (A skimmer's pour lands on the water, on nobody: sim/drift.ts.)
-    for (const h of heroes) if (a.kind !== 'pour' && (a.kind === 'shot' || (h.z ?? 0) === (e.z ?? 0))) hitHero(e, a, h, now, ev, heroes);
+    // (An arrow stops on the first raised shield in its way: sim/behindshield.ts.)
+    const shield = a.kind === 'shot' ? shieldIn(e, a, heroes) : undefined;
+    for (const h of heroes) if (a.kind !== 'pour' && (a.kind === 'shot' || (h.z ?? 0) === (e.z ?? 0)) && !behindShield(e, shield, h)) hitHero(e, a, h, now, ev, heroes);
     if (a.kind !== 'pour') onFreed(e, a, now, ev);
     if (e.attack === null) return true;
     // Their own get in the way: a missed arrow takes the first goblin in its line; a butcher's blow
@@ -195,7 +198,7 @@ function runAttack(e: Enemy, heroes: Hero[], now: number, dt: number, ev: FightE
     // (A blow begun blind lands on any goblin under it: sim/confuse.ts.)
     if (a.aimed === WILD) wildHits(e, a, others, now, ev, covers);
     else if (a.kind === 'hex') hexFriendly(e, a, others, now, ev);
-    else friendly(e, a, others, heroes.some((h, i) => h.hp < before[i]) || lateCount() > waiting, now, ev);
+    else friendly(e, a, others, !!shield || heroes.some((h, i) => h.hp < before[i]) || lateCount() > waiting, now, ev);
   }
   return a.t >= a.windup + a.active + a.recover;
 }
