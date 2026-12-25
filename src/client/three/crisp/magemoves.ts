@@ -10,14 +10,17 @@ import { chargeFull } from '../../../sim/hero';
 import type { Hero } from '../../../sim/types';
 import { FLICKS, POINT, STAFF_HOLDS, SWEEP, WAND_HOLD, type Hold } from './castkeys';
 import type { MageGear } from './crispmage';
+import { Fallen, helpPose, type Fall } from './fallen';
+import { MAGE_FALL, STAFF_FALL } from './fallkeys';
 import { feet } from './gait';
 import { clamp, smooth } from './kit';
 import { K } from './knightkeys';
 import type { Now } from './knightmoves';
 import { castPose, goPose, holdPose, mageRun, swingPose } from './mageblend';
-import { AWAY_M, BURST, EASY_M, FALLEN_M, FOLD, KNEEL_M, KNEES_M, LOW_M, READY_M, STAVES, STRUCK_M, WARD_M, WINCE_M } from './magekeys';
+import { AWAY_M, BURST, DAZED_M, EASY_M, FOLD, LOW_M, READY_M, STAVES, STRUCK_M, WARD_M, WINCE_M } from './magekeys';
+import { reel } from './knightwoes';
 import { mageFidget } from './mageidle';
-import { copyP, mixInto, newPose, stepInto, type KP } from './pose';
+import { copyP, mixInto, newPose, type KP } from './pose';
 import { under, type Clock } from './rangerblend';
 import { breathe, held20 } from './rangeridle';
 import { BLADES, BLADE_HOLD, RUSH, gestures } from './skillkeys';
@@ -26,10 +29,12 @@ import { BLADES, BLADE_HOLD, RUSH, gestures } from './skillkeys';
 const READY = 2.5, OUT = 0.3;
 export class MageMoves {
   private act = '';
-  private fought = -9; private rose = -9; private landed = -9; private stood = -9; private warded = -9; private gearAt = -9;
+  private fought = -9; private landed = -9; private stood = -9; private warded = -9; private gearAt = -9;
   private wardAt: number | undefined;
   private readonly tmp = newPose();
-  constructor(readonly kit: MageKit, private readonly gear: MageGear) {}
+  private readonly fall: Fall;
+  private readonly fallen: Fallen;
+  constructor(readonly kit: MageKit, private readonly gear: MageGear) { (this.fall = kit === 'staff' ? STAFF_FALL : MAGE_FALL), (this.fallen = new Fallen(this.fall)); }
   private get ready(): KP { return READY_M[this.kit]; }
 
   /** He strikes or casts: the pose starts from what was showing, with no crossing over. */
@@ -56,7 +61,6 @@ export class MageMoves {
   pose(out: KP, n: Now): string {
     const { h, u, now } = n, was = this.act, g = this.gear;
     if (h.act !== was) {
-      if (was === 'down') this.rose = now;
       if (was === 'roll') this.landed = now;
       if (!was) this.stood = now;
       this.act = h.act;
@@ -65,7 +69,7 @@ export class MageMoves {
     if (h.act !== 'idle' || h.moving) this.stood = now;
     if (this.aims(h) || h.act === 'bash') this.fought = now;
     const away = !!u.stowed || u.stowAt !== undefined, down = now - this.landed;
-    (g.thin = 0), (g.flare = down < 0.45 ? (1 - down / 0.45) ** 1.5 : 0), (g.hat = h.act === 'down' ? smooth(clamp((h.actT - 0.2) / 0.34)) : 1 - smooth(clamp((now - this.rose - 0.06) / 0.26)));
+    (g.thin = 0), (g.flare = down < 0.45 ? (1 - down / 0.45) ** 1.5 : 0), (g.hat = h.act === 'down' ? smooth(clamp((h.actT - 0.2) / 0.34)) : 1 - smooth(clamp((this.fallen.since(now) - 0.06) / 0.26)));
     this.hold(h.act === 'carry' || h.act === 'slam' || (away && h.act === 'idle') ? 'away' : 'hand', now);
     out.face.fill(0);
     return this.doing(out, n, away);
@@ -96,23 +100,15 @@ export class MageMoves {
         if (t >= 0.08) t < 0.16 ? mixInto(out, out, this.with(this.tmp, WINCE_M, 'wince'), smooth((t - 0.08) / 0.08)) : mixInto(out, this.with(this.tmp, WINCE_M, 'wince'), this.ready, 0.4 * smooth(clamp((t - 0.16) / (d - 0.1))));
         return (out.face[0] = 0), 'hurt';
       }
-      case 'down': {
-        const t = h.actT;
-        this.with(out, KNEES_M, 'knees');
-        if (t >= 0.18) mixInto(out, out, this.with(this.tmp, FALLEN_M, 'fallen'), clamp((t - 0.18) / 0.26) ** 1.8);
-        if (t > 0.44 && t < 0.6) out.pel[1] += 0.03 * Math.sin((Math.PI * (t - 0.44)) / 0.16);
-        return (out.ch[2] += Math.sin(held20(now) * 1.8) * 0.03), 'down';
-      }
+      case 'stun': return h.hoisted ? '' : (reel(out, this.with(this.tmp, DAZED_M, 'kneel'), now), 'dazed');
+      case 'down': return this.fallen.down(out, h, now), 'down';
       case 'idle': break;
       default: return '';
     }
     if (h.blocking) return '';
-    const rose = now - this.rose, landed = now - this.landed, easy = EASY_M[kit];
-    if (rose < 0.6 && !(h.moving && rose > 0.2)) {
-      this.with(this.tmp, KNEEL_M, 'kneel');
-      rose < 0.26 ? mixInto(out, this.with(out, FALLEN_M, 'fallen'), this.tmp, smooth(rose / 0.26)) : stepInto(out, this.tmp, easy, smooth((rose - 0.26) / 0.34));
-      return 'rise';
-    }
+    const landed = now - this.landed, easy = EASY_M[kit];
+    if (this.fallen.rise(out, h, now, away ? AWAY_M : easy)) return 'rise';
+    if (helpPose(out, this.fall.kneel, h, now)) return 'help';
     if (h.moving) return mageRun(out, walk, full, kit, away), away ? 'go' : 'run';
     const wary = !n.peace && !away && now - this.fought < READY, ward = now - this.warded;
     copyP(out, away ? AWAY_M : h.stream ? POINT : wary ? this.ready : easy);

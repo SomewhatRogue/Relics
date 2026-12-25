@@ -16,6 +16,7 @@ import { GUARD, PARTY, WEAPONS } from '../../shared/tuning';
 import { drawText, lineHeight, textWidth } from '../pixfont';
 import { READ_LIFE, clearTop, drawBlock, type SayBlock } from '../saylines';
 import { stood } from '../lowwordsdraw';
+import { PERSON } from '../../shared/vale/scale';
 import { TALL } from '../aimfoes';
 import { edgeAt, type Box, type Screen } from '../edgewarn';
 import { FRIEND } from '../friendmark';
@@ -26,6 +27,9 @@ import { drawWoodGround } from '../wooddraw';
 import { OX, OY, PX } from '../world';
 import type { Lerp } from './actors3d';
 import { BOXFIGS } from './look';
+import { CRISP } from './crisp/crispon';
+import { downMarks } from '../downmarks';
+import { HOUND_TAGS } from '../houndname';
 import { ROWS, boardRows } from '../voteboards';
 import { LEDGE_H, WALL_H } from './ground';
 import { stacked } from './layoutledges';
@@ -137,9 +141,13 @@ export class Overlay {
       }
       if (e.attack?.unblockable && e.attack.t < e.attack.windup) drawText(g, '!', Math.round(x - 1), Math.round(y - 9 - (Math.floor(now * 6) % 2)), '#ffd040');
     }
+    /** What is already written up there, for the next words to keep clear of: the names, then each word said. */
+    const said: SayBlock[] = [];
     // Friends' names over their heads; a downed hero's count (a flat figure's card carries that).
     for (const h of room.heroes) {
-      const [hx, hy] = lerp('h:' + h.id, h.x, h.y), [x, y] = P(hx, (BOXFIGS ? 1.75 : 1.5) + up(h.z, hx, hy), hy);
+      const [hx, hy] = lerp('h:' + h.id, h.x, h.y), [x, y] = P(hx, (CRISP ? PERSON : BOXFIGS ? 1.75 : 1.5) + up(h.z, hx, hy), hy);
+      // (Drawn crisp he has no card to carry it: crisp/fallen.ts.)
+      if (h.act === 'down' && CRISP) { const at = up(h.z, hx, hy), [fx0, fy0] = P(hx, at, hy); downMarks({ lit: g, glow: g, now, t: room.time }, h, fx0, fy0, room.time, P(hx, at + 1.75, hy)[1], Math.max(8, P(hx + 1.15, at, hy)[0] - fx0)); continue; }
       if (h.act === 'down' && (h.out || h.lying || !BOXFIGS)) continue;
       if (h.act === 'down') {
         const left = h.bleeding ? PARTY.bleed - h.actT : h.actDur - h.actT, s = Number.isFinite(left) ? String(Math.max(0, Math.ceil(left))) : '';
@@ -149,8 +157,11 @@ export class Overlay {
         if (m.low && me && Math.hypot(h.x - me.x, h.y - me.y) > FRIEND.drawn) continue;
         const name = headName(h);
         drawText(g, name, Math.round(x - textWidth(name) / 2), Math.round(y - 6), '#9ad8a8');
+        said.push({ x, y: y - 6, lines: [name] });
       }
     }
+    // A hound's name, over its head (cards3d.ts says which shows).
+    for (const q of HOUND_TAGS.splice(0)) { const [x, y] = P(q.x, q.up + 1.45, q.y); drawText(g, q.name, Math.round(x - textWidth(q.name) / 2), Math.round(y - 6), '#e8d4a0'); }
     // An expedition: the rings on the ground and friends off screen (../expeddraw.ts); the beacon stands in 3D (beacon3d.ts).
     drawExpedGround(g, room, (x, y) => P(x, 0, y), now);
     // The Staithe: its log's clock, the jetty's ring and the punt on the water (../staithedraw.ts).
@@ -164,7 +175,6 @@ export class Overlay {
     }
     if (!m.low) friendMarks(g, room, meId, (x, y) => P(x, 1, y), this.W, this.H, 16, 16);
     this.marks(room, meId, m, P, lerp, now);
-    const said: SayBlock[] = [];
     for (const t of fx.texts) {
       if (m.low && t.max < READ_LIFE) continue;
       let [x, y] = at(t.x, t.y, (t.up ?? 0) * 0.75);

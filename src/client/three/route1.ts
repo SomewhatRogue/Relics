@@ -26,9 +26,10 @@ const KNIFE = new Set([undefined, 'lunger', 'looter']);
 /** The kits route 1 draws: the Warrior's sword and shield, the Rogue's daggers and claws (`rapier`), the Mage's
  * three and the Cleric's three (route1figs.ts builds and poses each). */
 const KITS = new Set(['sword', 'daggers', 'rapier', 'wand', 'staff', 'spellblade', 'mace', 'censer', 'flail', 'longbow', 'shortbow', 'crossbow', 'greatsword', 'spear', 'poisoner']);
-/** (Hoisted by the ankle, sim/snares.ts, the card draws them, upside down on its rope.) */
+/** Drawn crisp, a hero who is down or hung by the ankle has poses for it (crisp/fallen.ts, crisp/borne.ts; crispon.ts sets this); else the card draws them, upside down on its rope (sim/snares.ts). */
+export const ALWAYS = { on: false };
 // (Carrying a goblin overhead too, Kyle 2026-12-07: the goblin is jointed across their arms, actors3d.ts `held`.)
-export const route1Hero = (h: Hero) => ROUTE1 && KITS.has(h.weapon) && h.act !== 'down' && !h.hoisted;
+export const route1Hero = (h: Hero) => ROUTE1 && KITS.has(h.weapon) && (ALWAYS.on || (h.act !== 'down' && !h.hoisted));
 /** Every scrapper route 1 has gear for (gob3d.ts GOB_VARIANTS), named ones too, the butcher, spiders and the practice dummies (dummy3dr1.ts), and of the bosses the Hempen Man (hempen3d.ts). */
 export const DUMMIES = new Set(['dummy', 'swingDummy']);
 /** The scrappers that are not goblins but have their own jointed figure: the wolf (wolf3d.ts) and the log-carriers (logcarry3d.ts). */

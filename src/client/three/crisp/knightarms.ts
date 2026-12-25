@@ -27,6 +27,8 @@ function sword(w: Part): void {
   cut(w, STEEL, [[-0.009, -0.12], [0.009, -0.12], [0.006, -0.8], [-0.006, -0.8]], 0.036, [0, 0, 0], across);
 }
 
+/** How far out the back of the shield is at (x, y) on it: as it is bowed below. */
+export const shieldBack = (x: number, y: number): number => 0.045 - x * x * 1.5 - (y + 0.05) ** 2 * 0.1;
 /** The kite shield, bowed: a steel rim, a crimson field, a gold bar and spear-head. */
 function shield(p: Part): void {
   const kite = (k: number, z: number, r: Ramp): void => {

@@ -9,6 +9,7 @@ import { poseHero } from '../../src/client/three/heropose3d';
 import { makeR1, poseR1 } from '../../src/client/three/route1figs';
 import { newHero } from '../../src/sim/hero';
 import { folkSheet } from './folk';
+import { playHound } from './kennel';
 const { sheetOf } = require('../heromoves.cjs');
 const OUT = process.env.SOFT_OUT ?? 'shots/soft', CELLS = require('os').tmpdir() + `/soft-${process.pid}.json`;
 const argv = process.argv.slice(2), opt: any = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));
@@ -79,12 +80,24 @@ function draw(s: any, group: THREE.Object3D, cam: THREE.PerspectiveCamera): { px
   }
   return { px, tris };
 }
+/** One picture of what stands first in `group`, at (x, y), turned by `yaw` for it. */
+function shoot(s: any, group: THREE.Object3D, cam: THREE.PerspectiveCamera, x: number, y: number, yaw: number): { px: Uint8Array; tris: number } {
+  const full = Math.round(s.tile * 20.4), wide = Math.round(full * 0.462), o = group.children[0], was = o.rotation.y, at = V(x, s.up, y);
+  o.rotation.y = was + yaw;
+  cam.position.set(x, 7.5, y + 16), cam.rotation.set((-4 * Math.PI) / 180, 0, 0);
+  cam.clearViewOffset(), (cam.aspect = wide / full), cam.updateProjectionMatrix(), cam.updateMatrixWorld(true), cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+  at.project(cam);
+  cam.setViewOffset(wide, full, Math.round(((at.x + 1) / 2) * wide - s.w / 2), Math.round(((1 - at.y) / 2) * full - s.h / 2), s.w, s.h), cam.updateProjectionMatrix();
+  const out = draw(s, group, cam);
+  return (o.rotation.y = was), out;
+}
 function play(r: any, s: any, put: (i: number, px: Uint8Array, st: string) => void): void {
+  if (r.hound) return playHound(r, (x, y, yaw, group) => { const cam = new THREE.PerspectiveCamera(60, 0.46, 1, 260); return shoot(s, group, cam, x, y, yaw); }, put);
   const heroes = new CrispHeroes(), fig: any = makeR1(r.weapon, r.cls, r.look ?? 0, r.dye ? { dye: r.dye, edge: 0, cut: 0 } : undefined);
   const h: any = Object.assign(newHero('studio', 0, 0), { weapon: r.weapon, look: r.look ?? 0, xbowEmpty: false });
   if (r.dye) h.clothLook = { dye: r.dye, edge: 0, cut: 0 };
-  Object.assign(h, { fx: 0, fy: -1 });
-  const cam = new THREE.PerspectiveCamera(60, 0.46, 1, 260), full = Math.round(s.tile * 20.4), wide = Math.round(full * 0.462), u = fig.root.userData, T0 = 100;
+  Object.assign(h, { fx: 0, fy: -1 }, r.h);
+  const cam = new THREE.PerspectiveCamera(60, 0.46, 1, 260), u = fig.root.userData, T0 = 100;
   if (r.stowed) u.stowed = true;
   let act = 'idle', from = 0, walked = 0, x = 0, y = 0;
   const end = Math.max(...r.cells.map((c: any) => c.t));
@@ -99,18 +112,11 @@ function play(r: any, s: any, put: (i: number, px: Uint8Array, st: string) => vo
     poseHero(fig, h, T0 + t, walked), poseR1(fig, h, T0 + t, walked);
     if (r.stowed && act === 'idle') u.stowed = true;
     fig.root.position.set(x, fig.root.position.y, y);
-    heroes.begin(), heroes.hero(h, fig, x, 0, y, T0 + t, true), heroes.end();
+    const mate: any = h.mate ? { ...h, id: 'friend', act: 'idle', x: x + h.mate[0], y: y + h.mate[1] } : null, hurt: any = h.lifts ? { ...h, id: 'friend', act: 'down', bleeding: true, raiser: h.id, pickT: h.lifts[2], x: x + h.lifts[0], y: y + h.lifts[1] } : null;
+    heroes.begin([h, mate, hurt].filter(Boolean), T0 + t), heroes.hero(h, fig, x, 0, y, T0 + t, true), heroes.end();
     r.cells.forEach((c: any, i: number) => {
       if (Math.abs(c.t - t) > 1 / 120) return;
-      const o = heroes.group.children[0], was = o.rotation.y;
-      o.rotation.y = was + c.yaw;
-      cam.position.set(x, 7.5, y + 16), cam.rotation.set((-4 * Math.PI) / 180, 0, 0);
-      const at = V(x, s.up, y);
-      cam.clearViewOffset(), (cam.aspect = wide / full), cam.updateProjectionMatrix(), cam.updateMatrixWorld(true), cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
-      at.project(cam);
-      cam.setViewOffset(wide, full, Math.round(((at.x + 1) / 2) * wide - s.w / 2), Math.round(((1 - at.y) / 2) * full - s.h / 2), s.w, s.h), cam.updateProjectionMatrix();
-      const { px, tris } = draw(s, heroes.group, cam);
-      o.rotation.y = was;
+      const { px, tris } = shoot(s, heroes.group, cam, x, y, c.yaw);
       put(i, px, tris + 't');
     });
   }

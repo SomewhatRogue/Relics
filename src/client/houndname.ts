@@ -8,6 +8,9 @@ import { SPOT_REACH } from '../shared/town';
 
 const hover: { at: [number, number] | null } = { at: null };
 
+/** The names to write over crisp hounds this frame (a card's own writing lost rows to the low camera: overlay3d.ts writes and clears these). `up`: the ground's height there. */
+export const HOUND_TAGS: { name: string; x: number; y: number; up: number }[] = [];
+
 /** Where the mouse points on the floor (tiles), or null (a phone, or no mouse yet): main.ts, each frame. */
 export function pointAt(at: [number, number] | null): void {
   hover.at = at;

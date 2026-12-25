@@ -43,7 +43,7 @@ export const MAW = flat(0x14060a), PIT = flat(0x080506), EYE = flat(0xff4422), H
 /** What a pixel is, in the crisp target's alpha (layer.ts reads it): a hero (a ghost where hidden), anyone else, a foe behind a tree (a ghost, redder), a blade's trail. A hero hidden from the goblins is as much as `gone` under his own (../../hidden.ts): half seen. */
 export const TAG = { gone: 0.02, hero: 1, foe: 0.965, treed: 0.945, smear: 0.8 };
 /** `uFl`: what has hold of the body. */
-export const FLASH = { none: 0, hit: 1, ice: 2, burned: 3 };
+export const FLASH = { none: 0, hit: 1, ice: 2, burned: 3, /** Not him at all: an image of him (crispimage.ts). */ image: 4 };
 
 /** What a figure's materials share: set these and body and cloth both follow. */
 export interface Wear {
@@ -52,6 +52,8 @@ export interface Wear {
   uSunK: { value: number }; uFl: { value: number };
   /** One bone flashed white alone (a shield's catch), or -1. */
   uFlBone: { value: number }; uTag: { value: number };
+  /** An image: how much of it is gone (0 to 1), in lumps. */
+  uGone: { value: number };
 }
 
 const palettes = new Map<readonly Ramp[], THREE.DataTexture>();
@@ -69,7 +71,7 @@ function palette(paints: readonly Ramp[]): THREE.DataTexture {
 }
 export const KEY = new THREE.Vector3(-0.5, 0.62, 0.6).normalize();
 export function wear(paints: readonly Ramp[], tag = TAG.hero): Wear {
-  return { tPaint: { value: palette(paints) }, uLit: { value: new THREE.Color(1, 1, 1) }, uKey: { value: KEY.clone() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunK: { value: 0 }, uFl: { value: 0 }, uFlBone: { value: -1 }, uTag: { value: tag } };
+  return { tPaint: { value: palette(paints) }, uLit: { value: new THREE.Color(1, 1, 1) }, uKey: { value: KEY.clone() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunK: { value: 0 }, uFl: { value: 0 }, uFlBone: { value: -1 }, uTag: { value: tag }, uGone: { value: 0 } };
 }
 
 // (The sun's shadow is asked for this far toward the sun: a wall or a tree shades him, his own shield never speckles him.)
@@ -102,7 +104,7 @@ const FRAG = /* glsl */ `
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
-uniform sampler2D tPaint; uniform vec3 uLit, uKey; uniform float uSunK, uFl, uFlBone, uTag;
+uniform sampler2D tPaint; uniform vec3 uLit, uKey; uniform float uSunK, uFl, uFlBone, uTag, uGone;
 flat varying float vPaint; flat varying float vBone; varying vec3 vN;
 vec4 tone(int i){ return texelFetch(tPaint, ivec2(i, int(vPaint + 0.5)), 0); }
 void main(){
@@ -120,6 +122,13 @@ void main(){
   c *= uLit;
   if (kind > 0.9) c = tone(0).rgb;
   float fl = abs(vBone - uFlBone) < 0.5 ? 1.0 : uFl;
+  if (fl > 3.5) {
+    c = (v > 0.70 ? vec3(0.80, 0.77, 0.88) : v > 0.45 ? vec3(0.60, 0.57, 0.71) : vec3(0.42, 0.39, 0.54)) * max(uLit, vec3(0.6));
+    vec2 q = floor(gl_FragCoord.xy / 8.0);
+    // (Let through with nothing written in its place, not discarded: every other figure shares this program.)
+    gl_FragColor = vec4(c, fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453) < uGone ? 0.0 : uTag);
+    return;
+  }
   if (fl > 2.5) c = c * 0.28 + vec3(0.012, 0.01, 0.012);
   else if (fl > 1.5) c = (v > 0.80 ? vec3(0.86, 0.96, 1.0) : v > 0.575 ? vec3(0.58, 0.78, 0.92) : v > 0.36 ? vec3(0.36, 0.55, 0.76) : vec3(0.2, 0.34, 0.55)) * max(uLit, vec3(0.6));
   else if (fl > 0.5 && kind < 0.9) c = v > 0.575 ? vec3(1.0) : v > 0.36 ? vec3(0.95, 0.92, 0.82) : vec3(0.62, 0.64, 0.74);

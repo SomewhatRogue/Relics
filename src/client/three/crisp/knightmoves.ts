@@ -11,11 +11,12 @@ import { clamp, smooth } from './kit';
 import type { KnightKit } from './knightarms';
 import type { Blow } from './knightkeys';
 import { KNIGHT_KITS, type KitKeys } from './knightkits';
+import type { KnightWoes } from './knightwoes';
 import { keyed, mixInto, newPose, stepInto, type KP } from './pose';
 
 /** What today's rig knows of his weapons (rigpose3d.ts stowing) and the leap's landing (skillrig3d.ts). */
 export interface RigMarks { fightAt?: number; stowed?: boolean; stowAt?: number; landAt?: number }
-export interface Now { h: Hero; u: RigMarks; walk: Walker; full: number; now: number; peace: boolean; swing: () => Pick<Swing, 'windup' | 'active' | 'recover'>; /** What he showed as this blow began. */ was: KP }
+export interface Now { h: Hero; u: RigMarks; walk: Walker; full: number; now: number; peace: boolean; swing: () => Pick<Swing, 'windup' | 'active' | 'recover'>; /** What he showed as this blow began. */ was: KP; /** His falls and hurts (knightwoes.ts), kept from frame to frame. */ woes?: KnightWoes }
 
 const breathe = (p: KP, t: number, a: number): KP => {
   const b = Math.sin(t * 2.1) * a, s = Math.sin(t * 1.05 + 0.6) * a;
@@ -102,9 +103,11 @@ export function ownPose(out: KP, n: Now): string {
   }
   // (The spear's dodge is a hop back, not a roll: today's.)
   if (h.act === 'roll' && !h.pounce && WEAPONS[h.weapon].dodge.kind === 'roll') return rollPose(out, clamp(h.actT / WEAPONS[h.weapon].dodge.time)), 'roll';
+  const wary = !n.peace && u.fightAt !== undefined && now - u.fightAt < WARY, carry = u.stowed ? keys.empty : wary ? keys.guard : keys.ease;
+  const woe = n.woes?.pose(out, h, now, walk, full, carry);
+  if (woe) return woe;
   // (Putting his weapons away, landing from a leap, up with something in his arms: today's.)
   if (h.act !== 'idle' || h.blocking || h.stance || u.stowAt !== undefined || (u.landAt !== undefined && now - u.landAt < 0.24)) return '';
-  const wary = !n.peace && u.fightAt !== undefined && now - u.fightAt < WARY, carry = u.stowed ? keys.empty : wary ? keys.guard : keys.ease;
   if (h.moving) return running(out, walk, full, u.stowed ? keys.empty : keys.ease, !!u.stowed, keys.run), u.stowed ? 'go' : 'run';
   // (Held on twentieths of a second, like drawn frames.)
   mixInto(out, carry, carry, 0);
